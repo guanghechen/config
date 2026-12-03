@@ -82,9 +82,18 @@ pub fn start_blame(options: BlameOptions) -> Result<BlameJob, String> {
     }
     job::spawn("yoz-git-blame", move |cancelled| {
         let started = Instant::now();
-        let mut args: Vec<OsString> = ["blame", "--porcelain", "--contents", "-", "--"]
-            .map(OsString::from)
-            .into();
+        // The contents are the raw buffer: a textconv driver would convert only the history they
+        // are compared with.
+        let mut args: Vec<OsString> = [
+            "blame",
+            "--porcelain",
+            "--no-textconv",
+            "--contents",
+            "-",
+            "--",
+        ]
+        .map(OsString::from)
+        .into();
         args.push(options.path);
         let output = process::output(
             &options.cwd,
@@ -427,6 +436,19 @@ mod tests {
         assert!(finish(&mut query(&fixture, "file", b"")).lines.is_empty());
         let snapshot = finish(&mut query(&fixture, "file", b"base"));
         assert_eq!(snapshot.lines.len(), 1);
+    }
+
+    #[test]
+    fn t_a_textconv_driver_keeps_unchanged_lines_on_their_commit() {
+        let fixture = Fixture::new();
+        fixture.git(&["config", "diff.upper.textconv", "tr a-z A-Z <"], None);
+        fixture.write(".gitattributes", "*.txt diff=upper\n");
+        fixture.write("file.txt", "alpha\nbeta\ngamma\n");
+        fixture.commit();
+        let snapshot = finish(&mut query(&fixture, "file.txt", b"alpha\nBETA2\ngamma\n"));
+        assert!(!snapshot.commit_at(1).unwrap().is_uncommitted());
+        assert!(snapshot.commit_at(2).unwrap().is_uncommitted());
+        assert!(!snapshot.commit_at(3).unwrap().is_uncommitted());
     }
 
     #[test]

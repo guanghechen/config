@@ -117,7 +117,9 @@ Hunk 计算策略：
 
 ### 生命周期
 
-- `BufReadPost/BufNewFile/BufFilePost`: 自动 attach
+- `BufReadPost/BufNewFile/BufFilePost`: 自动 attach；位于 worktree 内 Git 目录（gitdir 或 commondir）中的
+  文件不 attach，例如作为 commit editor 打开的 `.git/COMMIT_EDITMSG`。worktree 位于 bare 仓库目录内时，
+  common directory 包含 worktree，其中文件照常 attach。
 - `BufWritePost`: 重新读取 index identity 并强制刷新 hunks
 - `BufDelete`：解除 attachment。
 - `on_lines`: throttled 更新；buffer 不可见时只标记 dirty，进入窗口后补算
@@ -266,8 +268,9 @@ Word diff 的字节预处理、两次范围归并与边界扩展在 Rust；Lua �
 ## Blame 功能
 
 Lua 捕获当前 buffer 的 `Document` 并按原 encoding / BOM / EOL 编码；Rust worker 执行
-`git blame --porcelain --contents - -- <path>`，解析后发布 immutable `BlameSnapshot`。Blame 基于 buffer
-内容而非磁盘文件。Commit metadata 只存一份，每行保存 attribution 与 source information。
+`git blame --porcelain --no-textconv --contents - -- <path>`，解析后发布 immutable `BlameSnapshot`。Blame 基于
+buffer 内容而非磁盘文件；内容是原始 bytes，textconv 只会转换与之比较的历史一侧，因此关闭。Commit metadata
+只存一份，每行保存 attribution 与 source information。
 
 - Inline 延迟 500ms，查询整个 buffer；之后仅查询当前行的 commit metadata，在行尾显示。
 - Buffer overlay 位于 window column 80，排除当前 cursor line；与 inline 共用已完成的 snapshot cache。

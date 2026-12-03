@@ -189,6 +189,11 @@ for _, case in ipairs({
     attached = true,
   },
   { name = "attach rejects files outside the repository", filepath = "/outside/file.lua", attached = false },
+  {
+    name = "attach rejects the commit message Git keeps in its directory inside the worktree",
+    filepath = "/repo/.git/COMMIT_EDITMSG",
+    attached = false,
+  },
 }) do
   t:test(case.name, function()
     local Buffer = setup({ [11] = true }, nil, function()
@@ -198,6 +203,17 @@ for _, case in ipairs({
     t.assert_eq(case.attached, Buffer.is_attached(11), "attached " .. case.filepath)
   end)
 end
+
+t:test("attach accepts a worktree that lies inside its bare repository", function()
+  local Buffer = setup({ [11] = true }, nil, function()
+    return "/repo/main/file-11.lua"
+  end, function(repo)
+    repo.toplevel, repo.gitdir, repo.commondir = "/repo/main", "/repo/worktrees/main", "/repo"
+    return Future.resolve(repo)
+  end)
+
+  t.assert_true(Buffer.is_attached(11), "attached /repo/main/file-11.lua")
+end)
 
 -- A write or rename changes the buffer's file, which then joins or leaves the repository.
 for _, case in ipairs({

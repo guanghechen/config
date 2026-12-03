@@ -550,6 +550,16 @@ function M.attach(bufnr, opts)
       return
     end
 
+    -- A Git directory inside the worktree holds Git's own files, such as the COMMIT_EDITMSG this instance edits as
+    -- Git's commit editor, not worktree content. A worktree inside a bare repository lies within its common directory
+    -- instead, and stays attachable.
+    for _, dirpath in ipairs({ r.gitdir, r.commondir }) do
+      if yoz.path.is_descendant(r.toplevel, dirpath) and yoz.path.is_descendant(dirpath, file) then
+        abandon()
+        return
+      end
+    end
+
     if not ensure_buffer_listener(bufnr) then
       stl.reporter.warn({
         from = __module_name__,
