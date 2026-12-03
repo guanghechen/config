@@ -89,7 +89,7 @@ set -gx ANTHROPIC_MODEL "claude-opus-5.5[1m]"
 set -gx ANTHROPIC_DEFAULT_HAIKU_MODEL claude-opus-5.5
 set -gx CLAUDE_CODE_SUBAGENT_MODEL "claude-opus-5.5[1m]"
 
-set -gx GEMINI_MODEL gemini-3-pro-preview
+set -gx GEMINI_MODEL gemini-4-neon
 
 ## platform specific
 if test "$GHC_ENV_PLATFORM" = osx
