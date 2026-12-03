@@ -176,6 +176,17 @@ t:test("sign scans cover only the rows a window draws", function()
   t.assert_eq("10-40,60-60", table.concat(scans, ","), "drawn rows, then a row beyond them once")
 end)
 
+t:test("a sign of one wide character fills the two-cell sign column without extra padding", function()
+  local Statuscolumn = assert(loadfile("lua/era/dressing/statuscolumn.lua"))()
+  local render = get_upvalue(Statuscolumn.statuscolumn, "statuscolumn") ---@type function
+  local get_icon = get_upvalue(render, "get_icon") ---@type fun(sign: era.dressing.statuscolumn.ISign): string
+  -- Neovim reports a narrow sign padded to two cells; a fold sign of one narrow cell is padded here.
+  for _, text in ipairs({ "🔴", "界", "E ", "▎" }) do
+    local icon = get_icon({ text = text, type = "sign" }) ---@type string
+    t.assert_eq(2, vim.api.nvim_strwidth(icon), "cells of " .. text)
+  end
+end)
+
 t:test("shares complete sign data across components", function()
   local scan_count = 0
   t:patch_table(vim.api, "nvim_buf_get_extmarks", function()

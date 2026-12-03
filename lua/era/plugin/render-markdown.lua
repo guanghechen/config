@@ -346,8 +346,8 @@ return {
       custom = {
         github = { pattern = "github%.com", icon = " ", kind = "pattern", priority = 90 },
         gitlab = { pattern = "gitlab%.com", icon = "󰮠 ", kind = "pattern", priority = 80 },
-        youtube = { pattern = "youtube.com", icon = " ", kind = "suffix", priority = 70 },
-        cern = { pattern = "cern.ch", icon = " ", kind = "suffix", priority = 60 },
+        youtube = { pattern = "youtube%.com", icon = " ", kind = "url", priority = 70 },
+        cern = { pattern = "cern%.ch", icon = " ", kind = "url", priority = 60 },
       },
     },
     custom_handlers = {

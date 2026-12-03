@@ -263,7 +263,8 @@ local function get_icon(sign)
     return icon_cache[key]
   end
   local text = vim.fn.strcharpart(sign.text or "", 0, 2) ---@type string
-  text = text .. string.rep(" ", 2 - vim.fn.strchars(text))
+  -- The column is two cells wide, which one wide character such as an emoji fills alone.
+  text = text .. string.rep(" ", 2 - vim.api.nvim_strwidth(text))
   icon_cache[key] = sign.texthl and ("%#" .. sign.texthl .. "#" .. text .. "%*") or text
   return icon_cache[key]
 end
