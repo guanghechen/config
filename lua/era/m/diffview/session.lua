@@ -103,16 +103,15 @@ local function setup_sbs_windows(layout, setup)
   end
 end
 
----Keeps the commit sign of a commits pane on its present commit.
+---Keeps the commit sign of a commits pane on its present commit. The pane may have no buffer yet, and a layout switch
+---or a reopened pane gives it a new one, so the sign goes to the buffer the pane has when it is placed.
 ---@param ctx                           era.m.diffview.view.commits.IContext
 ---@return nil
 local function setup_commit_signs(ctx)
-  local bufnr = ctx.layout.commits_bufnr ---@type integer|nil
-  if not bufnr then
-    return
-  end
   local state = ctx.state
-  pane_commits.clear_signs(bufnr)
+  if ctx.layout.commits_bufnr then
+    pane_commits.clear_signs(ctx.layout.commits_bufnr)
+  end
   state:set_sign_scheduler(stl.c.Scheduler.new({
     name = string.format("diffview:commits#%d#lnum_present", ctx.layout.tabnr),
     mode = "debounce",
@@ -121,7 +120,8 @@ local function setup_commit_signs(ctx)
     silent = stl.fn.truthy,
     value = stl.c.Observable.from_value(true),
     task = function()
-      if vim.api.nvim_buf_is_valid(bufnr) then
+      local bufnr = ctx.layout.commits_bufnr ---@type integer|nil
+      if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
         pane_commits.update_sign_present(bufnr, state:get_lnum_present())
       end
     end,

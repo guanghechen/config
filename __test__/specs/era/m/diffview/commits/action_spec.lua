@@ -71,17 +71,6 @@ local function answer_search(answers)
   end)
 end
 
----The rows the present sign marks in `bufnr`.
----@param bufnr                         integer
----@return integer[]
-local function sign_rows(bufnr)
-  local rows = {} ---@type integer[]
-  for _, sign in ipairs(vim.fn.sign_getplaced(bufnr, { group = dot.var.sign.GROUP_DIFFVIEW_COMMITS })[1].signs) do
-    rows[#rows + 1] = sign.lnum
-  end
-  return rows
-end
-
 ---A layout 5 session on `diffview.repository`, its filetree listing the files of the only commit and focused on
 ---`path`.
 ---@param path                          string
@@ -299,7 +288,7 @@ t:test("the present sign follows its commit below an expanding commit", function
   local newest = state:get_commits()[1]
   action.goto_next_commit(session)
   t.wait_until(function()
-    return vim.deep_equal({ 2 }, sign_rows(bufnr))
+    return vim.deep_equal({ 2 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign on the base commit")
 
   stl.async.run(function()
@@ -307,7 +296,7 @@ t:test("the present sign follows its commit below an expanding commit", function
   end)
   diffview.await_rows(t, owner, 3)
   t.wait_until(function()
-    return vim.deep_equal({ 3 }, sign_rows(bufnr))
+    return vim.deep_equal({ 3 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign on the base commit below the file of the newest")
   t.assert_eq(3, state:get_lnum_present(), "present line")
 end)
@@ -319,18 +308,18 @@ t:test("the present sign leaves the pages without its commit", function()
   local state, bufnr = session.state, assert(session.layout.commits_bufnr)
   local newest = assert(state:get_current_commit())
   t.wait_until(function()
-    return vim.deep_equal({ 1 }, sign_rows(bufnr))
+    return vim.deep_equal({ 1 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign on the newest commit")
 
   action.next_page(session)
   t.wait_until(function()
-    return state:get_commits()[1].hash ~= newest.hash and #sign_rows(bufnr) == 0
+    return state:get_commits()[1].hash ~= newest.hash and #diffview.sign_rows(bufnr) == 0
   end, 5000, "no sign on the page of the base commit")
   t.assert_eq(newest.hash, assert(state:get_current_commit()).hash, "current commit")
 
   action.prev_page(session)
   t.wait_until(function()
-    return state:get_commits()[1].hash == newest.hash and vim.deep_equal({ 1 }, sign_rows(bufnr))
+    return state:get_commits()[1].hash == newest.hash and vim.deep_equal({ 1 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign back on the newest commit")
 end)
 
@@ -341,7 +330,7 @@ t:test("the present sign comes back to its commit row written again in place", f
   diffview.await_rows(t, session.state:get_tree("commits"), 2)
   action.goto_next_commit(session)
   t.wait_until(function()
-    return vim.deep_equal({ 2 }, sign_rows(bufnr))
+    return vim.deep_equal({ 2 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign on the base commit")
   local row = vim.api.nvim_buf_get_lines(bufnr, 1, 2, false)[1]
 
@@ -357,7 +346,7 @@ t:test("the present sign comes back to its commit row written again in place", f
     return vim.api.nvim_buf_get_lines(bufnr, 1, 2, false)[1] ~= row
   end, 5000, "the base commit written again")
   t.wait_until(function()
-    return vim.deep_equal({ 2 }, sign_rows(bufnr))
+    return vim.deep_equal({ 2 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign back on the base commit")
 end)
 

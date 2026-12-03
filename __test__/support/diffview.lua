@@ -293,6 +293,17 @@ function M.mapping(bufnr, lhs)
   end
 end
 
+---The rows the present commit sign marks in `bufnr`.
+---@param bufnr                         integer
+---@return integer[]
+function M.sign_rows(bufnr)
+  local rows = {} ---@type integer[]
+  for _, sign in ipairs(vim.fn.sign_getplaced(bufnr, { group = dot.var.sign.GROUP_DIFFVIEW_COMMITS })[1].signs) do
+    rows[#rows + 1] = sign.lnum
+  end
+  return rows
+end
+
 ---Opens the left and right side-by-side windows below the current window, each showing a scratch buffer of `lines`,
 ---for the rest of the case. The focus stays where it was.
 ---@param t                             __test__.support.Harness
