@@ -6,6 +6,7 @@ local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
 local action = require("era.m.diffview.view.commits.action")
 local commits_view = require("era.m.diffview.view.commits.view")
+local config = require("era.m.diffview.config")
 local data = require("era.m.diffview.data")
 local pane_commits = require("era.m.diffview.pane.commits")
 local tree = require("era.m.diffview.pane.tree")
@@ -68,6 +69,17 @@ local function answer_search(answers)
     t.assert_eq("Commit hash or message: ", opts.prompt, "search prompt")
     callback(table.remove(answers, 1))
   end)
+end
+
+---The rows the present sign marks in `bufnr`.
+---@param bufnr                         integer
+---@return integer[]
+local function sign_rows(bufnr)
+  local rows = {} ---@type integer[]
+  for _, sign in ipairs(vim.fn.sign_getplaced(bufnr, { group = dot.var.sign.GROUP_DIFFVIEW_COMMITS })[1].signs) do
+    rows[#rows + 1] = sign.lnum
+  end
+  return rows
 end
 
 ---A layout 5 session on `diffview.repository`, its filetree listing the files of the only commit and focused on
@@ -276,6 +288,77 @@ t:test("rapid page commands preserve every requested step", function()
   t.assert_eq(3, state:get_commits_page(), "requested page")
   t.assert_false(state:is_commit_expanded(first.hash), "expanded commits")
   t.assert_eq(2, #pending, "page requests")
+end)
+
+t:test("the present sign follows its commit below an expanding commit", function()
+  history({ "base", "second" })
+  local session = diffview.open_log(t, { layout = 4 })
+  local state, bufnr = session.state, assert(session.layout.commits_bufnr)
+  local owner = state:get_tree("commits")
+  diffview.await_rows(t, owner, 2)
+  local newest = state:get_commits()[1]
+  action.goto_next_commit(session)
+  t.wait_until(function()
+    return vim.deep_equal({ 2 }, sign_rows(bufnr))
+  end, 5000, "the sign on the base commit")
+
+  stl.async.run(function()
+    action.__expand_commit__(session, newest)
+  end)
+  diffview.await_rows(t, owner, 3)
+  t.wait_until(function()
+    return vim.deep_equal({ 3 }, sign_rows(bufnr))
+  end, 5000, "the sign on the base commit below the file of the newest")
+  t.assert_eq(3, state:get_lnum_present(), "present line")
+end)
+
+t:test("the present sign leaves the pages without its commit", function()
+  history({ "base", "second" })
+  t:patch_table(config, "COMMITS_PER_PAGE", 1)
+  local session = diffview.open_log(t, { layout = 4 })
+  local state, bufnr = session.state, assert(session.layout.commits_bufnr)
+  local newest = assert(state:get_current_commit())
+  t.wait_until(function()
+    return vim.deep_equal({ 1 }, sign_rows(bufnr))
+  end, 5000, "the sign on the newest commit")
+
+  action.next_page(session)
+  t.wait_until(function()
+    return state:get_commits()[1].hash ~= newest.hash and #sign_rows(bufnr) == 0
+  end, 5000, "no sign on the page of the base commit")
+  t.assert_eq(newest.hash, assert(state:get_current_commit()).hash, "current commit")
+
+  action.prev_page(session)
+  t.wait_until(function()
+    return state:get_commits()[1].hash == newest.hash and vim.deep_equal({ 1 }, sign_rows(bufnr))
+  end, 5000, "the sign back on the newest commit")
+end)
+
+t:test("the present sign comes back to its commit row written again in place", function()
+  local root = history({ "base", "second" })
+  local session = diffview.open_log(t, { layout = 4 })
+  local bufnr = assert(session.layout.commits_bufnr)
+  diffview.await_rows(t, session.state:get_tree("commits"), 2)
+  action.goto_next_commit(session)
+  t.wait_until(function()
+    return vim.deep_equal({ 2 }, sign_rows(bufnr))
+  end, 5000, "the sign on the base commit")
+  local row = vim.api.nvim_buf_get_lines(bufnr, 1, 2, false)[1]
+
+  -- A much larger newest commit widens the line count column, so the base commit is written again on its row.
+  local lines = {} ---@type string[]
+  for index = 1, 100 do
+    lines[index] = tostring(index)
+  end
+  fs.write(root .. "/f.txt", lines)
+  git.run(root, { "commit", "-q", "-a", "--amend", "--no-edit" })
+  t.assert_true(t.await(stl.async.run_future(action.refresh, session)), "refreshed")
+  t.wait_until(function()
+    return vim.api.nvim_buf_get_lines(bufnr, 1, 2, false)[1] ~= row
+  end, 5000, "the base commit written again")
+  t.wait_until(function()
+    return vim.deep_equal({ 2 }, sign_rows(bufnr))
+  end, 5000, "the sign back on the base commit")
 end)
 
 t:test("commit pane directories toggle independently and copy their displayed path", function()

@@ -200,7 +200,8 @@ Workspace History 与 Git Log (`diffview_commits`) 复用分页 commit state。S
 ### 分页设计
 
 - **每页数量**：`config.COMMITS_PER_PAGE = 100`
-- **Tabline 显示**（Git Log）：`󰊢 <index>/<total> │ 󰓩 <page>/<page_count>`，index 为当前 commit 在整个 log 中的序号
+- **Tabline 显示**（Git Log）：`󰊢 <index>/<total> │ 󰓩 <page>/<page_count>`，index 为当前 commit 在整个 log 中的序号；
+  没有 current commit（如 log 加载中或为空）时显示 `-`
 - **取数**：打开时先获取 commit 总数，再获取第一页（含 shortstat）；翻页获取目标页后重绘 commits 面板与分页信息。
 
 ### 分页与请求一致性
@@ -264,6 +265,7 @@ Commits 初始只准备 commit headers，未展开的缓存 files 不进入 inli
 该 commit 的 files。缓存仍保留时，后续展开／折叠只提交 native State 命令，不重新构造 producer、解析 icons 或发起 import；
 回收后的冷重开重新导入 records。Standalone filetree 独立准备自己的 records，reveal 显式准备目标 commit 的 files。
 独立 Git Log 的 Commits consumer 在每次 attach/resume 后恢复 `signcolumn=yes:1` 及当前 preview commit 的指示 sign；
+指示 sign 随每个发布的 Frame 跟随当前 commit 的行，Frame 中没有该行（如翻到其他页）时清除。
 workspace History 使用 `signcolumn=no` 与单列 statuscolumn spacer。
 行号、父子导航与 action metadata 从已发布 Frame 派生。相邻文件通过 `Frame:adjacent_leaf` 定位，Lua 只读取目标，
 不缓存全量行表；跳过的原生行仍计入查询成本。`apply_to_buffer` 返回发布 Future，refresh 完成后才

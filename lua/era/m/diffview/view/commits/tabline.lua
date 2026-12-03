@@ -218,7 +218,9 @@ function M.status_component()
       -- Pad index to match total width, and page to match page_count width
       local total_width = #tostring(total) ---@type integer
       local page_count_width = #tostring(page_count) ---@type integer
-      local index_str = string.format("%" .. total_width .. "d", global_index) ---@type string
+      -- No commit has an index while none is current, as while the log loads or when it has none.
+      local index_str = current_commit and string.format("%" .. total_width .. "d", global_index)
+        or string.format("%" .. total_width .. "s", "-") ---@type string
       local page_str = string.format("%" .. page_count_width .. "d", page) ---@type string
       local commits_text = string.format("%s %s/%d", ICON_GIT, index_str, total) ---@type string
       local page_text = string.format(" │ 󰓩 %s/%d", page_str, page_count) ---@type string

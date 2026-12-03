@@ -694,6 +694,21 @@ end
 -- Rendering
 ----------------------------------------------------------------------------------------------------
 
+---Keeps the present line on the row of the current commit, which moves as rows come and go above it, and clears it
+---when the pane does not show that commit, as on another page. Writing a row again drops its sign, so the sign is placed
+---again after every frame, even where its row stays.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
+local function sync_lnum_present(ctx)
+  local bufnr, state = ctx.layout.commits_bufnr, ctx.state
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
+    return
+  end
+  local commit = state:get_current_commit()
+  state:set_lnum_present(commit and pane_commits.find_commit_line(bufnr, commit.hash) or -1)
+  state:schedule_sign_present()
+end
+
 ---Render commits pane
 ---@param ctx                           era.m.diffview.view.commits.IContext
 ---@param include_files                 ?table<string, true>
@@ -737,6 +752,7 @@ function M.render_commits(ctx, include_files, omitted)
     if not state:is_disposed() then
       state:materialization():observe(frame)
       ctx:render_winline()
+      sync_lnum_present(ctx)
     end
   end)
   return future

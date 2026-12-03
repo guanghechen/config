@@ -38,4 +38,23 @@ t:test("the commits pane remains the preferred status width", function()
   t.assert_true(display_width(text) <= vim.api.nvim_win_get_width(commits_winnr), "status width")
 end)
 
+t:test("a log without a current commit shows no commit index", function()
+  diffview.repository(t)
+  local session = diffview.open_log(t, { layout = 1 })
+  t.wait_until(function()
+    return session.state:get_current_commit() ~= nil
+  end, 5000, "the first commit")
+  local component = tabline.status_component()
+  local context = { tabnr = session.tabnr }
+  ---@return string
+  local function render()
+    return component.render(component.refresh(context), context, 120)
+  end
+
+  t.assert_true(render():find(stl.icon.git.Git .. " 1/1", 1, true) ~= nil, "the first commit")
+  -- No commit is current while a log loads or when it has none.
+  session.state:set_current_commit(nil)
+  t.assert_true(render():find(stl.icon.git.Git .. " -/1", 1, true) ~= nil, "no current commit")
+end)
+
 t:run()
