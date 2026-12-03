@@ -20,7 +20,7 @@ bootstrap.with_global(t, "era", {
 local biome = dofile("lsp/biome.lua")
 
 t:test("Biome-only projects root the Biome workspace at their config", function()
-  for _, name in ipairs({ "biome.json", "biome.jsonc" }) do
+  for _, name in ipairs({ "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" }) do
     local root, bufnr = lsp.project(t, { [name] = "{}", ["pnpm-lock.yaml"] = "", ["package.json"] = "{}" })
     t.assert_eq(root, lsp.root_dir(biome, bufnr), "Biome workspace")
   end

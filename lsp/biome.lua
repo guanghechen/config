@@ -23,7 +23,9 @@ return {
     "vue",
   },
   root_dir = function(bufnr, on_dir)
-    local rootdir = vim.fs.root(bufnr, { { "biome.json", "biome.jsonc" } }) ---@type string|nil
+    -- Biome also reads hidden configuration files.
+    local config_names = { "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" } ---@type string[]
+    local rootdir = vim.fs.root(bufnr, { config_names }) ---@type string|nil
     if rootdir == nil then
       return
     end

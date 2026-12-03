@@ -100,6 +100,9 @@ local config = {
   },
 }
 
+-- The names a Biome configuration file can have, hidden ones included.
+local BIOME_CONFIG_NAMES = { "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" } ---@type string[]
+
 local fns = {
   ---@param dirname                     string
   ---@return string|nil
@@ -157,7 +160,7 @@ local fns = {
   ---@return string
   biome_config_stamp = function(cwd)
     local parts = {} ---@type string[]
-    for _, name in ipairs({ "biome.json", "biome.jsonc" }) do
+    for _, name in ipairs(BIOME_CONFIG_NAMES) do
       local stat = vim.uv.fs_stat(cwd .. "/" .. name)
       if stat ~= nil then
         parts[#parts + 1] = string.format("%s:%d.%d:%d", name, stat.mtime.sec, stat.mtime.nsec, stat.size)
@@ -192,7 +195,7 @@ return {
           return era.m.lsp.fn.locate_node_bin(ctx.dirname, "biome") or "biome"
         end,
         cwd = function(_, ctx)
-          return vim.fs.root(ctx.dirname, { { "biome.json", "biome.jsonc" } })
+          return vim.fs.root(ctx.dirname, { BIOME_CONFIG_NAMES })
         end,
         condition = function(self, ctx)
           local cwd = self:cwd(ctx)

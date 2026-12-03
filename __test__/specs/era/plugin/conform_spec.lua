@@ -62,7 +62,7 @@ local function install_fixture_binary(root)
 end
 
 t:test("configured projects select only Biome for supported filetypes", function()
-  for _, name in ipairs({ "biome.json", "biome.jsonc" }) do
+  for _, name in ipairs({ "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" }) do
     local root, bufnr = project({ name })
     install_fixture_binary(root)
     for _, ft in ipairs({
@@ -209,6 +209,29 @@ t:test("Biome configuration and execution failures do not silently select Pretti
     end)
     local formatters = conform.list_formatters_to_run(bufnr)
     t.assert_eq("biome", formatters[1].name, "original formatter retains error reporting")
+    restore()
+  end
+end)
+
+t:test("editing a hidden Biome configuration asks Biome again", function()
+  local root, bufnr = project({ ".biome.json" })
+  install_fixture_binary(root)
+  for index, case in ipairs({
+    {
+      result = { code = 1, stderr = "The content was not formatted because the formatter is currently disabled." },
+      formatter = "prettier",
+    },
+    { result = { code = 0, stderr = "" }, formatter = "biome" },
+  }) do
+    vim.fn.writefile({ string.rep(" ", index) .. "{}" }, root .. "/.biome.json")
+    local restore = t:patch_table(vim, "system", function()
+      return {
+        wait = function()
+          return case.result
+        end,
+      }
+    end)
+    t.assert_eq(case.formatter, conform.list_formatters_to_run(bufnr)[1].name, "answer for configuration " .. index)
     restore()
   end
 end)
