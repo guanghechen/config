@@ -75,6 +75,60 @@ t:test("a Cargo project reports a missing executable without starting metadata",
   t.assert_eq("cargo executable not found.", warning.message)
 end)
 
+---Lets `cargo metadata` report `workspace` as the workspace of every crate and records the commands it runs.
+---@param workspace                     string
+---@return string[][]
+local function stub_cargo_metadata(workspace)
+  t:patch_table(vim.lsp, "config", { rust_analyzer = { settings = {} } })
+  t:patch_table(vim.fn, "executable", function()
+    return 1
+  end)
+  local commands = {} ---@type string[][]
+  t:patch_table(vim, "system", function(command, _, on_exit)
+    commands[#commands + 1] = command
+    on_exit({ code = 0, stdout = vim.json.encode({ workspace_root = workspace }) })
+    return {}
+  end)
+  return commands
+end
+
+---The root `bufnr` gets, once Cargo has answered.
+---@param bufnr                         integer
+---@return string|nil
+local function resolve_root(bufnr)
+  local resolved, root = false, nil ---@type boolean, string|nil
+  config.root_dir(bufnr, function(rootdir)
+    resolved, root = true, rootdir
+  end)
+  t.wait_until(function()
+    return resolved
+  end, 5000, "root of " .. vim.api.nvim_buf_get_name(bufnr))
+  return root
+end
+
+t:test("files of one crate ask Cargo for its workspace once", function()
+  local root, bufnr = project()
+  local commands = stub_cargo_metadata(root .. "/..")
+
+  local workspace = vim.fs.normalize(root .. "/..")
+  for _, name in ipairs({ "lib.rs", "main.rs" }) do
+    vim.api.nvim_buf_set_name(bufnr, root .. "/src/" .. name)
+    t.assert_eq(workspace, resolve_root(bufnr), "workspace root of " .. name)
+  end
+  t.assert_eq(1, #commands, "cargo metadata runs")
+end)
+
+t:test("saving a Cargo.toml asks Cargo again for the workspace of a crate", function()
+  local root, bufnr = project()
+  local commands = stub_cargo_metadata(root)
+
+  resolve_root(bufnr)
+  vim.api.nvim_exec_autocmds("BufWritePost", { pattern = root .. "/Cargo.toml" })
+  resolve_root(bufnr)
+
+  t.assert_eq(2, #commands, "cargo metadata runs")
+end)
+
 t:test("inlay hints are requested again each time rust-analyzer becomes ready", function()
   local refreshed = {} ---@type integer[]
   t:patch_table(vim.lsp.handlers, "workspace/inlayHint/refresh", function(_, _, ctx)

@@ -56,6 +56,19 @@ local function is_library(fname)
   end
 end
 
+-- The workspace root of each crate directory Cargo reported. Asking again would start `cargo metadata` for every file
+-- opened in the crate. A changed workspace membership made outside Neovim needs a restart.
+local workspace_roots = {} ---@type table<string, string>
+
+-- A saved Cargo.toml can move a crate into or out of a workspace: the next file opened asks Cargo again.
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = vim.api.nvim_create_augroup("lsp.rust_analyzer.workspace_roots", { clear = true }),
+  pattern = "Cargo.toml",
+  callback = function()
+    workspace_roots = {}
+  end,
+})
+
 ---@param bufnr                         integer
 ---@param on_dir                        fun(rootdir: string|nil)
 ---@return nil
@@ -72,6 +85,12 @@ local function root_dir(bufnr, on_dir)
 
   if cargo_crate_dir == nil then
     on_dir(vim.fs.root(fname, { "rust-project.json", ".git" }))
+    return
+  end
+
+  local known_root = workspace_roots[cargo_crate_dir] ---@type string|nil
+  if known_root ~= nil then
+    on_dir(known_root)
     return
   end
 
@@ -110,7 +129,8 @@ local function root_dir(bufnr, on_dir)
           end
         end
 
-        on_dir(cargo_workspace_root or cargo_crate_dir)
+        workspace_roots[cargo_crate_dir] = cargo_workspace_root or cargo_crate_dir
+        on_dir(workspace_roots[cargo_crate_dir])
       else
         stl.reporter.error({
           from = __module_name__,
