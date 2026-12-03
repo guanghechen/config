@@ -1,4 +1,5 @@
 local harness = require("__test__.support.harness")
+local process = require("__test__.support.process")
 
 local t = harness.new()
 
@@ -109,6 +110,65 @@ t:test("the WSL vim.ui.open override returns no error for gx to report", functio
   t.assert_nil(cmd, "no command object")
   t.assert_nil(err, "no error")
   t.assert_eq("fish", started[1][1], "opened through fish")
+end)
+
+---Sets the process environment variables in `values` until the case ends; `false` unsets one.
+---@param values                        table<string, string|false>
+---@return nil
+local function with_env(values)
+  for name, value in pairs(values) do
+    local previous = vim.uv.os_getenv(name)
+    if value then
+      vim.uv.os_setenv(name, value)
+    else
+      vim.uv.os_unsetenv(name)
+    end
+    t:defer(function()
+      if previous then
+        vim.uv.os_setenv(name, previous)
+      else
+        vim.uv.os_unsetenv(name)
+      end
+    end)
+  end
+end
+
+---The environment variables in `names` as a process started by this one inherits them.
+---@param names                         string[]
+---@return table<string, string>
+local function child_env(names)
+  local result = process.script(t, "__test__/fixtures/ark/bootstrap/env.lua", names)
+  t.assert_eq(0, result.code, result.stderr)
+  return vim.json.decode(result.stdout)
+end
+
+t:test("an editor Git starts for `git commit -a` keeps the commit's index from its own Git processes", function()
+  with_env({
+    GIT_EXEC_PATH = "/opt/git/libexec/git-core",
+    GIT_INDEX_FILE = "/repo/.git/index.lock",
+    GIT_DIR = "/repo/.git",
+    GIT_CONFIG_PARAMETERS = "'core.autocrlf'='true'",
+  })
+
+  assert(loadfile("lua/ark/bootstrap.lua"))().setup_git_env()
+
+  t.assert_same(
+    { GIT_EXEC_PATH = "/opt/git/libexec/git-core" },
+    child_env({ "GIT_EXEC_PATH", "GIT_INDEX_FILE", "GIT_DIR", "GIT_CONFIG_PARAMETERS" }),
+    "inherited Git variables"
+  )
+end)
+
+t:test("a Git repository chosen from the shell stays in the environment", function()
+  with_env({ GIT_EXEC_PATH = false, GIT_DIR = "/home/dotfiles.git", GIT_WORK_TREE = "/home" })
+
+  assert(loadfile("lua/ark/bootstrap.lua"))().setup_git_env()
+
+  t.assert_same(
+    { GIT_DIR = "/home/dotfiles.git", GIT_WORK_TREE = "/home" },
+    child_env({ "GIT_DIR", "GIT_WORK_TREE" }),
+    "inherited Git variables"
+  )
 end)
 
 t:run()

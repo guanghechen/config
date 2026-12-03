@@ -11,6 +11,24 @@ local KILL_GRACE_MS = 2000 ---@type integer
 -- Suites run at once by default: half the hardware threads, at most eight. Suites start child processes and native
 -- worker threads of their own, and timing-sensitive cases need headroom.
 local DEFAULT_JOBS = math.max(1, math.min(8, math.floor(vim.uv.available_parallelism() / 2))) ---@type integer
+-- The variables `git rev-parse --local-env-vars` lists, which Git clears before it runs in another repository.
+local GIT_LOCAL_ENV_VARS = {
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_CONFIG",
+  "GIT_CONFIG_PARAMETERS",
+  "GIT_CONFIG_COUNT",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_IMPLICIT_WORK_TREE",
+  "GIT_GRAFT_FILE",
+  "GIT_INDEX_FILE",
+  "GIT_NO_REPLACE_OBJECTS",
+  "GIT_REPLACE_REF_BASE",
+  "GIT_PREFIX",
+  "GIT_SHALLOW_FILE",
+  "GIT_COMMON_DIR",
+} ---@type string[]
 
 ---@class __test__.support.runner.IOptions
 ---@field public root                   ?string
@@ -113,13 +131,17 @@ local function declared_timeout_ms(suite)
   return declared
 end
 
----The environment of suite processes: the runner's own, without tmux or the runner's log file. Children inherit it, so
----a regression in code that drives tmux panes cannot reach the user's real session, and each suite logs under its own
----state directory, as Neovim exports `NVIM_LOG_FILE` from `XDG_STATE_HOME` when it is unset.
+---The environment of suite processes: the runner's own, without tmux, the repository of a Git hook or the runner's log
+---file. Children inherit it, so a regression in code that drives tmux panes cannot reach the user's real session, Git in
+---a temporary repository cannot write into the index of a commit whose hook runs the tests, and each suite logs under
+---its own state directory, as Neovim exports `NVIM_LOG_FILE` from `XDG_STATE_HOME` when it is unset.
 ---@return table<string, string>
 local function suite_env()
   local env = vim.fn.environ() ---@type table<string, string>
   env.TMUX, env.TMUX_PANE, env.NVIM_LOG_FILE = nil, nil, nil
+  for _, name in ipairs(GIT_LOCAL_ENV_VARS) do
+    env[name] = nil
+  end
   return env
 end
 

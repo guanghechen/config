@@ -30,6 +30,32 @@ const REQUIREMENTS = [
 // Between them they reach the cfg branches of every supported platform and architecture.
 export const CROSS_TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
 
+// The variables `git rev-parse --local-env-vars` lists, which Git clears before it runs in another repository.
+export const GIT_LOCAL_ENV_VARS = [
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_CONFIG",
+  "GIT_CONFIG_PARAMETERS",
+  "GIT_CONFIG_COUNT",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_IMPLICIT_WORK_TREE",
+  "GIT_GRAFT_FILE",
+  "GIT_INDEX_FILE",
+  "GIT_NO_REPLACE_OBJECTS",
+  "GIT_REPLACE_REF_BASE",
+  "GIT_PREFIX",
+  "GIT_SHALLOW_FILE",
+  "GIT_COMMON_DIR",
+]
+
+// A Git hook passes its repository on: `git commit -a` points GIT_INDEX_FILE at the index of the commit. Every check
+// finds the repository from its working directory, and the tests run Git in temporary repositories, which would
+// otherwise read and write that index.
+export function clearGitRepositoryEnv(env) {
+  for (const name of GIT_LOCAL_ENV_VARS) delete env[name]
+}
+
 function getFailure(result) {
   if (result.error) return result.error.message
   if (result.status === 0) return null
@@ -229,6 +255,7 @@ function runCheck(check) {
 }
 
 function main() {
+  clearGitRepositoryEnv(process.env)
   let failed = 0
   for (const check of getChecks()) {
     if (!runCheck(check)) failed += 1

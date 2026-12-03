@@ -319,6 +319,29 @@ t:test("suite processes do not inherit tmux", function()
   end)
 end)
 
+t:test("suite processes do not inherit the repository of a Git hook", function()
+  with_temp_root(function(dir)
+    -- What a `git commit -a` exports to its pre-commit hook.
+    for name, value in pairs({ GIT_INDEX_FILE = dir .. "/repo/.git/index.lock", GIT_DIR = dir .. "/repo/.git" }) do
+      local previous = vim.uv.os_getenv(name)
+      vim.uv.os_setenv(name, value)
+      t:defer(function()
+        if previous then
+          vim.uv.os_setenv(name, previous)
+        else
+          vim.uv.os_unsetenv(name)
+        end
+      end)
+    end
+    write_spec(
+      "assert(vim.env.GIT_INDEX_FILE == nil and vim.env.GIT_DIR == nil, 'the repository of the hook leaked into the suite')",
+      dir .. "/env_spec.lua"
+    )
+    local failed, output = run_suites({ root = dir })
+    t.assert_eq(0, failed, output)
+  end)
+end)
+
 t:test("suite processes keep their state and log in a directory of the run", function()
   with_temp_root(function(dir)
     local record = dir .. "/state.txt" ---@type string

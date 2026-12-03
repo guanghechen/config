@@ -383,6 +383,10 @@ Warm preload 也异步检查 fingerprint，不保证立即完成；同步 lookup
 ## 设计边界
 
 - 按单仓库维护状态，不聚合多个仓库或嵌套仓库的状态。
+- Git 进程只按 cwd 定位仓库。Neovim 由 Git 启动时（作为 editor 或 hook，环境中有 `GIT_EXEC_PATH`），
+  `ark.bootstrap` 在任何 Git 进程启动前清除 `git rev-parse --local-env-vars` 列出的变量：`git commit -a`
+  导出的 `GIT_INDEX_FILE` 指向该次 commit 的 index.lock，在其它仓库运行的 Git 会读写它。从 shell 设置的
+  `GIT_DIR` 等保持不变。
 - 配置使用模块常量。
 - Staged 与 unstaged hunks 分别计算和缓存，具体操作范围见上文。
 - 行级 diff 使用 Neovim 内置 histogram；sign 只渲染可见区域：hunk 更新只协调各窗口显示的行，其余行的 sign 删除，

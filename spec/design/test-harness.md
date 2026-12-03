@@ -91,9 +91,10 @@ native module。Baseline 比较按同样的路径加载另一个 checkout 中安
 - 启动顺序按上次记录的耗时从长到短，没有记录的 suite 最先启动，避免慢 suite 最后才开始而拖长全程。CLI 每次
   运行后把各 suite 耗时合并写入 `stdpath("cache")/test-suite-durations.json`，并删去已不存在的 suite；记录缺失
   或无法读取时按发现顺序启动。记录只影响启动顺序，不影响输出与结果。
-- Suite 进程的环境去掉 `TMUX` 与 `TMUX_PANE`，子进程随之继承，测试无法驱动用户真实的 tmux。每个 suite 使用
-  本次运行目录下独立的 `XDG_STATE_HOME`，运行结束后删除，undo 文件等 state 不进入用户目录；环境同时去掉
-  `NVIM_LOG_FILE`，Neovim 按该 `XDG_STATE_HOME` 重新导出，日志也落在这个目录。
+- Suite 进程的环境去掉 `TMUX` 与 `TMUX_PANE`，子进程随之继承，测试无法驱动用户真实的 tmux；同时去掉
+  `git rev-parse --local-env-vars` 列出的变量，在 Git hook 中运行时，临时仓库里的 Git 不会读写外层 commit 的
+  index。每个 suite 使用本次运行目录下独立的 `XDG_STATE_HOME`，运行结束后删除，undo 文件等 state 不进入
+  用户目录；环境同时去掉 `NVIM_LOG_FILE`，Neovim 按该 `XDG_STATE_HOME` 重新导出，日志也落在这个目录。
 - 默认每个 suite 超时 30 秒，可由 CLI 覆盖；超过共享上限的 suite 在开头的注释行声明 `--- Timeout: <ms>`，取两者
   较大值。超时先发 TERM；Neovim 只在事件循环中处理 TERM，2 秒后仍未退出的 suite（如忙于 Lua 或原生代码）被 KILL。
   失败或超时不阻止其它 suite；不自动重试、安装依赖或编译 native module。
@@ -114,6 +115,8 @@ native module。Baseline 比较按同样的路径加载另一个 checkout 中安
 
 Repository health check（`node script/healcheck.mjs`）依次执行 Requirements、Git whitespace、Format、LuaLS、
 Node tests、Lua tests、Clippy、Cross-target clippy 与 Rust tests，保留各项退出码；某项失败不跳过后续检查。
+入口先去掉 `git rev-parse --local-env-vars` 列出的变量：各项检查按工作目录定位仓库，在 Git hook 中运行时，
+测试在临时仓库里执行的 Git 也不会读写外层 commit 的 index。
 
 ## Harness 与资源生命周期
 

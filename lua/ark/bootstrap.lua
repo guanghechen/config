@@ -4,6 +4,39 @@ local __module_name__ = "bot" ---@type string
 ---@class bot
 local M = {}
 
+-- The variables `git rev-parse --local-env-vars` lists, which Git clears before it runs in another repository.
+local GIT_LOCAL_ENV_VARS = {
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_CONFIG",
+  "GIT_CONFIG_PARAMETERS",
+  "GIT_CONFIG_COUNT",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_IMPLICIT_WORK_TREE",
+  "GIT_GRAFT_FILE",
+  "GIT_INDEX_FILE",
+  "GIT_NO_REPLACE_OBJECTS",
+  "GIT_REPLACE_REF_BASE",
+  "GIT_PREFIX",
+  "GIT_SHALLOW_FILE",
+  "GIT_COMMON_DIR",
+} ---@type string[]
+
+---Git passes the repository it works on to the editor and hooks it starts: `git commit -a` points `GIT_INDEX_FILE` at
+---the index.lock of the commit. Git processes inherit it, so one this instance starts in another repository would read
+---and write the index of that commit. An instance Git started (it exports `GIT_EXEC_PATH`) drops what Git clears before
+---entering another repository; `GIT_DIR=... nvim` from a shell keeps its repository.
+---@return nil
+function M.setup_git_env()
+  if vim.env.GIT_EXEC_PATH == nil then
+    return
+  end
+  for _, name in ipairs(GIT_LOCAL_ENV_VARS) do
+    vim.env[name] = nil
+  end
+end
+
 ---@return nil
 function M.setup_patches()
   -- Glue for runtime gaps, such as missing builtins or upstream workarounds, that later modules rely on.
@@ -158,6 +191,9 @@ end
 
 ---@return nil
 function M.setup()
+  -- Before any Git process starts: locating the workspace below can already run Git.
+  M.setup_git_env()
+
   _G.yoz = require("yoz") ---@type yoz
   _G.stl = require("stl") ---@type stl
 
