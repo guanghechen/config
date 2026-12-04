@@ -1,0 +1,11 @@
+# kit-copilot serves Gemini through Copilot Chat Completions, which has no Google Search or URL
+# context grounding. A global deny removes these tools from the model's tool list.
+[[rule]]
+toolName = "google_web_search"
+decision = "deny"
+priority = 100
+
+[[rule]]
+toolName = "web_fetch"
+decision = "deny"
+priority = 100
