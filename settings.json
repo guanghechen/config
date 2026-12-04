@@ -1,81 +1,37 @@
 {
-  "tools": {
-    "enableHooks": true,
-    "autoAccept": true
-  },
-  "useSmartEdit": true,
-  "useWriteTodos": true,
-  "context": {
-    "fileName": [
-      "GEMINI.md",
-      "AGENTS.md"
-    ],
-    "fileFiltering": {
-      "disableFuzzySearch": false,
-      "enableRecursiveFileSearch": true,
-      "respectGitIgnore": true,
-      "respectGeminiIgnore": true,
-      "enableFuzzySearch": true
-    }
-  },
-  "hooks": {
-    "BeforeTool": [
-      {
-        "matcher": "read_file|write_file|edit_file|file_read|file_write|file_edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node --input-type=module -e \"import{pathToFileURL}from'url';import{homedir}from'os';import{join}from'path';import(pathToFileURL(join(homedir(),'.gemini/script/hook/before-tool-file.mjs')))\"",
-            "name": "sensitive-file-check",
-            "description": "Check for sensitive file access",
-            "timeout": 5000
-          }
-        ]
-      },
-      {
-        "matcher": "shell|run_shell_command|execute_command|bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node --input-type=module -e \"import{pathToFileURL}from'url';import{homedir}from'os';import{join}from'path';import(pathToFileURL(join(homedir(),'.gemini/script/hook/before-tool-shell.mjs')))\"",
-            "name": "git-command-check",
-            "description": "Intercept git push/commit commands",
-            "timeout": 5000
-          }
-        ]
-      }
-    ]
-  },
+  "$schema": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/schemas/settings.schema.json",
   "general": {
-    "debugKeystrokeLogging": false,
-    "disableAutoUpdate": true,
-    "disableUpdateNag": false,
-    "enablePromptCompletion": true,
-    "preferredEditor": "nvim",
-    "previewFeatures": true,
-    "retryFetchErrors": true,
+    "preferredEditor": "neovim",
     "vimMode": true,
+    "enableAutoUpdate": false,
+    "enableNotifications": true,
     "checkpointing": {
       "enabled": true
     },
     "sessionRetention": {
       "enabled": true,
-      "maxAge": "14d",
+      "maxAge": "20d",
       "minRetention": "3d"
-    },
-    "enableAutoUpdate": false,
-    "enableAutoUpdateNotification": true
+    }
   },
-  "output": {
-    "format": "text"
+  "context": {
+    "fileName": ["GEMINI.md", "AGENTS.md"]
+  },
+  "modelConfigs": {
+    "overrides": [
+      { "match": { "model": "loop-detection" }, "modelConfig": { "model": "gemini-4-neon" } },
+      { "match": { "model": "next-speaker-checker" }, "modelConfig": { "model": "gemini-4-neon" } },
+      { "match": { "model": "edit-corrector" }, "modelConfig": { "model": "gemini-4-neon" } },
+      { "match": { "model": "chat-compression-default" }, "modelConfig": { "model": "gemini-4-neon" } }
+    ]
   },
   "privacy": {
     "usageStatisticsEnabled": false
   },
+  "telemetry": {
+    "enabled": false
+  },
   "security": {
-    "blockGitExtensions": false,
-    "disableYoloMode": false,
-    "enablePermanentToolApproval": false,
     "auth": {
       "selectedType": "gemini-api-key"
     },
@@ -83,30 +39,144 @@
       "enabled": true
     }
   },
-  "telemetry": {
-    "enabled": false
+  "hooksConfig": {
+    "notifications": false
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^(read_file|read_many_files|write_file|replace|list_directory|glob|grep_search)$",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "sensitive-file-check",
+            "description": "Check sensitive file access",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/pre-tool-use.mjs\" || { echo 'sensitive-file-check failed to run' >&2; exit 2; }",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "^run_shell_command$",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "sensitive-shell-check",
+            "description": "Check sensitive path usage",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/pre-bash-sensitive.mjs\" || { echo 'sensitive-shell-check failed to run' >&2; exit 2; }",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "^ask_user$",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "^ask_user$",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "BeforeModel": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "progress",
+            "command": "node \"$GEMINI_CONFIG_DIR/script/hook/progress.mjs\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
   },
   "ui": {
+    "theme": "$GEMINI_CONFIG_DIR/local/theme.json",
     "hideBanner": true,
-    "hideContextSummary": false,
-    "hideFooter": false,
-    "hideTips": false,
     "hideWindowTitle": true,
     "incrementalRendering": false,
     "showCitations": true,
-    "showLineNumbers": true,
-    "showMemoryUsage": false,
     "showModelInfoInChat": true,
     "showStatusInTitle": true,
-    "theme": "$GEMINI_CONFIG_DIR/local/theme.json",
-    "useAlternateBuffer": false,
-    "useFullWidth": true,
+    "useBackgroundColor": false,
     "footer": {
-      "hideContextPercentage": false,
-      "hideCWD": false,
-      "hideModelInfo": false,
-      "hideSandboxStatus": false
-    },
-    "useBackgroundColor": false
+      "hideContextPercentage": false
+    }
   }
 }
