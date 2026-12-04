@@ -11,6 +11,11 @@ projects.json.*.tmp
 settings.json.orig
 trustedFolders.json
 
+/skills/.system
+/skills/kit-*
+/skills/ms-*
+/skills/yui-*
+
 history/
 local/
 tmp/
