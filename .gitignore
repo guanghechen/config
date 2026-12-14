@@ -2,9 +2,11 @@
 /goals_*.sqlite*
 /logs_*.sqlite*
 /sandbox*.log
+/slash_command_usage.json
 /queue_*.sqlite*
 /thread_history_*.sqlite*
 /tui-thread-reference-capabilities/
+/turn_metadata_*.sqlite*
 /state*.sqlite*
 /AGENTS.md
 
@@ -32,6 +34,8 @@ config.toml
 /.sandbox/
 /.sandbox-bin/
 /.sandbox-secrets/
+/app-server-control/
+/app-server-daemon/
 /archived_sessions/
 /artifacts/
 /automations/
@@ -41,6 +45,7 @@ config.toml
 /memories/
 /node_repl/active_execs/
 /packages/standalone/
+/packages/app-server-daemon/
 /plugins/.plugin-appserver/
 /plugins/cache/
 /process_manager/
