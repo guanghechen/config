@@ -70,6 +70,11 @@ const ICON = {
 
 const SEPARATOR = ` ${ANSI.gray}│${ANSI.reset} `
 
+// C0 and C1 controls and DEL. Directory, session and model names reach the terminal
+// verbatim, so an embedded ESC or BEL could drive it: OSC 52 writes the clipboard and OSC 0
+// the window title.
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/g
+
 export function paintGitIndicator(role: IGitIndicatorRole, text: string): string {
   return `${GIT_ROLE_COLORS[role]}${text}${ANSI.reset}`
 }
@@ -92,16 +97,16 @@ function statuslineSegments(state: IStatuslineState): ISegment[] {
     segments.push({ text, priority })
   }
 
-  const name = state.sessionName ? `${gray} • ${state.sessionName}` : ""
-  add(9, `${blue}${ICON.path} ${abbreviatePath(state.cwd, state.home)}${name}${reset}`)
+  const name = state.sessionName ? `${gray} • ${plain(state.sessionName)}` : ""
+  add(9, `${blue}${ICON.path} ${plain(abbreviatePath(state.cwd, state.home))}${name}${reset}`)
   if (state.git) {
     const indicators = state.git.indicators ? ` ${state.git.indicators}` : ""
-    add(8, `${magenta}${ICON.branch} ${state.git.branch}${indicators}${reset}`)
+    add(8, `${magenta}${ICON.branch} ${plain(state.git.branch)}${indicators}${reset}`)
   }
   if (state.pr !== undefined) add(4, `${magenta}${ICON.pr} #${state.pr}${reset}`)
   if (state.model) {
-    const provider = state.model.provider ? `${gray} @${state.model.provider}` : ""
-    add(7, `${cyan}${ICON.model} ${state.model.name}${provider}${reset}`)
+    const provider = state.model.provider ? `${gray} @${plain(state.model.provider)}` : ""
+    add(7, `${cyan}${ICON.model} ${plain(state.model.name)}${provider}${reset}`)
   }
   if (state.context && state.context.window > 0) {
     const { tokens, window } = state.context
@@ -119,6 +124,10 @@ function statuslineSegments(state: IStatuslineState): ISegment[] {
   if (state.elapsedMs >= 1000) add(1, `${gray}${ICON.elapsed} ${formatDuration(state.elapsedMs)}${reset}`)
   add(0, `${gray}${ICON.version} ${state.version}${reset}`)
   return segments
+}
+
+function plain(text: string): string {
+  return text.replace(CONTROL_CHARACTERS, "")
 }
 
 /**

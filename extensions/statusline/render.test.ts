@@ -102,3 +102,17 @@ test("a narrow terminal drops low-priority segments before cutting the line", ()
   const tiny = strip(renderStatusline(state, 8, measure))
   assert.equal(tiny, `${I.path} ~/.c/…`)
 })
+
+test("control characters in names cannot reach the terminal", () => {
+  // Injected sequences avoid SGR (`…m`), which the check below strips as the statusline's own.
+  const line = renderStatusline({
+    ...state,
+    cwd: "/tmp/repo-\x1b]0;PWNED\x07-\x1b]52;c;ZWNobyBoaQ==\x07",
+    sessionName: "s\u009d0;x\x07",
+    model: { name: "M\x1b[2J", provider: "p\x7f" },
+  }, 400, measure)
+  const text = line.replace(/\x1b\[[0-9;]*m/g, "")
+  assert.doesNotMatch(text, /[\u0000-\u001f\u007f-\u009f]/)
+  assert.match(text, /repo-\]0;PWNED-\]52;c;ZWNobyBoaQ== • s0;x/)
+  assert.match(text, /M\[2J @p/)
+})

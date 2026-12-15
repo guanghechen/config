@@ -51,7 +51,8 @@ export default function (pi: ExtensionAPI): void {
   let git: IStatuslineState["git"]
   let gitRunning = false
   let gitRerun = false
-  // gh runs again only when the branch changes, since PRs rarely appear mid-session.
+  // gh runs again only when the branch changes, since PRs rarely appear mid-session, and never
+  // under PI_OFFLINE, which pi itself honors for every startup network request.
   let prBranch: string | undefined
   let prNumber: number | undefined
 
@@ -65,6 +66,9 @@ export default function (pi: ExtensionAPI): void {
     if (located.code !== 0) return located.code === 128 && !located.killed ? null : undefined
     const dir = located.stdout.trim()
     const status = await pi.exec("git", [
+      // A repository's own config may name an fsmonitor hook, which status would run on
+      // every poll in whatever directory pi starts.
+      "-c", "core.fsmonitor=false",
       // Keeps status from refreshing the index and racing the user's own git commands.
       "--no-optional-locks",
       "status", "--porcelain=v2", "--branch", "--show-stash",
@@ -98,7 +102,7 @@ export default function (pi: ExtensionAPI): void {
         if (git?.branch !== prBranch) {
           prBranch = git?.branch
           prNumber = undefined
-          if (git) void lookupPr(current.cwd, git.branch)
+          if (git && !process.env.PI_OFFLINE) void lookupPr(current.cwd, git.branch)
         }
         requestRender?.()
       } while (gitRerun)
