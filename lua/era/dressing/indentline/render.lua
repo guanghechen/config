@@ -79,7 +79,7 @@ local function get_whitespace_style(winnr)
       }
     end
 
-    local listchars = vim.opt_local.listchars:get() ---@type table<string, string>
+    local listchars = vim.opt_local.listchars:get() --[[@as table<string, string>]]
     local tab_chars = split_chars(listchars.tab or "") ---@type string[]
     local leading_multispace = listchars.leadmultispace ---@type string|nil
     if leading_multispace == nil and listchars.lead == nil then

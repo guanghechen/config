@@ -196,7 +196,7 @@ vim.api.nvim_create_autocmd("FileType", {
 --- go, markdown, help and more; in Normal and Visual mode, where the global maps are, a buffer-local copy of the global
 --- map takes their place, which an ftplugin that undoes with `unmap <buffer> [[` (gdscript, abaqus) still finds.
 --- Operator-pending maps shadow nothing, and without a global map the ftplugin's own map stays.
-local runtime = vim.uv.fs_realpath(vim.env.VIMRUNTIME) or vim.env.VIMRUNTIME ---@type string
+local runtime = (vim.uv.fs_realpath(vim.env.VIMRUNTIME) or vim.env.VIMRUNTIME) --[[@as string]]
 
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("keep_reference_jumps"),

@@ -32,8 +32,9 @@ local function exits(command)
     end
     local cmd, nextcmd = parsed.cmd, parsed.nextcmd or ""
     if cmd == "wincmd" then
-      local key, tail = parsed.args[1]:match("^%s*(%S)%s*|%s*(.*)$")
-      key = key or parsed.args[1]
+      local arg = parsed.args[1] --[[@as string]]
+      local key, tail = arg:match("^%s*(%S)%s*|%s*(.*)$")
+      key = key or arg
       nextcmd = tail or nextcmd
       cmd = ({ o = "only", q = "quit", c = "close", s = "split", v = "vsplit", n = "new" })[key] or cmd
     end

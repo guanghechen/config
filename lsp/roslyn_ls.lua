@@ -41,13 +41,11 @@ end
 ---@param target_bufnr                  integer|nil
 ---@return nil
 local function refresh_diagnostics(client, target_bufnr)
-  local dynamic_capabilities = client.dynamic_capabilities.capabilities.diagnosticProvider or {}
-  local identifiers = vim
-    .iter(dynamic_capabilities)
-    :map(function(capability)
-      return capability.registerOptions.identifier
-    end)
-    :totable()
+  local identifiers = {} ---@type string[]
+  for _, registration in ipairs(client.dynamic_capabilities.capabilities.diagnosticProvider or {}) do
+    local options = registration.registerOptions --[[@as lsp.DiagnosticRegistrationOptions]]
+    identifiers[#identifiers + 1] = options.identifier
+  end
 
   local bufnrs = target_bufnr and { target_bufnr } or vim.tbl_keys(client.attached_buffers)
   for _, bufnr in ipairs(bufnrs) do

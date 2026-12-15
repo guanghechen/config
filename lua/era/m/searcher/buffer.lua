@@ -1303,9 +1303,9 @@ end
 function M:__toggle_replacer__(flag_replace)
   local winnr_finder = self._winnr_finder ---@type integer|nil
   if winnr_finder ~= nil and vim.api.nvim_win_is_valid(winnr_finder) then
-    local finder_config = vim.api.nvim_win_get_config(winnr_finder)
-    finder_config.border = flag_replace and { "╭", "─", "╮", "│", "┤", "─", "├", "│" } or "rounded"
-    vim.api.nvim_win_set_config(winnr_finder, finder_config)
+    vim.api.nvim_win_set_config(winnr_finder, {
+      border = flag_replace and { "╭", "─", "╮", "│", "┤", "─", "├", "│" } or "rounded",
+    })
   end
 
   if flag_replace then
