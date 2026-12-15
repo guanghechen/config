@@ -4,7 +4,7 @@ local K = dot.command.definitions
 vim.keymap.set("n", "K", function()
   K.log.preview_json_normal:execute(nil, nil, true)
 end, {
-  buffer = bufnr,
+  buf = bufnr,
   desc = "log: Preview JSON from current line",
   noremap = true,
   silent = true,
@@ -13,7 +13,7 @@ end, {
 vim.keymap.set("x", "K", function()
   K.log.preview_json_visual:execute(nil, nil, true)
 end, {
-  buffer = bufnr,
+  buf = bufnr,
   desc = "log: Preview JSON from selection",
   noremap = true,
   silent = true,

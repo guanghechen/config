@@ -384,10 +384,10 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function on_attach(client, bufnr)
-  vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buffer = bufnr })
+  vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buf = bufnr })
   vim.api.nvim_create_autocmd({ "BufEnter", "InsertLeave" }, {
     group = augroup_diagnostics,
-    buffer = bufnr,
+    buf = bufnr,
     callback = function()
       if client.attached_buffers[bufnr] then
         refresh_diagnostics(client, bufnr)
@@ -396,7 +396,7 @@ local function on_attach(client, bufnr)
   })
   vim.api.nvim_create_autocmd("BufWritePost", {
     group = augroup_diagnostics,
-    buffer = bufnr,
+    buf = bufnr,
     callback = function()
       if client.attached_buffers[bufnr] then
         refresh_diagnostics(client)
@@ -405,11 +405,11 @@ local function on_attach(client, bufnr)
   })
   vim.api.nvim_create_autocmd("LspDetach", {
     group = augroup_diagnostics,
-    buffer = bufnr,
+    buf = bufnr,
     callback = function(args)
       local client_id = args.data and args.data.client_id or nil
       if client_id == client.id then
-        vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buffer = bufnr })
+        vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buf = bufnr })
       end
     end,
   })
