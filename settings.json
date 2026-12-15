@@ -26,7 +26,9 @@
       "Read(//**/.env.test)",
       "Read(//**/.envrc)",
       "Read(.env*)",
-      "Read(!.env.example)",
+      "Read(!.env*.example)",
+      "Read(!.env*.sample)",
+      "Read(!.env*.template)",
       "Read(//**/.git-credentials)",
       "Read(//**/.npmrc)",
       "Read(//**/gh/hosts.yml)",
@@ -40,7 +42,18 @@
       "Read(//**/.credentials.json)",
       "Edit(//**/*.http_request)",
       "Edit(//**/*.http_response)",
-      "Edit(//**/.env*)",
+      "Edit(//**/.env)",
+      "Edit(//**/.env.local)",
+      "Edit(//**/.env.*.local)",
+      "Edit(//**/.env.production)",
+      "Edit(//**/.env.development)",
+      "Edit(//**/.env.staging)",
+      "Edit(//**/.env.test)",
+      "Edit(//**/.envrc)",
+      "Edit(.env*)",
+      "Edit(!.env*.example)",
+      "Edit(!.env*.sample)",
+      "Edit(!.env*.template)",
       "Edit(//**/.git-credentials)",
       "Edit(//**/.npmrc)",
       "Edit(//**/gh/hosts.yml)",
@@ -66,6 +79,17 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_CONFIG_DIR/script/hook/pre-bash-sensitive.mjs\" || exit 2",
+            "timeout": 5,
+            "statusMessage": "Checking sensitive path usage"
+          }
+        ]
+      },
+      {
+        "matcher": "^(Read|Edit|Write|NotebookEdit|Grep)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_CONFIG_DIR/script/hook/pre-file-sensitive.mjs\" || exit 2",
             "timeout": 5,
             "statusMessage": "Checking sensitive path usage"
           }

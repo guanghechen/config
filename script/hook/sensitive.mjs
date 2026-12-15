@@ -11,8 +11,9 @@ export const SENSITIVE_PATTERNS = [
   /^credentials\.toml$/,
 ]
 
-// Env templates carry placeholders only, so they stay readable outside protected directories.
-const READABLE_TEMPLATES = new Set([".env.example"])
+// Sample and template env files carry placeholders only, so they stay readable outside
+// protected directories. Mirrors the `!.env*.<kind>` carve-outs in settings.json.
+const ENV_TEMPLATE = /^\.env.*\.(?:example|sample|template)$/
 
 export const SENSITIVE_PATHS = [
   /(?:^|[\\/])\.ssh(?:[\\/]|$)/,
@@ -33,6 +34,6 @@ export function isSensitiveFile(filepath) {
   const parents = normalized.split("/").slice(0, -1)
   if (parents.some((part) => SENSITIVE_PATTERNS.some((p) => p.test(part)))) return true
 
-  if (READABLE_TEMPLATES.has(base)) return false
+  if (ENV_TEMPLATE.test(base)) return false
   return SENSITIVE_PATTERNS.some((p) => p.test(base))
 }

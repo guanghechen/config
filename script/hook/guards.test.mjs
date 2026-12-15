@@ -10,10 +10,10 @@ import { isSensitiveFile } from "./sensitive.mjs"
 const configDir = fileURLToPath(new URL("../../", import.meta.url))
 const settings = JSON.parse(readFileSync(path.join(configDir, "settings.json"), "utf8"))
 const envFiles = [
-  ".env", ".env.local", ".env.production", ".envrc", ".environment",
-  ".env.sample", ".env.template", ".env.example.local", ".env.sample.bak",
+  ".env", ".env.local", ".env.production", ".env.prod", ".envrc", ".environment",
+  ".env.example.local", ".env.sample.bak",
 ]
-const envTemplate = ".env.example"
+const envTemplates = [".env.example", ".env.sample", ".env.template", ".env.local.example"]
 
 function runGuard(script, toolName, toolInput) {
   // Commands and paths are synthetic input; the guard never executes or opens them.
@@ -32,15 +32,17 @@ test("ordinary Bash and git commands do not receive blanket approval", () => {
   }
 })
 
-test("environment files are blocked except the .env.example template", () => {
+test("environment files are blocked except sample and template files", () => {
   for (const name of envFiles) {
     const file = `/synthetic/project/${name}`
     assert.equal(isSensitiveFile(file), true, file)
     assert.equal(runGuard("pre-bash-sensitive.mjs", "Bash", { command: `cat ${file}` }).permissionDecision, "deny")
   }
-  const template = `/synthetic/project/${envTemplate}`
-  assert.equal(isSensitiveFile(template), false)
-  assert.equal(runGuard("pre-bash-sensitive.mjs", "Bash", { command: `cat ${template}` }), undefined)
+  for (const name of envTemplates) {
+    const template = `/synthetic/project/${name}`
+    assert.equal(isSensitiveFile(template), false, template)
+    assert.equal(runGuard("pre-bash-sensitive.mjs", "Bash", { command: `cat ${template}` }), undefined, template)
+  }
 })
 
 test("protected directories and other sensitive paths remain blocked", () => {
@@ -113,21 +115,45 @@ function deniedInProject(tool, name) {
   return denied || deniedAnywhere(tool, name)
 }
 
-test("Read and Edit rules block env files and leave only .env.example readable", () => {
+test("Read and Edit rules block env files and leave sample and template files accessible", () => {
   for (const tool of ["Read", "Edit"]) {
     for (const name of envFiles) assert.equal(deniedInProject(tool, name), true, `${tool}: ${name}`)
-    for (const name of ["README.md", "config.mjs", "env.example"]) {
+    for (const name of [...envTemplates, "README.md", "config.mjs", "env.example"]) {
       assert.equal(deniedInProject(tool, name), false, `${tool}: ${name}`)
     }
+    // Outside the project only `//` rules apply, so they must still cover the common secret names;
+    // the file guard covers the rest.
+    for (const name of [
+      ".env", ".env.local", ".env.production.local", ".env.production",
+      ".env.development", ".env.staging", ".env.test", ".envrc",
+    ]) assert.equal(deniedAnywhere(tool, name), true, `${tool}: ${name}`)
+    for (const name of envTemplates) assert.equal(deniedAnywhere(tool, name), false, `${tool}: ${name}`)
   }
-  assert.equal(deniedInProject("Read", envTemplate), false)
-  assert.equal(deniedInProject("Edit", envTemplate), true)
-  // Outside the project only `//` rules apply, so they must still cover the common secret names.
-  for (const name of [
-    ".env", ".env.local", ".env.production.local", ".env.production",
-    ".env.development", ".env.staging", ".env.test", ".envrc",
-  ]) assert.equal(deniedAnywhere("Read", name), true, name)
-  assert.equal(deniedAnywhere("Read", envTemplate), false)
+})
+
+test("file tools are blocked from env files anywhere and may open sample and template files", () => {
+  const guard = settings.hooks.PreToolUse.find((entry) =>
+    entry.hooks.some((hook) => hook.command.includes("pre-file-sensitive.mjs")),
+  )
+  const tools = [
+    ["Read", "file_path"], ["Edit", "file_path"], ["Write", "file_path"],
+    ["NotebookEdit", "notebook_path"], ["Grep", "path"],
+  ]
+  for (const [tool, key] of tools) {
+    assert.match(tool, new RegExp(guard.matcher))
+    const run = (file) => runGuard("pre-file-sensitive.mjs", tool, { [key]: file })
+    assert.equal(run("/synthetic/elsewhere/.env.prod").permissionDecision, "deny", tool)
+    assert.equal(run("/synthetic/elsewhere/.env.sample"), undefined, tool)
+  }
+  for (const name of envFiles) {
+    const file = `/synthetic/elsewhere/${name}`
+    assert.equal(runGuard("pre-file-sensitive.mjs", "Read", { file_path: file }).permissionDecision, "deny", file)
+  }
+  for (const file of [
+    ...envTemplates.map((name) => `/synthetic/elsewhere/${name}`),
+    "/synthetic/elsewhere/README.md",
+  ]) assert.equal(runGuard("pre-file-sensitive.mjs", "Read", { file_path: file }), undefined, file)
+  assert.equal(runGuard("pre-file-sensitive.mjs", "Grep", { pattern: "token" }), undefined)
 })
 
 test("search patterns and glob option values are not mistaken for files", () => {
@@ -200,15 +226,22 @@ test("configured policy launchers use CLAUDE_CONFIG_DIR and block load or input 
     symlinkSync(path.join(configDir, "script"), path.join(temporaryDir, "script"), "dir")
     const env = { ...process.env, CLAUDE_CONFIG_DIR: temporaryDir }
     delete env.XDG_CONFIG_HOME
-    for (const entry of settings.hooks.PreToolUse.filter((item) => item.matcher === "Bash")) {
-      for (const hook of entry.hooks) {
+    const neutralInputs = {
+      "pre-bash-sensitive.mjs": { tool_name: "Bash", tool_input: { command: "printf hello" } },
+      "pre-file-sensitive.mjs": { tool_name: "Read", tool_input: { file_path: "/synthetic/README.md" } },
+    }
+    for (const [script, neutralInput] of Object.entries(neutralInputs)) {
+      const hooks = settings.hooks.PreToolUse.flatMap((entry) => entry.hooks)
+        .filter((hook) => hook.command.includes(script))
+      assert.equal(hooks.length, 1, script)
+      for (const hook of hooks) {
         const run = (input, configPath = temporaryDir) => spawnSync("sh", ["-c", hook.command], {
           input,
           encoding: "utf8",
           env: { ...env, CLAUDE_CONFIG_DIR: configPath },
           timeout: 5000,
         })
-        const valid = JSON.stringify({ tool_name: "Bash", tool_input: { command: "printf hello" } })
+        const valid = JSON.stringify(neutralInput)
         const neutral = run(valid)
         assert.equal(neutral.status, 0, neutral.stderr)
         assert.equal(neutral.stdout, "")
