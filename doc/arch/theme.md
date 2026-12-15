@@ -134,6 +134,15 @@ as attachment foreground and hover feedback.
 `../.theme/local.json`，`mode` 为 `dark`、`light` 或跟随系统的 `device`。
 应用主题只发布 palette，不重启 STT 或修改其 config；浮层下一次显示时读取新 palette。
 
+## Pi
+
+`asset/theme/template/pi/` 为 Pi coding agent 生成 `~/.config/pi/themes/<scheme>.json`；
+`PI_CODING_AGENT_DIR` 须指向 `~/.config/pi`，Pi 才会加载这些文件。Pi 要求 `name` 等于文件名且在已加载 theme 中唯一，因此
+`on_render` 校验 `name` 为完整 scheme 名、`appearance` 与 `darken` 一致；`on_apply` 将同一内容的
+`name` 改为 `local` 后原子替换 `themes/local.json`。Pi 的 `theme` setting 选择 `local`，并只热加载
+当前 theme 文件。`toolPendingBg` 使用 `""` 继承终端背景；gruvbox 使用 bright 前景与 15% 状态底色保证
+可读性，kanagawa / rosepine 仅调整 accent 与 thinking 渐变，`vsc.hbs` 渲染结果与 `default.hbs` 一致。
+
 ## Validation
 
 `npm test` covers scheme loading, template resolution, application ordering,
