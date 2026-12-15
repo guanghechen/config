@@ -675,6 +675,10 @@ ghc-tmux-status protocol
 rust/ghc-tmux-status/check.sh
 ```
 
+tmux 集成测试是 `rust/ghc-tmux-status/tests/` 下按领域划分的 cargo test target（`session`、
+`lifecycle`、`scheduler`、`render`、`indicator`），共享 harness 位于 `tests/common/`。每个测试
+拥有独立的 tmux server 与 workspace；真实终端 client 由外层 tmux pane 承载。
+
 必须覆盖：
 
 - Rust format、unit tests、Clippy 与 release build；
