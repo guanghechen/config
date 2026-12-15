@@ -164,7 +164,7 @@ function M:reposition(context)
     return
   end
   local width = math.max(1, math.min(self._width, vim.o.columns - 4))
-  vim.api.nvim_win_set_width(winnr, width)
+  vim.api.nvim_win_resize(winnr, width, -1)
   local maximum = math.max(1, math.min(8, vim.o.lines - 4))
   local height = math.max(1, math.min(maximum, vim.api.nvim_win_text_height(winnr, { max_height = maximum }).all))
   local position = vim.fn.screenpos(context.winnr, context.row + 1, context.col + 1)

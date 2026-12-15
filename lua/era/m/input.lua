@@ -303,11 +303,11 @@ function M.open(opts, on_confirm)
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
   vim.api.nvim_win_set_cursor(winnr, { input_lnum, #initial_text })
   if prompt == "" then
-    vim.api.nvim_win_set_height(winnr, 1)
+    vim.api.nvim_win_resize(winnr, -1, 1)
   else
     vim.hl.range(bufnr, NSNR_CONFIRMATION, "SpecialKey", { input_lnum - 1, 0 }, { input_lnum - 1, #prompt }, {})
     height = math.min(vim.api.nvim_win_text_height(winnr, {}).all, 8, math.max(1, vim.o.lines - 4))
-    vim.api.nvim_win_set_height(winnr, height)
+    vim.api.nvim_win_resize(winnr, -1, height)
     if relative == "cursor" and opts.row == nil then
       local rows_below = vim.api.nvim_win_get_height(parent_winnr) - parent_row
       local config = vim.api.nvim_win_get_config(winnr)

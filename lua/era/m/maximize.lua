@@ -293,9 +293,9 @@ local function resize_back(in_place)
   for _ = 1, 2 do
     for _, size in ipairs(in_place.sizes) do
       if vim.api.nvim_win_is_valid(size.winnr) and vim.api.nvim_win_get_tabpage(size.winnr) == in_place.tabnr then
-        vim.api.nvim_win_set_width(size.winnr, size.width)
+        vim.api.nvim_win_resize(size.winnr, size.width, -1)
         if stacked(size.winnr, layout) then
-          vim.api.nvim_win_set_height(size.winnr, size.height)
+          vim.api.nvim_win_resize(size.winnr, -1, size.height)
         end
       end
     end

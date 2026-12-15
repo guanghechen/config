@@ -590,7 +590,7 @@ function M:resize()
   local width = math.max(1, math.min(self._o_width:snapshot(), vim.o.columns - 1))
   for tabnr, winnr in pairs(self._tab_wins) do
     if self:get_winnr(tabnr) == winnr and not era.m.maximize.is_maximized(winnr) then
-      vim.api.nvim_win_set_width(winnr, width)
+      vim.api.nvim_win_resize(winnr, width, -1)
     end
   end
   self:render_winbar()

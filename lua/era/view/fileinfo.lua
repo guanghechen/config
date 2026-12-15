@@ -129,8 +129,9 @@ function M:open()
   vim.api.nvim_set_option_value("winblend", 0, { win = winnr, scope = "local" })
   vim.api.nvim_set_option_value("winfixbuf", true, { win = winnr, scope = "local" })
   vim.api.nvim_set_option_value("wrap", true, { win = winnr, scope = "local" })
-  vim.api.nvim_win_set_height(
+  vim.api.nvim_win_resize(
     winnr,
+    -1,
     math.min(vim.api.nvim_win_text_height(winnr, {}).all, math.max(1, vim.o.lines - 4))
   )
   vim.api.nvim_set_option_value(

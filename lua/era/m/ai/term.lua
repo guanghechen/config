@@ -129,7 +129,7 @@ local function create_win(termmeta)
     vim.cmd("botright vsplit")
     winnr = vim.api.nvim_get_current_win()
     vim.api.nvim_win_set_buf(winnr, bufnr)
-    vim.api.nvim_win_set_width(winnr, DEFAULT_WIDTH)
+    vim.api.nvim_win_resize(winnr, DEFAULT_WIDTH, -1)
 
     vim.api.nvim_set_option_value("cursorline", false, { win = winnr, scope = "local" })
     vim.api.nvim_set_option_value("list", false, { win = winnr, scope = "local" })

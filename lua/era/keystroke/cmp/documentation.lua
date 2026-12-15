@@ -80,8 +80,9 @@ function M:_publish(index, view)
   -- The optional parser owns conceal; measure only after its highlights are available.
   pcall(vim.treesitter.start, bufnr, "markdown")
   local maximum = math.max(1, math.min(20, vim.o.lines - 2))
-  vim.api.nvim_win_set_height(
+  vim.api.nvim_win_resize(
     winnr,
+    -1,
     math.max(1, math.min(maximum, vim.api.nvim_win_text_height(winnr, { max_height = maximum }).all))
   )
   vim.api.nvim_win_call(winnr, function()
