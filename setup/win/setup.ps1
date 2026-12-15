@@ -86,6 +86,7 @@ function Invoke-GhcPreparationCommand {
 
 $env:APP_HOME_MINIFORGE    = "C:\app\miniforge"
 $env:APP_HOME_GIT          = "C:\app\git"
+$env:HOME                  = "$env:USERPROFILE"
 $env:XDG_CONFIG_HOME       = "$env:USERPROFILE\.config"
 $env:XDG_DATA_HOME         = "$env:USERPROFILE\.local\share"
 $env:XDG_STATE_HOME        = "$env:USERPROFILE\.local\state"
@@ -114,6 +115,7 @@ $env:YOZ_SERVER_PORT       = "7777"
 Write-Host "  [setup preparation] persisting user environment..." -ForegroundColor Cyan
 Set-GhcUserEnvironmentVariable APP_HOME_MINIFORGE    "$env:APP_HOME_MINIFORGE"
 Set-GhcUserEnvironmentVariable APP_HOME_GIT          "$env:APP_HOME_GIT"
+Set-GhcUserEnvironmentVariable HOME                  "$env:HOME"
 Set-GhcUserEnvironmentVariable XDG_CONFIG_HOME       "$env:XDG_CONFIG_HOME"
 Set-GhcUserEnvironmentVariable XDG_DATA_HOME         "$env:XDG_DATA_HOME"
 Set-GhcUserEnvironmentVariable XDG_STATE_HOME        "$env:XDG_STATE_HOME"
