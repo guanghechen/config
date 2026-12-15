@@ -381,6 +381,14 @@ local function prepare_cache(dir)
   end
 end
 
+---Whether `a` and `b` are the stats of one file that did not change between them.
+---@param a                             uv.fs_stat.result
+---@param b                             uv.fs_stat.result
+---@return boolean
+local function same_file(a, b)
+  return a.ino == b.ino and a.size == b.size and a.mtime.sec == b.mtime.sec and a.mtime.nsec == b.mtime.nsec
+end
+
 ---@class era.m.image.Convert
 ---@field public opts                    era.m.image.convert.Opts
 ---@field public src                     string
@@ -395,7 +403,7 @@ end
 ---@field public aborted                 ?boolean
 ---@field public discarded              ?boolean
 ---@field protected _cached             boolean
----@field protected _started            ?number
+---@field protected _before             ?table<string, uv.fs_stat.result|false>
 ---@field protected _done                ?boolean
 ---@field protected _err                 ?string
 ---@field protected _future              stl.c.Future
@@ -522,8 +530,12 @@ function Convert:run()
     return self:__on_done__()
   end
 
-  local sec, usec = uv.gettimeofday()
-  self._started = sec + usec / 1e6
+  -- The outputs as this run finds them: one counts as written by the run once it appears or changes. File times
+  -- cannot tell, as one clock tick can hold both a write just before the start and one just after it.
+  self._before = {}
+  for _, step in ipairs(self.steps) do
+    self._before[step.file] = uv.fs_stat(step.file) or false
+  end
   self:__step__()
 end
 
@@ -737,12 +749,13 @@ function Convert:__step__()
 
   local step = self.steps[self._step]
   -- An earlier step of this run may have written the output already (`convert` writes the `.info` that `identify`
-  -- would), or another process may have finished this version; an output older than this run may be partial.
+  -- would), or another process may have finished this version; an output left from before this run may be partial.
   local stat = uv.fs_stat(step.file)
   if step.cmd.atomic then
     step.done = stat ~= nil
   else
-    local written = stat ~= nil and stat.mtime.sec + stat.mtime.nsec / 1e9 >= self._started
+    local before = self._before[step.file] ---@type uv.fs_stat.result|false
+    local written = stat ~= nil and not (before and same_file(before, stat))
     step.done = step.done or written or (uv.fs_stat(self.marker) ~= nil)
   end
   if step.done then
