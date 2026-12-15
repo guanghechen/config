@@ -82,7 +82,7 @@ set -gx CLAUDE_CONFIG_DIR "$XDG_CONFIG_HOME/claude"
 set -gx CODEX_HOME "$XDG_CONFIG_HOME/codex"
 set -gx PI_CODING_AGENT_DIR "$XDG_CONFIG_HOME/pi"
 set -gx PI_CODING_AGENT_SESSION_DIR "$HOME/.local/state/pi/sessions"
-set -gx PI_TELEMETRY 0
+set -gx PI_OFFLINE 1
 set -gx GEMINI_CONFIG_DIR "$HOME/.gemini"
 
 set -gx ANTHROPIC_MODEL "claude-opus-5.5[1m]"
