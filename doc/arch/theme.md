@@ -43,9 +43,11 @@ foreground = {{unified.fg0}}
 ```
 
 Default templates must work across families through `unified` or explicit
-fallbacks. Family templates may use their native palette directly. Rendering
-errors can leave `{{...}}` in the result rather than aborting the operation;
-unresolved output must be treated as a failure during validation.
+fallbacks. Family templates may use their native palette directly. An
+expression that throws or evaluates to `undefined` or `null` fails the render;
+the error lists every distinct failed expression with the scheme name, and
+`gen` / `apply` add the app and template path. Other falsy values such as `0`,
+`false`, and `''` render as text.
 
 ## App definition
 
@@ -76,6 +78,10 @@ Run from the repository root:
 | `node cli/theme.mjs gen`            | Render every eligible app × scheme and run each app's `on_after_gen`                |
 | `node cli/theme.mjs apply [theme]`  | Apply the given or stored theme, run app hooks, then save the selection on success  |
 | `node cli/theme.mjs toggle [theme]` | Resolve one `opposite` transition and apply it; a scheme without one stays selected |
+
+`gen` keeps generating the remaining apps and schemes after a failure, skips
+`on_after_gen` for an app with any failed scheme, and exits non-zero when any
+app fails.
 
 Apply first prepares all eligible apps. If any preparation fails, it does not
 start the apply phase. Once preparation succeeds, app writes run concurrently.
@@ -145,8 +151,9 @@ as attachment foreground and hover feedback.
 
 ## Validation
 
-`npm test` covers scheme loading, template resolution, application ordering,
-and adapter contracts. After changing schemes, templates, or app definitions,
-regenerate the affected outputs and check for unresolved expressions and the
-target application's config errors. Application reload and visual validation
-are separate from successful file generation.
+`npm test` covers scheme loading, template resolution, rendering every app's
+selected and default templates against every scheme, application ordering, and
+adapter contracts. After changing schemes, templates, or app definitions,
+regenerate the affected outputs; `gen` fails on unresolved expressions, so also
+check the target application's config errors. Application reload and visual
+validation are separate from successful file generation.

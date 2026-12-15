@@ -69,7 +69,6 @@ export default {
   local: 'global_settings.json',
   on_render: async function (_app, template, scheme) {
     const content = await render_template(template, scheme)
-    if (content.includes('{{')) throw new Error('Unresolved expression in Zed theme')
     const theme = JSON.parse(content)
     const name = gen_full_theme_name(scheme.theme, scheme.variant)
     if (theme.themes?.length !== 1 || theme.themes[0].name !== name ||

@@ -4,10 +4,14 @@ import os from 'node:os'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 
-import { applyThemeToApps, resolveThemeToggle } from './theme.mjs'
+import { XDG_CONFIG_NODE_ASSET_THEMES } from '#env'
+
+import { applyThemeToApps, genThemesForApps, resolveThemeToggle } from './theme.mjs'
 import { apps } from './theme/config.mjs'
 import {
+  gen_themes_per_app,
   load_theme_scheme,
+  prepare_theme_per_app,
   render_template,
   resolve_app_template_filepath,
 } from './theme/util.mjs'
@@ -491,6 +495,66 @@ describe('theme app template resolution', () => {
   })
 })
 
+describe('theme template rendering', () => {
+  it('renders falsy expression values as text', async () => {
+    const { errors, reporter } = createReporter()
+    const scheme = await load_theme_scheme(reporter, 'catppuccin-mocha')
+    assert.equal(errors.length, 0)
+    assert.ok(scheme)
+
+    assert.equal(await render_template("{{0}}|{{false}}|{{''}}", scheme), '0|false|')
+  })
+
+  it('rejects with every distinct unresolved expression', async () => {
+    const { errors, reporter } = createReporter()
+    const scheme = await load_theme_scheme(reporter, 'catppuccin-mocha')
+    assert.equal(errors.length, 0)
+    assert.ok(scheme)
+
+    const template = [
+      'a = {{unified.bg9}}',
+      'b = {{null}}',
+      'c = {{unified.missing.value}}',
+      'd = {{unified.bg0 unified.fg0}}',
+      'e = {{unified.bg9}}',
+    ].join('\n')
+    await assert.rejects(render_template(template, scheme), error => {
+      assert.ok(error instanceof Error)
+      const [heading, ...failures] = error.message.split('\n')
+      assert.equal(heading, 'Unresolved template expressions for catppuccin-mocha:')
+      assert.equal(failures.length, 4)
+      assert.equal(failures[0], '  {{unified.bg9}} evaluated to undefined')
+      assert.equal(failures[1], '  {{null}} evaluated to null')
+      assert.match(failures[2], /^ {2}\{\{unified\.missing\.value\}\} threw TypeError: /)
+      assert.match(failures[3], /^ {2}\{\{unified\.bg0 unified\.fg0\}\} threw SyntaxError: /)
+      return true
+    })
+  })
+
+  // Rendering default.hbs for every scheme also enforces its cross-family contract.
+  for (const app of apps) {
+    it(`renders selected and default templates for every scheme: ${app.name}`, async () => {
+      for (const theme of XDG_CONFIG_NODE_ASSET_THEMES) {
+        const { errors, reporter } = createReporter()
+        const scheme = await load_theme_scheme(reporter, theme)
+        assert.equal(errors.length, 0, theme)
+        assert.ok(scheme, theme)
+
+        const templatePaths = new Set([
+          resolve_app_template_filepath(app, scheme),
+          path.resolve('asset/theme/template', app.name, 'default.hbs'),
+        ])
+        for (const templatePath of templatePaths) {
+          await assert.doesNotReject(
+            render_template(fs.readFileSync(templatePath, 'utf8'), scheme),
+            templatePath,
+          )
+        }
+      }
+    })
+  }
+})
+
 describe('theme app application', () => {
   it('does not apply any app when preparation rejects', async () => {
     const { errors, reporter } = createReporter()
@@ -595,5 +659,98 @@ describe('theme app application', () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
+  })
+})
+
+describe('theme generation', () => {
+  it('adds app and template context to render failures', async () => {
+    const { reporter } = createReporter()
+    const app = {
+      name: 'tmux',
+      local: 'local/theme.tmux.conf',
+      active: () => true,
+      render: async () => {
+        throw new Error('render failed')
+      },
+    }
+
+    await assert.rejects(
+      prepare_theme_per_app(
+        reporter,
+        /** @type {never} */ (app),
+        /** @type {never} */ ({ theme: 'catppuccin', variant: 'mocha' }),
+      ),
+      error => {
+        assert.ok(error instanceof Error)
+        assert.equal(
+          error.message,
+          'Failed to render theme catppuccin-mocha for app tmux: ' +
+            path.resolve('asset/theme/template/tmux/catppuccin.hbs'),
+        )
+        assert.ok(error.cause instanceof Error)
+        assert.equal(error.cause.message, 'render failed')
+        return true
+      },
+    )
+  })
+
+  it('rejects schemes that cannot be loaded and skips after_gen', async () => {
+    const { reporter } = createReporter()
+    let afterGenCalls = 0
+    const app = {
+      name: 'tmux',
+      active: () => true,
+      after_gen: async () => {
+        afterGenCalls += 1
+      },
+    }
+
+    await assert.rejects(
+      gen_themes_per_app(reporter, /** @type {never} */ (app), async () => undefined),
+      error => {
+        assert.ok(error instanceof AggregateError)
+        assert.equal(error.message, 'Failed to generate themes for app: tmux')
+        assert.deepEqual(
+          error.errors.map(reason => reason.message),
+          XDG_CONFIG_NODE_ASSET_THEMES.map(theme => `Cannot load theme scheme: ${theme}`),
+        )
+        return true
+      },
+    )
+    assert.equal(afterGenCalls, 0)
+  })
+
+  it('reports each failed app separately and returns failure', async () => {
+    const { errors, reporter } = createReporter()
+    const failure = new AggregateError(
+      [new Error('render failed')],
+      'Failed to generate themes for app: failed',
+    )
+    const generated = []
+    const result = await genThemesForApps(
+      reporter,
+      /** @type {never} */ ([{ name: 'ok' }, { name: 'failed' }]),
+      async (_reporter, app) => {
+        if (app.name === 'failed') throw failure
+        generated.push(app.name)
+      },
+    )
+
+    assert.equal(result, false)
+    assert.deepEqual(generated, ['ok'])
+    // A direct argument keeps nested errors visible in console output.
+    assert.deepEqual(errors, [['Errors encountered:', failure]])
+  })
+
+  it('returns success when every app generates', async () => {
+    const { errors, reporter } = createReporter()
+    const result = await genThemesForApps(
+      reporter,
+      /** @type {never} */ ([{ name: 'ok' }]),
+      async () => {},
+    )
+
+    assert.equal(result, true)
+    assert.equal(errors.length, 0)
   })
 })

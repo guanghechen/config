@@ -94,6 +94,31 @@ export async function applyThemeToApps(
   return false
 }
 
+/**
+ * @param {IReporter} reporter
+ * @param {typeof apps} [configuredApps]
+ * @param {typeof gen_themes_per_app} [genThemes]
+ * @return {Promise<boolean>}
+ */
+export async function genThemesForApps(
+  reporter,
+  configuredApps = apps,
+  genThemes = gen_themes_per_app,
+) {
+  const results = await Promise.allSettled(
+    configuredApps.map(app => genThemes(reporter, app)),
+  )
+  const errors = results
+    .filter(/** @type {(r: PromiseSettledResult<unknown>) => r is PromiseRejectedResult} */ (result => result.status === 'rejected'))
+    .map(result => result.reason)
+
+  if (errors.length === 0) return true
+  // Pass each per-app AggregateError separately; console inspection collapses
+  // nested errors inside an array to `[Error]`.
+  reporter.error('Errors encountered:', ...errors)
+  return false
+}
+
 // ============================================================
 // Handlers
 // ============================================================
@@ -129,23 +154,14 @@ async function handleThemeApply(reporter, theme) {
 /**
  * Generate theme files for all configured applications.
  * @param {IReporter} reporter
- * @return {Promise<void>}
+ * @return {Promise<boolean>}
  */
 async function handleThemeGen(reporter) {
   reporter.info('Generating theme files for all applications')
+  if (!await genThemesForApps(reporter)) return false
 
-  const tasks = apps.map(app => gen_themes_per_app(reporter, app))
-  const errors = await Promise.allSettled(tasks).then(results =>
-    results
-      .filter(/** @type {(r: PromiseSettledResult<unknown>) => r is PromiseRejectedResult} */ (result => result.status === 'rejected'))
-      .map(result => result.reason),
-  )
-
-  if (errors.length > 0) {
-    reporter.error('Errors encountered:', errors)
-  } else {
-    reporter.info('Theme files generated successfully')
-  }
+  reporter.info('Theme files generated successfully')
+  return true
 }
 
 /**
@@ -204,7 +220,8 @@ if (process.argv[1] === import.meta.filename) {
 
   const genCmd = new Command({ name: 'generate', description: 'Generate theme files for all configured applications.' })
     .action(async () => {
-      await handleThemeGen(reporter)
+      const succeeded = await handleThemeGen(reporter)
+      if (!succeeded) process.exitCode = 1
     })
 
   const toggleCmd = new Command({ name: 'toggle', description: 'Toggle to the opposite theme.' })

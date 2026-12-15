@@ -61,6 +61,12 @@ export function resolve_app_template_filepath(
 }
 
 /**
+ * Render `{{expression}}` placeholders as JavaScript expressions.
+ *
+ * Rejects when any expression throws or evaluates to `undefined` / `null`; the
+ * error lists every distinct failed expression. Other falsy values such as `0`,
+ * `false`, and `''` render as text.
+ *
  * @param {string} template
  * @param {IThemeScheme} scheme
  * @return {Promise<string>}
@@ -86,46 +92,56 @@ export async function render_template(template, scheme) {
 
   const c256 = hex2ansi256
 
+  /** @type {Set<string>} */
+  const failures = new Set()
   const content = template
     .replace(/\\{3}\n[ \t ]*/g, '')
-    .replace(/\{{2}([^\n]+?)\}{2}/g, (_, expression) => {
-      const fn = new Function(
-        'name',
-        'IS_OSX',
-        'IS_WIN',
-        'IS_NIX',
-        'IS_WSL',
-        'uuid',
-        'theme',
-        'variant',
-        'opposite',
-        'darken',
-        'palette',
-        'c256',
-        'compositeHex',
-        ...schemes,
-        'expression',
-        `try { return (${expression}) ?? expression; } catch (error) { console.log({ expression, error }); return \`{{\${expression}}}\`; }`,
-      )
-      const result = fn(
-        name,
-        IS_OSX,
-        IS_WIN,
-        IS_NIX,
-        IS_WSL,
-        uuid,
-        theme,
-        variant,
-        opposite,
-        darken,
-        palette,
-        c256,
-        compositeHex,
-        ...schemes.map(t => palette[t]),
-        expression,
-      )
-      return result
+    .replace(/\{{2}([^\n]+?)\}{2}/g, (source, expression) => {
+      try {
+        const fn = new Function(
+          'name',
+          'IS_OSX',
+          'IS_WIN',
+          'IS_NIX',
+          'IS_WSL',
+          'uuid',
+          'theme',
+          'variant',
+          'opposite',
+          'darken',
+          'palette',
+          'c256',
+          'compositeHex',
+          ...schemes,
+          `return (${expression})`,
+        )
+        const result = fn(
+          name,
+          IS_OSX,
+          IS_WIN,
+          IS_NIX,
+          IS_WSL,
+          uuid,
+          theme,
+          variant,
+          opposite,
+          darken,
+          palette,
+          c256,
+          compositeHex,
+          ...schemes.map(t => palette[t]),
+        )
+        if (result !== undefined && result !== null) return result
+        failures.add(`${source} evaluated to ${result}`)
+      } catch (error) {
+        failures.add(`${source} threw ${error}`)
+      }
+      return source
     })
+
+  if (failures.size > 0) {
+    throw new Error(`Unresolved template expressions for ${name}:\n  ${[...failures].join('\n  ')}`)
+  }
   return content
 }
 
@@ -163,6 +179,26 @@ export async function load_theme_scheme(reporter, theme) {
 }
 
 /**
+ * Render an app theme from its resolved template, adding app and template context to failures.
+ * @param {IAppConfig} app
+ * @param {IThemeScheme} scheme
+ * @return {Promise<string>}
+ */
+async function render_app_theme(app, scheme) {
+  const template_filepath = resolve_app_template_filepath(app, scheme)
+  const template = await fs.readFile(template_filepath, 'utf8')
+  try {
+    return await app.render(app, template, scheme)
+  } catch (error) {
+    const theme = gen_full_theme_name(scheme.theme, scheme.variant)
+    throw new Error(
+      `Failed to render theme ${theme} for app ${app.name}: ${template_filepath}`,
+      { cause: error },
+    )
+  }
+}
+
+/**
  * @param {IReporter} reporter
  * @param {IAppConfig} app
  * @param {IThemeScheme} scheme
@@ -173,9 +209,7 @@ export async function prepare_theme_per_app(reporter, app, scheme) {
 
   let content
   if (app.local) {
-    const template_filepath = resolve_app_template_filepath(app, scheme)
-    const template = await fs.readFile(template_filepath, 'utf8')
-    content = await app.render(app, template, scheme)
+    content = await render_app_theme(app, scheme)
     await app.prepare?.(app, content, scheme, reporter)
   }
 
@@ -206,11 +240,13 @@ export async function apply_theme_per_app(reporter, app, scheme) {
 }
 
 /**
+ * Generate every scheme for an app; rejects with an AggregateError after all schemes settle.
  * @param {IReporter} reporter
  * @param {IAppConfig} app
+ * @param {(reporter: IReporter, theme: string) => Promise<IThemeScheme|undefined>} [loadScheme]
  * @return {Promise<void>}
  */
-export async function gen_themes_per_app(reporter, app) {
+export async function gen_themes_per_app(reporter, app, loadScheme = load_theme_scheme) {
   if (!app.active(app)) return
 
   const tasks_gen_theme = XDG_CONFIG_NODE_ASSET_THEMES.map(theme => gen_theme(theme))
@@ -229,12 +265,10 @@ export async function gen_themes_per_app(reporter, app) {
    */
   async function gen_theme(theme) {
     /** @type {IThemeScheme|undefined} */
-    const scheme = await load_theme_scheme(reporter, theme)
-    if (!scheme) return
+    const scheme = await loadScheme(reporter, theme)
+    if (!scheme) throw new Error(`Cannot load theme scheme: ${theme}`)
 
-    const template_filepath = resolve_app_template_filepath(app, scheme)
-    const template = await fs.readFile(template_filepath, 'utf8')
-    const content = await app.render(app, template, scheme)
+    const content = await render_app_theme(app, scheme)
 
     if (app.themes) {
       const THEME_HOME = path.resolve(app.home, app.themes)

@@ -16,7 +16,7 @@
 2. 通用映射放在 `default.hbs`；仅当 theme family 需要独立映射时使用 `{family}.hbs`。Family template 是完整替代，不与 default merge。
 3. 每个 app 必须同时提供 `meta.mjs` 和 `default.hbs`。`meta.mjs` default export 是完整 app definition；顶层不得产生副作用，mutation 仅放在 `on_*` lifecycle function 中。
 4. `default.hbs` 必须适用于所有 family，优先使用 `unified` 或显式 fallback；family template 可以直接使用对应 palette。
-5. Template expression 是 JavaScript expression；渲染失败时会保留原始 `{{...}}`，不得忽略未解析表达式。
+5. Template expression 是 JavaScript expression；任一表达式抛错或求值为 `undefined` / `null` 时渲染失败，错误列出全部失败表达式。
 
 ## Validation
 
@@ -26,4 +26,4 @@ node cli/theme.mjs gen
 node cli/theme.mjs apply
 ```
 
-`gen` 生成全部 app × scheme；`apply [theme]` 应用当前或指定 theme；`toggle` 切换 opposite theme。
+`gen` 生成全部 app × scheme，任一 app 失败时以非零状态退出；`apply [theme]` 应用当前或指定 theme；`toggle` 切换 opposite theme。

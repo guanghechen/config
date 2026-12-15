@@ -55,7 +55,7 @@ The VSC template follows
 [zed-vscode-modern-theme at 66495b4](https://github.com/fabrialberio/zed-vscode-modern-theme/tree/66495b44ace48282b1fb85ece9c53538bb5359eb).
 Shared roles reference `vsc`; Zed-specific adjustments use local hex values.
 
-Rendering validates JSON, the single theme's name and appearance, unresolved
-expressions, and accent color format. Tests in
+Rendering validates JSON, the single theme's name and appearance, and accent
+color format; the shared renderer rejects unresolved expressions. Tests in
 [cli/theme/zed.test.mjs](../../cli/theme/zed.test.mjs) cover mappings, ownership,
 concurrent user saves, permissions, and publication failures.
