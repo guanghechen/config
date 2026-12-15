@@ -1,6 +1,6 @@
-import { realpathSync } from "node:fs"
 import { homedir } from "node:os"
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
+import { physicalPath } from "./physical-path.ts"
 import { pathSpellings, toolCallBlockReason } from "./policy.ts"
 import { SENSITIVE_SEARCH_EXCLUDE } from "./sensitive.ts"
 
@@ -14,11 +14,8 @@ export default function (pi: ExtensionAPI): void {
     const reason = toolCallBlockReason(event.toolName, input, (raw) => {
       const spellings = pathSpellings(raw, ctx.cwd, homedir())
       // A symlink such as `notes -> .env` hides the target behind an innocent name.
-      try {
-        return [...spellings, realpathSync.native(spellings.at(-1) ?? raw)]
-      } catch {
-        return spellings
-      }
+      const physical = physicalPath(spellings.at(-1) ?? raw)
+      return physical === undefined ? spellings : [...spellings, physical]
     })
 
     if (reason) {

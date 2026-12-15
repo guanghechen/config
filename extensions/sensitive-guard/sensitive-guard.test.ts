@@ -201,6 +201,18 @@ test("path spellings strip @, expand ~ and resolve against the working directory
   assert.deepEqual(spell("/abs/file"), ["/abs/file"])
 })
 
+test("file URLs are decoded the way pi opens them", () => {
+  assert.deepEqual(spell("file:///synthetic/project/%2Eenv"), ["file:///synthetic/project/%2Eenv", "/synthetic/project/.env"])
+  // pi refuses a URL naming another host, so it names no file to check.
+  assert.deepEqual(spell("file://example.invalid/x"), ["file://example.invalid/x", "/synthetic/project/file:/example.invalid/x"])
+  const blocked = (tool: string, raw: string): boolean => toolCallBlockReason(tool, { path: raw }, spell) !== undefined
+  assert.equal(blocked("read", "file:///synthetic/project/%2Eenv"), true)
+  assert.equal(blocked("read", "file:///synthetic/home/%2Essh/id_ed25519"), true)
+  assert.equal(blocked("write", "file:///synthetic/project/%2Eenv"), true)
+  assert.equal(blocked("edit", "@file:///synthetic/project/%2Eenv.example"), true)
+  assert.equal(blocked("read", "file:///synthetic/project/src/a.ts"), false)
+})
+
 test("tool calls are dispatched by tool kind", () => {
   const blocked = (tool: string, input: Record<string, unknown>): boolean =>
     toolCallBlockReason(tool, input, spell) !== undefined
