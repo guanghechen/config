@@ -170,7 +170,7 @@ local function start_request(client, context, callback, dispatch)
     end
   end
   local params = {
-    textDocument = { uri = vim.uri_from_bufnr(context.bufnr) },
+    textDocument = { uri = vim.uri.from_buf(context.bufnr) },
     position = {
       line = context.row,
       character = client.offset_encoding == "utf-8" and context.col

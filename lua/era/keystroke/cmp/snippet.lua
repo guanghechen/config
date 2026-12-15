@@ -113,7 +113,7 @@ local function variable(name, context)
     local root = dot.path.cwd()
     for _, client in ipairs(vim.lsp.get_clients({ bufnr = context.bufnr })) do
       for _, folder in ipairs(client.workspace_folders or {}) do
-        local directory = vim.uri_to_fname(folder.uri)
+        local directory = vim.uri.to_fname(folder.uri)
         if vim.startswith(path, directory .. "/") then
           root = directory
           break

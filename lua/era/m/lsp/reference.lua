@@ -158,7 +158,7 @@ local function fetch_data(method, additional_params, token)
       local position = vim.lsp.util.make_position_params(winnr_sourcefile, client.offset_encoding)
       return vim.tbl_extend("force", position, additional_params)
     end
-    local uri_cur = vim.uri_from_bufnr(bufnr_sourcefile) ---@type string
+    local uri_cur = vim.uri.from_buf(bufnr_sourcefile) ---@type string
     local line_cur = vim.api.nvim_win_get_cursor(winnr_sourcefile)[1] - 1 ---@type integer
     local is_definition = method == "textDocument/definition"
 
@@ -224,7 +224,7 @@ local function fetch_data(method, additional_params, token)
               ---@diagnostic disable-next-line: undefined-field
               local range = location.targetSelectionRange or location.range
               if uri ~= nil and range ~= nil then
-                local filepath = dot.path.normalize(vim.uri_to_fname(uri)) ---@type string
+                local filepath = dot.path.normalize(vim.uri.to_fname(uri)) ---@type string
                 local lnum = range.start.line + 1 ---@type integer
                 local col = byte_col(filepath, lnum, range.start.character, encoding) ---@type integer
                 local location_key = string.format("%s:%d:%d", filepath, lnum, col) ---@type string

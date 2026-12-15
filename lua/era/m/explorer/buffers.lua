@@ -162,8 +162,8 @@ function M.prepare(job, confirmation)
           changes = {
             files = {
               {
-                oldUri = vim.uri_from_fname(source),
-                newUri = vim.uri_from_fname(target),
+                oldUri = vim.uri.from_fname(source),
+                newUri = vim.uri.from_fname(target),
               },
             },
           }
@@ -277,7 +277,7 @@ local function sync_editor(item, report)
       vim.b[bufnr].filetree_move_source = nil
     end
   end
-  local changes = { files = { { oldUri = vim.uri_from_fname(physical), newUri = vim.uri_from_fname(destination) } } }
+  local changes = { files = { { oldUri = vim.uri.from_fname(physical), newUri = vim.uri.from_fname(destination) } } }
   for _, client in ipairs(vim.lsp.get_clients()) do
     if client:supports_method("workspace/didRenameFiles") then
       if client:notify("workspace/didRenameFiles", changes) == false then

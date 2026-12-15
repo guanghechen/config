@@ -188,7 +188,7 @@ function M.norm_src(src)
     return src
   end
   if src:find("^file://") then
-    src = vim.uri_to_fname(src)
+    src = vim.uri.to_fname(src)
   end
   src = yoz.uri.decode(src)
   return dot.path.normalize(vim.fn.fnamemodify(src, ":p"))

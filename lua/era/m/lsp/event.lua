@@ -299,7 +299,7 @@ function M.rename_buf(from, to)
           desc = "era.m.lsp: willSave with current URI",
           callback = function(event)
             local params = {
-              textDocument = { uri = vim.uri_from_bufnr(event.buf) },
+              textDocument = { uri = vim.uri.from_buf(event.buf) },
               reason = vim.lsp.protocol.TextDocumentSaveReason.Manual,
             }
             for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf })) do

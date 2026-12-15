@@ -77,7 +77,7 @@ local function snapshot_key(bufnr)
   end
   table.sort(ids)
   return table.concat(
-    { vim.api.nvim_buf_get_changedtick(bufnr), vim.uri_from_bufnr(bufnr), table.concat(ids, ",") },
+    { vim.api.nvim_buf_get_changedtick(bufnr), vim.uri.from_buf(bufnr), table.concat(ids, ",") },
     "\n"
   )
 end

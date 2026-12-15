@@ -216,7 +216,7 @@ function M.resolve(bufnr, src)
     return src
   end
   -- A link destination escapes spaces and the like (`my%20image.png`); `#page=` selects a page of a PDF.
-  local path = src:find("^file://") and vim.uri_to_fname(src) or yoz.uri.decode(src) ---@type string
+  local path = src:find("^file://") and vim.uri.to_fname(src) or yoz.uri.decode(src) ---@type string
   local page = path:match("#page=%d+$") or "" ---@type string
   path = path:sub(1, #path - #page)
   local candidates = {} ---@type string[]

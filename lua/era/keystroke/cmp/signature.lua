@@ -223,7 +223,7 @@ function M:update(context, force)
     for _, request in ipairs(requests) do
       local client = request.client
       local params = {
-        textDocument = { uri = vim.uri_from_bufnr(context.bufnr) },
+        textDocument = { uri = vim.uri.from_buf(context.bufnr) },
         position = {
           line = context.row,
           character = client.offset_encoding == "utf-8" and context.col
