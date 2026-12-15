@@ -101,7 +101,7 @@ function M.__create_layout_commits_top__(tabnr)
   -- Create commits window on top
   vim.cmd("topleft split")
   local commits_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_height(commits_winnr, config.COMMITS_HEIGHT)
+  vim.api.nvim_win_resize(commits_winnr, -1, config.COMMITS_HEIGHT)
 
   -- Create commits buffer
   local commits_bufnr = pane_commits.create_buffer()
@@ -152,7 +152,7 @@ function M.__create_layout_commits_left__(tabnr)
   -- Create commits window on the left
   vim.cmd("topleft vsplit")
   local commits_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(commits_winnr, config.COMMITS_WIDTH)
+  vim.api.nvim_win_resize(commits_winnr, config.COMMITS_WIDTH, -1)
 
   -- Create commits buffer
   local commits_bufnr = pane_commits.create_buffer()
@@ -267,7 +267,7 @@ function M.__create_layout_commits_filetree__(tabnr)
   -- Create filetree window on the right
   vim.cmd("rightbelow vsplit")
   local filetree_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(filetree_winnr, config.FILETREE_WIDTH)
+  vim.api.nvim_win_resize(filetree_winnr, config.FILETREE_WIDTH, -1)
 
   -- Create filetree buffer
   local filetree_bufnr = pane_filetree.create_buffer()
@@ -429,7 +429,7 @@ function M.show_commits(ctx)
   vim.api.nvim_set_current_win(ref_winnr)
   vim.cmd("topleft vsplit")
   local commits_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(commits_winnr, config.COMMITS_WIDTH)
+  vim.api.nvim_win_resize(commits_winnr, config.COMMITS_WIDTH, -1)
   vim.api.nvim_win_set_buf(commits_winnr, lyt.commits_bufnr)
   pane_commits.apply_winopts(commits_winnr)
 
@@ -491,7 +491,7 @@ function M.show_filetree(ctx)
   vim.api.nvim_set_current_win(ref_winnr)
   vim.cmd("rightbelow vsplit")
   local filetree_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(filetree_winnr, config.FILETREE_WIDTH)
+  vim.api.nvim_win_resize(filetree_winnr, config.FILETREE_WIDTH, -1)
   vim.api.nvim_win_set_buf(filetree_winnr, lyt.filetree_bufnr)
   pane_filetree.apply_winopts(filetree_winnr)
 

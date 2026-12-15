@@ -156,7 +156,7 @@ local function create_history_below(history, anchor_winnr)
   end
 
   attach_history(history, history_winnr)
-  vim.api.nvim_win_set_height(history_winnr, HISTORY_HEIGHT)
+  vim.api.nvim_win_resize(history_winnr, -1, HISTORY_HEIGHT)
 end
 
 ---@param changes                        era.m.diffview.view.workspace.IChangesLayout
@@ -285,7 +285,7 @@ function M.__create_layout_full__(tabnr)
   -- Create changes window on the left
   vim.cmd("topleft vsplit")
   local changes_anchor_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(changes_anchor_winnr, dot.context.diffview.panel_width:snapshot())
+  vim.api.nvim_win_resize(changes_anchor_winnr, dot.context.diffview.panel_width:snapshot(), -1)
   local changes = create_changes_layout(changes_anchor_winnr)
   local history = create_empty_history_layout(tabnr)
   local history_anchor = changes.unstaged.winnr or changes.staged.winnr ---@type integer|nil
@@ -515,7 +515,7 @@ local function show_alone(lyt, name)
         return nil
       end
       winnr = open_sidebar_pane(lyt, name, ref_winnr, "topleft vsplit")
-      vim.api.nvim_win_set_width(winnr, dot.context.diffview.panel_width:snapshot())
+      vim.api.nvim_win_resize(winnr, dot.context.diffview.panel_width:snapshot(), -1)
     end
   end
   for _, other in ipairs(SIDEBAR_PANES) do
@@ -572,7 +572,7 @@ function M.show_changes(lyt)
     vim.cmd("topleft vsplit")
   end
   local anchor_winnr = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(anchor_winnr, dot.context.diffview.panel_width:snapshot())
+  vim.api.nvim_win_resize(anchor_winnr, dot.context.diffview.panel_width:snapshot(), -1)
   local result = layout_util.create(layout_util.vertical("staged", "unstaged", 0.5), anchor_winnr)
 
   for _, stage_type in ipairs({ "staged", "unstaged" }) do
@@ -625,7 +625,7 @@ function M.show_history(lyt)
   vim.api.nvim_set_current_win(ref_winnr)
   vim.cmd("topleft vsplit")
   local history_winnr = vim.api.nvim_get_current_win() ---@type integer
-  vim.api.nvim_win_set_width(history_winnr, dot.context.diffview.panel_width:snapshot())
+  vim.api.nvim_win_resize(history_winnr, dot.context.diffview.panel_width:snapshot(), -1)
   attach_history(history, history_winnr)
   return lyt
 end
@@ -1031,9 +1031,9 @@ function M.sync_changes_heights(lyt)
 
   local allocation = M.__allocate_changes_heights__(total_height, history_winnr ~= nil)
   if history_winnr then
-    vim.api.nvim_win_set_height(history_winnr, allocation.history)
+    vim.api.nvim_win_resize(history_winnr, -1, allocation.history)
   end
-  vim.api.nvim_win_set_height(staged_winnr, allocation.staged)
+  vim.api.nvim_win_resize(staged_winnr, -1, allocation.staged)
 end
 
 ---Render the sibling Changes panes from one workspace snapshot.

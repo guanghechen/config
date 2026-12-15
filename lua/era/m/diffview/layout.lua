@@ -103,9 +103,9 @@ local function create_node(node, winnr, result, is_first, dir, total_size)
         current_winnr = vim.api.nvim_get_current_win()
         if child_size then
           if is_horizontal then
-            vim.api.nvim_win_set_width(current_winnr, child_size)
+            vim.api.nvim_win_resize(current_winnr, child_size, -1)
           else
-            vim.api.nvim_win_set_height(current_winnr, child_size)
+            vim.api.nvim_win_resize(current_winnr, -1, child_size)
           end
         end
       end)
