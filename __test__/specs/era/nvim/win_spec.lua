@@ -34,6 +34,32 @@ t:test("Workspace left navigation delegates to Diffview only when handled", func
   t.assert_eq("h", table.concat(directions, ","), "normal navigation bypass")
 end)
 
+t:test("a window move Vim refuses reports the error Vim gave", function()
+  local reports = {} ---@type table[]
+  t:patch_table(stl.reporter, "error", function(report)
+    reports[#reports + 1] = report
+  end)
+  local win = assert(loadfile("lua/era/nvim/win.lua"))()
+  vim.cmd("silent only")
+  vim.cmd("split")
+  t:defer(function()
+    vim.cmd("silent only")
+  end)
+  -- An expression mapping runs under textlock, where Vim refuses to change windows.
+  vim.keymap.set("n", "<F2>", function()
+    win.focus_bottom()
+    return ""
+  end, { expr = true })
+  t:defer(function()
+    vim.keymap.del("n", "<F2>")
+  end)
+
+  vim.api.nvim_feedkeys(vim.keycode("<F2>"), "x", false)
+
+  t.assert_eq(1, #reports, "reports")
+  t.assert_eq("E565: Not allowed to change text or change window", reports[1].message, "the error Vim gave")
+end)
+
 ---A window like the Explorer's or a terminal's: a buffer of its own, options of its own.
 ---@param bufopts                       table<string, any>
 ---@param winopts                       table<string, any>

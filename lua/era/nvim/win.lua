@@ -69,12 +69,14 @@ local function __vim_navigate__(direction)
     return
   end
 
-  local ok, error = pcall(__vim_navigate_window__, direction)
+  local ok, err = pcall(__vim_navigate_window__, direction)
   if not ok then
     stl.reporter.error({
       from = __module_name__,
-      message = "E11: Invalid in command-line window; <cr> executes, ctrl-c quits",
-      details = { direction = direction, error = error },
+      -- The error leads with where nvim_exec2 ran the command; the E-number names the refusal, such as E565 under
+      -- textlock.
+      message = tostring(err):match("E%d+:.*$") or tostring(err),
+      details = { direction = direction, error = err },
     })
   end
 end
