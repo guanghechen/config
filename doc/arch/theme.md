@@ -69,6 +69,13 @@ a small example.
 `on_after_gen` run after the respective operation. Hooks own app-specific
 integration, including reloads and additional generated files.
 
+The default selected-file write and generated theme files use
+`write_file_atomic`: a same-directory rename that writes through symlinks,
+keeps existing permissions, and creates new files as `0644` under umask. It
+replaces the file even when the content is unchanged, so re-applying a theme
+still notifies file-watching apps. Pi, Kitty, WezTerm, and Zed reuse it in their
+`on_apply` hooks.
+
 ## Operations
 
 Run from the repository root:

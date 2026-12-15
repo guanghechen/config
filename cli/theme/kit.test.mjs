@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { XDG_CONFIG_NODE_ASSET_THEMES } from '#env'
 import { compositeHex } from '#util/color'
 import { apps } from './config.mjs'
-import { load_theme_scheme, resolve_app_template_filepath } from './util.mjs'
+import { load_theme_scheme, prepare_theme_per_app, resolve_app_template_filepath } from './util.mjs'
 
 const reporter = { error(message) { throw new Error(message) } }
 const kit = apps.find(app => app.name === 'kit')
@@ -50,14 +50,15 @@ test('Kit themes pair every family and keep text readable over either desktop br
 test('Kit apply only publishes its generated palette and rejects unknown families', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kit-theme-test-'))
   try {
-    const app = { ...kit, home: directory }
+    const app = { ...kit, home: directory, render: async () => '{"version":1}\n' }
     await fs.mkdir(path.join(directory, 'stt'))
     await fs.writeFile(path.join(directory, 'stt/config.json'), '{"untouched":true}')
-    await app.apply(app, '{"version":1}\n')
+    const apply = await prepare_theme_per_app(reporter, app, await load_theme_scheme(reporter, 'vsc-dark-modern'))
+    await apply()
     assert.equal(await fs.readFile(path.join(directory, '.theme/local.json'), 'utf8'), '{"version":1}\n')
     assert.equal(await fs.readFile(path.join(directory, 'stt/config.json'), 'utf8'), '{"untouched":true}')
     assert.deepEqual(await fs.readdir(path.join(directory, '.theme')), ['local.json'])
-    await assert.rejects(app.render(app, '{}', { theme: 'unknown' }), /No Kit theme pair/)
+    await assert.rejects(kit.render(kit, '{}', { theme: 'unknown' }), /No Kit theme pair/)
   } finally {
     await fs.rm(directory, { recursive: true, force: true })
   }

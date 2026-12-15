@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import fsPromises from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, it } from 'node:test'
@@ -14,6 +15,7 @@ import {
   prepare_theme_per_app,
   render_template,
   resolve_app_template_filepath,
+  write_file_atomic,
 } from './theme/util.mjs'
 
 function createReporter() {
@@ -659,6 +661,87 @@ describe('theme app application', () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
+  })
+
+  it('publishes the Kitty wallpaper together with the selected theme', async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kitty-theme-apply-'))
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const configuredKitty = apps.find(app => app.name === 'kitty')
+    assert.ok(configuredKitty?.apply)
+    assert.equal(configuredKitty.after_apply, undefined)
+    const kitty = { ...configuredKitty, home: root }
+
+    await configuredKitty.apply(kitty, 'theme\n', /** @type {never} */ ({ darken: true }))
+
+    assert.equal(
+      fs.readFileSync(path.join(root, 'local/theme.conf'), 'utf8'),
+      `theme\n\n\nbackground_image ${path.resolve('asset/wallpaper/Flowerlit-Prayers.png')}\n`,
+    )
+  })
+})
+
+describe('atomic theme writes', () => {
+  /** @param {import('node:test').TestContext} t */
+  function createDirectory(t) {
+    const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'theme-write-')))
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+    return directory
+  }
+
+  it('replaces a symlinked file through its target and keeps its mode', { skip: process.platform === 'win32' }, async t => {
+    const directory = createDirectory(t)
+    const target = path.join(directory, 'theme.conf')
+    const link = path.join(directory, 'link.conf')
+    fs.writeFileSync(target, 'old\n')
+    fs.chmodSync(target, 0o640)
+    fs.symlinkSync(target, link)
+    const before = fs.statSync(target)
+
+    await write_file_atomic(link, 'new\n')
+
+    const after = fs.statSync(target)
+    assert.equal(fs.lstatSync(link).isSymbolicLink(), true)
+    assert.equal(fs.readFileSync(target, 'utf8'), 'new\n')
+    assert.equal(after.mode & 0o777, 0o640)
+    assert.notEqual(after.ino, before.ino)
+    assert.deepEqual(fs.readdirSync(directory).sort(), ['link.conf', 'theme.conf'])
+  })
+
+  it('creates missing files and parents under the process umask', { skip: process.platform === 'win32' }, async t => {
+    const target = path.join(createDirectory(t), 'local/theme.conf')
+    const previous = process.umask(0o077)
+    try {
+      await write_file_atomic(target, 'theme\n')
+    } finally {
+      process.umask(previous)
+    }
+
+    assert.equal(fs.readFileSync(target, 'utf8'), 'theme\n')
+    assert.equal(fs.statSync(target).mode & 0o777, 0o600)
+  })
+
+  it('replaces unchanged content so file watchers still reload', async t => {
+    const target = path.join(createDirectory(t), 'theme.conf')
+    fs.writeFileSync(target, 'same\n')
+    const before = fs.statSync(target)
+
+    await write_file_atomic(target, 'same\n')
+
+    assert.equal(fs.readFileSync(target, 'utf8'), 'same\n')
+    assert.notEqual(fs.statSync(target).ino, before.ino)
+  })
+
+  it('keeps the previous file and removes the staged copy when the rename fails', async t => {
+    const directory = createDirectory(t)
+    const target = path.join(directory, 'theme.conf')
+    fs.writeFileSync(target, 'old\n')
+    t.mock.method(fsPromises, 'rename', async () => {
+      throw new Error('rename failed')
+    })
+
+    await assert.rejects(write_file_atomic(target, 'new\n'), /rename failed/)
+    assert.equal(fs.readFileSync(target, 'utf8'), 'old\n')
+    assert.deepEqual(fs.readdirSync(directory), ['theme.conf'])
   })
 })
 

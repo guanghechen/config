@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
@@ -199,6 +200,45 @@ async function render_app_theme(app, scheme) {
 }
 
 /**
+ * Replace a file through a same-directory rename so readers never see partial content.
+ *
+ * Writes through a symlink to its target, keeps existing permission bits, and
+ * creates missing files and parents with 0o644 under the process umask. The file
+ * is replaced even when its content is unchanged: re-applying a theme relies on
+ * that update to make file-watching apps reload.
+ *
+ * @param {string} filepath
+ * @param {string} content
+ * @return {Promise<void>}
+ */
+export async function write_file_atomic(filepath, content) {
+  let target = filepath
+  /** @type {number|undefined} */
+  let mode
+  try {
+    target = await fs.realpath(filepath)
+    mode = (await fs.stat(target)).mode & 0o777
+  } catch (error) {
+    if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'ENOENT') throw error
+  }
+
+  await fs.mkdir(path.dirname(target), { recursive: true })
+  const temporary = path.join(
+    path.dirname(target),
+    `.${path.basename(target)}.${randomUUID()}.tmp`,
+  )
+  try {
+    await fs.writeFile(temporary, content, { flag: 'wx', mode: mode ?? 0o644 })
+    // Creation applies umask; restore an existing file's exact permission bits.
+    if (mode !== undefined) await fs.chmod(temporary, mode)
+    await fs.rename(temporary, target)
+  } catch (error) {
+    await fs.rm(temporary, { force: true })
+    throw error
+  }
+}
+
+/**
  * @param {IReporter} reporter
  * @param {IAppConfig} app
  * @param {IThemeScheme} scheme
@@ -218,9 +258,7 @@ export async function prepare_theme_per_app(reporter, app, scheme) {
       if (app.apply) {
         await app.apply(app, content, scheme, reporter)
       } else {
-        const theme_filepath = path.resolve(app.home, app.local)
-        mkdirSync(path.dirname(theme_filepath), { recursive: true })
-        await fs.writeFile(theme_filepath, content, 'utf8')
+        await write_file_atomic(path.resolve(app.home, app.local), content)
       }
     }
 
@@ -261,9 +299,7 @@ export async function gen_themes_per_app(reporter, app, loadScheme = load_theme_
 
     if (app.themes) {
       const THEME_HOME = path.resolve(app.home, app.themes)
-      const theme_filepath = path.resolve(THEME_HOME, `${theme}${app.extname}`)
-      mkdirSync(path.dirname(theme_filepath), { recursive: true })
-      await fs.writeFile(theme_filepath, content, 'utf8')
+      await write_file_atomic(path.resolve(THEME_HOME, `${theme}${app.extname}`), content)
     }
   }
 }

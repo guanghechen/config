@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import { write_file_atomic } from '#cli/theme/util'
 import { XDG_CONFIG_HOME, XDG_CONFIG_NODE_ASSET_WALLPAPER_DIR } from '#env'
 
 const backgroundImagePaths = {
@@ -21,14 +22,12 @@ export default {
       throw new Error('Kitty wallpaper is not a file: ' + backgroundImagePath)
     }
   },
-  on_after_apply: async function (app, scheme) {
-    if (!app.local) return
-    const theme_filepath = path.join(app.home, app.local)
-    let content = await fs.readFile(theme_filepath, 'utf8')
-
+  // The wallpaper path is machine-specific, so it joins the selected theme only.
+  on_apply: async function (app, content, scheme) {
     const backgroundImagePath = backgroundImagePaths[scheme.darken ? 'dark' : 'light']
-
-    content += '\n\n' + `background_image ${backgroundImagePath}\n`
-    await fs.writeFile(theme_filepath, content, 'utf8')
+    await write_file_atomic(
+      path.join(app.home, app.local),
+      `${content}\n\nbackground_image ${backgroundImagePath}\n`,
+    )
   },
 }

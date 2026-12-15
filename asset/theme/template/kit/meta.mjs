@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises'
 import path from 'node:path'
 
 import { XDG_CONFIG_HOME } from '#env'
@@ -42,17 +41,5 @@ export default {
       palettes[value.darken ? 'dark' : 'light'] = palette
     }
     return JSON.stringify({ version: 1, light: palettes.light, dark: palettes.dark }, null, 2) + '\n'
-  },
-  on_apply: async function (app, content) {
-    const directory = path.join(app.home, app.themes)
-    await fs.mkdir(directory, { recursive: true })
-    const temporary = await fs.mkdtemp(path.join(directory, '.kit-theme-'))
-    try {
-      const staged = path.join(temporary, 'theme.json')
-      await fs.writeFile(staged, content, { mode: 0o644 })
-      await fs.rename(staged, path.join(app.home, app.local))
-    } finally {
-      await fs.rm(temporary, { recursive: true, force: true })
-    }
   },
 }

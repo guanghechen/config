@@ -1,8 +1,7 @@
-import fs from 'node:fs/promises'
 import path from 'node:path'
 
 import { XDG_CONFIG_HOME } from '#env'
-import { gen_full_theme_name, render_template } from '#cli/theme/util'
+import { gen_full_theme_name, render_template, write_file_atomic } from '#cli/theme/util'
 
 // Pi rejects duplicate theme names, so the selected copy must not reuse the scheme name.
 const local_theme_name = 'local'
@@ -24,16 +23,7 @@ export default {
   },
   on_apply: async function (app, content) {
     const theme = { ...JSON.parse(content), name: local_theme_name }
-    const directory = path.join(app.home, app.themes)
-    await fs.mkdir(directory, { recursive: true })
     // Pi hot-reloads the selected file; publish it with one rename.
-    const temporary = await fs.mkdtemp(path.join(directory, '.pi-theme-'))
-    try {
-      const staged = path.join(temporary, 'theme.json')
-      await fs.writeFile(staged, JSON.stringify(theme, null, 2) + '\n', { mode: 0o644 })
-      await fs.rename(staged, path.join(app.home, app.local))
-    } finally {
-      await fs.rm(temporary, { recursive: true, force: true })
-    }
+    await write_file_atomic(path.join(app.home, app.local), JSON.stringify(theme, null, 2) + '\n')
   },
 }

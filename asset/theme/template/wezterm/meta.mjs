@@ -1,6 +1,6 @@
-import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import { write_file_atomic } from '#cli/theme/util'
 import { XDG_CONFIG_HOME, XDG_CONFIG_NODE_ASSET_WALLPAPER_DIR } from '#env'
 
 export default {
@@ -9,14 +9,12 @@ export default {
   themes: 'theme/',
   extname: '.lua',
   local: 'local/theme.lua',
-  on_after_apply: async function (app, scheme) {
-    if (!app.local) return
+  // Background settings join the selected theme only, in the same single write.
+  on_apply: async function (app, content, scheme) {
     const backgroundImagePath = scheme.darken
       ? path.join(XDG_CONFIG_NODE_ASSET_WALLPAPER_DIR, 'Flowerlit-Prayers.jpg')
       : path.join(XDG_CONFIG_NODE_ASSET_WALLPAPER_DIR, 'Barrett-Girl.jpg')
 
-    const theme_filepath = path.join(app.home, app.local)
-    let content = await fs.readFile(theme_filepath, 'utf8')
     const backgroundConfig = `
         config.background = {
           {
@@ -47,9 +45,11 @@ export default {
       .map(line => line.replace(/^[ ]{6}/, ''))
       .join('\n')
 
-    content = content
-      .replace(/^end$/m, backgroundConfig)
-      .replace('@class theme.vsc_dark_modern', '@class theme.local')
-    await fs.writeFile(theme_filepath, content, 'utf8')
+    await write_file_atomic(
+      path.join(app.home, app.local),
+      content
+        .replace(/^end$/m, backgroundConfig)
+        .replace('@class theme.vsc_dark_modern', '@class theme.local'),
+    )
   },
 }
