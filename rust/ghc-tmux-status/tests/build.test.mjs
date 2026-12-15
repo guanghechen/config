@@ -48,58 +48,54 @@ test("build.mjs runs its CLI when invoked through a symlinked directory", () => 
   })
 })
 
-test("verifyRenderer accepts a renderer reporting the expected protocol", () => {
+test("verifyRenderer accepts a build that runs and prints the renderer's usage", () => {
   withTempDir((dir) => {
     const renderer = join(dir, "renderer")
-    writeRenderer(renderer, '[ "$1" = protocol ] && echo 7')
+    writeRenderer(renderer, '[ "$1" = help ] && echo "ghc-tmux-status"')
 
-    verifyRenderer(renderer, "7")
+    verifyRenderer(renderer)
   })
 })
 
-test("verifyRenderer rejects a renderer built for another protocol", () => {
+test("verifyRenderer rejects a binary that is not the renderer", () => {
   withTempDir((dir) => {
     const renderer = join(dir, "renderer")
-    writeRenderer(renderer, "echo 6")
+    writeRenderer(renderer, "echo something-else")
 
-    assert.throws(() => verifyRenderer(renderer, "7"), /reports protocol "6", expected "7"/)
+    assert.throws(() => verifyRenderer(renderer), /is not the status renderer: its help reads "something-else"/)
   })
 })
 
-test("verifyRenderer rejects a renderer without the protocol command", () => {
+test("verifyRenderer rejects a build that cannot run", () => {
   withTempDir((dir) => {
-    const renderer = join(dir, "old renderer")
-    writeRenderer(renderer, 'echo "unknown command: $1" >&2; exit 1')
+    const renderer = join(dir, "killed renderer")
+    writeRenderer(renderer, 'echo "killed by the system" >&2; exit 137')
 
-    assert.throws(() => verifyRenderer(renderer, "1"), (error) => {
-      assert.equal(error.exitCode, 1)
-      assert.match(error.message, /old renderer/)
-      assert.match(error.message, /unknown command: protocol/)
+    assert.throws(() => verifyRenderer(renderer), (error) => {
+      assert.equal(error.exitCode, 137)
+      assert.match(error.message, /killed renderer/)
+      assert.match(error.message, /killed by the system/)
       return true
     })
   })
 })
 
-test("rendererInputs covers the crate and protocol but not build output", () => {
+test("rendererInputs covers the crate but not its build output", () => {
   withTempDir((dir) => {
     const crate = join(dir, "rust", "ghc-tmux-status")
     mkdirSync(join(crate, "src"), { recursive: true })
     mkdirSync(join(crate, "target", "release"), { recursive: true })
     mkdirSync(join(dir, "script"))
     writeFileSync(join(crate, "src", "main.rs"), "fn main() {}\n")
-    writeFileSync(join(dir, "script", "renderer-protocol"), "1\n")
     writeFileSync(join(dir, "script", "load-theme.sh"), "")
 
     const inputs = rendererInputs(dir)
-    assert.deepEqual(Object.keys(inputs.files), [
-      "rust/ghc-tmux-status/src/main.rs",
-      "script/renderer-protocol",
-    ])
+    assert.deepEqual(Object.keys(inputs.files), ["rust/ghc-tmux-status/src/main.rs"])
 
     writeFileSync(join(crate, "target", "release", "ghc-tmux-status"), "artifact")
     assert.equal(rendererInputs(dir).sha256, inputs.sha256)
 
-    writeFileSync(join(dir, "script", "renderer-protocol"), "2\n")
+    writeFileSync(join(crate, "src", "main.rs"), "fn main() { }\n")
     assert.notEqual(rendererInputs(dir).sha256, inputs.sha256)
   })
 })

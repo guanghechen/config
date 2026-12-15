@@ -31,10 +31,8 @@ impl GateFixture {
             &home.renderer_path(),
             &format!(
                 "#!/bin/sh\n\
-                 if [ \"$1\" = protocol ]; then cat \"{protocol}\"; exit 0; fi\n\
                  if [ \"$1\" = apply ] && [ \"$2\" != theme-loaded ]; then echo \"$2\" >>\"{calls}\"; fi\n\
                  exit 0\n",
-                protocol = home.protocol_path().display(),
                 calls = calls.display(),
             ),
         );

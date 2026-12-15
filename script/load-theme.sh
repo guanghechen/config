@@ -19,13 +19,10 @@ function _ghc_tmux_set_status_ {
 }
 
 
-# script/build.mjs deploys the renderer. A build for another script/renderer-protocol,
-# including one that predates the `protocol` command, counts as missing.
+# script/build.mjs deploys the renderer.
 function _ghc_tmux_status_renderer_bin_ {
   local status_renderer="$HOME/.config/tmux/bin/ghc-tmux-status"
-  local protocol_file="$HOME/.config/tmux/script/renderer-protocol"
-  if [ -x "$status_renderer" ] && [ -r "$protocol_file" ] \
-    && [ "$("$status_renderer" protocol 2>/dev/null)" = "$(<"$protocol_file")" ]; then
+  if [ -x "$status_renderer" ]; then
     printf '%s\n' "$status_renderer"
   fi
 }

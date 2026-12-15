@@ -25,7 +25,6 @@ const RESET = "\x1b[0m"
 
 const RENDERER = "ghc-tmux-status"
 const PACKAGE_DIR = "rust/ghc-tmux-status"
-const PROTOCOL_FILE = "script/renderer-protocol"
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit" })
@@ -56,7 +55,7 @@ function fileHash(path) {
   return createHash("sha256").update(readFileSync(path)).digest("hex")
 }
 
-// The renderer embeds the protocol file, so it is a build input beside the crate.
+// Fingerprints the crate sources; build output under target/ does not count.
 export function rendererInputs(root) {
   root = realpathSync(root)
   const excluded = `${PACKAGE_DIR}/target`
@@ -73,17 +72,17 @@ export function rendererInputs(root) {
     }
   }
   visit(join(root, PACKAGE_DIR))
-  visit(join(root, PROTOCOL_FILE))
   const ordered = Object.fromEntries(Object.entries(files).sort(([left], [right]) => (left < right ? -1 : 1)))
   const hash = createHash("sha256")
   for (const [name, value] of Object.entries(ordered)) hash.update(`${name}\0${value}\0`)
   return { sha256: hash.digest("hex"), files: ordered }
 }
 
-export function verifyRenderer(filepath, protocol) {
-  const reported = capture(filepath, ["protocol"], dirname(filepath))
-  if (reported !== protocol) {
-    throw new Error(`${filepath} reports protocol ${JSON.stringify(reported)}, expected ${JSON.stringify(protocol)}`)
+// A build that cannot run, such as one macOS kills after signing, must not be deployed.
+export function verifyRenderer(filepath) {
+  const usage = capture(filepath, ["help"], dirname(filepath))
+  if (!usage.startsWith(RENDERER)) {
+    throw new Error(`${filepath} is not the status renderer: its help reads ${JSON.stringify(usage.split("\n")[0])}`)
   }
 }
 
@@ -136,7 +135,6 @@ function main() {
   const binOutput = join(binDir, RENDERER)
 
   if (!existsSync(packageDir)) throw new Error(`package not found: ${packageDir}`)
-  const protocol = readFileSync(join(checkout, PROTOCOL_FILE), "utf8").trim()
   const inputs = rendererInputs(checkout)
   const toolchain = {
     rustc: capture("rustc", ["-vV"], packageDir),
@@ -161,14 +159,14 @@ function main() {
     run("codesign", ["--force", "--sign", "-", staged], packageDir)
   }
 
-  verifyRenderer(staged, protocol)
+  verifyRenderer(staged)
   if (rendererInputs(checkout).sha256 !== inputs.sha256) throw new Error("renderer inputs changed during the build")
 
   // Scripts run the deployed path every few seconds; a rename keeps every
   // invocation on one complete binary, and running processes keep the old inode.
   // A clean build is usually byte-identical, so --force also skips the comparison.
   const deployed = replaceFileIfChanged(staged, binOutput, { force: values.force })
-  writeBuildReceipt(binOutput, inputs, { ...toolchain, protocol, command: ["cargo", ...cargoArgs], source_root: checkout })
+  writeBuildReceipt(binOutput, inputs, { ...toolchain, command: ["cargo", ...cargoArgs], source_root: checkout })
 
   console.log(`${GREEN}[tmux renderer] ✓ ${deployed ? "deployed" : "unchanged"}: ${binOutput}${RESET}`)
   // New invocations pick the binary up at once; cached status formats are only

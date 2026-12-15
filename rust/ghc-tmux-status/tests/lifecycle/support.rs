@@ -151,8 +151,8 @@ pub enum Scheduler {
 }
 
 /**
- * A HOME with what script/load-theme.sh reads: itself, the renderer protocol, the
- * scheduler driver and the theme confs it sources. The renderer is up to the test.
+ * A HOME with what script/load-theme.sh reads: itself, the scheduler driver and the
+ * theme confs it sources. The renderer is up to the test.
  */
 pub struct LoaderHome {
     home: TmuxHome,
@@ -162,7 +162,6 @@ impl LoaderHome {
     pub fn new(workspace: &Workspace, scheduler: Scheduler) -> Self {
         let home = TmuxHome::new(workspace, "loader-home");
         home.install_script("load-theme.sh");
-        home.install_script("renderer-protocol");
         match scheduler {
             Scheduler::Real => home.install_script("status-scheduler.sh"),
             Scheduler::Inert => {
@@ -191,10 +190,6 @@ impl LoaderHome {
 
     pub fn renderer_path(&self) -> PathBuf {
         self.home.renderer_path()
-    }
-
-    pub fn protocol_path(&self) -> PathBuf {
-        self.home.script_path("renderer-protocol")
     }
 
     pub fn link_renderer(&self) {

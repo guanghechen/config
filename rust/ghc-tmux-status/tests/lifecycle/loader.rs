@@ -1,7 +1,7 @@
 /*!
  * script/load-theme.sh at its real boundary, in an isolated HOME: fenced render
  * revision, generation-CAS scheduler activation, the cold-start fallback, row
- * layouts across reloads, and the renderer protocol check.
+ * layouts across reloads, and the fallback when the deployed renderer fails.
  */
 
 use std::fs;
@@ -111,22 +111,23 @@ fn only_a_status01_reload_undoes_a_two_row_session() {
 }
 
 #[test]
-fn a_renderer_built_for_another_protocol_never_drives_status02() {
+fn a_renderer_that_fails_its_bootstrap_never_drives_status02() {
     /*
-     * A renderer deployed for another script/renderer-protocol never drives status02:
-     * the loader keeps status01 until script/build.mjs deploys a matching build.
+     * A deployed renderer that cannot bootstrap, such as one built for other scripts,
+     * never drives status02: the loader falls back to status01 until script/build.mjs
+     * deploys a working build.
      */
-    let (lifecycle, home) = loaded_lifecycle("loader-protocol");
+    let (lifecycle, home) = loaded_lifecycle("loader-failing-renderer");
     fs::rename(
         home.renderer_path(),
         lifecycle.workspace.join("current-renderer"),
     )
     .expect("set the current renderer aside");
-    write_executable(&home.renderer_path(), "#!/bin/sh\necho 0\n");
+    write_executable(&home.renderer_path(), "#!/bin/sh\nexit 1\n");
     home.load(&lifecycle.tmux_env);
     assert_eq!(
         lifecycle.state("#{@GHC_SL_MODE}\t#{@GHC_SL_SCHED_ACTIVE}\t#{status-interval}"),
         "02\t0\t20",
-        "the loader ran status02 with a renderer for another protocol"
+        "the loader ran status02 with a renderer that failed its bootstrap"
     );
 }
