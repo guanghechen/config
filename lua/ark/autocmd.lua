@@ -201,7 +201,7 @@ local runtime = vim.uv.fs_realpath(vim.env.VIMRUNTIME) or vim.env.VIMRUNTIME ---
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("keep_reference_jumps"),
   callback = function()
-    -- Filetype plugins map in the current buffer, which `nvim_exec_autocmds()` may leave apart from the event's one.
+    -- Filetype plugins map in the current buffer, which maparg() and mapset() below also read and write.
     local bufnr = vim.api.nvim_get_current_buf()
     for _, mode in ipairs({ "n", "x" }) do
       for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do

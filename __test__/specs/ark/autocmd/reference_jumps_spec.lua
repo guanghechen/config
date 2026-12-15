@@ -97,9 +97,9 @@ t:test("FileType for a buffer other than the current one gives way where the fil
   local other = filetype("python")
   local current = vim.api.nvim_get_current_buf()
 
-  -- Neovim's filetype plugins then map in the current buffer, as for notepad's call.
+  -- As for notepad's call, Neovim runs the filetype plugins in the event's buffer and leaves the current one alone.
   vim.api.nvim_exec_autocmds("FileType", { buf = other })
-  t.assert_eq("reference", owner(current, "n", "[["), "the current buffer")
+  t.assert_nil(owner(current, "n", "[["), "the current buffer")
   t.assert_eq("reference", owner(other, "n", "[["), "the event's buffer")
 end)
 
