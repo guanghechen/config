@@ -2,10 +2,6 @@
 # theme/local.json, and the preserved manual tail into config.toml.
 onboarding = false
 
-# tmux uses ctrl+a, so Herdr keeps ctrl+b as a distinct prefix.
-[keys]
-prefix = "ctrl+b"
-
 [terminal]
 shell_mode = "auto"
 new_cwd = "follow"
@@ -19,8 +15,13 @@ sidebar_min_width = 24
 sidebar_max_width = 34
 pane_borders = true
 pane_gaps = true
+pane_scrollbars = false             # tmux: pane-scrollbars off
 show_agent_labels_on_pane_borders = true
 hide_tab_bar_when_single_tab = false
+mouse_scroll_lines = 5              # tmux copy-mode wheel scrolls 5 lines
+prompt_new_workspace_name = true    # tmux N prompts for the session name
+window_title = "{workspace}:{tab}"  # tmux set-titles-string '#S:#W'
+status_indicators = "symbols"
 agent_panel_sort = "spaces"
 
 [ui.sidebar.agents]
@@ -43,3 +44,249 @@ delay_seconds = 1
 
 [ui.toast.herdr]
 position = "bottom-right"
+
+# Keymap mirrors ~/.config/tmux/conf/keymap.tmux.conf (C-a prefix table) and
+# keymap.nix.tmux.conf (direct M-* table), mapping session -> workspace,
+# window -> tab. Herdr is not run inside tmux, so it takes the same keys.
+#
+# Every action is pinned: a field set here replaces Herdr's default, and ""
+# unbinds it. Herdr swallows unbound prefix keys instead of passing them to the
+# pane, so defaults that mean something else in tmux (c, x, [, H/J/K/L, D, W,
+# T, P, ...) must not survive, and the passthrough commands at the end restore
+# keymap-unbind.tmux.conf for the lowercase letters left over.
+[keys]
+prefix = "ctrl+a"                   # C-a C-a sends a literal C-a (send-prefix)
+
+## Server
+help = ["prefix+:", "alt+:"]        # no command prompt; the help panel lists and filters every action
+settings = "prefix+ctrl+s"
+detach = ["prefix+D", "alt+D"]
+reload_config = ""                  # F5 below also re-syncs config.toml first
+toggle_sidebar = ["prefix+f10", "alt+f10"]  # tmux F10 toggles the session status line
+open_notification_target = "prefix+A"
+
+## Session -> workspace
+new_workspace = ["prefix+N", "alt+N"]
+rename_workspace = ["prefix+?", "alt+?", "alt+shift+f2"]
+close_workspace = ""
+goto = ["prefix+S", "alt+S"]        # choose-tree
+workspace_picker = "prefix+w"
+previous_workspace = ["prefix+comma", "alt+comma"]
+next_workspace = ["prefix+period", "alt+period"]
+switch_workspace = ["prefix+shift+1..9", "alt+shift+1..9"]  # ! @ # ... (
+new_worktree = "prefix+G"
+open_worktree = ""
+remove_worktree = ""
+
+## Window -> tab
+new_tab = ["prefix+n", "alt+n"]
+rename_tab = ["prefix+/", "alt+/", "alt+f2"]
+close_tab = ""                      # W and O below ask first, like confirm-before
+previous_tab = "prefix+["           # alt+[ is the CSI introducer; tmux leaves it unbound too
+next_tab = "prefix+]"
+switch_tab = ["prefix+1..9", "alt+1..9"]
+move_tab_previous = ["prefix+{", "alt+{"]
+move_tab_next = ["prefix+}", "alt+}"]
+
+## Pane
+focus_pane_left = ["prefix+h", "alt+h"]
+focus_pane_down = ["prefix+j", "alt+j"]
+focus_pane_up = ["prefix+k", "alt+k"]
+focus_pane_right = ["prefix+l", "alt+l"]
+cycle_pane_next = ["prefix+p", "alt+p"]
+cycle_pane_previous = ["prefix+P", "alt+P"]
+# Herdr has one history across panes, tabs, and workspaces, so last-pane,
+# last-window, and switch-client -l all become back-and-forth.
+last_pane = [
+  "prefix+;", "prefix+'", "prefix+`", 'prefix+"',
+  "alt+;", "alt+'", "alt+`", 'alt+"',
+]
+split_vertical = ["prefix+L", "alt+L"]    # split-window -h
+split_horizontal = ["prefix+J", "alt+J"]  # split-window -v
+close_pane = ""                     # d and o below ask first, like confirm-before
+zoom = ["prefix+z", "alt+z"]
+resize_mode = "prefix+R"            # hjkl/arrows repeat until Esc, like bind -r
+resize_pane_left = ["prefix+left", "alt+left"]
+resize_pane_down = ["prefix+down", "alt+down"]
+resize_pane_up = ["prefix+up", "alt+up"]
+resize_pane_right = ["prefix+right", "alt+right"]
+swap_pane_left = ["prefix+shift+left", "alt+shift+left"]
+swap_pane_down = ["prefix+shift+down", "alt+shift+down"]
+swap_pane_up = ["prefix+shift+up", "alt+shift+up"]
+swap_pane_right = ["prefix+shift+right", "alt+shift+right"]
+copy_mode = ["prefix+c", "prefix+C", "prefix+b", "alt+c", "alt+C", "alt+b"]
+edit_scrollback = "prefix+e"
+rename_pane = "prefix+f2"
+clear_pane = "prefix+ctrl+l"        # plain C-l stays with the app; this also drops scrollback
+
+## Custom commands. Shell commands run detached; popups take all input until
+## the command exits. Popup sizes follow tmux display-popup -w90% -h90%.
+
+[[keys.command]]
+key = ["prefix+H", "alt+H"]
+type = "shell"
+command = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/split-before.sh" left'
+description = "split pane left"
+
+[[keys.command]]
+key = ["prefix+K", "alt+K"]
+type = "shell"
+command = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/split-before.sh" up'
+description = "split pane up"
+
+[[keys.command]]
+key = ["prefix+d", "alt+d"]
+type = "popup"
+command = 'node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/command.mjs" kill-pane'
+description = "kill current pane"
+width = 36
+height = 3
+
+[[keys.command]]
+key = ["prefix+o", "alt+o"]
+type = "popup"
+command = 'node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/command.mjs" kill-other-panes'
+description = "kill other panes"
+width = 36
+height = 3
+
+[[keys.command]]
+key = ["prefix+W", "alt+W"]
+type = "popup"
+command = 'node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/command.mjs" kill-tab'
+description = "kill current tab"
+width = 36
+height = 3
+
+[[keys.command]]
+key = ["prefix+O", "alt+O"]
+type = "popup"
+command = 'node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/command.mjs" kill-other-tabs'
+description = "kill other tabs"
+width = 36
+height = 3
+
+[[keys.command]]
+key = ["prefix+<", "alt+<"]
+type = "shell"
+command = 'node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/command.mjs" swap-workspace prev'
+description = "swap workspace with previous"
+
+[[keys.command]]
+key = ["prefix+>", "alt+>"]
+type = "shell"
+command = 'node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/command.mjs" swap-workspace next'
+description = "swap workspace with next"
+
+[[keys.command]]
+key = ["prefix+t", "prefix+f1", "alt+t", "alt+f1"]
+type = "popup"
+command = 'exec "${SHELL:-sh}"'
+description = "popup shell"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = ["prefix+g", "alt+g"]
+type = "popup"
+command = "exec fish -c lg"
+description = "lazygit"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = ["prefix+y", "alt+y"]
+type = "popup"
+command = "exec fish -ic 'yazi 2>/dev/null'"
+description = "yazi"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = ["prefix+f5", "alt+f5"]
+type = "shell"
+command = '''
+h=$HERDR_BIN_PATH
+if node "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/script/sync.mjs" >/dev/null && "$h" server reload-config >/dev/null; then
+  "$h" notification show "Config reloaded."
+else
+  "$h" notification show "Config reload failed."
+fi
+'''
+description = "sync config.toml and reload"
+
+[[keys.command]]
+key = ["prefix+T", "alt+T"]
+type = "shell"
+command = 'node "$HOME/.config/guanghechen/cli/theme.mjs" toggle --silent'
+description = "toggle theme"
+
+[[keys.command]]
+key = ["prefix+f6", "alt+f6"]
+type = "shell"
+command = "fish -c 'ghc-ghostty-shader --silent'"
+description = "next Ghostty shader"
+
+[[keys.command]]
+key = ["prefix+shift+f6", "alt+shift+f6"]
+type = "shell"
+command = "fish -c 'ghc-ghostty-shader --silent --prev'"
+description = "previous Ghostty shader"
+
+## keymap-unbind.tmux.conf passthrough: C-a plus a letter Herdr leaves unbound
+## reaches the pane, e.g. Neovim's <C-a>r, <C-a>q, and <C-a>i. A shell command
+## delivers it, so it lands a few tens of milliseconds after the keypress.
+
+[[keys.command]]
+key = "prefix+a"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a a'
+description = "send C-a a"
+
+[[keys.command]]
+key = "prefix+f"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a f'
+description = "send C-a f"
+
+[[keys.command]]
+key = "prefix+i"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a i'
+description = "send C-a i"
+
+[[keys.command]]
+key = "prefix+q"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a q'
+description = "send C-a q"
+
+[[keys.command]]
+key = "prefix+r"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a r'
+description = "send C-a r"
+
+[[keys.command]]
+key = "prefix+s"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a s'
+description = "send C-a s"
+
+[[keys.command]]
+key = "prefix+u"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a u'
+description = "send C-a u"
+
+[[keys.command]]
+key = "prefix+v"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a v'
+description = "send C-a v"
+
+[[keys.command]]
+key = "prefix+x"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+a x'
+description = "send C-a x"
