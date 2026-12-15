@@ -237,4 +237,59 @@ function M.accept_resolving(ui)
   )
 end
 
+---Returns the lines of the first window that shows a `filetype` buffer in the child, or nil when no window does.
+---@param ui                            __test__.support.UI
+---@param filetype                      string
+---@return string[]|nil
+function M.window_lines(ui, filetype)
+  return ui:lua(
+    [[
+    local filetype = ...
+    for _, winnr in ipairs(vim.api.nvim_list_wins()) do
+      local bufnr = vim.api.nvim_win_get_buf(winnr)
+      if vim.api.nvim_get_option_value('filetype', { buf = bufnr }) == filetype then
+        return vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+      end
+    end
+  ]],
+    filetype
+  )
+end
+
+---Holds the request timeouts of the child's LSP source until `expire_lsp_timeout` runs them: a timer that
+---`source/lsp.lua` creates joins `_G.cmp_lsp_timeouts` and keeps its callback only while it is armed, while every
+---other timer, such as the path scan timeout, runs as usual.
+---@param ui                            __test__.support.UI
+---@return nil
+function M.manual_lsp_timeouts(ui)
+  ui:lua([[
+    local new_timer = vim.uv.new_timer
+    _G.cmp_lsp_timeouts = {}
+    vim.uv.new_timer = function()
+      if not debug.getinfo(2, 'S').source:match('cmp[/\\]source[/\\]lsp%.lua$') then
+        return new_timer()
+      end
+      local timer = {}
+      cmp_lsp_timeouts[#cmp_lsp_timeouts + 1] = timer
+      function timer:start(_, _, callback) self.callback = callback end
+      function timer:stop() self.callback = nil end
+      function timer:close() self.callback = nil end
+      return timer
+    end
+  ]])
+end
+
+---Lets the child run the callbacks it has queued, requires `manual_lsp_timeouts` to hold one request timeout the
+---source has not stopped, and expires it in place of the 2 s wait.
+---@param t                             __test__.support.Harness
+---@param ui                            __test__.support.UI
+---@return nil
+function M.expire_lsp_timeout(t, ui)
+  ui:lua([[_G.cmp_input_drained = false; vim.schedule(function() _G.cmp_input_drained = true end)]])
+  ui:wait_lua([[return cmp_input_drained]], 5000, "queued input reaches the LSP source")
+  t.assert_eq(1, ui:lua([[return #cmp_lsp_timeouts]]), "held LSP request timeouts")
+  t.assert_true(ui:lua([[return cmp_lsp_timeouts[1].callback ~= nil]]), "the timeout is still armed")
+  ui:lua([[local timer = cmp_lsp_timeouts[1]; local callback = timer.callback; timer.callback = nil; callback()]])
+end
+
 return M

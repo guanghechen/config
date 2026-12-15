@@ -244,7 +244,7 @@ return {
     name = "accept_trigger",
     options = { items = { { label = "alpha", insertText = "alpha.", kind = 6 } } },
     steps = { "ial", "<C-y>", "<C-h>" },
-    expect = { [2] = { menu = true, lines = { "alpha." } } },
+    expect = { [2] = { menu = true, lines = { "alpha." } }, [3] = { menu = false, lines = { "alpha." } } },
   },
   {
     name = "accept_blocked_trigger",

@@ -2,6 +2,45 @@ local harness = require("__test__.support.harness")
 local embedded = require("__test__.specs.era.keystroke.cmp._support.embedded")
 local t = harness.new()
 
+---Enters Insert mode, opens completion on request and waits until its first candidate is selected without a preview.
+---@param ui                            __test__.support.UI
+---@return nil
+local function show(ui)
+  ui:rpc("nvim_input", "i")
+  ui:wait_until(function()
+    return ui:rpc("nvim_get_mode").mode:sub(1, 1) == "i"
+  end, 5000, "insert mode")
+  ui:lua([[require('era.keystroke.cmp').show()]])
+  ui:wait_until(function()
+    return ui:lua([[return vim.fn.complete_info({'selected'}).selected == 0]])
+  end, 5000, "initial candidate is visible without inserting a preview")
+end
+
+---Shows the incomplete list over `prefix` and "a TAIL", types "l" and "p" while its refresh is pending, and inserts
+---the native preview of the first candidate.
+---@param ui                            __test__.support.UI
+---@param prefix                        string
+---@return nil
+local function preview_queued_input(ui, prefix)
+  show(ui)
+  for _, step in ipairs({ { "l", "al TAIL" }, { "p", "alp TAIL" } }) do
+    ui:rpc("nvim_input", step[1])
+    ui:wait_until(function()
+      return ui:lua(
+        [[
+        local session = require('__test__.specs.era.keystroke.cmp._support.behavior').session
+        return session.context ~= nil and session.context.line == ...
+      ]],
+        prefix .. step[2]
+      )
+    end, 5000, "latest input owns the pending request")
+  end
+  ui:lua([[vim.api.nvim_select_popupmenu_item(0, true, false, {})]])
+  ui:wait_until(function()
+    return ui:lua([[return vim.api.nvim_get_current_line() == ...]], prefix .. "alpha TAIL")
+  end, 5000, "native preview is inserted before refresh")
+end
+
 for _, timeout in ipairs({ false, true }) do
   for _, prefix in ipairs({ "", "😀 " }) do
     t:test(
@@ -14,6 +53,7 @@ for _, timeout in ipairs({ false, true }) do
           cursor = { 1, #prefix + 1 },
           items = { { label = "alpha", kind = 6 } },
         })
+        embedded.manual_lsp_timeouts(ui)
         ui:lua(
           [[
           local prefix = ...
@@ -60,31 +100,10 @@ for _, timeout in ipairs({ false, true }) do
         ]],
           prefix
         )
-        ui:rpc("nvim_input", "i")
-        ui:wait_until(function()
-          return ui:rpc("nvim_get_mode").mode:sub(1, 1) == "i"
-        end, 5000, "insert mode")
-        ui:lua([[require('era.keystroke.cmp').show()]])
-        ui:wait_until(function()
-          return ui:lua([[return vim.fn.complete_info({'selected'}).selected == 0]])
-        end, 5000, "initial incomplete candidate")
-        for _, step in ipairs({ { "l", "al TAIL" }, { "p", "alp TAIL" } }) do
-          ui:rpc("nvim_input", step[1])
-          ui:wait_until(function()
-            return ui:lua(
-              [[
-              local session = require('__test__.specs.era.keystroke.cmp._support.behavior').session
-              return session.context ~= nil and session.context.line == ...
-            ]],
-              prefix .. step[2]
-            )
-          end, 5000, "latest input owns the pending request")
-        end
-        ui:lua([[vim.api.nvim_select_popupmenu_item(0, true, false, {})]])
-        ui:wait_until(function()
-          return ui:lua([[return vim.api.nvim_get_current_line() == ...]], prefix .. "alpha TAIL")
-        end, 5000, "native preview is inserted before refresh")
-        if not timeout then
+        preview_queued_input(ui, prefix)
+        if timeout then
+          embedded.expire_lsp_timeout(t, ui)
+        else
           ui:lua([[
             local request = cmp_refresh_requests[2]
             request.callback(nil, { isIncomplete = true, items = { request.item } })
@@ -143,6 +162,7 @@ for _, operation in ipairs({ "incomplete", "timeout", "accept", "cancel" }) do
         cursor = { 1, 1 },
         items = { { label = "alpha", kind = 6 } },
       })
+      embedded.manual_lsp_timeouts(ui)
       ui:lua([[
         _G.cmp_refresh_requests = {}
         local client = vim.lsp.get_client_by_id(9001)
@@ -159,30 +179,7 @@ for _, operation in ipairs({ "incomplete", "timeout", "accept", "cancel" }) do
           return true, 100 + index
         end
       ]])
-      ui:rpc("nvim_input", "i")
-      ui:wait_until(function()
-        return ui:rpc("nvim_get_mode").mode:sub(1, 1) == "i"
-      end, 5000, "insert mode")
-      ui:lua([[require('era.keystroke.cmp').show()]])
-      ui:wait_until(function()
-        return ui:lua([[return vim.fn.complete_info({'selected'}).selected == 0]])
-      end, 5000, "initial incomplete candidate")
-      for _, step in ipairs({ { "l", "al TAIL" }, { "p", "alp TAIL" } }) do
-        ui:rpc("nvim_input", step[1])
-        ui:wait_until(function()
-          return ui:lua(
-            [[
-              local session = require('__test__.specs.era.keystroke.cmp._support.behavior').session
-              return session.context ~= nil and session.context.line == ...
-            ]],
-            step[2]
-          )
-        end, 5000, "latest input owns the pending request")
-      end
-      ui:lua([[vim.api.nvim_select_popupmenu_item(0, true, false, {})]])
-      ui:wait_until(function()
-        return ui:lua([[return vim.api.nvim_get_current_line() == 'alpha TAIL']])
-      end, 5000, "native preview is inserted before refresh")
+      preview_queued_input(ui, "")
       ui:lua(
         [[
         local action, operation = ...
@@ -200,6 +197,9 @@ for _, operation in ipairs({ "incomplete", "timeout", "accept", "cancel" }) do
         action,
         operation
       )
+      if operation == "timeout" then
+        embedded.expire_lsp_timeout(t, ui)
+      end
       ui:wait_until(function()
         return ui:lua([[return cmp_reentered]])
       end, 5000, "closing the native menu runs the reentrant hook")
@@ -229,14 +229,7 @@ for _, operation in ipairs({ "manual", "input" }) do
       cursor = { 1, 1 },
       items = { { label = "alpha", kind = 6, command = { title = "accepted", command = "fixture.accepted" } } },
     })
-    ui:rpc("nvim_input", "i")
-    ui:wait_until(function()
-      return ui:rpc("nvim_get_mode").mode:sub(1, 1) == "i"
-    end, 5000, "insert mode")
-    ui:lua([[require('era.keystroke.cmp').show()]])
-    ui:wait_until(function()
-      return ui:lua([[return vim.fn.complete_info({'selected'}).selected == 0]])
-    end, 5000, "initial candidate is visible without inserting a preview")
+    show(ui)
     ui:lua([[
       cmp_redraw_reentered = false
       vim.api.nvim_create_autocmd('CompleteDone', { once = true, callback = function()

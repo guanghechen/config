@@ -157,54 +157,51 @@ t:test("failed request submission clears stale signature help", function()
   t.assert_eq(false, state:update("foo(ab"), "failed refresh releases the active state")
 end)
 
-t:test("numeric signature parameter offsets are UTF-16 regardless of client encoding", function()
-  local signature = Signature.new()
-  t:defer(function()
-    signature:destroy()
-  end)
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "call(" })
-  signature:render(runtime.context("call("), {
-    activeSignature = 0,
-    activeParameter = 0,
-    signatures = { { label = "call(😀 value)", parameters = { { label = { 8, 13 } } } } },
-  })
-  local bufnr = signature.bufnr
-  local marks = vim.api.nvim_buf_get_extmarks(bufnr, -1, 0, -1, { details = true })
-  t.assert_eq(1, #marks, "active parameter")
-  local mark = marks[1]
-  local text = vim.api.nvim_buf_get_lines(bufnr, mark[2], mark[2] + 1, false)[1]
-  t.assert_eq("value", text:sub(mark[3] + 1, mark[4].end_col), "highlighted parameter")
-end)
+-- Each case renders one signature over "foo(" for a server whose trigger characters are "(" and ","; `active` is the
+-- response's active parameter, `own_active` the signature's own, and `range` the highlight's row, start and end column.
+-- stylua: ignore
+local parameter_highlights = {
+  { name = "string signature parameters start after the server's trigger characters",
+    label = "foo(foo)", parameters = { "foo" }, range = { 0, 4, 7 }, text = "foo" },
+  { name = "string signature parameters start after a trigger that opens the label",
+    label = "(foo)", parameters = { "foo" }, range = { 0, 1, 4 }, text = "foo" },
+  { name = "string signature parameters skip a qualified callee that contains the same text",
+    label = "pkg.foo(foo)", parameters = { "foo" }, range = { 0, 8, 11 }, text = "foo" },
+  { name = "a later string signature parameter is found after the previous one",
+    label = "foo(foo, foo)", parameters = { "foo", "foo" }, active = 1, range = { 0, 9, 12 }, text = "foo" },
+  { name = "numeric signature parameter offsets count UTF-16 code units",
+    label = "call(😀 value)", parameters = { { 8, 13 } }, range = { 0, 10, 15 }, text = "value" },
+  { name = "signature ranges cover label boundaries",
+    label = "entire label", parameters = { { 0, 12 } }, range = { 0, 0, 12 }, text = "entire label" },
+  { name = "signature ranges cover multiline text",
+    label = "foo(\n  😀 value\n)", parameters = { { 10, 15 } }, range = { 1, 7, 12 }, text = "value" },
+  { name = "signature ranges cover mixed parameter labels",
+    label = "foo(a, b)", parameters = { { 4, 5 }, "b" }, own_active = 1, range = { 0, 7, 8 }, text = "b" },
+}
 
-t:test("string signature parameters start after the server's trigger characters", function()
-  local signature = Signature.new()
-  t:defer(function()
-    signature:destroy()
-  end)
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "foo(" })
-  for _, example in ipairs({
-    { label = "foo(foo)", parameter = 0, start_col = 4, end_col = 7 },
-    { label = "(foo)", parameter = 0, start_col = 1, end_col = 4 },
-    { label = "pkg.foo(foo)", parameter = 0, start_col = 8, end_col = 11 },
-    { label = "foo(foo, foo)", parameter = 1, start_col = 9, end_col = 12 },
-  }) do
-    local parameters = { { label = "foo" } }
-    if example.parameter == 1 then
-      parameters[2] = { label = "foo" }
+for _, example in ipairs(parameter_highlights) do
+  t:test(example.name, function()
+    local signature = Signature.new()
+    t:defer(function()
+      signature:destroy()
+    end)
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "foo(" })
+    local parameters = {} ---@type lsp.ParameterInformation[]
+    for index, label in ipairs(example.parameters) do
+      parameters[index] = { label = label }
     end
     signature:render(runtime.context("foo("), {
-      activeParameter = example.parameter,
-      signatures = { { label = example.label, parameters = parameters } },
+      activeParameter = example.active or 0,
+      signatures = { { label = example.label, parameters = parameters, activeParameter = example.own_active } },
     }, { "(", "," })
-    local marks = vim.api.nvim_buf_get_extmarks(signature.bufnr, -1, 0, -1, {
-      details = true,
-    })
-    t.assert_eq(1, #marks, example.label)
-    t.assert_eq(0, marks[1][2], "plain signature label row")
-    t.assert_eq(example.start_col, marks[1][3], "parameter start")
-    t.assert_eq(example.end_col, marks[1][4].end_col, "parameter end")
-  end
-end)
+    local marks = vim.api.nvim_buf_get_extmarks(signature.bufnr, -1, 0, -1, { details = true })
+    t.assert_eq(1, #marks, "one active parameter")
+    local mark = marks[1]
+    t.assert_same(example.range, { mark[2], mark[3], mark[4].end_col }, "parameter range")
+    local line = vim.api.nvim_buf_get_lines(signature.bufnr, mark[2], mark[2] + 1, false)[1]
+    t.assert_eq(example.text, line:sub(mark[3] + 1, mark[4].end_col), "highlight covers the parameter")
+  end)
+end
 
 t:test("signature nulls and overload projection preserve the server response", function()
   local signature = Signature.new()
@@ -257,50 +254,6 @@ t:test("signature explicit null overrides the response active parameter", functi
     local marks = vim.api.nvim_buf_get_extmarks(signature.bufnr, -1, 0, -1, {})
     t.assert_eq(example.count, #marks, "only a missing signature field inherits the response value")
     t.assert_same(before, result, "explicit null remains available to retrigger requests")
-  end
-end)
-
-t:test("signature ranges cover label boundaries, multiline text and mixed parameter labels", function()
-  local signature = Signature.new()
-  t:defer(function()
-    signature:destroy()
-  end)
-  for _, example in ipairs({
-    {
-      label = "entire label",
-      parameters = { { label = { 0, 12 } } },
-      row = 0,
-      col = 0,
-      finish = 12,
-      text = "entire label",
-    },
-    {
-      label = "foo(\n  😀 value\n)",
-      parameters = { { label = { 10, 15 } } },
-      row = 1,
-      col = 7,
-      finish = 12,
-      text = "value",
-    },
-    {
-      label = "foo(a, b)",
-      activeParameter = 1,
-      parameters = { { label = { 4, 5 } }, { label = "b" } },
-      row = 0,
-      col = 7,
-      finish = 8,
-      text = "b",
-    },
-  }) do
-    signature:render(runtime.context("foo("), { activeParameter = 0, signatures = { example } }, { "(", "," })
-    local bufnr = assert(signature.bufnr)
-    local mark = vim.api.nvim_buf_get_extmarks(bufnr, -1, 0, -1, { details = true })[1]
-    t.assert_true(mark ~= nil, example.label)
-    t.assert_eq(example.row, mark[2])
-    t.assert_eq(example.col, mark[3])
-    t.assert_eq(example.finish, mark[4].end_col)
-    local line = vim.api.nvim_buf_get_lines(bufnr, mark[2], mark[2] + 1, false)[1]
-    t.assert_eq(example.text, line:sub(mark[3] + 1, mark[4].end_col), "highlight covers the intended parameter")
   end
 end)
 

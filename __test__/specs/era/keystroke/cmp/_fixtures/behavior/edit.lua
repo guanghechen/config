@@ -212,7 +212,7 @@ return {
   {
     name = "documentation",
     options = { documentation = true },
-    steps = { "ial", { wait_ms = 300 }, "<C-space>", "<C-space>", "<C-h>" },
+    steps = { "ial", {}, "<C-space>", "<C-space>", "<C-h>" },
     expect = {
       MENU,
       vim.tbl_extend("force", MENU, { documentation = true }),
@@ -224,15 +224,17 @@ return {
   {
     name = "documentation_switch",
     options = { documentation = true },
-    steps = { { keys = "ial", wait_ms = 350 }, { keys = "<Tab>", wait_ms = 120 }, "<C-h>" },
+    steps = { "ial", "<Tab>", "<C-h>" },
     expect = {
-      [2] = { documentation = true, documentation_lines = { "alpine", "", "A stable completion description." } },
+      { documentation = true },
+      { documentation = true, documentation_lines = { "alpine", "", "A stable completion description." } },
+      { menu = false, documentation = false, lines = { "alpine" } },
     },
   },
   {
     name = "documentation_scroll",
     options = { documentation = ("A documentation line.\n"):rep(50) },
-    steps = { { keys = "ial", wait_ms = 350 }, "<C-f>", "<C-f>", "<C-b>", "<Tab>" },
+    steps = { "ial", "<C-f>", "<C-f>", "<C-b>", "<Tab>" },
     expect = {
       { documentation_topline = 1 },
       { documentation_topline = 5 },
@@ -411,7 +413,7 @@ return {
     options = {
       items = { { label = "call", kind = 15, insertText = "call(${1:first}, ${2:second})$0", insertTextFormat = 2 } },
     },
-    steps = { "ica", "<Down>", "<Down>", { wait_ms = 300 }, { action = "cancel" } },
+    steps = { "ica", "<Down>", "<Down>", {}, { action = "cancel" } },
     expect = {
       CALL,
       {

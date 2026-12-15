@@ -43,7 +43,6 @@ function M.run(options, case)
     ]],
       vim.tbl_extend("force", case.options or {}, options)
     )
-    vim.wait(50)
     for index, step in ipairs(case.steps) do
       step_index = index
       local keys = type(step) == "string" and step or step.keys

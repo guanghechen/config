@@ -115,17 +115,9 @@ for _, command in ipairs({ "editor.action.triggerSuggest", "editor.action.trigge
     if command == "editor.action.triggerSuggest" then
       ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "command reopens completion")
     else
-      ui:wait_lua(
-        [[
-        for _, winnr in ipairs(vim.api.nvim_list_wins()) do
-          local bufnr = vim.api.nvim_win_get_buf(winnr)
-          if vim.api.nvim_get_option_value('filetype', { buf = bufnr }) == 'cmp-signature' then return true end
-        end
-        return false
-      ]],
-        5000,
-        "command opens parameter hints without a trigger character"
-      )
+      ui:wait_until(function()
+        return embedded.window_lines(ui, "cmp-signature")
+      end, 5000, "command opens parameter hints without a trigger character")
     end
     t.assert_eq(0, ui:lua([[return #cmp_command_notices]]), "Neovim recognizes the client command")
     local request_count = ui:lua([[return #cmp_requests]])
@@ -482,21 +474,10 @@ for _, example in ipairs({
         "native inline preview uses the label"
       )
     end
-    ui:wait_lua(
-      [[
-      for _, winnr in ipairs(vim.api.nvim_list_wins()) do
-        local bufnr = vim.api.nvim_win_get_buf(winnr)
-        if vim.api.nvim_get_option_value('filetype', { buf = bufnr }) == 'cmp-documentation' then
-          local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-          return vim.list_contains(lines, cmp_documentation_expected)
-            and vim.list_contains(lines, 'Snippet description.')
-        end
-      end
-      return false
-    ]],
-      5000,
-      "documentation contains the expanded snippet and its description"
-    )
+    ui:wait_until(function()
+      local lines = embedded.window_lines(ui, "cmp-documentation") or {}
+      return vim.list_contains(lines, example.expected) and vim.list_contains(lines, "Snippet description.")
+    end, 5000, "documentation contains the expanded snippet and its description")
     if not example.preview then
       t.assert_eq(
         "zzcmppreview",
@@ -514,7 +495,7 @@ for _, example in ipairs({
   end)
 end
 
-t:test("resolved acceptance applies before input queued behind Enter", function()
+t:test("resolved acceptance applies before input queued behind Ctrl-Y", function()
   local ui = embedded.editor(t, { "" })
   lsp_client(
     ui,
@@ -524,18 +505,9 @@ t:test("resolved acceptance applies before input queued behind Enter", function(
   end]]
   )
   ui:rpc("nvim_input", "ifo")
-  ui:wait_lua(
-    [[
-    for _,winnr in ipairs(vim.api.nvim_list_wins()) do
-      if vim.api.nvim_get_option_value('filetype',{buf=vim.api.nvim_win_get_buf(winnr)})=='cmp-documentation' then
-        return true
-      end
-    end
-    return false
-  ]],
-    5000,
-    "completion has resolved for documentation"
-  )
+  ui:wait_until(function()
+    return embedded.window_lines(ui, "cmp-documentation")
+  end, 5000, "completion has resolved for documentation")
   ui:rpc("nvim_input", "<C-y>x")
   ui:wait_lua([[return vim.api.nvim_get_current_line()=='foobarx']], 5000, "completion precedes queued input")
   t.assert_eq(1, ui:lua([[return #cmp_commands]]), "completion command executes once")

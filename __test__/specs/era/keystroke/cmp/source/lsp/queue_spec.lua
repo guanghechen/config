@@ -272,6 +272,26 @@ end)
 
 t:test("a timed out LSP request releases fallback and cannot block its latest queued query", function()
   local state = pending_lsp(1)
+  -- The source's request timers keep their callbacks only while armed; the case runs one in place of the 2 s timeout.
+  local timers = {} ---@type { callback: function|nil }[]
+  local new_timer = vim.uv.new_timer
+  t:patch_table(vim.uv, "new_timer", function()
+    if not debug.getinfo(2, "S").source:match("cmp[/\\]source[/\\]lsp%.lua$") then
+      return new_timer()
+    end
+    local timer = {}
+    timers[#timers + 1] = timer
+    function timer:start(_, _, callback)
+      self.callback = callback
+    end
+    function timer:stop()
+      self.callback = nil
+    end
+    function timer:close()
+      self.callback = nil
+    end
+    return timer
+  end)
   local first = state:complete("a", function() end)
   local result
   state:complete("al", function(value)
@@ -279,9 +299,13 @@ t:test("a timed out LSP request releases fallback and cannot block its latest qu
   end)
   first()
   t.assert_eq(1, #state.requests, "latest query is initially queued")
-  t.wait_until(function()
-    return #state.requests == 2
-  end, 5000, "stuck transport yields to the latest query")
+  t.assert_eq(1, #timers, "the stuck transport waits on one timeout")
+  local timeout = timers[1].callback
+  t.assert_true(timeout ~= nil, "the timeout is still armed")
+  timers[1].callback = nil
+  timeout()
+  t.drain()
+  t.assert_eq(2, #state.requests, "stuck transport yields to the latest query")
   t.assert_eq(false, result.pending, "timeout permits buffer fallback during recovery")
   t.assert_true(result.incomplete)
   t.assert_eq(1, #state.cancellations, "only the stuck transport is cancelled")
@@ -296,57 +320,32 @@ t:test("a timed out LSP request releases fallback and cannot block its latest qu
 end)
 
 t:test("LSP fallback readiness is independent of isIncomplete and waits for every client", function()
-  local callbacks, clients, responses = {}, {}, {}
-  for index = 1, 2 do
-    clients[index] = {
-      id = 50100 + index,
-      offset_encoding = "utf-8",
-      server_capabilities = { completionProvider = {} },
-      request = function(_, _, _, callback)
-        callbacks[index] = callback
-        return true, index
-      end,
-      cancel_request = function() end,
-    }
-  end
-  t:patch_table(vim.lsp, "get_clients", function()
-    return clients
-  end)
-  t:defer(Lsp.complete(runtime.context("al"), function(response)
+  local state = pending_lsp(2)
+  local responses = {}
+  state:complete("al", function(response)
     responses[#responses + 1] = response
-  end))
-  callbacks[1](nil, { items = {}, isIncomplete = true })
+  end)
+  state.requests[1].callback(nil, { items = {}, isIncomplete = true })
   t.assert_true(responses[#responses].pending, "remaining client prevents premature fallback")
-  callbacks[2](nil, { items = {}, isIncomplete = false })
+  state.requests[2].callback(nil, { items = {}, isIncomplete = false })
   t.assert_eq(false, responses[#responses].pending, "all responses have settled")
   t.assert_true(responses[#responses].incomplete, "server isIncomplete is preserved for future requests")
 end)
 
+-- The only case that waits for the real 2 s request timeout, the contract of spec/design/feat/cmp.md.
 t:test("LSP timeout releases fallback while retaining ownership of a later response", function()
-  local callback, result
-  local client = {
-    id = 50200,
-    offset_encoding = "utf-8",
-    server_capabilities = { completionProvider = {} },
-    request = function(_, _, _, fn)
-      callback = fn
-      return true, 1
-    end,
-    cancel_request = function() end,
-  }
-  t:patch_table(vim.lsp, "get_clients", function()
-    return { client }
-  end)
-  t:defer(Lsp.complete(runtime.context("al"), function(response)
+  local state = pending_lsp(1)
+  local result
+  state:complete("al", function(response)
     result = response
-  end))
+  end)
   t.assert_eq(nil, result, "pending source does not publish an immediate empty result")
   t.wait_until(function()
     return result ~= nil
   end, 5000, "source timeout publishes fallback eligibility")
   t.assert_eq(false, result.pending, "timeout releases the fallback dependency")
   t.assert_true(result.incomplete, "pending server response remains retryable")
-  callback(nil, { items = { { label = "alpha" } }, isIncomplete = false })
+  state.requests[1].callback(nil, { items = { { label = "alpha" } }, isIncomplete = false })
   t.assert_eq("alpha", result.items[1].raw.label, "late response for the active request is still useful")
 end)
 

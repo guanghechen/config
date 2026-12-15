@@ -21,6 +21,8 @@ for _, independent in ipairs({ false, true }) do
         }, incomplete = false })
       end
     ]])
+      else
+        embedded.manual_lsp_timeouts(ui)
       end
       lsp_client(
         ui,
@@ -31,6 +33,11 @@ for _, independent in ipairs({ false, true }) do
   end]]
       )
       ui:rpc("nvim_input", "ial")
+      if not independent then
+        -- The buffer fallback waits on the LSP request until its timeout gives up on the server.
+        ui:wait_lua([[return vim.api.nvim_get_current_line() == 'al']], 5000, "typed query")
+        embedded.expire_lsp_timeout(t, ui)
+      end
       ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "buffer candidates")
       ui:rpc("nvim_input", "<Tab>")
       ui:wait_lua([[return vim.api.nvim_get_current_line() == 'alpine']], 5000, "explicit selection")
@@ -453,15 +460,7 @@ t:test("a documentation resolve cannot recreate a dismissed window", function()
   ui:rpc("nvim_input", "<C-space>")
   ui:lua([[require('era.keystroke.cmp').cancel()]])
   vim.wait(150)
-  t.assert_true(
-    ui:lua([[
-    for _, winnr in ipairs(vim.api.nvim_list_wins()) do
-      if vim.api.nvim_get_option_value('filetype', { buf = vim.api.nvim_win_get_buf(winnr) }) == 'cmp-documentation' then return false end
-    end
-    return true
-  ]]),
-    "late documentation discarded"
-  )
+  t.assert_nil(embedded.window_lines(ui, "cmp-documentation"), "late documentation discarded")
 end)
 
 t:test("a terminating signal ends the editor while completion is visible", function()
