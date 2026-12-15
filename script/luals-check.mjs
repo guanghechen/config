@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
 import { masonBin, resolveNeovim, run } from "./tooling.mjs"
 
 // Diagnostics differ between LuaLS releases; bump only together with a clean re-check.
-export const LUALS_VERSION = "3.19.1"
+export const LUALS_VERSION = "3.19.4"
 
 const SEVERITY = { 1: "Error", 2: "Warning" }
 
