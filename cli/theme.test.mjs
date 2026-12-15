@@ -6,13 +6,16 @@ import path from 'node:path'
 import { describe, it } from 'node:test'
 
 import { XDG_CONFIG_NODE_ASSET_THEMES } from '#env'
+import { exec } from '#util/command'
 
 import { applyThemeToApps, genThemesForApps, resolveThemeToggle } from './theme.mjs'
 import { apps } from './theme/config.mjs'
 import {
+  ThemeReloadError,
   gen_themes_per_app,
   load_theme_scheme,
   prepare_theme_per_app,
+  reload_app,
   render_template,
   resolve_app_template_filepath,
   write_file_atomic,
@@ -21,12 +24,18 @@ import {
 function createReporter() {
   /** @type {unknown[][]} */
   const errors = []
+  /** @type {unknown[][]} */
+  const warnings = []
   return {
     errors,
+    warnings,
     reporter: {
       debug() {},
       info() {},
-      warn() {},
+      /** @param {...unknown} args */
+      warn(...args) {
+        warnings.push(args)
+      },
       /** @param {...unknown} args */
       error(...args) {
         errors.push(args)
@@ -590,7 +599,7 @@ describe('theme app application', () => {
       },
     )
 
-    assert.equal(result, false)
+    assert.equal(result, 'failed')
     assert.equal(errors.length, 1)
     assert.deepEqual(applied, [])
   })
@@ -604,7 +613,7 @@ describe('theme app application', () => {
       async () => async () => {},
     )
 
-    assert.equal(result, true)
+    assert.equal(result, 'ok')
   })
 
   it('returns failure when a prepared application rejects', async () => {
@@ -618,7 +627,7 @@ describe('theme app application', () => {
       },
     )
 
-    assert.equal(result, false)
+    assert.equal(result, 'failed')
     assert.equal(errors.length, 1)
   })
 
@@ -658,7 +667,7 @@ describe('theme app application', () => {
         /** @type {never} */ ([alacritty, ghostty]),
       )
 
-      assert.equal(result, true)
+      assert.equal(result, 'ok')
       assert.equal(
         fs.readFileSync(path.join(alacritty.home, 'local/theme.toml'), 'utf8'),
         'new alacritty theme\n',
@@ -841,7 +850,7 @@ describe('theme generation', () => {
       },
     )
 
-    assert.equal(result, false)
+    assert.equal(result, 'failed')
     assert.deepEqual(generated, ['ok'])
     // A direct argument keeps nested errors visible in console output.
     assert.deepEqual(errors, [['Errors encountered:', failure]])
@@ -855,7 +864,85 @@ describe('theme generation', () => {
       async () => {},
     )
 
-    assert.equal(result, true)
+    assert.equal(result, 'ok')
+    assert.equal(errors.length, 0)
+  })
+})
+
+describe('theme reload failures', () => {
+  it('skips a reload whose command is not installed', async () => {
+    const { reporter } = createReporter()
+
+    await reload_app({ name: 'demo' }, () => exec({ reporter, cmd: 'theme-reload-missing-command', silent: true }))
+  })
+
+  it('reports the exit code and stderr of a failed reload', async () => {
+    const { reporter } = createReporter()
+
+    await assert.rejects(
+      reload_app({ name: 'demo' }, () => exec({
+        reporter,
+        cmd: process.execPath,
+        args: ['-e', 'console.error("reload broke"); process.exit(3)'],
+        silent: true,
+      })),
+      error => {
+        assert.ok(error instanceof ThemeReloadError)
+        assert.equal(
+          error.message,
+          `Failed to reload demo: Command failed with code 3: ${process.execPath}\nreload broke`,
+        )
+        return true
+      },
+    )
+  })
+
+  it('keeps a theme applied when only reloads fail', async () => {
+    const { errors, warnings, reporter } = createReporter()
+    const reloadFailure = new ThemeReloadError('tmux', new Error('script failed'))
+    const result = await applyThemeToApps(
+      reporter,
+      /** @type {never} */ ({}),
+      /** @type {never} */ ([{ name: 'ok' }, { name: 'tmux' }]),
+      async (_reporter, app) => async () => {
+        if (app.name === 'tmux') throw reloadFailure
+      },
+    )
+
+    assert.equal(result, 'reload-failed')
+    assert.deepEqual(warnings, [['Failed to reload tmux: script failed']])
+    assert.equal(errors.length, 0)
+  })
+
+  it('fails when an app fails for a reason other than its reload', async () => {
+    const { errors, warnings, reporter } = createReporter()
+    const failure = new Error('write failed')
+    const result = await applyThemeToApps(
+      reporter,
+      /** @type {never} */ ({}),
+      /** @type {never} */ ([{ name: 'tmux' }, { name: 'kitty' }]),
+      async (_reporter, app) => async () => {
+        throw app.name === 'tmux' ? new ThemeReloadError('tmux', new Error('script failed')) : failure
+      },
+    )
+
+    assert.equal(result, 'failed')
+    assert.deepEqual(warnings, [['Failed to reload tmux: script failed']])
+    assert.deepEqual(errors, [['Errors encountered:', failure]])
+  })
+
+  it('reports post-generation reload failures as warnings', async () => {
+    const { errors, warnings, reporter } = createReporter()
+    const result = await genThemesForApps(
+      reporter,
+      /** @type {never} */ ([{ name: 'bat' }]),
+      async () => {
+        throw new ThemeReloadError('bat', new Error('cache build failed'))
+      },
+    )
+
+    assert.equal(result, 'reload-failed')
+    assert.deepEqual(warnings, [['Failed to reload bat: cache build failed']])
     assert.equal(errors.length, 0)
   })
 })

@@ -633,6 +633,11 @@ export interface IAppConfig {
     scheme: IThemeScheme,
     reporter: IReporter,
   ) => Promise<void>
+  /**
+   * After hooks reload apps on a best-effort basis: reject with `ThemeReloadError`
+   * (see `reload_app`) to warn while keeping the written files; any other rejection
+   * fails the operation.
+   */
   after_apply?: (app: IAppConfig, scheme: IThemeScheme, reporter: IReporter) => Promise<void>
   after_gen?: (app: IAppConfig, reporter: IReporter) => Promise<void>
 }

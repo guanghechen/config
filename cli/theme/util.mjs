@@ -239,6 +239,47 @@ export async function write_file_atomic(filepath, content) {
   }
 }
 
+/** A best-effort reload that failed after the app's theme files were written. */
+export class ThemeReloadError extends Error {
+  /**
+   * @param {string} app
+   * @param {unknown} cause
+   */
+  constructor(app, cause) {
+    super(`Failed to reload ${app}: ${describe_reload_failure(cause)}`, { cause })
+    this.name = 'ThemeReloadError'
+  }
+}
+
+/** @param {unknown} error */
+function describe_reload_failure(error) {
+  if (!(error instanceof Error)) return String(error)
+  // exec attaches the command's captured output to its rejection.
+  const { stderr, stdout } = /** @type {{ stderr?: unknown, stdout?: unknown }} */ (error)
+  const output = [stderr, stdout].find(value => typeof value === 'string' && value.trim() !== '')
+  return output ? `${error.message}\n${output}` : error.message
+}
+
+/**
+ * Run a best-effort reload after the app's theme files are written.
+ *
+ * A missing command means the app is not installed, so it is skipped. Any other
+ * failure rejects with ThemeReloadError: apply and gen keep the written files,
+ * report the cause, and exit with 2.
+ *
+ * @param {Pick<IAppConfig, 'name'>} app
+ * @param {() => Promise<unknown>} reload
+ * @return {Promise<void>}
+ */
+export async function reload_app(app, reload) {
+  try {
+    await reload()
+  } catch (error) {
+    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return
+    throw new ThemeReloadError(app.name, error)
+  }
+}
+
 /**
  * @param {IReporter} reporter
  * @param {IAppConfig} app

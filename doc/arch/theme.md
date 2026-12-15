@@ -86,9 +86,19 @@ Run from the repository root:
 | `node cli/theme.mjs apply [theme]`  | Apply the given or stored theme, run app hooks, then save the selection on success  |
 | `node cli/theme.mjs toggle [theme]` | Resolve one `opposite` transition and apply it; a scheme without one stays selected |
 
-`gen` keeps generating the remaining apps and schemes after a failure, skips
-`on_after_gen` for an app with any failed scheme, and exits non-zero when any
-app fails.
+`gen` keeps generating the remaining apps and schemes after a failure, and
+skips `on_after_gen` for an app with any failed scheme.
+
+Reloads in `on_after_apply` / `on_after_gen` are best-effort. Hooks wrap them in
+`reload_app`: a missing command (app not installed) or a `pkill` that matches no
+process (app not running) is skipped silently; any other reload failure is
+reported as a warning with its exit code and stderr. Commands exit with:
+
+| Code | Meaning                                                                      |
+| ---- | ---------------------------------------------------------------------------- |
+| `0`  | Success                                                                      |
+| `1`  | Failure; `apply` / `toggle` keep the previous selection                      |
+| `2`  | Files written and the selection saved, but at least one app failed to reload |
 
 Apply first prepares all eligible apps. If any preparation fails, it does not
 start the apply phase. Once preparation succeeds, app writes run concurrently.

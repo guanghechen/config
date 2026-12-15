@@ -180,14 +180,19 @@ describe('theme process signals', () => {
       return { stdout: '', stderr: '', code: 0 }
     }
 
-    await signal_process(reporter, 'SIGUSR2', 'demo', { platform: 'nix', execute })
-    await signal_process(reporter, 'SIGUSR2', 'demo', { platform: 'win', execute })
+    assert.equal(await signal_process(reporter, 'SIGUSR2', 'demo', { platform: 'nix', execute }), true)
+    assert.equal(await signal_process(reporter, 'SIGUSR2', 'demo', { platform: 'win', execute }), false)
 
     assert.deepEqual(calls.map(({ cmd, args, silent }) => ({ cmd, args, silent })), [{
       cmd: 'pkill',
       args: ['-USR2', '-x', 'demo'],
       silent: true,
     }])
+    // pkill exits 1 when no process matches: the app is not running, not failing.
+    assert.equal(await signal_process(reporter, 'SIGUSR2', 'demo', {
+      platform: 'nix',
+      execute: async () => { throw Object.assign(new Error('Command failed with code 1: pkill'), { code: 1 }) },
+    }), false)
     await assert.rejects(
       signal_process(reporter, 'SIGUSR1', 'demo', {
         platform: 'nix',

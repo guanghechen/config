@@ -127,11 +127,13 @@ export async function command_exists(reporter, cmd) {
 }
 
 /**
+ * Signal every process with the exact name.
+ *
  * @param {IReporter} reporter
  * @param {'SIGHUP' | 'SIGUSR1' | 'SIGUSR2'} signal
  * @param {string} processName
  * @param {{platform?: string, execute?: typeof exec}} [options]
- * @return {Promise<void>}
+ * @return {Promise<boolean>} whether any process was signaled; false on Windows or when none is running
  */
 export async function signal_process(
   reporter,
@@ -139,12 +141,19 @@ export async function signal_process(
   processName,
   options = {},
 ) {
-  if ((options.platform ?? PLATFORM) === 'win') return
+  if ((options.platform ?? PLATFORM) === 'win') return false
 
-  await (options.execute ?? exec)({
-    reporter,
-    cmd: 'pkill',
-    args: [`-${signal.slice(3)}`, '-x', processName],
-    silent: true,
-  })
+  try {
+    await (options.execute ?? exec)({
+      reporter,
+      cmd: 'pkill',
+      args: [`-${signal.slice(3)}`, '-x', processName],
+      silent: true,
+    })
+    return true
+  } catch (error) {
+    // pkill exits 1 when no process matches, so the app is simply not running.
+    if (/** @type {{ code?: unknown }} */ (error).code === 1) return false
+    throw error
+  }
 }

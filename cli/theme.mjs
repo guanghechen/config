@@ -11,6 +11,7 @@ import { Reporter } from '#stl/reporter'
 
 import { apps } from './theme/config.mjs'
 import {
+  ThemeReloadError,
   gen_full_theme_name,
   gen_themes_per_app,
   load_theme_scheme,
@@ -20,6 +21,13 @@ import {
 /** @typedef {import("./theme/types.d.ts").IThemeScheme} IThemeScheme */
 /** @typedef {import("./theme/types.d.ts").IReporter} IReporter */
 /** @typedef {{ok: true, theme: string, scheme: IThemeScheme} | {ok: false}} IThemeToggleResult */
+/**
+ * `reload-failed`: the theme files were written, but an app failed to reload.
+ * @typedef {'ok' | 'reload-failed' | 'failed'} IThemeOutcome
+ */
+
+/** @type {Record<IThemeOutcome, number>} */
+const exitCodes = { ok: 0, failed: 1, 'reload-failed': 2 }
 
 /** Silent reporter that suppresses all output */
 const silentReporter = {
@@ -56,11 +64,42 @@ export async function resolveThemeToggle(
 }
 
 /**
+ * @param {PromiseSettledResult<unknown>[]} results
+ * @return {unknown[]}
+ */
+function rejectedReasons(results) {
+  return results
+    .filter(/** @type {(r: PromiseSettledResult<unknown>) => r is PromiseRejectedResult} */ (result => result.status === 'rejected'))
+    .map(result => result.reason)
+}
+
+/**
+ * Reload failures are warnings because the theme files were already written;
+ * any other failure fails the whole operation.
+ * @param {IReporter} reporter
+ * @param {unknown[]} errors
+ * @return {IThemeOutcome}
+ */
+function reportOutcome(reporter, errors) {
+  for (const error of errors) {
+    if (error instanceof ThemeReloadError) reporter.warn(error.message)
+  }
+  const failures = errors.filter(error => !(error instanceof ThemeReloadError))
+  if (failures.length > 0) {
+    // Pass each error separately; console inspection collapses nested errors
+    // inside an array to `[Error]`.
+    reporter.error('Errors encountered:', ...failures)
+    return 'failed'
+  }
+  return errors.length > 0 ? 'reload-failed' : 'ok'
+}
+
+/**
  * @param {IReporter} reporter
  * @param {IThemeScheme} scheme
  * @param {typeof apps} [configuredApps]
  * @param {typeof prepare_theme_per_app} [prepareTheme]
- * @return {Promise<boolean>}
+ * @return {Promise<IThemeOutcome>}
  */
 export async function applyThemeToApps(
   reporter,
@@ -71,12 +110,10 @@ export async function applyThemeToApps(
   const preparedResults = await Promise.allSettled(
     configuredApps.map(app => prepareTheme(reporter, app, scheme)),
   )
-  const preparationErrors = preparedResults
-    .filter(/** @type {(r: PromiseSettledResult<unknown>) => r is PromiseRejectedResult} */ (result => result.status === 'rejected'))
-    .map(result => result.reason)
+  const preparationErrors = rejectedReasons(preparedResults)
   if (preparationErrors.length > 0) {
-    reporter.error('Errors encountered:', preparationErrors)
-    return false
+    reporter.error('Errors encountered:', ...preparationErrors)
+    return 'failed'
   }
 
   const preparedApplications = preparedResults
@@ -85,20 +122,14 @@ export async function applyThemeToApps(
   const applyResults = await Promise.allSettled(
     preparedApplications.map(apply => apply()),
   )
-  const applyErrors = applyResults
-    .filter(/** @type {(r: PromiseSettledResult<unknown>) => r is PromiseRejectedResult} */ (result => result.status === 'rejected'))
-    .map(result => result.reason)
-
-  if (applyErrors.length === 0) return true
-  reporter.error('Errors encountered:', applyErrors)
-  return false
+  return reportOutcome(reporter, rejectedReasons(applyResults))
 }
 
 /**
  * @param {IReporter} reporter
  * @param {typeof apps} [configuredApps]
  * @param {typeof gen_themes_per_app} [genThemes]
- * @return {Promise<boolean>}
+ * @return {Promise<IThemeOutcome>}
  */
 export async function genThemesForApps(
   reporter,
@@ -108,15 +139,7 @@ export async function genThemesForApps(
   const results = await Promise.allSettled(
     configuredApps.map(app => genThemes(reporter, app)),
   )
-  const errors = results
-    .filter(/** @type {(r: PromiseSettledResult<unknown>) => r is PromiseRejectedResult} */ (result => result.status === 'rejected'))
-    .map(result => result.reason)
-
-  if (errors.length === 0) return true
-  // Pass each per-app AggregateError separately; console inspection collapses
-  // nested errors inside an array to `[Error]`.
-  reporter.error('Errors encountered:', ...errors)
-  return false
+  return reportOutcome(reporter, rejectedReasons(results))
 }
 
 // ============================================================
@@ -127,7 +150,7 @@ export async function genThemesForApps(
  * Apply a theme to all configured applications.
  * @param {IReporter} reporter
  * @param {string} [theme] - Theme name to apply
- * @return {Promise<boolean>}
+ * @return {Promise<IThemeOutcome>}
  */
 async function handleThemeApply(reporter, theme) {
   const setting = new Setting({ reporter })
@@ -137,38 +160,40 @@ async function handleThemeApply(reporter, theme) {
 
   if (!XDG_CONFIG_NODE_ASSET_THEMES.includes(theme)) {
     reporter.error('Cannot find the given theme:', theme)
-    return false
+    return 'failed'
   }
 
   /** @type {IThemeScheme|undefined} */
   const scheme = await load_theme_scheme(reporter, theme)
-  if (!scheme) return false
-  if (!await applyThemeToApps(reporter, scheme)) return false
+  if (!scheme) return 'failed'
+  const outcome = await applyThemeToApps(reporter, scheme)
+  if (outcome === 'failed') return outcome
 
   data.theme = theme
   await setting.save(data)
-  reporter.info('Theme applied successfully')
-  return true
+  if (outcome === 'ok') reporter.info('Theme applied successfully')
+  else reporter.warn('Theme applied, but some apps failed to reload')
+  return outcome
 }
 
 /**
  * Generate theme files for all configured applications.
  * @param {IReporter} reporter
- * @return {Promise<boolean>}
+ * @return {Promise<IThemeOutcome>}
  */
 async function handleThemeGen(reporter) {
   reporter.info('Generating theme files for all applications')
-  if (!await genThemesForApps(reporter)) return false
-
-  reporter.info('Theme files generated successfully')
-  return true
+  const outcome = await genThemesForApps(reporter)
+  if (outcome === 'ok') reporter.info('Theme files generated successfully')
+  else if (outcome === 'reload-failed') reporter.warn('Theme files generated, but some apps failed to reload')
+  return outcome
 }
 
 /**
  * Toggle from the current or specified theme to its opposite.
  * @param {IReporter} reporter
  * @param {string} [theme] - Theme name to toggle
- * @return {Promise<boolean>}
+ * @return {Promise<IThemeOutcome>}
  */
 async function handleThemeToggle(reporter, theme) {
   const setting = new Setting({ reporter })
@@ -178,23 +203,25 @@ async function handleThemeToggle(reporter, theme) {
 
   if (!XDG_CONFIG_NODE_ASSET_THEMES.includes(theme)) {
     reporter.error('Cannot find the given theme:', theme)
-    return false
+    return 'failed'
   }
 
   const sourceTheme = theme
   const resolved = await resolveThemeToggle(reporter, sourceTheme)
-  if (!resolved.ok) return false
+  if (!resolved.ok) return 'failed'
   const { theme: targetTheme, scheme } = resolved
   if (targetTheme !== sourceTheme) {
     reporter.info('Switching to opposite theme:', targetTheme)
   }
 
-  if (!await applyThemeToApps(reporter, scheme)) return false
+  const outcome = await applyThemeToApps(reporter, scheme)
+  if (outcome === 'failed') return outcome
 
   data.theme = targetTheme
   await setting.save(data)
-  reporter.info('Theme toggled successfully')
-  return true
+  if (outcome === 'ok') reporter.info('Theme toggled successfully')
+  else reporter.warn('Theme toggled, but some apps failed to reload')
+  return outcome
 }
 
 // ============================================================
@@ -211,27 +238,24 @@ if (process.argv[1] === import.meta.filename) {
   const applyCmd = new Command({ name: 'apply', description: 'Apply a theme to all configured applications.' })
     .argument({ name: 'theme', kind: 'optional', description: 'Theme name to apply' })
     .action(async ({ args }) => {
-      const succeeded = await handleThemeApply(
+      process.exitCode = exitCodes[await handleThemeApply(
         reporter,
         /** @type {string | undefined} */ (args.theme),
-      )
-      if (!succeeded) process.exitCode = 1
+      )]
     })
 
   const genCmd = new Command({ name: 'generate', description: 'Generate theme files for all configured applications.' })
     .action(async () => {
-      const succeeded = await handleThemeGen(reporter)
-      if (!succeeded) process.exitCode = 1
+      process.exitCode = exitCodes[await handleThemeGen(reporter)]
     })
 
   const toggleCmd = new Command({ name: 'toggle', description: 'Toggle to the opposite theme.' })
     .argument({ name: 'theme', kind: 'optional', description: 'Theme name to toggle' })
     .action(async ({ args }) => {
-      const succeeded = await handleThemeToggle(
+      process.exitCode = exitCodes[await handleThemeToggle(
         reporter,
         /** @type {string | undefined} */ (args.theme),
-      )
-      if (!succeeded) process.exitCode = 1
+      )]
     })
 
   const cmd = new Command({ name: 'theme', description: 'Theme management CLI.', help: true })

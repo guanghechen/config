@@ -1,5 +1,6 @@
 import path from 'node:path'
 
+import { reload_app } from '#cli/theme/util'
 import { XDG_CONFIG_HOME } from '#env'
 import { exec } from '#util/command'
 
@@ -14,10 +15,6 @@ export default {
     if (!process.env.TMUX) return
 
     const script_filepath = path.join(app.home, 'script/load-theme.sh')
-    try {
-      await exec({ reporter, cmd: '/bin/bash', args: [script_filepath], silent: true })
-    } catch {
-      reporter.error('Failed to load tmux theme.')
-    }
+    await reload_app(app, () => exec({ reporter, cmd: '/bin/bash', args: [script_filepath], silent: true }))
   },
 }

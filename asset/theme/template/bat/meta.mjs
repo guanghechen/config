@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import { reload_app } from '#cli/theme/util'
 import { XDG_CONFIG_HOME } from '#env'
 import { exec } from '#util/command'
 
@@ -37,11 +38,7 @@ export default {
     }
     await fs.writeFile(filepath, update_config(content, theme), 'utf8')
   },
-  on_after_gen: async function (_app, reporter) {
-    try {
-      await exec({ reporter, cmd: 'bat', args: ['cache', '--build'], silent: true })
-    } catch {
-      reporter.error('Failed to rebuild cache. cmd: bat cache --build')
-    }
+  on_after_gen: async function (app, reporter) {
+    await reload_app(app, () => exec({ reporter, cmd: 'bat', args: ['cache', '--build'], silent: true }))
   },
 }
