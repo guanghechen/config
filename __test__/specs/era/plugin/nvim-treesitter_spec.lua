@@ -128,13 +128,13 @@ local function setup(buffers, windows, winnrs, start, active_languages, parser_a
       return windows[opts.win].foldexpr
     end
     if name == "runtimepath" then
-      return get_option(name, opts)
+      return get_option(name, opts or {})
     end
     error("unexpected option read: " .. name)
   end)
   t:patch_table(vim.api, "nvim_set_option_value", function(name, value, opts)
     if name == "runtimepath" then
-      return set_option(name, value, opts)
+      return set_option(name, value, opts or {})
     end
     if name == "indentexpr" then
       buffers[opts.buf].indentexpr = value
