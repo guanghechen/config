@@ -142,7 +142,6 @@ function M.with_conversion(t, request)
       },
     },
     stl = {
-      c = { Proc = require("stl.c.proc") },
       env = {
         IS_GHOSTTY = false,
         IS_KITTY = false,

@@ -12,7 +12,6 @@ local c__mods = {
   History = "stl.c.history",
   InputHistory = "stl.c.input_history",
   Observable = "stl.c.observable",
-  Proc = "stl.c.proc",
   Scheduler = "stl.c.scheduler",
   SignalHub = "stl.c.signal_hub",
   Subscriber = "stl.c.subscriber",
@@ -35,7 +34,6 @@ local c__mods = {
 ---@field public History                stl.c.History
 ---@field public InputHistory           stl.c.InputHistory
 ---@field public Observable             stl.c.Observable
----@field public Proc                   stl.c.Proc
 ---@field public Scheduler              stl.c.Scheduler
 ---@field public SignalHub              stl.c.SignalHub
 ---@field public Subscriber             stl.c.Subscriber

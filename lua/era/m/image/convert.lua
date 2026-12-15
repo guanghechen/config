@@ -81,7 +81,8 @@ local MAGICK_CODERS = {
 ---@field public meta                    era.m.image.meta
 ---@field public done                    ?boolean
 ---@field public err                     ?string
----@field public proc                    ?stl.c.Proc
+---@field public proc                    ?vim.SystemObj
+---@field public result                  ?vim.SystemCompleted
 
 ---@class era.m.image.cmd
 ---@field public cmd                     (fun(step: era.m.image.step): (era.m.image.Proc|era.m.image.Proc[]))|era.m.image.Proc|era.m.image.Proc[]
@@ -174,9 +175,9 @@ local commands = {
     },
     on_done = function(step)
       local file = step.file
-      if step.proc then
+      if step.result then
         local fd = assert(io.open(file, "w"), "Failed to open file: " .. file)
-        fd:write(step.proc:out())
+        fd:write(step.result.stdout or "")
         fd:close()
       end
       local fd = assert(io.open(file, "r"), "Failed to open file: " .. file)
@@ -311,7 +312,7 @@ local commands = {
 ---@type table<string, boolean>
 local have = {}
 
----@type stl.c.Proc[]
+---@type (fun(): nil)[]
 local proc_queue = {}
 
 ---@type integer
@@ -319,18 +320,19 @@ local proc_running = 0
 
 local MAX_PROCS = 3
 
----@param proc                           ?stl.c.Proc
+---Queues `start`, or without it frees the slot of a step that finished, then starts what the free slots allow.
+---@param start                         ?fun(): nil
 ---@return nil
-local function schedule(proc)
-  if proc then
-    table.insert(proc_queue, proc)
+local function schedule(start)
+  if start then
+    table.insert(proc_queue, start)
   else
     proc_running = proc_running - 1
   end
   if proc_running < MAX_PROCS and #proc_queue > 0 then
     proc_running = proc_running + 1
-    proc = table.remove(proc_queue, 1)
-    proc:run()
+    local next_start = table.remove(proc_queue, 1) ---@type fun(): nil
+    next_start()
   end
 end
 
@@ -551,7 +553,7 @@ function Convert:abort()
   self._err = "Aborted"
   for _, step in ipairs(self.steps) do
     if step.proc then
-      step.proc:kill()
+      step.proc:close()
     end
   end
 end
@@ -795,24 +797,52 @@ function Convert:__step__()
   end
 
   local timeout = state.data.convert_timeout ---@type integer
-  step.proc = stl.c.Proc.new({
-    run = false,
-    timeout = timeout,
-    cwd = cmd.cwd and state.tpl(cmd.cwd, data) or nil,
-    cmd = cmd.cmd,
-    args = args,
-    on_exit = function(proc, err)
+  local argv = { cmd.cmd } ---@type string[]
+  for _, arg in ipairs(args) do
+    argv[#argv + 1] = tostring(arg)
+  end
+  local cwd = cmd.cwd and state.tpl(cmd.cwd, data) or nil ---@type string|nil
+  local deadline = nil ---@type uv.uv_timer_t|nil
+  local timed_out = false ---@type boolean
+
+  ---Frees the slot of the step and finishes it with what its process left.
+  ---@param result                      vim.SystemCompleted
+  ---@return nil
+  local function on_exit(result)
+    -- vim.system calls back in a fast context, where neither the next process nor the next step can start.
+    vim.schedule(function()
+      if deadline ~= nil and not deadline:is_closing() then
+        deadline:close()
+      end
       schedule()
-      local out = vim.trim(proc:out() .. "\n" .. proc:err())
-      if proc.timed_out then
+      step.result = result
+      local failed = result.code ~= 0 or result.signal ~= 0 ---@type boolean
+      local out = vim.trim((result.stdout or "") .. "\n" .. (result.stderr or ""))
+      if failed and timed_out then
         out = vim.trim(("%s timed out after %d ms\n%s"):format(cmd.cmd, timeout, out))
       end
-      vim.schedule(function()
-        self:__on_step__(err and out or nil)
-      end)
-    end,
-  })
-  schedule(step.proc)
+      self:__on_step__(failed and out or nil)
+    end)
+  end
+
+  schedule(function()
+    -- An abort while the step waited for a slot leaves no process to stop.
+    if self.aborted then
+      return on_exit({ code = 1, signal = 0, stdout = "", stderr = "" })
+    end
+    local ok, proc = pcall(vim.system, argv, { cwd = cwd, text = true }, on_exit)
+    if not ok then
+      return on_exit({ code = 1, signal = 0, stdout = "", stderr = ("Failed to spawn %s: %s"):format(cmd.cmd, proc) })
+    end
+    step.proc = proc
+    -- Not the timeout of vim.system, which ends with the process: a child that inherited the output pipes would
+    -- hold the step open after a clean exit. Closing ends the output of an exited process, and stops a running one
+    -- with SIGTERM, then SIGKILL 2s later.
+    deadline = vim.defer_fn(function()
+      timed_out = true
+      proc:close()
+    end, timeout)
+  end)
 end
 
 ---@param opts                           era.m.image.convert.Opts

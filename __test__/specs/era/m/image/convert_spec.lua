@@ -5,14 +5,17 @@ local support = require("__test__.support.image")
 local t = harness.new()
 
 local bin, path_env = support.with_conversion(t)
--- Conversions run this `magick`, which hangs on any file whose name says so. Like the real one, a conversion
--- writes the image after `-write` (unless to memory) and its identification to the last argument, in the format a
--- prefix may name. Each run logs its arguments.
+-- Conversions run this `magick`, which hangs on any file whose name says so, past SIGTERM on a stubborn one, and
+-- leaves a child holding its output on an orphan one. Like the real one, a conversion writes the image after
+-- `-write` (unless to memory) and its identification to the last argument, in the format a prefix may name. Each run
+-- logs its arguments.
 support.executable(bin, "magick", {
   "#!/bin/sh",
   "printf '%s\\n' \"$*\" >> '" .. bin .. "/runs.log'",
   'case "$*" in',
   "  *slow*) exec sleep 30 ;;",
+  "  *stubborn*) trap '' TERM; exec sleep 30 ;;",
+  "  *orphan*) sleep 30 & echo $! >> '" .. bin .. "/orphan.pid' ;;",
   "esac",
   'if [ "$1" = identify ]; then',
   "  echo 'PNG 4x2 96x96'",
@@ -117,12 +120,93 @@ t:test("a conversion step that hangs is stopped and frees its slot", function()
   t.wait_until(function()
     return fast:done()
   end, 5000, "conversion behind the hanging ones")
+  -- It starts once the first slot is free, so it may end before the last hanging one.
+  t.wait_until(function()
+    return conversions[1]:done() and conversions[2]:done() and conversions[3]:done()
+  end, 5000, "hanging conversions stopped")
 
   t.assert_nil(fast:error(), "conversion error")
   for i = 1, 3 do
-    t.assert_true(conversions[i]:done(), "hanging conversion stopped")
     t.assert_true(tostring(conversions[i]:error()):find("timed out", 1, true) ~= nil, "timeout reported")
   end
+end)
+
+t:test("a step that ignores SIGTERM is killed past its timeout", function()
+  t:patch_table(state.data, "convert_timeout", 300)
+  local file = t:tempdir() .. "/stubborn.png" ---@type string
+  vim.fn.writefile({ "png" }, file)
+  local conversion = conversion_of(file)
+
+  support.finish(conversion)
+
+  t.assert_true(tostring(conversion:error()):find("timed out", 1, true) ~= nil, "timeout reported")
+end)
+
+t:test("a step whose child still holds its output ends at the timeout as its process did", function()
+  t:patch_table(state.data, "convert_timeout", 300)
+  t:defer(function()
+    local pidfile = bin .. "/orphan.pid" ---@type string
+    for _, line in ipairs(vim.fn.filereadable(pidfile) == 1 and vim.fn.readfile(pidfile) or {}) do
+      local pid = tonumber(line) ---@type integer|nil
+      if pid ~= nil then
+        vim.uv.kill(pid, "sigkill")
+      end
+    end
+  end)
+  local file = t:tempdir() .. "/orphan.png" ---@type string
+  vim.fn.writefile({ "png" }, file)
+  local conversion = conversion_of(file)
+
+  -- The child sleeps past this wait, so a step that waited for the end of the output would never be done here.
+  support.finish(conversion)
+
+  t.assert_nil(conversion:error(), "conversion error")
+  t.assert_same({ width = 4, height = 2 }, assert(conversion.meta.info).size, "identified size")
+end)
+
+t:test("stopped steps, running or still queued, give their slots back", function()
+  local dir = t:tempdir() ---@type string
+
+  ---Runs a conversion of a new file named `name`.
+  ---@param name                        string
+  ---@return era.m.image.Convert
+  local function start(name)
+    local file = dir .. "/" .. name .. ".png" ---@type string
+    vim.fn.writefile({ "png" }, file)
+    local conversion = conversion_of(file)
+    conversion:run()
+    return conversion
+  end
+
+  ---Aborts `conversions` and waits until each is done.
+  ---@param conversions                 era.m.image.Convert[]
+  ---@return nil
+  local function stop(conversions)
+    for _, conversion in ipairs(conversions) do
+      conversion:abort()
+    end
+    t.wait_until(function()
+      return vim.iter(conversions):all(function(conversion)
+        return conversion:done()
+      end)
+    end, 5000, "stopped conversions")
+  end
+
+  -- Slots go out as the conversions run, so which steps started is settled once the last one returns.
+  local first = { start("slow1"), start("slow2"), start("slow3"), start("queued") }
+  for i = 1, 3 do
+    t.assert_true(first[i].steps[1].proc ~= nil, "running")
+  end
+  t.assert_nil(first[4].steps[1].proc, "queued")
+  stop(first)
+  t.assert_nil(first[4].steps[1].proc, "a step stopped in the queue never starts")
+
+  local second = { start("slow4"), start("slow5"), start("slow6"), start("waiting") }
+  for i = 1, 3 do
+    t.assert_true(second[i].steps[1].proc ~= nil, "every slot free again")
+  end
+  t.assert_nil(second[4].steps[1].proc, "no slot more than before")
+  stop(second)
 end)
 
 ---The lines the fake executables logged to `name` in `bin`.

@@ -222,8 +222,9 @@ function M:error()
     for _, step in ipairs(convert.steps) do
       if step.err then
         msg = msg .. "## " .. step.name .. "\n\n" .. step.err .. "\n\n"
-        if step.proc then
-          msg = msg .. "# Output\n" .. vim.trim(step.proc:out() .. "\n" .. step.proc:err()) .. "\n"
+        if step.result then
+          local output = (step.result.stdout or "") .. "\n" .. (step.result.stderr or "") ---@type string
+          msg = msg .. "# Output\n" .. vim.trim(output) .. "\n"
         end
       end
     end
