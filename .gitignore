@@ -1,9 +1,16 @@
 /auth.json
+/bin/
+/crashes.json
 /git/
+/install/
+/mcp-auth.json
+/mcp.log
 /models-store.json
 /npm/
 /sessions/
 /trust.json
+# Lock directories that a crashed pi leaves next to auth.json and mcp-auth.json.
+/*.lock
 /AGENTS.md
 
 /skills/kit-*

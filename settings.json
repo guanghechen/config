@@ -1,10 +1,20 @@
 {
-  "defaultModel": "gpt-5.6-sol",
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "collapseChangelog": true,
+  "defaultModel": "gpt-6.3-astra",
   "defaultProjectTrust": "ask",
   "defaultProvider": "github-copilot",
-  "defaultThinkingLevel": "xhigh",
+  "defaultThinkingLevel": "high",
   "enableAnalytics": false,
-  "enableInstallTelemetry": false,
   "enableSkillCommands": true,
+  "enabledModels": [
+    "github-copilot/gpt-6.3-astra",
+    "github-copilot/claude-fable-5.2",
+    "github-copilot/claude-opus-5.5"
+  ],
+  "lastChangelogVersion": "1.10.0",
+  "terminal": {
+    "showTerminalProgress": true
+  },
   "theme": "local"
 }
