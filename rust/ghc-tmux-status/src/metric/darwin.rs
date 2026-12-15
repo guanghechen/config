@@ -336,7 +336,7 @@ mod tests {
     use super::{
         calculate_cpu_percent, calculate_speed, cpu_percent_from_ticks,
         default_interface_from_route_result, parse_netstat_counters, parse_route_interface,
-        parse_vm_stat_memory_percent, read_cpu_sample, read_memory_bytes,
+        parse_vm_stat_memory_percent,
     };
     use crate::error::AppError;
     use crate::metric::{CpuSample, NetworkSample};
@@ -380,7 +380,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn reads_cpu_sample() {
-        let sample = read_cpu_sample().unwrap();
+        let sample = super::read_cpu_sample().unwrap();
         assert!(sample.user + sample.nice + sample.system + sample.idle > 0);
     }
 
@@ -404,7 +404,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn reads_memory_bytes() {
-        assert!(read_memory_bytes().unwrap() > 0);
+        assert!(super::read_memory_bytes().unwrap() > 0);
     }
 
     #[test]
