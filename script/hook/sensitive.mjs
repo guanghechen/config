@@ -18,6 +18,8 @@ const ENV_TEMPLATE = /^\.env.*\.(?:example|sample|template)$/
 export const SENSITIVE_PATHS = [
   /(?:^|[\\/])\.ssh(?:[\\/]|$)/,
   /(?:^|[\\/])\.credentials(?:[\\/]|$)/,
+  // Azure CLI keeps its MSAL token cache here.
+  /(?:^|[\\/])\.azure(?:[\\/]|$)/,
   /(?:^|[\\/])local[\\/]config\.(?:fish|ps1)$/,
   /(?:^|[\\/])local[\\/]env\.[^/\\]+$/,
   // GitHub CLI and legacy Cargo tokens; their file names alone are too generic.

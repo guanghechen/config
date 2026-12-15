@@ -40,6 +40,7 @@
       "Read(//**/local/config.ps1)",
       "Read(//**/.credentials/**)",
       "Read(//**/.credentials.json)",
+      "Read(//**/.azure/**)",
       "Edit(//**/*.http_request)",
       "Edit(//**/*.http_response)",
       "Edit(//**/.env)",
@@ -64,7 +65,8 @@
       "Edit(//**/local/config.fish)",
       "Edit(//**/local/config.ps1)",
       "Edit(//**/.credentials/**)",
-      "Edit(//**/.credentials.json)"
+      "Edit(//**/.credentials.json)",
+      "Edit(//**/.azure/**)"
     ]
   },
   "skillOverrides": {

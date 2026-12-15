@@ -17,7 +17,7 @@ const DANGEROUS_COMMANDS = new Set([
   // read content
   "cat", "bat", "less", "more", "head", "tail", "tac", "nl", "od", "xxd", "hexdump", "strings",
   // search / transform (output content)
-  "rg", "grep", "egrep", "fgrep", "ag", "ack", "sed", "awk", "cut", "tr",
+  "rg", "grep", "egrep", "fgrep", "ag", "ack", "sed", "awk", "cut", "tr", "jq", "yq",
   // load / execute (exfiltrates env into shell)
   "source", ".",
   // network outbound

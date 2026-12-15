@@ -92,6 +92,37 @@ test("registry token files are blocked without catching look-alikes", () => {
   }
 })
 
+test("Azure CLI token cache is blocked without catching look-alikes", () => {
+  for (const file of [
+    "/synthetic/home/.azure", "/synthetic/home/.azure/msal_token_cache.json", "~/.azure/azureProfile.json",
+    "C:\\synthetic\\.azure\\msal_token_cache.json",
+  ]) assert.equal(isSensitiveFile(file), true, file)
+  const command = "cat ~/.azure/msal_token_cache.json"
+  assert.equal(runGuard("pre-bash-sensitive.mjs", "Bash", { command }).permissionDecision, "deny")
+  for (const file of [
+    "/synthetic/project/azure/main.bicep", "/synthetic/project/.azure-pipelines.yml",
+  ]) assert.equal(isSensitiveFile(file), false, file)
+  for (const tool of ["Read", "Edit"]) {
+    assert.ok(settings.permissions.deny.includes(`${tool}(//**/.azure/**)`), tool)
+  }
+})
+
+test("JSON and YAML processors cannot print sensitive files", () => {
+  for (const command of [
+    "jq . /synthetic/.claude/.credentials.json",
+    "jq -r .token ~/.azure/msal_token_cache.json",
+    "jq -n --rawfile s /synthetic/project/.env.local '$s'",
+    "yq . /synthetic/home/.config/gh/hosts.yml",
+  ]) {
+    assert.equal(runGuard("pre-bash-sensitive.mjs", "Bash", { command }).permissionDecision, "deny", command)
+  }
+  for (const command of [
+    "jq -r .name package.json",
+    "yq '.services.web.environment' compose.yml",
+    "jq . /synthetic/project/.env.example",
+  ]) assert.equal(runGuard("pre-bash-sensitive.mjs", "Bash", { command }), undefined, command)
+})
+
 function deniedAnywhere(tool, name) {
   const prefix = `${tool}(//**/`
   return settings.permissions.deny.some(
