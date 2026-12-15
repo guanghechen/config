@@ -1,7 +1,7 @@
 {
   "ignorePaths": [
     "asset/app/vscode/settings.json",
-    "config/theme/app/newsboat.hbs"
+    "asset/theme/template/newsboat/*.hbs"
   ],
   "language": "en",
   "version": "0.2",
