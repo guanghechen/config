@@ -1,0 +1,4 @@
+# Scripts run by bash on every platform, including Git Bash on Windows, must keep
+# LF line endings whatever core.autocrlf says.
+*.sh text eol=lf
+script/renderer-protocol text eol=lf
