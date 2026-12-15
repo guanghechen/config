@@ -5,7 +5,7 @@ local t = harness.new()
 
 require("ark.bootstrap").setup()
 local Jobs = require("era.m.filetree.jobs")
-local await = require("__test__.support.treeview").await
+local await = require("__test__.specs.ux.treeview._support.treeview").await
 bootstrap.with_reporter(t)
 t:patch_table(era.m.git.state, "refresh", function() end)
 

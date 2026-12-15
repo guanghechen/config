@@ -1,6 +1,6 @@
 local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
-local support = require("__test__.support.image")
+local support = require("__test__.specs.era.m.image._support.image")
 local t = harness.new()
 
 ---Declares the globals `dressing` reads as `with_dressing` does, inside tmux when `tmux` is and in the tmux pane `pane`,

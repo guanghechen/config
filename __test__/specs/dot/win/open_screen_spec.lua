@@ -9,7 +9,7 @@ t:test("native opening preserves saved positions and navigation ownership with U
   for _, services in ipairs({ "off", "on" }) do
     local case_dir = directory .. "/" .. services
     vim.fn.mkdir(case_dir, "p")
-    local seed = process.script(t, "__test__/fixtures/dot/win/seed_marks.lua", { case_dir })
+    local seed = process.script(t, "__test__/specs/dot/win/_fixtures/seed_marks.lua", { case_dir })
     t.assert_eq(0, seed.code, seed.stderr)
     t.assert_true(vim.fn.getfsize(case_dir .. "/marks.shada") > 0, "saved file marks fixture")
     local run = process.pty(t, {
@@ -18,7 +18,7 @@ t:test("native opening preserves saved positions and navigation ownership with U
       case_dir .. "/marks.shada",
       "--noplugin",
       "-u",
-      "__test__/fixtures/dot/win/open_screen.lua",
+      "__test__/specs/dot/win/_fixtures/open_screen.lua",
     }, {
       width = 120,
       height = 32,

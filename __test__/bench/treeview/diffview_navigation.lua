@@ -17,7 +17,7 @@ if baseline then
   package.cpath = baseline .. "/lua/?.so;" .. baseline .. "/lua/?.dll;" .. package.cpath
 end
 require("ark.bootstrap").setup()
-local treeview = require("__test__.support.treeview")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Record = require("__test__.bench.lib.record")
 local tree = require("era.m.diffview.pane.tree")
 local changes = require("era.m.diffview.pane.changes")

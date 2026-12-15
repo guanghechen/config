@@ -5,7 +5,7 @@ local t = harness.new()
 t:test("batched refreshes reach the native screen while the command line is idle", function()
   local result = process.scenario(
     t,
-    { "-n", "-i", "NONE", "--noplugin", "-u", "__test__/fixtures/era/dressing/indentline/screen.lua" },
+    { "-n", "-i", "NONE", "--noplugin", "-u", "__test__/specs/era/dressing/indentline/_fixtures/screen.lua" },
     { width = 100, height = 24, env = { NVIM_NOTTYFAST = "1" }, timeout_ms = 30000 }
   )
   t.assert_false(result.timed_out, vim.inspect(result.current))

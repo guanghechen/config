@@ -1,7 +1,7 @@
 local harness = require("__test__.support.harness")
 local UI = require("__test__.support.ui")
 local Grid = require("__test__.support.ui_grid")
-local embedded = require("__test__.support.cmp.embedded")
+local embedded = require("__test__.specs.era.keystroke.cmp._support.embedded")
 local t = harness.new()
 
 ---@param ui                            __test__.support.UI
@@ -65,7 +65,7 @@ t:test("native menu highlights subsequences and scrolls without menu or scrollba
     return ui:lua([[return vim.fn.pumvisible()==0 and vim.api.nvim_get_current_line()=='ap']])
   end, 5000, "native cancellation restores the typed prefix")
   ui:lua([[
-    require('__test__.support.cmp.behavior').items = {{label='alpha_short',kind=6}}
+    require('__test__.specs.era.keystroke.cmp._support.behavior').items = {{label='alpha_short',kind=6}}
     require('era.keystroke.cmp').show()
   ]])
   ui:wait_until(function()
@@ -162,7 +162,7 @@ t:test("external command lines anchor native menu text, selection and closure to
   local grid = Grid.new(ui)
   ui:start({ width = 120, height = 40, ui = { ext_multigrid = true, ext_cmdline = true } })
   ui:lua([[
-    require('__test__.support.cmp.runtime').setup()
+    require('__test__.specs.era.keystroke.cmp._support.runtime').setup()
     vim.api.nvim_create_user_command('CmpScreen', function() end, {
       nargs = '*', complete = function()
         local items = { 'alpha', 'alpine' }
@@ -248,7 +248,7 @@ end)
 t:test("dressing registers native completion anchors on the first command and after a concealed prefix", function()
   local ui = UI.open(t, { width = 100, height = 35 })
   ui:lua([[
-    require('__test__.support.cmp.runtime').setup()
+    require('__test__.specs.era.keystroke.cmp._support.runtime').setup()
     stl.string=require('stl.string')
     dot.var=require('dot.var')
     local cmdline=require('era.dressing.ui_attach.cmdline')

@@ -1,7 +1,7 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local diffview = require("__test__.support.diffview")
-local treeview = require("__test__.support.treeview")
+local diffview = require("__test__.specs.era.m.diffview._support.diffview")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local changes = require("era.m.diffview.pane.changes")
 local panels = require("era.m.diffview.pane.tree")
 

@@ -14,8 +14,8 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
 local iterations = tonumber(arg[1]) or 20
 assert(iterations >= 1 and iterations % 1 == 0, "iterations must be a positive integer")
 require("ark.bootstrap").setup()
-local picker = require("__test__.support.picker")
-local treeview = require("__test__.support.treeview")
+local picker = require("__test__.specs.era._support.picker")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Record = require("__test__.bench.lib.record")
 local Stats = require("__test__.bench.lib.stats")
 local t = require("__test__.support.harness").new()

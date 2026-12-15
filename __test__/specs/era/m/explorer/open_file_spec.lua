@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local support = require("__test__.support.explorer").new(t)
+local support = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await, write = support.await, support.write
 local mark, press, assert_selection = support.mark, support.press, support.assert_selection
 

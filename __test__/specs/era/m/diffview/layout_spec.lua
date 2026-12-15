@@ -1,6 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local diffview = require("__test__.support.diffview")
+local diffview = require("__test__.specs.era.m.diffview._support.diffview")
 local layout = require("era.m.diffview.layout")
 
 t:test("mouse scroll keeps focus and routes through the hovered window", function()

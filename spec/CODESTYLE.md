@@ -80,7 +80,8 @@ Use `stl.reporter.{debug|info|warn|error}` for structured diagnostics.
   Commands and an example spec are in `__test__/README.md`.
 - Specs are not modules: they declare no `__module_name__`, start with their requires, without `Run with` lines,
   banners, or file-wide `---@diagnostic` comments, and end with `t:run()`.
-- Support modules under `__test__/support/` follow the module pattern and annotation rules above.
+- Support modules, in `__test__/support/` and the `_support/` directories under `__test__/specs/`, follow the module
+  pattern and annotation rules above.
 
 ## Keymap Style
 

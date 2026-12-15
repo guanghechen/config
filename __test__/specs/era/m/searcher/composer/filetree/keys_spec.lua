@@ -1,5 +1,5 @@
 require("ark.bootstrap").setup()
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local t = require("__test__.support.harness").new()
 
 ---@param key                           stl.t.ToggleKeyEnum

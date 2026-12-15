@@ -2,7 +2,7 @@
 
 `yoz.pairs` 在原生侧切分并配对 buffer 中的括号、字符串、注释与 span 记号，供 rainbow 高亮、matchparen 与键入时的
 平衡判断使用（见 [Pairs](../feat/pairs.md)）。除 raw string 与缩进修正的上限外，切分与配对的结果与 blink.pairs v0.5.0
-（`4e43012`，MIT，© Liam Dyer）一致（对照数据见 [blink.json](../../../__test__/fixtures/yoz/pairs/blink.json)），
+（`4e43012`，MIT，© Liam Dyer）一致（对照数据见 [blink.json](../../../__test__/specs/yoz/_fixtures/pairs/blink.json)），
 不使用它的 nightly SIMD 切分器。实现位于 `rust/yoz/src/pairs/`，不依赖 Neovim、不引入外部依赖；Lua 类型见
 [pairs.lua](../../../lua/__types__/yoz/pairs.lua)。行、列从 0 开始，列为字节。性能见
 [Pairs 测评](../../../__test__/bench/pairs/README.md)。

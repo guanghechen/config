@@ -1,4 +1,4 @@
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local t = require("__test__.support.harness").new()
 
 t:test("fallback escapes control characters while preserving original choices", function()

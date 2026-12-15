@@ -1,6 +1,6 @@
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
-local git_buffer = require("__test__.support.git_buffer")
+local git_buffer = require("__test__.specs.era.m.git.buffer._support.git_buffer")
 local harness = require("__test__.support.harness")
 local git_exec = require("stl.git.exec")
 
@@ -35,7 +35,7 @@ bootstrap.with_runtime(t, {
 })
 
 local status = require("era.m.git.status")
-local reference = assert(loadfile("__test__/fixtures/era/m/git/status_lua_reference.lua"))()
+local reference = assert(loadfile("__test__/specs/era/m/git/status/_fixtures/status_lua_reference.lua"))()
 
 ---@param object_format                 ?string
 ---@return string

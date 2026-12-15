@@ -1,7 +1,7 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local fs = require("__test__.support.fs")
-local treeview = require("__test__.support.treeview")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Paths = require("era.view.result_paths")
 local Files = require("era.m.searcher.view.filetree")
 

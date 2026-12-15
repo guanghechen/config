@@ -24,7 +24,7 @@ local function editor(signature, layout, horizontal)
     local lines = {}
     for index = 1, 100 do lines[index] = '' end
     if horizontal then lines[50] = (' '):rep(150) .. ('x'):rep(200) end
-    require('__test__.support.cmp.behavior').setup({
+    require('__test__.specs.era.keystroke.cmp._support.behavior').setup({
       lines = lines, cursor = {50, horizontal and 150 or 0}, signature = signature,
       documentation = ('A long documentation line with enough words to wrap after resizing the editor.\n'):rep(60),
     })
@@ -45,7 +45,7 @@ local function editor(signature, layout, horizontal)
       end
     end
     _G.viewport_snapshot = function()
-      local fixture = require('__test__.support.cmp.behavior')
+      local fixture = require('__test__.specs.era.keystroke.cmp._support.behavior')
       local session = fixture.session
       local windows = {}
       if session then
@@ -227,7 +227,7 @@ t:test("neighboring splits reposition completion when the source retains its hei
   end, 5000, "documentation is scrolled")
   local before = snapshot(ui)
   ui:lua([[
-    local source = require('__test__.support.cmp.behavior').winnr
+    local source = require('__test__.specs.era.keystroke.cmp._support.behavior').winnr
     local height = vim.api.nvim_win_get_height(source)
     vim.api.nvim_win_resize(viewport_other, -1, vim.api.nvim_win_get_height(viewport_other) + 4)
     vim.api.nvim_win_resize(source, -1, height)

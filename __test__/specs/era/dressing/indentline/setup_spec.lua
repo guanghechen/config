@@ -1,5 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()

@@ -1,5 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
-local support = require("__test__.support.clipboard")
+local support = require("__test__.specs.era.m.clipboard._support.clipboard")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()

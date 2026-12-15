@@ -1,6 +1,6 @@
 local harness = require("__test__.support.harness")
 local bootstrap = require("__test__.support.bootstrap")
-local nvimbar = require("__test__.support.nvimbar")
+local nvimbar = require("__test__.specs.era.m.nvimbar._support.nvimbar")
 local t = harness.new()
 
 nvimbar.with_runtime(t, "/project")

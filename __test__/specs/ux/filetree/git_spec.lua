@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.filetree").new(t)
+local fixture = require("__test__.specs.ux.filetree._support.filetree").new(t)
 local filetree = fixture.filetree
 local git = require("__test__.support.git")
 local await, write = fixture.await, fixture.write

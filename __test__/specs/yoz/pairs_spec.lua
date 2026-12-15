@@ -4,7 +4,7 @@ local fs = require("__test__.support.fs")
 local t = harness.new()
 local native = bootstrap.with_native(t)
 
-local FIXTURE = "__test__/fixtures/yoz/pairs/blink.json"
+local FIXTURE = "__test__/specs/yoz/_fixtures/pairs/blink.json"
 ---@type string[][]
 local DELIMITERS = { { "(", ")" }, { "[", "]" }, { "{", "}" } }
 

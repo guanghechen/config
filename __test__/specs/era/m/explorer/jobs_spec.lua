@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.explorer").new(t)
+local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
 
 t:test("completion and confirmation release selection without a recurring progress timer", function()

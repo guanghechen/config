@@ -15,7 +15,7 @@ t:test("Neovim exit waits for native Git cancellation acknowledgement", function
   git.run(root, { "config", "core.fsmonitor", hook })
 
   local repo = assert(vim.uv.cwd())
-  local result = process.script(t, "__test__/fixtures/era/m/git/job_exit.lua", { repo, root, marker })
+  local result = process.script(t, "__test__/specs/era/m/job/_fixtures/job_exit.lua", { repo, root, marker })
   t.assert_eq(0, result.code, result.stderr)
   t.assert_true(result.stdout:find("native-exit-acknowledged", 1, true) ~= nil, "worker reaped Git before exit")
 end)
@@ -42,7 +42,7 @@ fn main() {
     })
     :wait(15000)
   t.assert_eq(0, build.code, build.stderr)
-  local result = process.script(t, "__test__/fixtures/era/m/git/job_exit.lua", { repo, root, marker, "blame" }, {
+  local result = process.script(t, "__test__/specs/era/m/job/_fixtures/job_exit.lua", { repo, root, marker, "blame" }, {
     PATH = root .. (windows and ";" or ":") .. (vim.env.PATH or ""),
     YOZ_TEST_BLAME_MARKER = marker,
   })

@@ -1,5 +1,5 @@
 local harness = require("__test__.support.harness")
-local fixture = require("__test__.fixtures.era.m.git.encoding")
+local fixture = require("__test__.specs.era.m.git._fixtures.encoding")
 local staging = require("era.m.git.staging")
 local t = harness.new()
 

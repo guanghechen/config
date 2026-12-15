@@ -17,7 +17,7 @@ local function new_picker_ui()
     local path = ...
     errors = {}
     stl.reporter.error = function(value) errors[#errors + 1] = value.message end
-    picker = era.m.picker.FiletreeComposer.new(require("__test__.support.picker").tree_props({
+    picker = era.m.picker.FiletreeComposer.new(require("__test__.specs.era._support.picker").tree_props({
       name = "file operation", permanent = false, preview = false, title = "file operation",
     }))
     test_directory = path
@@ -119,7 +119,7 @@ local function open_typed_ahead(names)
   ui:lua(
     [[
     confirmed, loading, current = nil, nil, nil
-    picker = era.m.picker.FiletreeComposer.new(require("__test__.support.picker").tree_props({
+    picker = era.m.picker.FiletreeComposer.new(require("__test__.specs.era._support.picker").tree_props({
       name = "typed ahead", title = "typed ahead", permanent = true, preview = false,
       flag_fuzzy = true, flag_case_sensitive = false, flag_viewtype = "list",
       on_confirm = function(composer, filepaths)
@@ -307,7 +307,7 @@ t:test("opening and reopening a file picker never writes a readonly native surfa
     vim.api.nvim_create_autocmd("FileChangedRO", {
       callback = function(event) readonly_changes[#readonly_changes+1] = event.buf end,
     })
-    picker = era.m.picker.FiletreeComposer.new(require("__test__.support.picker").tree_props({
+    picker = era.m.picker.FiletreeComposer.new(require("__test__.specs.era._support.picker").tree_props({
       name="readonly picker", permanent=true, preview=true, title="readonly picker",
     }))
     picker:reset_filepaths(directory, {"src/one.lua", "src/two.lua"}, false)
@@ -353,7 +353,7 @@ t:test("Visual Tab selects a mixed range uniformly and clears a fully selected r
   ui:lua([[
     selection_errors = {}
     stl.reporter.error = function(value) selection_errors[#selection_errors+1] = value.message end
-    picker = era.m.picker.FiletreeComposer.new(require("__test__.support.picker").tree_props({
+    picker = era.m.picker.FiletreeComposer.new(require("__test__.specs.era._support.picker").tree_props({
       name="Visual selection", permanent=true, preview=false, title="Visual selection", flag_viewtype="list",
     }))
     picker:reset_filepaths("/workspace", {"one.lua", "two.lua"}, false)

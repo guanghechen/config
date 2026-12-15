@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.explorer").new(t)
+local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local fs = require("__test__.support.fs")
 local await, write = fixture.await, fixture.write
 
@@ -56,7 +56,7 @@ t:test("tabline visibility and Explorer OptionSet settle without a redraw feedba
   ui:lua(
     [=[
     local path = ...
-    local fixture = require("__test__.support.explorer").new(require("__test__.support.harness").new())
+    local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(require("__test__.support.harness").new())
     vim.o.showtabline = 0
     local widget = fixture.widget(path)
     winbar_probe = { widget = widget, shown = false, renders = 0 }
@@ -184,7 +184,7 @@ t:test("root error and retry remain visible after programmatic and native window
   ui:lua(
     [=[
     local path = ...
-    local fixture = require("__test__.support.explorer").new(require("__test__.support.harness").new())
+    local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(require("__test__.support.harness").new())
     vim.o.showtabline = 0
     local widget = fixture.widget(path)
     error_resize_probe = { widget = widget, fixture = fixture, renders = 0 }

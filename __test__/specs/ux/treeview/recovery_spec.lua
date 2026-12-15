@@ -2,7 +2,7 @@ local t = require("__test__.support.harness").new()
 local bootstrap = require("__test__.support.bootstrap")
 bootstrap.with_native(t)
 local Future = require("stl.c.future")
-local support = require("__test__.support.treeview")
+local support = require("__test__.specs.ux.treeview._support.treeview")
 
 ---@param prepare_frame                 ?function
 ---@return ux.treeview.Data, ux.treeview.View, table

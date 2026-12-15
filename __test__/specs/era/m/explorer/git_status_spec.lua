@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.explorer").new(t)
+local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
 local git = require("__test__.support.git")
 local Git = require("era.m.git.state")

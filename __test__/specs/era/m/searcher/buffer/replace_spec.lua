@@ -1,7 +1,7 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local bootstrap = require("__test__.support.bootstrap")
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 -- Loading the searcher creates the namespace of its replace previews.
 require("era.m.searcher.buffer")
 

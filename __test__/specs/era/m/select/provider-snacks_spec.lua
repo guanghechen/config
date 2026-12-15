@@ -1,4 +1,4 @@
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local t = require("__test__.support.harness").new()
 
 t:test("Snacks items with equal names retain distinct native rows and action payloads", function()

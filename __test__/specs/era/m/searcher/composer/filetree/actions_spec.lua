@@ -1,8 +1,8 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local bootstrap = require("__test__.support.bootstrap")
-local picker = require("__test__.support.picker")
-local treeview = require("__test__.support.treeview")
+local picker = require("__test__.specs.era._support.picker")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Paths = require("era.view.result_paths")
 local root = "/workspace/searcher-actions"
 

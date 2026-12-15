@@ -2,7 +2,7 @@ local harness = require("__test__.support.harness")
 require("ark.bootstrap").setup()
 
 local t = harness.new()
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 
 local settle = picker.settle_search
 local search = picker.search_needle
@@ -14,7 +14,7 @@ end
 
 ---@param dir                           string
 ---@return era.m.searcher.FiletreeComposer
----@return __test__.support.picker.IReplaceControls
+---@return __test__.specs.era._support.picker.IReplaceControls
 local function new_composer(dir)
   return picker.replace_composer(t, dir)
 end

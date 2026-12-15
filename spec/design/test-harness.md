@@ -9,17 +9,16 @@ Node 测试的放置。可执行命令与编写示例见[测试指南](../../__t
 Lua、Node 测试及跨语言共享 fixture 位于顶层 `__test__/`，与生产 `lua/` 分离。Rust unit tests 位于
 `rust/<crate>/src/` 对应源码模块的 `#[cfg(test)]` 中，共享 Rust 测试支持也留在所属 crate。
 
-| 路径                      | 用途                                                      |
-| ------------------------- | --------------------------------------------------------- |
-| `__test__/run.lua`        | 公共 CLI 与 suite 子进程入口                              |
-| `__test__/support/`       | Harness、共享原语与按领域划分的测试支持                   |
-| `__test__/specs/`         | 唯一的 Lua spec 发现目录，路径对应被测的生产模块          |
-| `__test__/specs/support/` | 测试基础设施自身，包括 benchmark 统计                     |
-| `__test__/fixtures/`      | 跨 spec 或语言共享的数据、oracle 与子进程入口脚本         |
-| `__test__/node/`          | Node 测试，由 `node --test` 执行                          |
-| `__test__/manual/`        | 手动运行的真实 server 与完整配置检查                      |
-| `__test__/bench/`         | 可选的 benchmark driver，结果写入被 Git 忽略的 `results/` |
-| `rust/<crate>/src/`       | Rust unit test，由 `cargo test` 执行                      |
+| 路径                      | 用途                                                       |
+| ------------------------- | ---------------------------------------------------------- |
+| `__test__/run.lua`        | 公共 CLI 与 suite 子进程入口                               |
+| `__test__/support/`       | 不属于具体模块的测试原语                                   |
+| `__test__/specs/`         | 唯一的 Lua spec 发现目录，按生产模块组织 spec 与其测试资产 |
+| `__test__/specs/support/` | 测试基础设施自身，包括 benchmark 统计                      |
+| `__test__/fixtures/`      | Rust 或 Node 测试也读取的数据                              |
+| `__test__/node/`          | Node 测试，由 `node --test` 执行                           |
+| `__test__/bench/`         | 可选的 benchmark driver，结果写入被 Git 忽略的 `results/`  |
+| `rust/<crate>/src/`       | Rust unit test，由 `cargo test` 执行                       |
 
 ### Spec 布局
 
@@ -33,14 +32,32 @@ Lua、Node 测试及跨语言共享 fixture 位于顶层 `__test__/`，与生产
 - Spec 的文件与目录形态跟随生产代码：`x/init.lua` 的 spec 放在 `x/` 内，不并列为 `x_spec.lua`；只有生产代码
   同时有 `x.lua` 与 `x/` 时（如 `era/plugin.lua` 与 `era/plugin/`），spec 才同时有 `x_spec.lua` 与 `x/`。
 - Spec 目录可以带 `README.md` 说明该 feature 的验证入口；发现只匹配 `*_spec.lua`。
+- 以 `_` 开头的目录不对应生产模块。`_support/`、`_fixtures/` 与 `_manual/` 存放模块的测试资产（见下节）；其余
+  `_<scenario>/` 给一个 feature 跨模块的端到端场景 spec 分组，放在该 feature 目录下，例如 completion 的
+  `cmp/_input/` 与 `cmp/_behavior/`。场景目录只放 spec，场景用到的 helper 与 fixture 放在该 feature 的
+  `_support/` 与 `_fixtures/`；只针对单个模块的 spec 按上面的规则放置，例如只调用 `view/workspace/action.lua` 的
+  暂存、复制、信息与丢弃 spec 位于 `view/workspace/action/`，同时断言 view 或 pane 呈现的 spec 属于
+  `view/workspace/` 这个 feature 目录。
 
-### Helper 与 fixture
+### Helper、fixture 与手动检查
 
-- Helper 先留在 spec 内；被两个以上 spec 使用时提取到 `__test__/support/`。通用原语在 `harness`、`bootstrap`、
-  `ui`、`ui_grid`、`process`、`fs`、`git`；feature 支持按领域命名，例如 `treeview`、`explorer`、`diffview`、
-  `picker`、`lsp`、`cmp/`。
-- 小型 fixture 内联在 spec；`__test__/fixtures/` 按 spec 路径存放共享数据、Lua oracle（`*_lua_reference.lua`）与
-  子进程入口脚本。Test double 与 builder 属于 support。
+除 benchmark 与 Rust、Node 也读取的 fixture 外，一个模块的测试资产都放在 `specs/` 下该模块的目录里。资产的归属
+模块是它驱动、替代其依赖或作为其对照的被测模块，与哪些 spec 引用它无关，顺带复用的通用函数也不改变归属：服务多个
+模块的资产放在这些模块最近的共同目录；模块只有单个 spec 文件时，放在该 spec 所在目录，并以模块名作为子目录名或
+文件名前缀。Spec、helper、手动检查与 bench 都可以引用其他模块的 `_support/` 与 `_fixtures/`。
+
+- Helper 先留在 spec 内，被第二个 spec 使用时提取到归属模块的 `_support/`，例如
+  `specs/era/m/diffview/_support/diffview.lua`；驱动 Picker、Searcher 与结果视图的 `specs/era/_support/picker.lua`
+  放在它们共同的目录，驱动 Find Explorer（单个 spec 文件）的是 `specs/era/fn/_support/find-explorer.lua`。Helper
+  自身的 spec 与它放在同一目录。
+- `__test__/support/` 只放不属于具体模块的原语：`harness`、`runner`、`bootstrap`、`ui`、`ui_grid`、`process`、
+  `fs`、`git`，以及在测试进程内运行语言服务器的 `lsp`；它们自身的 spec 镜像其路径，位于 `specs/support/`。
+- 小型 fixture 内联在 spec。`_fixtures/` 放测试输入与它的生成器（包括构造输入仓库或文件的 builder）、Lua oracle
+  （`*_lua_reference.lua`）、子进程入口脚本，以及只在子进程内加载的模块，例如 `specs/era/m/git/blame/_fixtures/`，
+  以及对应单个 spec 文件 `yoz/pairs_spec.lua` 的 `specs/yoz/_fixtures/pairs/`；在 spec 进程内使用的 test double
+  与其他 helper 放 `_support/`。Rust 或 Node 测试也读取的数据放在 `__test__/fixtures/`。
+- 针对真实 server 或完整配置的手动检查放在归属模块的 `_manual/`，脚本开头写明命令与前置条件，并以 harness case
+  运行；runner 不执行它们。
 - 本地 harness 不引入第三方依赖、生产抽象或 runtime plugin system。
 
 ## 职责与依赖
@@ -51,7 +68,7 @@ Lua、Node 测试及跨语言共享 fixture 位于顶层 `__test__/`，与生产
 | `__test__.support.runner`    | 发现、筛选、启动、超时控制与汇总       | suite 列表、子进程结果          |
 | `__test__.support.harness`   | 注册 case、断言、执行、清理与报告      | case 注册表、case/suite cleanup |
 | `__test__.support.bootstrap` | 准备显式声明的应用 globals 与替身      | 交由 harness 恢复的 global 替换 |
-| 其余 `__test__.support.*`    | 子进程、Git、Treeview 等多处共用的步骤 | 由调用方 harness 登记的资源     |
+| 其余 support 与 `_support`   | 子进程、Git、Treeview 等多处共用的步骤 | 由调用方 harness 登记的资源     |
 | `*_spec.lua`                 | 定义可观察行为与回归用例               | 本地 fixture、资源 handle       |
 
 Support 创建的进程、目录、仓库、buffer 与 window 都通过调用方 harness 的 `defer` 清理；临时目录一律位于系统

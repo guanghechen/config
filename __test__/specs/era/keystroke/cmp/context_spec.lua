@@ -1,6 +1,6 @@
 local harness = require("__test__.support.harness")
-local runtime = require("__test__.support.cmp.runtime")
-local fixture = require("__test__.support.cmp.fixture")
+local runtime = require("__test__.specs.era.keystroke.cmp._support.runtime")
+local fixture = require("__test__.specs.era.keystroke.cmp._support.fixture")
 local t = harness.new()
 local Context = require("era.keystroke.cmp.context")
 

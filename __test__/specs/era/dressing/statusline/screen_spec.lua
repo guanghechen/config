@@ -11,7 +11,7 @@ t:test("asynchronous mode changes reach the native screen while the command line
     "--cmd",
     "set background=dark",
     "-u",
-    "__test__/fixtures/era/dressing/statusline/cmdline.lua",
+    "__test__/specs/era/dressing/statusline/_fixtures/cmdline.lua",
   }, { width = 100, height = 24, timeout_ms = 20000 })
   t.assert_eq(0, #result.errors, vim.inspect(result.errors))
   t.assert_false(result.timed_out, vim.inspect(result.current))

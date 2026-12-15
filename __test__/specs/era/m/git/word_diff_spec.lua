@@ -1,7 +1,7 @@
 local harness = require("__test__.support.harness")
 local diff = require("era.m.git.diff")
 local native = require("yoz").git.word_diff
-local reference = assert(loadfile("__test__/fixtures/era/m/git/diff_lua_reference.lua"))()
+local reference = assert(loadfile("__test__/specs/era/m/git/_fixtures/diff_lua_reference.lua"))()
 local t = harness.new()
 
 ---@param text                          string

@@ -2,7 +2,7 @@ local t = require("__test__.support.harness").new()
 local bootstrap = require("__test__.support.bootstrap")
 bootstrap.with_native(t)
 local reports = bootstrap.with_reporter(t)
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local Source = require("era.view.result_source")
 
 t:test("regex matching lists entries with a nonempty match in source order and marks each match", function()

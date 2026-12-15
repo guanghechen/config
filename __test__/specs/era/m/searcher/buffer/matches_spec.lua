@@ -1,6 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 -- Loading the searcher creates the namespaces below.
 require("era.m.searcher.buffer")
 

@@ -1,10 +1,10 @@
 local harness = require("__test__.support.harness")
-local runtime = require("__test__.support.cmp.runtime")
+local runtime = require("__test__.specs.era.keystroke.cmp._support.runtime")
 runtime.setup()
 local t = harness.new()
 local Rank = require("era.keystroke.cmp.rank")
 local Item = require("era.keystroke.cmp.item")
-local Reference = require("__test__.fixtures.era.keystroke.cmp.rank_lua_reference")
+local Reference = require("__test__.specs.era.keystroke.cmp._fixtures.rank_lua_reference")
 
 t:test("native snapshots reject inconsistent metadata and eligibility without damaging later queries", function()
   local data = {

@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local prompt = require("__test__.support.explorer").prompt(t)
+local prompt = require("__test__.specs.era.m.explorer._support.explorer").prompt(t)
 local open_ui, dialog, answer = prompt.open, prompt.dialog, prompt.answer
 
 t:test("confirmation descriptions preserve trailing colons and spaces exactly", function()

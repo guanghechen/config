@@ -137,7 +137,7 @@ end
 ---@param names                         string[]
 ---@return table<string, string>
 local function child_env(names)
-  local result = process.script(t, "__test__/fixtures/ark/bootstrap/env.lua", names)
+  local result = process.script(t, "__test__/specs/ark/_fixtures/bootstrap/env.lua", names)
   t.assert_eq(0, result.code, result.stderr)
   return vim.json.decode(result.stdout)
 end

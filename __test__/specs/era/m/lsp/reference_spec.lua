@@ -142,7 +142,7 @@ t:test("references: deduplicates overlapping clients and renders unique location
   t.assert_true(cols[8], "distinct same-line column")
 
   local view = resolved_picker._treeview
-  require("__test__.support.treeview").publish(view, { rootuuid = resolved_picker._uuid_root })
+  require("__test__.specs.ux.treeview._support.treeview").publish(view, { rootuuid = resolved_picker._uuid_root })
   local rendered_ids = {} ---@type table<string, true>
   for lnum = 1, view:linecount(), 1 do
     local id = assert(view:retrieve_uuid(lnum)) ---@type string

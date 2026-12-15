@@ -1,4 +1,4 @@
-local support = require("__test__.support.ai")
+local support = require("__test__.specs.era.m.ai._support.ai")
 local harness = require("__test__.support.harness")
 local t = harness.new()
 

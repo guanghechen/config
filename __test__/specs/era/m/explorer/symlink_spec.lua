@@ -1,4 +1,4 @@
-local explorer = require("__test__.support.explorer")
+local explorer = require("__test__.specs.era.m.explorer._support.explorer")
 local t = require("__test__.support.harness").new()
 local support = explorer.new(t)
 local await = support.await

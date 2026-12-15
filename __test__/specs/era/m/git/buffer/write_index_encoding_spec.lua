@@ -1,9 +1,9 @@
 --- Timeout: 120000
 
-local encoding_fixture = require("__test__.fixtures.era.m.git.encoding")
+local encoding_fixture = require("__test__.specs.era.m.git._fixtures.encoding")
 local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
-local git_buffer = require("__test__.support.git_buffer")
+local git_buffer = require("__test__.specs.era.m.git.buffer._support.git_buffer")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()

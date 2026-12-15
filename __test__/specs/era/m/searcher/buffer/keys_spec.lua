@@ -1,5 +1,5 @@
 require("ark.bootstrap").setup()
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local t = require("__test__.support.harness").new()
 
 t:test("search in buffer takes the matching flags at t1 to t3 and replace at t9 and tr", function()

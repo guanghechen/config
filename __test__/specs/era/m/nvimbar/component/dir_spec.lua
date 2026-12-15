@@ -1,13 +1,13 @@
 local harness = require("__test__.support.harness")
 local bootstrap = require("__test__.support.bootstrap")
-local nvimbar = require("__test__.support.nvimbar")
+local nvimbar = require("__test__.specs.era.m.nvimbar._support.nvimbar")
 local nvim_fn = require("stl.nvim.fn")
 local yoz = require("yoz")
 local t = harness.new()
 
 ---@class __test__.nvimbar.dir.IScene
 ---@field public bar                    era.m.nvimbar.Nvimbar
----@field public clock                  __test__.support.nvimbar.IClock
+---@field public clock                  __test__.specs.era.m.nvimbar._support.nvimbar.IClock
 ---@field public winnr                  integer
 ---@field public bufnr                  integer
 ---@field public clicked                string[]

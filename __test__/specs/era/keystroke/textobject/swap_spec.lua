@@ -1,5 +1,5 @@
 local harness = require("__test__.support.harness")
-local Runtime = require("__test__.support.textobject")
+local Runtime = require("__test__.specs.era.keystroke.textobject._support.textobject")
 local Swap = require("era.keystroke.textobject.swap")
 local t = harness.new()
 local Textobject = Runtime.setup(t)

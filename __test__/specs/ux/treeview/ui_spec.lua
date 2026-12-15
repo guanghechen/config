@@ -10,7 +10,7 @@ t:test("an attached UI draws ephemeral viewport marks and independent shared-sta
       if options.ephemeral then treeview_drawn[row] = true end
       return set_extmark(bufnr, namespace, row, col, options)
     end
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     local treeview = require("ux.treeview")
     treeview_data = treeview.new_data()
     local records = { { key = "root", label = "root", can_expand = true } }
@@ -57,7 +57,7 @@ t:test("an attached UI draws ephemeral viewport marks and independent shared-sta
   t.assert_eq(0, channel:lua("return #reports.error"))
   channel:lua([[
     treeview_view:detach(); treeview_second:detach()
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     local root = treeview_data:source():id("root")
     stream_state = await(treeview_data:create_state({ kind = "children_of", node = root }))
     stream_view = require("ux.treeview").attach(stream_state, { keymaps = false })
@@ -97,7 +97,7 @@ end)
 ---@return nil
 local function unfocused_view(channel)
   channel:lua([[
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     local treeview = require("ux.treeview")
     wheel_data = treeview.new_data()
     wheel_records = { { key = "root", label = "root", can_expand = true } }
@@ -118,7 +118,7 @@ end
 local function publish_row(channel)
   channel:lua([[
     wheel_records[#wheel_records + 1] = { key = "n201", parent = "root", label = "row 201" }
-    assert(require("__test__.support.treeview").await(wheel_data:import(wheel_records)).kind == "Applied")
+    assert(require("__test__.specs.ux.treeview._support.treeview").await(wheel_data:import(wheel_records)).kind == "Applied")
   ]])
   channel:wait_until(function()
     return channel:lua(
@@ -165,7 +165,7 @@ t:test("connectors and navigation are exact, and persistent decoration errors st
   local channel = UI.open(t, { width = 80, height = 30, runtime = "native" })
   channel:lua([[
     marks, writes = {}, 0
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     local tv = require("ux.treeview")
     data = tv.new_data()
     await(data:import({ {key="root",label="root",can_expand=true}, {key="a",parent="root",label="parent",can_expand=true}, {key="b",parent="a",label="child"}, {key="c",parent="root",label="sibling"} }))
@@ -216,7 +216,7 @@ t:test("connectors and navigation are exact, and persistent decoration errors st
     return channel:lua("return not view:status().desynced and not view._resync_attempted")
   end, 5000)
   channel:lua([[
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     await(state:select_node({data:source():id("c")},false))
     local result=await(state:set_display({selected_only=true}))
     assert(vim.wait(5000,function() return state:native():applicable(view:frame(),result.revisions.commit) end))
@@ -245,7 +245,7 @@ t:test("labels hidden by right-aligned marks or the window edge end with a marke
   local channel = UI.open(t, { width = 30, height = 10, runtime = "native" })
   local rows = channel:lua([[
     vim.api.nvim_set_hl(0, "TruncatedLabel", { fg = 0x123456 })
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     local treeview = require("ux.treeview")
     local data = treeview.new_data()
     local records = { { key = "root", label = "root", can_expand = true } }
@@ -298,7 +298,7 @@ end)
 t:test("every row keeps the selection column only while something is selected, unless the view reserves it", function()
   local channel = UI.open(t, { width = 40, height = 12, runtime = "native" })
   channel:lua([[
-    local await = require("__test__.support.treeview").await
+    local await = require("__test__.specs.ux.treeview._support.treeview").await
     treeview = require("ux.treeview")
     data = treeview.new_data()
     local records = { { key = "root", label = "root", can_expand = true } }

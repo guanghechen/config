@@ -1,5 +1,5 @@
 local harness = require("__test__.support.harness")
-require("__test__.support.cmp.runtime").setup()
+require("__test__.specs.era.keystroke.cmp._support.runtime").setup()
 local t = harness.new()
 local Frecency = require("stl.c.frecency")
 

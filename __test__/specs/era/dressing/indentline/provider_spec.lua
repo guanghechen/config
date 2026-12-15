@@ -1,4 +1,4 @@
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()
@@ -29,7 +29,7 @@ end
 
 -- The guides a full redraw of `winnr` draws, by row.
 ---@param winnr                         integer
----@return __test__.support.dressing.IExtmark[]
+---@return __test__.specs.era.dressing._support.dressing.IExtmark[]
 local function render(winnr)
   local namespace = vim.api.nvim_get_namespaces()["era.dressing.indentline"] ---@type integer
   local extmarks = dressing.ephemeral_extmarks(t, namespace, function()
@@ -158,7 +158,7 @@ t:test("provider repaints blank lines affected by an adjacent edit", function()
     vim.api.nvim_buf_set_lines(bufnr, 2, 3, false, { "      two" })
     vim.api.nvim__redraw({ win = winnr, flush = true })
   end)
-  local extmarks = {} ---@type table<integer, __test__.support.dressing.IExtmark>
+  local extmarks = {} ---@type table<integer, __test__.specs.era.dressing._support.dressing.IExtmark>
   for _, extmark in ipairs(repainted) do
     extmarks[extmark.row] = extmark
   end

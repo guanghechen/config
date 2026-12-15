@@ -2,8 +2,8 @@ local harness = require("__test__.support.harness")
 require("ark.bootstrap").setup()
 
 local t = harness.new()
-local picker = require("__test__.support.picker")
-local treeview = require("__test__.support.treeview")
+local picker = require("__test__.specs.era._support.picker")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 
 t:test("directory removal synchronizes topology state and indexes", function()
   local composer = picker.filetree_composer(t, "directory-remove-refresh")

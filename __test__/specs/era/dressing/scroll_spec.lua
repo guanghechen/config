@@ -1,5 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()
@@ -22,7 +22,7 @@ local function get_upvalue(callback, name)
   error("missing upvalue: " .. name)
 end
 
----@class era.dressing.scroll.test.ITimer : __test__.support.dressing.Timer
+---@class era.dressing.scroll.test.ITimer : __test__.specs.era.dressing._support.dressing.Timer
 ---@field cleared                      ?boolean
 
 ---@class era.dressing.scroll.test.IRuntime

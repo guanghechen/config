@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.directory_picker")
+local fixture = require("__test__.specs.era.fn._support.find-explorer")
 
 ---@param ui                            __test__.support.UI
 ---@return nil

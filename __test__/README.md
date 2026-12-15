@@ -9,21 +9,24 @@ the [test architecture](../spec/design/test-harness.md). This guide covers comma
 ```text
 __test__/
   run.lua     # CLI and isolated suite entry
-  support/    # harness, shared primitives and domain support
-  specs/      # Lua specs; paths mirror the production modules they test
-  fixtures/   # shared data, Lua oracles and child-process entry scripts
+  support/    # primitives that belong to no module
+  specs/      # Lua specs, paths mirroring the production modules they test, with each module's test assets
+  fixtures/   # data the Rust or Node tests read as well
   node/       # Node tests of script/, the benchmark CLIs and repository-wide constraints
-  manual/     # manual checks against real servers or a full configuration
   bench/      # optional benchmarks; see bench/README.md
 ```
 
-Support modules:
+A module's specs keep its test assets beside them in directories that start with `_` and mirror no production module:
+`_support/` for the helpers and test doubles specs use, `_fixtures/` for test inputs and their generators or builders,
+Lua oracles, child-process entry scripts and the modules only children load, and `_manual/` for manual checks. An
+asset belongs to the module it drives, stands in for a dependency of, or checks, whichever specs use it; one serving
+several modules sits in their nearest common directory, such as `specs/era/_support/picker.lua`. Other `_<scenario>/`
+directories group a feature's end-to-end specs, such as completion's `_input/` and `_behavior/`.
 
-- Core: `harness` (cases, assertions, waits, cleanup, temporary directories, buffers and windows), `bootstrap` (declared
-  globals, the native library, reporter, schedule and autocommand doubles), `runner`, `ui` and `ui_grid` (a child
-  Neovim over msgpack-RPC and its screen), `process` (headless scripts, PTY processes and scenarios), `fs`, `git`.
-- Domain: `treeview`, `filetree`, `explorer`, `diffview`, `git_files`, `git_buffer`, `picker`, `directory_picker`,
-  `lsp`, `nvimbar`, `dressing`, `image`, `ai`, `clipboard`, `theme`, `ark_autocmd`, `textobject`, `undo`, `cmp/`.
+Support modules in `support/`: `harness` (cases, assertions, waits, cleanup, temporary directories, buffers and
+windows), `bootstrap` (declared globals, the native library, reporter, schedule and autocommand doubles), `runner`, `ui`
+and `ui_grid` (a child Neovim over msgpack-RPC and its screen), `process` (headless scripts, PTY processes and
+scenarios), `fs`, `git`, and `lsp` (language servers in the test process). Their own specs are in `specs/support/`.
 
 Feature guides live beside their specs: [completion](specs/era/keystroke/cmp/README.md) and
 [Git](specs/era/m/git/README.md). Explorer integration specs run the real Filetree/Treeview runtime; trash specs use a
@@ -91,14 +94,16 @@ t:run()
   `ui:wait_lua`; observe what must not happen over a fixed window. Keep wall-clock budgets out of specs.
 - Compare tables with `t.assert_same`, errors with `t.assert_error`; call `t.skip(reason)` only when the environment
   cannot exercise the behavior.
-- Keep a helper in its spec until a second spec needs it, then move it to the support module of its domain.
+- Keep a helper in its spec until a second spec needs it, then move it to the `_support/` of the module it serves.
 
 ## Fixtures and manual checks
 
-Fixtures under `fixtures/` follow the spec paths. The `*_lua_reference.lua` files keep the algorithms differential
-tests compare against; they are not production implementations.
+A module's fixtures live in its `_fixtures/`; `fixtures/` keeps only the data the Rust or Node tests read as well. The
+`*_lua_reference.lua` files keep the algorithms differential tests compare against; they are not production
+implementations.
 
-Each script under `manual/` starts with its exact command and prerequisites and runs its checks as harness cases. The
+Each script in a module's `_manual/` starts with its exact command and prerequisites and runs its checks as harness
+cases; the runner does not run them. The
 full-configuration Git checks run in a disposable process on a changed tracked file; `-u init.lua` alone still
 resolves modules from the default config path, so the prelude puts this checkout first:
 
@@ -106,7 +111,7 @@ resolves modules from the default config path, so the prelude puts this checkout
 nvim --headless \
   --cmd 'lua local root = vim.uv.cwd(); vim.opt.runtimepath:prepend(root); package.path = root .. "/?.lua;" .. package.path; package.cpath = root .. "/lua/?.so;" .. package.cpath' \
   -u init.lua -i NONE -n lua/era/m/git/ignore.lua \
-  -c 'luafile __test__/manual/era/m/git/status_runtime.lua'
+  -c 'luafile __test__/specs/era/m/git/_manual/status_runtime.lua'
 ```
 
 ## Benchmarks

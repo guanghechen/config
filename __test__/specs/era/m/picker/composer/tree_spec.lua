@@ -1,8 +1,8 @@
 require("ark.bootstrap").setup()
 local bootstrap = require("__test__.support.bootstrap")
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local t = require("__test__.support.harness").new()
-local treeview = require("__test__.support.treeview")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Source = require("era.view.result_source")
 local Composer = require("era.m.picker.composer.tree")
 
@@ -297,7 +297,7 @@ local function open_typed_ahead(viewtype, nodes)
     [[
     local viewtype, nodes = ...
     confirmed = nil
-    picker = era.m.picker.TreeComposer.new(require("__test__.support.picker").tree_props({
+    picker = era.m.picker.TreeComposer.new(require("__test__.specs.era._support.picker").tree_props({
       name = "typed ahead", title = "typed ahead", permanent = true,
       present = function(_, data) return { label = data and data.name or "" } end,
       node_sorter = function(a, b) return a.name < b.name end,

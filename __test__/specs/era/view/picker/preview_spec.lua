@@ -3,8 +3,8 @@ require("ark.bootstrap").setup()
 
 local t = harness.new()
 local bootstrap = require("__test__.support.bootstrap")
-local picker = require("__test__.support.picker")
-local treeview = require("__test__.support.treeview")
+local picker = require("__test__.specs.era._support.picker")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 
 ---A preview without keymaps, disposed when the case ends.
 ---@param props                         table

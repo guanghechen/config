@@ -6,7 +6,7 @@ for _, consumer in ipairs({ "picker", "searcher", "diffview" }) do
     local expected = ui:lua(
       [[
       local consumer = ...
-      treeview = require("__test__.support.treeview")
+      treeview = require("__test__.specs.ux.treeview._support.treeview")
       errors, icon_marks, chevrons = {}, {}, {}
       lookups = {file={}, directory={}}
       stl.reporter.error = function(value) errors[#errors+1] = value.message end

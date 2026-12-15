@@ -3,7 +3,7 @@ local fs = require("__test__.support.fs")
 local UI = require("__test__.support.ui")
 local t = harness.new()
 
-local FIXTURE = "__test__/fixtures/era/keystroke/pairs/blink.json"
+local FIXTURE = "__test__/specs/era/keystroke/pairs/_fixtures/blink.json"
 -- Fixture cases where era deliberately differs from blink.pairs: a bracket typed inside a string stays single.
 ---@type table<integer, { keys: string, result: table }>
 local DEVIATIONS = {
@@ -15,14 +15,14 @@ local DEVIATIONS = {
 local function child()
   local ui = UI.open(t, { runtime = "ark" })
   ui:lua([[
-    pairs_cases = require("__test__.fixtures.era.keystroke.pairs.child")
+    pairs_cases = require("__test__.specs.era.keystroke.pairs._fixtures.child")
     pairs_cases.setup("era")
   ]])
   return ui
 end
 
 ---@param ui                            __test__.support.UI
----@param case                          __test__.fixtures.era.keystroke.pairs.ICase
+---@param case                          __test__.specs.era.keystroke.pairs._fixtures.ICase
 ---@return table
 local function run(ui, case)
   return ui:lua("return pairs_cases.run(...)", case)

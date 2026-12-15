@@ -1,5 +1,5 @@
 local harness = require("__test__.support.harness")
-local Runtime = require("__test__.support.textobject")
+local Runtime = require("__test__.specs.era.keystroke.textobject._support.textobject")
 local t = harness.new()
 local clipboard = { ["+"] = { "PLUS" }, ["*"] = { "STAR" } }
 local previous_clipboard = vim.g.clipboard

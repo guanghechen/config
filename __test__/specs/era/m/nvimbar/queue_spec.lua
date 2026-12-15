@@ -1,6 +1,6 @@
 local harness = require("__test__.support.harness")
 -- A controlled clock checks dispatch ordering without wall-clock timing assumptions.
-local nvimbar = require("__test__.support.nvimbar")
+local nvimbar = require("__test__.specs.era.m.nvimbar._support.nvimbar")
 local t = harness.new()
 
 t:test("new work and deadline changes do not postpone an earlier task", function()

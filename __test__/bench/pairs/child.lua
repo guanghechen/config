@@ -28,7 +28,7 @@ local variants = {
   blink = {
     namespaces = { "blink.pairs" },
     setup = function(root)
-      require("__test__.support.blink_pairs").setup(root)
+      require("__test__.specs.era.keystroke.pairs._support.blink_pairs").setup(root)
     end,
     parse = function(bufnr)
       local rust = require("blink.pairs.rust")

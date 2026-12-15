@@ -1,7 +1,7 @@
 local harness = require("__test__.support.harness")
 local staging = require("era.m.git.staging")
 local diff = require("era.m.git.diff")
-local reference = assert(loadfile("__test__/fixtures/era/m/git/staging_lua_reference.lua"))()
+local reference = assert(loadfile("__test__/specs/era/m/git/staging/_fixtures/staging_lua_reference.lua"))()
 local t = harness.new()
 
 ---@param seed                          integer

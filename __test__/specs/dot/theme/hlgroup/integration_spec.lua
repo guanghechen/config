@@ -1,6 +1,6 @@
 local fs = require("__test__.support.fs")
 local harness = require("__test__.support.harness")
-local support = require("__test__.support.theme")
+local support = require("__test__.specs.dot.theme._support.theme")
 local t = harness.new()
 
 t:patch_global("yoz", require("yoz"))

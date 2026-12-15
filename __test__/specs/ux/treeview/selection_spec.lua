@@ -3,7 +3,7 @@ local bootstrap = require("__test__.support.bootstrap")
 local t = harness.new()
 bootstrap.with_native(t)
 local treeview = require("ux.treeview")
-local support = require("__test__.support.treeview")
+local support = require("__test__.specs.ux.treeview._support.treeview")
 local fixture = support.fixture
 
 t:test("marked aggregation validates dense identities and keeps the captured frame", function()

@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.explorer").new(t)
+local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await, root_is = fixture.await, fixture.root_is
 
 t:test("the default Explorer entry opens native panes and retains state across hide and focus", function()

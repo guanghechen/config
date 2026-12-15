@@ -1,12 +1,12 @@
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 local t = harness.new()
 local module_name = "era.dressing.trailspace"
 local hlgroup = "f_ux_trailspace"
 
 ---@param initially_enabled             boolean
----@return __test__.support.dressing.Flight flight
----@return __test__.support.dressing.Augroups augroups
+---@return __test__.specs.era.dressing._support.dressing.Flight flight
+---@return __test__.specs.era.dressing._support.dressing.Augroups augroups
 ---@return table trailspace
 local function setup(initially_enabled)
   local bufnr = t:buffer({ "local value = 1  " }, { filetype = "lua", scratch = false })

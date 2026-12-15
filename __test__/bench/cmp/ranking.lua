@@ -18,7 +18,7 @@ end
 ---@param options                       table
 ---@return table
 function M.run(options)
-  local Runtime = require("__test__.support.cmp.runtime")
+  local Runtime = require("__test__.specs.era.keystroke.cmp._support.runtime")
   Runtime.setup(options.baseline)
   local Rank = require("era.keystroke.cmp.rank")
   local Lsp = require("era.keystroke.cmp.source.lsp")

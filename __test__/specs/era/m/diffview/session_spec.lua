@@ -1,6 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local diffview = require("__test__.support.diffview")
+local diffview = require("__test__.specs.era.m.diffview._support.diffview")
 local git = require("__test__.support.git")
 local Session = require("era.m.diffview.session")
 local commits_view = require("era.m.diffview.view.commits.view")

@@ -10,7 +10,7 @@ t:test("attached Filetree renders and withdraws ephemeral status decorations", f
     [=[
     local path = ...
     drawn = {}
-    await = require("__test__.support.treeview").await
+    await = require("__test__.specs.ux.treeview._support.treeview").await
     local mark = vim.api.nvim_buf_set_extmark
     namespace = vim.api.nvim_create_namespace("ux.treeview")
     vim.api.nvim_buf_set_extmark = function(bufnr, ns, row, col, options)

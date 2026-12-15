@@ -4,8 +4,8 @@ require("ark.bootstrap").setup()
 local t = harness.new()
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
-local picker = require("__test__.support.picker")
-local treeview = require("__test__.support.treeview")
+local picker = require("__test__.specs.era._support.picker")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Paths = require("era.view.result_paths")
 
 local FILES = picker.REPLACE_FILES
@@ -19,7 +19,7 @@ end
 
 ---@param dir                           string
 ---@return era.m.searcher.FiletreeComposer
----@return __test__.support.picker.IReplaceControls
+---@return __test__.specs.era._support.picker.IReplaceControls
 local function new_composer(dir)
   return picker.replace_composer(t, dir)
 end

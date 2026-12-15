@@ -6,7 +6,7 @@ local t = harness.new()
 local function documentation_editor()
   local ui = UI.open(t, { width = 100, height = 35 })
   ui:lua([[
-    local runtime=require('__test__.support.cmp.runtime')
+    local runtime=require('__test__.specs.era.keystroke.cmp._support.runtime')
     runtime.setup()
     vim.o.completeopt='menuone,noselect,popup'
     vim.o.pumborder='rounded'

@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.explorer").new(t)
+local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await, selected, write = fixture.await, fixture.selected, fixture.write
 
 ---@param widget                        era.m.explorer.Widget

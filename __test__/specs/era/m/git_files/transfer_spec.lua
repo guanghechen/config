@@ -1,6 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local support = require("__test__.support.git_files")
+local support = require("__test__.specs.era.m.git_files._support.git_files")
 local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
 local transfer = require("era.m.git_files.transfer")

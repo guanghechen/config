@@ -1,6 +1,6 @@
 local t = require("__test__.support.harness").new()
 local bootstrap = require("__test__.support.bootstrap")
-local nvimbar = require("__test__.support.nvimbar")
+local nvimbar = require("__test__.specs.era.m.nvimbar._support.nvimbar")
 local Future = require("stl.c.future")
 
 nvimbar.with_runtime(t, "/test")
@@ -38,7 +38,7 @@ local function definition(policy)
   }
 end
 
----@param clock                         __test__.support.nvimbar.IClock
+---@param clock                         __test__.specs.era.m.nvimbar._support.nvimbar.IClock
 ---@param source                        era.m.nvimbar.IComponentSource
 ---@param override                      ?era.m.nvimbar.INotifyPolicy
 ---@return era.m.nvimbar.Component
@@ -62,7 +62,7 @@ local function window()
   return (nvimbar.window(t))
 end
 
----@param clock                         __test__.support.nvimbar.IClock
+---@param clock                         __test__.specs.era.m.nvimbar._support.nvimbar.IClock
 ---@param winnr                         integer
 ---@param interval                      ?integer
 ---@return era.m.nvimbar.Nvimbar

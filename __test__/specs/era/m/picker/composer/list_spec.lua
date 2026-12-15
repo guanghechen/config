@@ -1,5 +1,5 @@
 local UI = require("__test__.support.ui")
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 local t = require("__test__.support.harness").new()
 
 t:test("native List preserves callback payload identity, match byte offsets and warm buffers", function()

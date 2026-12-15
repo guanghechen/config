@@ -1,6 +1,6 @@
 local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
-local textobject = require("__test__.support.textobject")
+local textobject = require("__test__.specs.era.keystroke.textobject._support.textobject")
 
 local t = harness.new()
 

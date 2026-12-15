@@ -2,7 +2,7 @@ local harness = require("__test__.support.harness")
 require("ark.bootstrap").setup()
 
 local t = harness.new()
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 
 t:test("Finder renders a highlighted title accent without changing its plain-title contract", function()
   local input = picker.observable("")

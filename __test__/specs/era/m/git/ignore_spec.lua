@@ -25,7 +25,7 @@ t:patch_global("dot", {
 })
 local status = require("era.m.git.status")
 local ignore = require("era.m.git.ignore")
-local reference = assert(loadfile("__test__/fixtures/era/m/git/ignore_lua_reference.lua"))()
+local reference = assert(loadfile("__test__/specs/era/m/git/_fixtures/ignore_lua_reference.lua"))()
 
 ---@return string
 local function new_repo()

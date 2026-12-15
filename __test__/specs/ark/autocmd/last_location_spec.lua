@@ -1,4 +1,4 @@
-local ark_autocmd = require("__test__.support.ark_autocmd")
+local ark_autocmd = require("__test__.specs.ark.autocmd._support.ark_autocmd")
 local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
 

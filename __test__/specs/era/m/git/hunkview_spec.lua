@@ -1,7 +1,7 @@
 local harness = require("__test__.support.harness")
 local bootstrap = require("__test__.support.bootstrap")
 local diff = require("era.m.git.diff")
-local reference = assert(loadfile("__test__/fixtures/era/m/git/diff_lua_reference.lua"))()
+local reference = assert(loadfile("__test__/specs/era/m/git/_fixtures/diff_lua_reference.lua"))()
 local Hunkview = require("era.m.git.hunkview")
 local t = harness.new()
 

@@ -3,7 +3,7 @@ local bootstrap = require("__test__.support.bootstrap")
 local t = harness.new()
 bootstrap.with_native(t)
 local treeview = require("ux.treeview")
-local support = require("__test__.support.treeview")
+local support = require("__test__.specs.ux.treeview._support.treeview")
 
 t:test("List loads a hidden unknown root and activation preserves Tree expansion", function()
   local calls, activated = 0, nil

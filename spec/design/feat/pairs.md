@@ -2,7 +2,7 @@
 
 Rainbow 高亮、matchparen 与成对键入，替代 blink.pairs。切分与配对由 [Yoz Pairs](../yoz/pairs.md) 完成；键入规则与动作
 移植自 blink.pairs v0.5.0 的默认配置（`lua/era/keystroke/pairs/LICENSE.blink`），只适配本配置，不提供配置项；除下文列出的差异，
-键入结果与 blink.pairs 一致（对照数据见 [blink.json](../../../__test__/fixtures/era/keystroke/pairs/blink.json)）。Neovim 与 Neovide
+键入结果与 blink.pairs 一致（对照数据见 [blink.json](../../../__test__/specs/era/keystroke/pairs/_fixtures/blink.json)）。Neovim 与 Neovide
 启用；VSCode、Yozvim、Yuivim 不启用。性能见 [Pairs 测评](../../../__test__/bench/pairs/README.md)。
 
 ## 分层

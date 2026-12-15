@@ -1,6 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local support = require("__test__.support.git_files")
+local support = require("__test__.specs.era.m.git_files._support.git_files")
 local border_text = support.border_text
 
 t:test("both panes render side-specific colored counts over CJK paths and resize without body writes", function()

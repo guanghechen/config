@@ -1,7 +1,7 @@
 local bootstrap = require("__test__.support.bootstrap")
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.filetree").new(t)
-local support = require("__test__.support.treeview")
+local fixture = require("__test__.specs.ux.filetree._support.filetree").new(t)
+local support = require("__test__.specs.ux.treeview._support.treeview")
 local filetree = fixture.filetree
 local await, write = fixture.await, fixture.write
 

@@ -1,6 +1,6 @@
 local t = require("__test__.support.harness").new()
 
-local fixture = require("__test__.support.directory_picker")
+local fixture = require("__test__.specs.era.fn._support.find-explorer")
 
 t:test("the parent context row displays the parent directory metadata", function()
   if vim.uv.os_uname().sysname == "Windows_NT" then

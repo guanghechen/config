@@ -3,8 +3,8 @@ require("ark.bootstrap").setup()
 
 local t = harness.new()
 local bootstrap = require("__test__.support.bootstrap")
-local picker = require("__test__.support.picker")
-local treeview = require("__test__.support.treeview")
+local picker = require("__test__.specs.era._support.picker")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 
 t:test("preview callback receives the resolved file data", function()
   local basic_props = nil ---@type era.m.picker.composer.IBasicProps|nil

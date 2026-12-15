@@ -1,4 +1,4 @@
-local explorer = require("__test__.support.explorer")
+local explorer = require("__test__.specs.era.m.explorer._support.explorer")
 local t = require("__test__.support.harness").new()
 local prompt = explorer.prompt(t)
 local open_ui, dialog, answer = prompt.open, prompt.dialog, prompt.answer

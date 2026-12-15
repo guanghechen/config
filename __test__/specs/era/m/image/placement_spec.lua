@@ -1,5 +1,5 @@
 local harness = require("__test__.support.harness")
-local support = require("__test__.support.image")
+local support = require("__test__.specs.era.m.image._support.image")
 
 local t = harness.new()
 

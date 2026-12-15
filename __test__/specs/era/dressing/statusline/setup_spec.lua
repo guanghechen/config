@@ -1,4 +1,4 @@
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()
@@ -16,8 +16,8 @@ end
 ---@field clean_count                  integer
 ---@field dirty                        boolean
 ---@field subscribers                  { on_next: fun() }[]
----@field augroups                     __test__.support.dressing.Augroups
----@field bar                          __test__.support.dressing.Bar
+---@field augroups                     __test__.specs.era.dressing._support.dressing.Augroups
+---@field bar                          __test__.specs.era.dressing._support.dressing.Bar
 ---@field mark_dirty                   fun()
 
 ---@return era.dressing.statusline.test.IRuntime, era.dressing.statusline

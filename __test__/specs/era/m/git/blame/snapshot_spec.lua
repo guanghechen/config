@@ -3,7 +3,7 @@ local harness = require("__test__.support.harness")
 local t = harness.new()
 local git = require("__test__.support.git")
 t:patch_global("yoz", require("yoz"))
-local reference = assert(loadfile("__test__/fixtures/era/m/git/blame_lua_reference.lua"))()
+local reference = assert(loadfile("__test__/specs/era/m/git/blame/_fixtures/blame_lua_reference.lua"))()
 local workspace = ""
 
 ---Runs git in the current fixture repository without taking optional locks.
@@ -194,7 +194,7 @@ end)
 
 t:test("annotation projection supports 10k distinct commits without exhausting Lua references", function()
   workspace = t:tempdir()
-  local content = require("__test__.fixtures.era.m.git.blame_history").build(workspace, 10000, 1)
+  local content = require("__test__.specs.era.m.git.blame._fixtures.blame_history").build(workspace, 10000, 1)
   local state, snapshot, err = query("file", content, 20000)
   t.assert_eq("completed", state, err)
   local lines, commits = snapshot:stats()

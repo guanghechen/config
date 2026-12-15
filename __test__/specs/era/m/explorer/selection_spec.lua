@@ -1,5 +1,5 @@
 local t = require("__test__.support.harness").new()
-local fixture = require("__test__.support.explorer").new(t)
+local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
 local Task = require("ux.treeview.task")
 local jobs = require("era.m.explorer.jobs")

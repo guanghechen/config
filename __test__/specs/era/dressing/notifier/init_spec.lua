@@ -1,4 +1,4 @@
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 local enums = require("stl.e")
 local module_name = "era.dressing.notifier"

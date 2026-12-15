@@ -2,7 +2,7 @@ local harness = require("__test__.support.harness")
 local bootstrap = require("__test__.support.bootstrap")
 local t = harness.new()
 bootstrap.with_native(t)
-local support = require("__test__.support.treeview")
+local support = require("__test__.specs.ux.treeview._support.treeview")
 local fixture = support.fixture
 
 for _, failure in ipairs({ "throw", "reject", "invalid result" }) do

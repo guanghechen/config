@@ -2,7 +2,7 @@ local harness = require("__test__.support.harness")
 require("ark.bootstrap").setup()
 
 local t = harness.new()
-local picker = require("__test__.support.picker")
+local picker = require("__test__.specs.era._support.picker")
 
 t:test("canonicalizes reset ingress and matches canonical root-relative paths", function()
   local attached_rootpath = nil ---@type string|nil

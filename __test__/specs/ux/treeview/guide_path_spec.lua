@@ -7,7 +7,7 @@ t:test("the cursor path colors individual guide columns and keeps Visual's displ
   ui:start({ width = 100, height = 30, runtime = "native" })
   ui:lua([=[
     writes = 0
-    await = require("__test__.support.treeview").await
+    await = require("__test__.specs.ux.treeview._support.treeview").await
     local treeview = require("ux.treeview")
     local set_extmark = vim.api.nvim_buf_set_extmark
     guide_marks = {}

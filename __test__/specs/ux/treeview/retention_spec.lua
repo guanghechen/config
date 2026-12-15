@@ -3,7 +3,7 @@ local bootstrap = require("__test__.support.bootstrap")
 local t = harness.new()
 bootstrap.with_native(t)
 local treeview = require("ux.treeview")
-local support = require("__test__.support.treeview")
+local support = require("__test__.specs.ux.treeview._support.treeview")
 
 -- A suite of its own: LuaJIT binds a loop compiled in a closure to that closure, and so to what it holds, only while
 -- the closure's function has made few closures, which the first publications of a process show. A trace that enters

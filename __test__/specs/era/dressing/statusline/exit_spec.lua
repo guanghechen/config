@@ -14,8 +14,12 @@ t:test("quitting Neovim terminates a pending Python probe", function()
     end
   end)
 
-  local result =
-    process.script(t, "__test__/fixtures/era/dressing/statusline/exit.lua", nil, { NVIMBAR_TEST_RESULT = result_path })
+  local result = process.script(
+    t,
+    "__test__/specs/era/dressing/statusline/_fixtures/exit.lua",
+    nil,
+    { NVIMBAR_TEST_RESULT = result_path }
+  )
   t.assert_eq(0, result.code, result.stderr)
   t.assert_eq("", result.stderr, "exit callbacks do not report errors")
   local pid = assert(tonumber(vim.fn.readfile(result_path)[1]), "probe PID")

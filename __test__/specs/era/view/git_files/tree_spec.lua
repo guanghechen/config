@@ -1,9 +1,9 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local treeview = require("__test__.support.treeview")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local GitFiles = require("era.view.git_files")
 local Paths = require("era.view.result_paths")
-local support = require("__test__.support.git_files")
+local support = require("__test__.specs.era.m.git_files._support.git_files")
 local metadata = support.metadata
 
 ---@param tcase                         table

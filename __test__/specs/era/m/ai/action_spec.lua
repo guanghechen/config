@@ -1,9 +1,9 @@
-local support = require("__test__.support.ai")
+local support = require("__test__.specs.era.m.ai._support.ai")
 local harness = require("__test__.support.harness")
 local t = harness.new()
 
 ---@return era.m.ai
----@return __test__.support.ai.ICalls
+---@return __test__.specs.era.m.ai._support.ai.ICalls
 ---@return era.m.ai.picker.IShowAttachParams
 local function setup_actions()
   local term, calls = support.term(t)

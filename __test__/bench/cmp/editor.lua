@@ -31,7 +31,7 @@ function M.setup(options)
     M.notices[#M.notices + 1] = { message = message, level = level }
   end
   vim.opt.runtimepath:prepend(options.root)
-  local Runtime = require("__test__.support.cmp.runtime")
+  local Runtime = require("__test__.specs.era.keystroke.cmp._support.runtime")
   Runtime.setup(options.baseline)
   if not options.frecency then
     dot.context.frecency.completions = nil

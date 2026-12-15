@@ -1,4 +1,4 @@
-local git_buffer = require("__test__.support.git_buffer")
+local git_buffer = require("__test__.specs.era.m.git.buffer._support.git_buffer")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()

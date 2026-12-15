@@ -1,5 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
-local dressing = require("__test__.support.dressing")
+local dressing = require("__test__.specs.era.dressing._support.dressing")
 local harness = require("__test__.support.harness")
 
 local module_name = "era.dressing.ui_attach"
@@ -24,7 +24,7 @@ local t = harness.new()
 ---@field hunk_nav_clears                integer
 ---@field search_clears                  integer
 ---@field searching                      boolean
----@field timer                          __test__.support.dressing.Timer
+---@field timer                          __test__.specs.era.dressing._support.dressing.Timer
 
 ---@param initially_enabled              ?boolean
 ---@return era.dressing.ui_attach.init.test.IRuntime

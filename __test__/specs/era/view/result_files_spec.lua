@@ -1,6 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
-local treeview = require("__test__.support.treeview")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Paths = require("era.view.result_paths")
 local Files = require("era.view.result_files")
 
@@ -212,7 +212,7 @@ end)
 t:test("location spans are prepared for the viewport and metadata-only updates reach both surfaces", function()
   local ui = require("__test__.support.ui").open(t, { width = 120, height = 30, runtime = "ark" })
   ui:lua([[
-    treeview = require("__test__.support.treeview")
+    treeview = require("__test__.specs.ux.treeview._support.treeview")
     local Paths = require("era.view.result_paths")
     local Files = require("era.view.result_files")
     spans, errors, formats = {}, {}, 0

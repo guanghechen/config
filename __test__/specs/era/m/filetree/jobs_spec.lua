@@ -2,7 +2,7 @@ require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local Jobs = require("era.m.filetree.jobs")
 local Future = require("stl.c.future")
-local await = require("__test__.support.treeview").await
+local await = require("__test__.specs.ux.treeview._support.treeview").await
 
 ---@return table
 ---@return string
