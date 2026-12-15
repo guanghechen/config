@@ -176,7 +176,7 @@ t:test("Lua keywords adapt to transparency and restore their official opaque col
     { row = 9, token = "end", capture = "keyword.function", color = "pine" },
   }
   for _, point in ipairs(keywords) do
-    local captures = vim.treesitter.get_captures_at_pos(bufnr, point.row - 1, token_col(point.row, point.token))
+    local captures = vim.treesitter.get_captures(bufnr, { point.row - 1, token_col(point.row, point.token) })
     t.assert_true(
       vim.iter(captures):any(function(capture)
         return capture.capture == point.capture

@@ -155,7 +155,7 @@ t:test("foldtext highlights match the captures at every position", function()
   local expected = {} ---@type string[]
   for col = 0, #line - 1 do
     local selected, selected_priority = nil, -math.huge ---@type table|nil, number
-    for _, capture in ipairs(vim.treesitter.get_captures_at_pos(bufnr, 0, col)) do
+    for _, capture in ipairs(vim.treesitter.get_captures(bufnr, { 0, col })) do
       local metadata = capture.metadata or {} ---@type table
       local priority = tonumber(metadata.priority or (metadata[capture.id] or {}).priority)
         or vim.hl.priorities.treesitter
