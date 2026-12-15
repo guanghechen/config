@@ -43,7 +43,7 @@ local function on_attach(client, bufnr)
       })
     end
 
-    local fname = vim.uri_to_fname(uri)
+    local fname = vim.uri.to_fname(uri)
     client:request(Methods.workspace_executeCommand, {
       command = "typescript.tsserverRequest",
       arguments = {
@@ -94,7 +94,7 @@ local function on_attach(client, bufnr)
           title = "Go to source definition",
           command = "typescript.goToSourceDefinition",
           arguments = {
-            vim.uri_from_bufnr(bufnr),
+            vim.uri.from_buf(bufnr),
             vim.lsp.util.make_position_params(0, client.offset_encoding).position,
           },
         })
@@ -108,7 +108,7 @@ local function on_attach(client, bufnr)
         client:exec_cmd({
           title = "Find all file references",
           command = "typescript.findAllFileReferences",
-          arguments = { vim.uri_from_bufnr(bufnr) },
+          arguments = { vim.uri.from_buf(bufnr) },
         })
       end,
       desc = "lsp: find all file references",

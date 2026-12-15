@@ -23,11 +23,11 @@ local function on_attach(client, bufnr)
     client:exec_cmd({
       title = "DenolsCache",
       command = "deno.cache",
-      arguments = { {}, vim.uri_from_bufnr(bufnr) },
+      arguments = { {}, vim.uri.from_buf(bufnr) },
     }, { bufnr = bufnr }, function(err, _, ctx)
       if err then
         local uri = ctx.params.arguments[2]
-        vim.notify("cache command failed for " .. vim.uri_to_fname(uri), vim.log.levels.ERROR)
+        vim.notify("cache command failed for " .. vim.uri.to_fname(uri), vim.log.levels.ERROR)
       end
     end)
   end, {

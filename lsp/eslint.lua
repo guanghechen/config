@@ -43,7 +43,7 @@ local function before_init(_, config)
   if root_dir then
     config.settings = config.settings or {}
     config.settings.workspaceFolder = {
-      uri = vim.uri_from_fname(root_dir),
+      uri = vim.uri.from_fname(root_dir),
       name = vim.fn.fnamemodify(root_dir, ":t"),
     }
   end
@@ -59,7 +59,7 @@ local function on_attach(client, bufnr)
       command = "eslint.applyAllFixes",
       arguments = {
         {
-          uri = vim.uri_from_bufnr(bufnr),
+          uri = vim.uri.from_buf(bufnr),
           version = vim.lsp.util.buf_versions[bufnr],
         },
       },

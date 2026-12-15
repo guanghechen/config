@@ -31,7 +31,7 @@ local function on_attach(client, bufnr)
     local params = {
       title = "basedpyright.organizeimports",
       command = "basedpyright.organizeimports",
-      arguments = { vim.uri_from_bufnr(bufnr) },
+      arguments = { vim.uri.from_buf(bufnr) },
     }
 
     -- Using client.request() directly because "basedpyright.organizeimports" is private

@@ -17,7 +17,7 @@ local function open_solution(client, solution_path)
   })
   ---@diagnostic disable-next-line: param-type-mismatch
   client:notify("solution/open", {
-    solution = vim.uri_from_fname(solution_path),
+    solution = vim.uri.from_fname(solution_path),
   })
 end
 
@@ -33,7 +33,7 @@ local function open_projects(client, project_paths)
   })
   ---@diagnostic disable-next-line: param-type-mismatch
   client:notify("project/open", {
-    projects = vim.tbl_map(vim.uri_from_fname, project_paths),
+    projects = vim.tbl_map(vim.uri.from_fname, project_paths),
   })
 end
 
@@ -207,7 +207,7 @@ local function handle_completion_complex_edit(client, command, bufnr)
     and vim.api.nvim_buf_is_loaded(bufnr)
     and type(text_document) == "table"
     and type(text_document.uri) == "string"
-    and text_document.uri == vim.uri_from_bufnr(bufnr)
+    and text_document.uri == vim.uri.from_buf(bufnr)
     and type(edit) == "table"
     and type(edit.newText) == "string"
     and type(range) == "table"
