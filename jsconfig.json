@@ -5,6 +5,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "checkJs": true,
+    "noEmit": true,
     "strict": true,
     "alwaysStrict": true,
     "noImplicitAny": true,
@@ -21,13 +22,8 @@
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
-    "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": {
-      "@guanghechen/stl/reporter": ["./lib/stl/src/reporter.mjs"],
-      "@guanghechen/stl/commander": ["./lib/stl/src/commander.mjs"]
-    }
+    "skipLibCheck": true
   },
-  "include": ["cli/**/*.mjs", "env/**/*.mjs", "lib/**/*.mjs", "util/**/*.mjs"],
+  "include": ["cli/**/*.mjs", "src/**/*.mjs", "asset/theme/template/**/*.mjs"],
   "exclude": ["node_modules"]
 }

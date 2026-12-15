@@ -88,8 +88,9 @@ describe('Ghostty shared shader selection', () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ghostty-list-test-'))
     t.after(() => fs.rm(root, { recursive: true, force: true }))
     const home = path.join(root, 'unconfigured')
+    /** @type {string[]} */
     const output = []
-    const write = t.mock.method(process.stdout, 'write', chunk => {
+    const write = t.mock.method(process.stdout, 'write', (/** @type {unknown} */ chunk) => {
       output.push(String(chunk))
       return true
     })
@@ -118,7 +119,7 @@ describe('Ghostty shared shader selection', () => {
     const home = await fixture(t)
     const before = await snapshot(home)
     const rename = fs.rename
-    t.mock.method(fs, 'rename', async (source, destination) => {
+    t.mock.method(fs, 'rename', async (/** @type {import('node:fs').PathLike} */ source, /** @type {import('node:fs').PathLike} */ destination) => {
       if (destination === path.join(home, 'local/shader.conf')) {
         throw Object.assign(new Error('Injected shader replacement failure'), { code: 'EIO' })
       }
@@ -295,7 +296,7 @@ describe('Ghostty shared shader selection', () => {
     await fs.writeFile(path.join(home, 'local/shader.conf'), 'custom-shader = ../shaders/dark/starfield.glsl\n')
     const before = await snapshot(home)
     const unlink = fs.unlink
-    t.mock.method(fs, 'unlink', async filepath => {
+    t.mock.method(fs, 'unlink', async (/** @type {import('node:fs').PathLike} */ filepath) => {
       if (filepath === path.join(home, 'local/shader.conf')) {
         throw Object.assign(new Error('Injected shader deletion failure'), { code: 'EACCES' })
       }
@@ -375,7 +376,7 @@ describe('Ghostty shared shader selection', () => {
     const before = await snapshot(home)
     const rename = fs.rename
     let failed = false
-    t.mock.method(fs, 'rename', async (source, destination) => {
+    t.mock.method(fs, 'rename', async (/** @type {import('node:fs').PathLike} */ source, /** @type {import('node:fs').PathLike} */ destination) => {
       if (!failed && destination === path.join(home, 'local/appearance')) {
         failed = true
         throw Object.assign(new Error('Injected appearance replacement failure'), { code: 'EIO' })
@@ -398,7 +399,7 @@ describe('Ghostty shared shader selection', () => {
     await fs.unlink(path.join(home, 'local/shader.conf'))
     const before = await snapshot(home)
     const rename = fs.rename
-    t.mock.method(fs, 'rename', async (source, destination) => {
+    t.mock.method(fs, 'rename', async (/** @type {import('node:fs').PathLike} */ source, /** @type {import('node:fs').PathLike} */ destination) => {
       if (destination === path.join(home, 'local/appearance')) {
         throw Object.assign(new Error('Injected appearance replacement failure'), { code: 'EIO' })
       }
@@ -417,7 +418,7 @@ describe('Ghostty shared shader selection', () => {
     const before = await snapshot(home)
     const rename = fs.rename
     let themeReplacements = 0
-    t.mock.method(fs, 'rename', async (source, destination) => {
+    t.mock.method(fs, 'rename', async (/** @type {import('node:fs').PathLike} */ source, /** @type {import('node:fs').PathLike} */ destination) => {
       if (destination === path.join(home, 'local/appearance')) {
         throw new Error('Injected appearance replacement failure')
       }

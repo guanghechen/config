@@ -3,6 +3,7 @@ import path from 'node:path'
 import { XDG_CONFIG_HOME } from '#env'
 import { command_exists, exec } from '#util/command'
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'herdr'),
   active: {

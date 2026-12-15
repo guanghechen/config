@@ -14,11 +14,12 @@ const managed_option_pattern = /^\s*--(?:theme|italic-text)(?:[=\s]|$)/
  */
 function update_config(content, theme) {
   const preserved = content.split(/\r?\n/).filter(line => !managed_option_pattern.test(line))
-  while (preserved.length > 0 && preserved.at(-1).trim() === '') preserved.pop()
+  while (preserved.length > 0 && preserved.at(-1)?.trim() === '') preserved.pop()
   // Themes style comments, functions and types in italic; bat renders italic only on request.
   return [`--theme=${theme}`, '--italic-text=always', ...preserved].join('\n') + '\n'
 }
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'bat'),
   active: { directory: '.' },
@@ -32,7 +33,7 @@ export default {
     try {
       content = await fs.readFile(filepath, 'utf8')
     } catch (error) {
-      if (error.code !== 'ENOENT') throw error
+      if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'ENOENT') throw error
     }
     await fs.writeFile(filepath, update_config(content, theme), 'utf8')
   },

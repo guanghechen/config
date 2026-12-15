@@ -19,6 +19,7 @@ import {
 } from './theme/util.mjs'
 
 function createReporter() {
+  /** @type {unknown[][]} */
   const errors = []
   return {
     errors,
@@ -26,6 +27,7 @@ function createReporter() {
       debug() {},
       info() {},
       warn() {},
+      /** @param {...unknown} args */
       error(...args) {
         errors.push(args)
       },
@@ -34,6 +36,7 @@ function createReporter() {
 }
 
 function createSchemeLoader() {
+  /** @type {Record<string, { theme: string, variant: string, opposite: string, darken: boolean }>} */
   const schemes = {
     'catppuccin-latte': {
       theme: 'catppuccin',
@@ -66,10 +69,15 @@ function createSchemeLoader() {
       darken: true,
     },
   }
+  /**
+   * @param {{ error: (...args: unknown[]) => void }} reporter
+   * @param {string} theme
+   */
   return async (reporter, theme) => {
     const scheme = schemes[theme]
     if (!scheme) reporter.error('Unknown theme:', theme)
-    return scheme
+    // Toggle resolution reads only identity fields, so these fixtures omit palettes.
+    return /** @type {never} */ (scheme)
   }
 }
 
@@ -121,9 +129,14 @@ describe('theme toggle resolution', () => {
 })
 
 describe('rosepine theme schemes', () => {
+  /**
+   * @param {string} foreground
+   * @param {string} background
+   */
   function contrast(foreground, background) {
+    /** @param {string} color */
     const luminance = color => {
-      const channels = color.slice(1).match(/../g).map(hex => {
+      const channels = /** @type {RegExpMatchArray} */ (color.slice(1).match(/../g)).map(hex => {
         const value = Number.parseInt(hex, 16) / 255
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
       })
@@ -221,6 +234,7 @@ describe('vsc theme schemes', () => {
       assert.equal(errors.length, 0)
       assert.ok(scheme)
       const { unified, vsc } = scheme.palette
+      assert.ok(vsc)
       assert.equal(vsc.editor_selectionBackground, selection)
       assert.deepEqual(
         [
@@ -348,6 +362,7 @@ describe('theme app template resolution', () => {
           root,
         ),
         error => {
+          assert.ok(error instanceof Error)
           assert.match(error.message, /tmux/)
           assert.match(error.message, /kanagawa\.hbs/)
           assert.match(error.message, /default\.hbs/)
@@ -560,6 +575,7 @@ describe('theme template rendering', () => {
 describe('theme app application', () => {
   it('does not apply any app when preparation rejects', async () => {
     const { errors, reporter } = createReporter()
+    /** @type {string[]} */
     const applied = []
     const configuredApps = [{ name: 'ok' }, { name: 'failed' }]
     const result = await applyThemeToApps(
@@ -671,7 +687,12 @@ describe('theme app application', () => {
     assert.equal(configuredKitty.after_apply, undefined)
     const kitty = { ...configuredKitty, home: root }
 
-    await configuredKitty.apply(kitty, 'theme\n', /** @type {never} */ ({ darken: true }))
+    await configuredKitty.apply(
+      /** @type {never} */ (kitty),
+      'theme\n',
+      /** @type {never} */ ({ darken: true }),
+      createReporter().reporter,
+    )
 
     assert.equal(
       fs.readFileSync(path.join(root, 'local/theme.conf'), 'utf8'),
@@ -809,6 +830,7 @@ describe('theme generation', () => {
       [new Error('render failed')],
       'Failed to generate themes for app: failed',
     )
+    /** @type {string[]} */
     const generated = []
     const result = await genThemesForApps(
       reporter,

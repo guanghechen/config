@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Personal Node.js utilities and CLI tools (ESM, zero dependencies)",
+  "description": "Personal Node.js utilities and CLI tools (ESM, zero runtime dependencies)",
   "imports": {
     "#env": "./src/env.mjs",
     "#util/*": "./src/util/*.mjs",
@@ -13,7 +13,11 @@
   },
   "scripts": {
     "test": "node --test \"cli/**/*.test.mjs\"",
-    "test:coverage": "node --test --experimental-test-coverage \"cli/**/*.test.mjs\""
+    "test:coverage": "node --test --experimental-test-coverage \"cli/**/*.test.mjs\"",
+    "typecheck": "tsc -p jsconfig.json"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
 }

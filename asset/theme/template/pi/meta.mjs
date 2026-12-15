@@ -6,6 +6,7 @@ import { gen_full_theme_name, render_template, write_file_atomic } from '#cli/th
 // Pi rejects duplicate theme names, so the selected copy must not reuse the scheme name.
 const local_theme_name = 'local'
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'pi'),
   active: { directory: '.' },

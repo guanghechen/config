@@ -11,6 +11,7 @@ const settingsPath = F_WINDOWS_TERMINAL_SETTINGS
   ? path.resolve(F_WINDOWS_TERMINAL_SETTINGS)
   : null
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: settingsPath ? path.dirname(settingsPath) : XDG_CONFIG_HOME,
   active: { file: '${local}' },

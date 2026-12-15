@@ -13,10 +13,12 @@ const hasPowerShell = spawnSync(
   ['-NoProfile', '-NonInteractive', '-Command', 'exit 0'],
 ).status === 0
 
+/** @param {string} value */
 function normalizeOutput(value) {
   return value.replaceAll('\r\n', '\n').trim()
 }
 
+/** @param {string} body */
 function runPowerShellStepScript(body) {
   const script = [
     `. ${JSON.stringify(powershellHelperPath)}`,
@@ -40,6 +42,7 @@ function runPowerShellStepScript(body) {
   }
 }
 
+/** @param {string} body */
 function runPowerShellEntrypointScript(body) {
   const content = fs.readFileSync(powershellSetupPath, 'utf8')
   const trap = content.match(/^trap \{$[\s\S]*?^\}$/m)?.[0]

@@ -244,6 +244,7 @@ export interface IThemeVscPalette {
   accentPink: string
   accentPurple: string
   accentRed: string
+  accentSelect: string
   accentYellow: string
   actionBar_toggledBackground: string
   activityBarBadge_background: string
@@ -258,6 +259,7 @@ export interface IThemeVscPalette {
   base: string
   border: string
   borderStrong: string
+  borderSubtle: string
   brightAqua: string
   brightBlue: string
   brightGreen: string
@@ -279,6 +281,12 @@ export interface IThemeVscPalette {
   checkbox_border: string
   debugToolBar_background: string
   descriptionForeground: string
+  diffAdd: string
+  diffAddInline: string
+  diffDel: string
+  diffDelInline: string
+  diffEditor_insertedTextBackground: string
+  diffEditor_removedTextBackground: string
   diffEditor_unchangedRegionBackground: string
   dropdown_background: string
   dropdown_border: string
@@ -291,6 +299,7 @@ export interface IThemeVscPalette {
   editorBracket_fg4: string
   editorBracket_fg5: string
   editorBracket_fg6: string
+  editorCursor_foreground: string
   editorGroupHeader_tabsBackground: string
   editorGroupHeader_tabsBorder: string
   editorGroup_border: string
@@ -303,11 +312,13 @@ export interface IThemeVscPalette {
   editorLineNumber_foreground: string
   editorOverviewRuler_border: string
   editorSuggestWidget_background: string
+  editorWhitespace_foreground: string
   editorWidget_background: string
   editor_background: string
   editor_findMatchBackground: string
   editor_foreground: string
   editor_inactiveSelectionBackground: string
+  editor_selectionBackground: string
   editor_selectionHighlightBackground: string
   errorForeground: string
   focusBorder: string
@@ -412,6 +423,22 @@ export interface IThemeVscPalette {
   tab_unfocusedActiveBorderTop: string
   tab_unfocusedHoverBackground: string
   terminalCursor_foreground: string
+  terminal_ansiBlack: string
+  terminal_ansiBlue: string
+  terminal_ansiBrightBlack: string
+  terminal_ansiBrightBlue: string
+  terminal_ansiBrightCyan: string
+  terminal_ansiBrightGreen: string
+  terminal_ansiBrightMagenta: string
+  terminal_ansiBrightRed: string
+  terminal_ansiBrightWhite: string
+  terminal_ansiBrightYellow: string
+  terminal_ansiCyan: string
+  terminal_ansiGreen: string
+  terminal_ansiMagenta: string
+  terminal_ansiRed: string
+  terminal_ansiWhite: string
+  terminal_ansiYellow: string
   terminal_foreground: string
   terminal_inactiveSelectionBackground: string
   terminal_tab_activeBorder: string
@@ -467,6 +494,7 @@ export interface IThemeVscPalette {
   tokenMarkupHeading: string
   tokenMarkupInlineRaw: string
   tokenMarkupInserted: string
+  tokenMarkupItalic: string
   tokenMetaDiffHeader: string
   tokenMetaEmbedded: string
   tokenMetaPreprocessor: string
@@ -594,13 +622,13 @@ export interface IAppConfig {
   active: (app: IAppConfig) => boolean
   render: (app: IAppConfig, template: string, scheme: IThemeScheme) => Promise<string>
   prepare?: (
-    app: IAppConfig,
+    app: IAppConfigWithLocal,
     content: string,
     scheme: IThemeScheme,
     reporter: IReporter,
   ) => Promise<void>
   apply?: (
-    app: IAppConfig,
+    app: IAppConfigWithLocal,
     content: string,
     scheme: IThemeScheme,
     reporter: IReporter,
@@ -608,6 +636,9 @@ export interface IAppConfig {
   after_apply?: (app: IAppConfig, scheme: IThemeScheme, reporter: IReporter) => Promise<void>
   after_gen?: (app: IAppConfig, reporter: IReporter) => Promise<void>
 }
+
+/** Prepare and apply only run for apps that select a local config file. */
+export type IAppConfigWithLocal = IAppConfig & { local: string }
 
 export interface IThemeAppDefinition {
   name: string
@@ -622,3 +653,6 @@ export interface IThemeAppDefinition {
   on_after_apply?: IAppConfig['after_apply']
   on_after_gen?: IAppConfig['after_gen']
 }
+
+/** The default export of an app's `meta.mjs`; the loader adds `name` from its directory. */
+export type IThemeAppMeta = Omit<IThemeAppDefinition, 'name'>

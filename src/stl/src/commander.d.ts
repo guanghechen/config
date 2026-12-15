@@ -97,6 +97,8 @@ export interface ICommandConfig {
   version?: string
   /** Enable built-in "help" subcommand (only effective when command has subcommands) */
   help?: boolean
+  /** Optional reporter for logging (defaults to console reporter) */
+  reporter?: IReporter
 }
 
 // ============================================================

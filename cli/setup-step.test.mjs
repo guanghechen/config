@@ -13,10 +13,12 @@ const bashExecutable = process.platform === 'win32'
       'C:\\Program Files\\Git\\bin\\bash.exe',
     ].find(candidate => candidate && fs.existsSync(candidate)) ?? 'bash'
   : 'bash'
+/** @param {string} value */
 function normalizeOutput(value) {
   return value.replaceAll('\r\n', '\n').trim()
 }
 
+/** @param {string} body */
 function runStepScript(body) {
   const result = spawnSync(
     bashExecutable,

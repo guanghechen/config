@@ -4,6 +4,7 @@ import { gen_full_theme_name } from '#cli/theme/util'
 import { XDG_CONFIG_HOME } from '#env'
 import { exec } from '#util/command'
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'nvim-nvchad'),
   active: { directory: '.' },

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { gen_full_theme_name } from '#cli/theme/util'
 import { XDG_CONFIG_HOME } from '#env'
 
+/** @param {import('../../../../cli/theme/types.d.ts').IAppConfig} app */
 async function publishBaseConfig(app) {
   await fs.copyFile(
     new URL('./base.conf', import.meta.url),
@@ -11,6 +12,7 @@ async function publishBaseConfig(app) {
   )
 }
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'git-delta'),
   active: { directory: '.' },
@@ -20,7 +22,7 @@ export default {
   on_after_gen: publishBaseConfig,
   on_apply: async function (app, content, scheme) {
     const theme = gen_full_theme_name(scheme.theme, scheme.variant)
-    const themePath = path.posix.join(app.themes, `${theme}${app.extname}`)
+    const themePath = path.posix.join(/** @type {string} */ (app.themes), `${theme}${app.extname}`)
     await fs.mkdir(path.dirname(path.join(app.home, themePath)), { recursive: true })
     await publishBaseConfig(app)
     await fs.writeFile(path.join(app.home, themePath), content, 'utf8')

@@ -15,6 +15,7 @@ import {
 import { compositeHex, hex2ansi256 } from '#util/color'
 
 /** @typedef {import('./types.d.ts').IAppConfig} IAppConfig */
+/** @typedef {import('./types.d.ts').IAppConfigWithLocal} IAppConfigWithLocal */
 /** @typedef {import('./types.d.ts').IReporter} IReporter */
 /** @typedef {import('./types.d.ts').IThemeScheme} IThemeScheme */
 
@@ -147,7 +148,7 @@ export async function render_template(template, scheme) {
 }
 
 /**
- * @param {IReporter} reporter
+ * @param {Pick<IReporter, 'error'>} reporter
  * @param {string} theme
  * @return {Promise<IThemeScheme|undefined>}
  */
@@ -247,16 +248,17 @@ export async function write_file_atomic(filepath, content) {
 export async function prepare_theme_per_app(reporter, app, scheme) {
   if (!app.active(app)) return async () => {}
 
+  /** @type {string|undefined} */
   let content
   if (app.local) {
     content = await render_app_theme(app, scheme)
-    await app.prepare?.(app, content, scheme, reporter)
+    await app.prepare?.(/** @type {IAppConfigWithLocal} */ (app), content, scheme, reporter)
   }
 
   return async () => {
     if (app.local && content !== undefined) {
       if (app.apply) {
-        await app.apply(app, content, scheme, reporter)
+        await app.apply(/** @type {IAppConfigWithLocal} */ (app), content, scheme, reporter)
       } else {
         await write_file_atomic(path.resolve(app.home, app.local), content)
       }

@@ -9,6 +9,7 @@ const backgroundImagePaths = {
   light: path.join(XDG_CONFIG_NODE_ASSET_WALLPAPER_DIR, 'Barrett-Girl.png'),
 }
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'kitty'),
   active: { directory: '.' },

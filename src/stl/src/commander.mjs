@@ -4,7 +4,7 @@
  * @module @guanghechen/stl/commander
  */
 
-/** @import { IReporter, IOptionType, IOption, IArgumentKind, IArgumentType, IArgument, ICommandConfig, ICommand, ICommandContext, ISubcommandEntry, IActionParams, IAction, IRunParams, IParseResult, IShiftResult, ICommanderErrorKind } from './commander.d.ts' */
+/** @import { IReporter, IOption, IArgument, ICommandConfig, ICommandContext, ISubcommandEntry, IActionParams, IAction, IRunParams, IParseResult, IShiftResult, ICommanderErrorKind } from './commander.d.ts' */
 
 // ============================================================
 // Constants
@@ -427,8 +427,8 @@ export class Command {
 
     // Process resolver options first (only non-shadowed)
     let remaining = [...tokens]
-    const resolverOptions = directOptions.filter(o => o.resolver)
-    for (const opt of resolverOptions) {
+    for (const opt of directOptions) {
+      if (!opt.resolver) continue
       const result = opt.resolver(remaining)
       opts[opt.long] = result.value
       remaining = result.remaining
@@ -788,147 +788,6 @@ export class Command {
   // ============================================================
   // Private Methods - Option Parsing
   // ============================================================
-
-  /**
-   * Parse a long option.
-   * @param {string[]} argv
-   * @param {number} idx
-   * @param {Map<string, IOption>} optionByLong
-   * @param {Record<string, unknown>} opts
-   * @returns {number}
-   */
-  #parseLongOption(argv, idx, optionByLong, opts) {
-    const token = argv[idx]
-    const eqIdx = token.indexOf('=')
-    /** @type {string} */
-    let optName
-    /** @type {string | undefined} */
-    let inlineValue
-
-    if (eqIdx !== -1) {
-      optName = token.slice(2, eqIdx)
-      inlineValue = token.slice(eqIdx + 1)
-    } else {
-      optName = token.slice(2)
-    }
-
-    const opt = optionByLong.get(optName)
-    if (!opt) {
-      throw new CommanderError(
-        'UnknownOption',
-        `unknown option "--${optName}" for command "${this.#getCommandPath()}"`,
-        this.#getCommandPath(),
-      )
-    }
-
-    // Boolean option
-    if (opt.type === 'boolean') {
-      if (inlineValue !== undefined) {
-        if (inlineValue === 'true') {
-          opts[optName] = true
-        } else if (inlineValue === 'false') {
-          opts[optName] = false
-        } else {
-          throw new CommanderError(
-            'InvalidBooleanValue',
-            `invalid value "${inlineValue}" for boolean option "--${optName}". Use "true" or "false"`,
-            this.#getCommandPath(),
-          )
-        }
-      } else {
-        opts[optName] = true
-      }
-      return idx + 1
-    }
-
-    // Value option
-    /** @type {string} */
-    let value
-    let nextIdx = idx
-    if (inlineValue !== undefined) {
-      value = inlineValue
-    } else if (idx + 1 < argv.length) {
-      // Long options can accept values starting with '-' (e.g., --opt -1)
-      value = argv[idx + 1]
-      nextIdx += 1
-    } else {
-      throw new CommanderError(
-        'MissingValue',
-        `option "--${optName}" requires a value`,
-        this.#getCommandPath(),
-      )
-    }
-
-    this.#applyValue(opt, value, opts)
-    return nextIdx + 1
-  }
-
-  /**
-   * Parse a short option.
-   * @param {string[]} argv
-   * @param {number} idx
-   * @param {Map<string, IOption>} optionByShort
-   * @param {Record<string, unknown>} opts
-   * @returns {number}
-   */
-  #parseShortOption(argv, idx, optionByShort, opts) {
-    const token = argv[idx]
-
-    // Check for unsupported syntax: -o=value
-    if (token.includes('=')) {
-      throw new CommanderError(
-        'UnsupportedShortSyntax',
-        `"-${token.slice(1)}" is not supported. Use "-${token[1]} ${token.slice(3)}" instead`,
-        this.#getCommandPath(),
-      )
-    }
-
-    const flags = token.slice(1)
-
-    for (let j = 0; j < flags.length; j++) {
-      const flag = flags[j]
-      const opt = optionByShort.get(flag)
-
-      if (!opt) {
-        throw new CommanderError(
-          'UnknownOption',
-          `unknown option "-${flag}" for command "${this.#getCommandPath()}"`,
-          this.#getCommandPath(),
-        )
-      }
-
-      // Boolean option
-      if (opt.type === 'boolean') {
-        opts[opt.long] = true
-        continue
-      }
-
-      // Value option - must be last in group or followed by space-separated value
-      if (j < flags.length - 1) {
-        // Not the last flag - this is an error (value attached like -ovalue)
-        throw new CommanderError(
-          'UnsupportedShortSyntax',
-          `"-${flags}" is not supported. Use "-${flags.slice(0, j + 1)} ${flags.slice(j + 1)}" or separate options`,
-          this.#getCommandPath(),
-        )
-      }
-
-      // Last flag, get value from next token
-      if (idx + 1 < argv.length && !argv[idx + 1].startsWith('-')) {
-        const value = argv[idx + 1]
-        this.#applyValue(opt, value, opts)
-        return idx + 2
-      }
-
-      throw new CommanderError(
-        'MissingValue',
-        `option "-${flag}" requires a value`,
-        this.#getCommandPath(),
-      )
-    }
-
-    return idx + 1
-  }
 
   /**
    * Apply a value to an option.

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { write_file_atomic } from '#cli/theme/util'
 import { XDG_CONFIG_HOME, XDG_CONFIG_NODE_ASSET_WALLPAPER_DIR } from '#env'
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'wezterm'),
   active: { directory: '.' },

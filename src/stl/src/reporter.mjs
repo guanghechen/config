@@ -5,6 +5,7 @@
  */
 
 /** @import { IReporterLevel, IReporterOutput, IReporterProps, IReporterEntry } from './reporter.d.ts' */
+/** @typedef {import('./reporter.d.ts').IReporter} IReporter */
 
 /** @type {Record<IReporterLevel, number>} */
 const LEVELS = { debug: 0, info: 1, warn: 2, error: 3 }

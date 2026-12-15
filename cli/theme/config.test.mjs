@@ -28,6 +28,10 @@ const baseDefinition = {
   local: null,
 }
 
+/**
+ * @param {string} root
+ * @param {object} definition
+ */
 function createFixture(root, definition) {
   const appDir = path.join(root, 'demo')
   fs.mkdirSync(appDir, { recursive: true })
@@ -58,7 +62,7 @@ describe('theme app config', () => {
       'const app = apps.find(app => app.name === "windows-terminal")',
       'process.stdout.write(JSON.stringify({ location: app.home, local: app.local }))',
     ].join(';')
-    const loadWindowsTerminal = value => JSON.parse(execFileSync(
+    const loadWindowsTerminal = (/** @type {string} */ value) => JSON.parse(execFileSync(
       process.execPath,
       ['--input-type=module', '-e', script],
       {
@@ -81,6 +85,7 @@ describe('theme app config', () => {
   })
 
   it('rejects unsafe or malformed definitions', async t => {
+    /** @type {Array<[object, RegExp]>} */
     const cases = [
       [{ ...baseDefinition, command: 'reload' }, /Unknown field/],
       [{ ...baseDefinition, themes: '../themes' }, /relative without traversal/],
@@ -167,7 +172,9 @@ describe('theme app conditions', () => {
 
 describe('theme process signals', () => {
   it('uses exact Unix signaling and preserves failure semantics', async () => {
+    /** @type {import('#util/command').IExecParams[]} */
     const calls = []
+    /** @param {import('#util/command').IExecParams} params */
     const execute = async params => {
       calls.push(params)
       return { stdout: '', stderr: '', code: 0 }

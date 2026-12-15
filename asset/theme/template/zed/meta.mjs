@@ -27,7 +27,7 @@ async function validate_global_settings(filepath) {
   try {
     content = await fs.readFile(filepath, 'utf8')
   } catch (error) {
-    if (error.code === 'ENOENT') return
+    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return
     throw error
   }
   if (!content.startsWith(global_settings_header)) {
@@ -35,6 +35,7 @@ async function validate_global_settings(filepath) {
   }
 }
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: resolve_zed_config_dir(),
   active: { file: 'settings.json' },
@@ -64,7 +65,7 @@ export default {
     const settingsPath = path.join(app.home, app.local)
     await validate_global_settings(settingsPath)
     const name = gen_full_theme_name(scheme.theme, scheme.variant)
-    const themesPath = path.join(app.home, app.themes)
+    const themesPath = path.join(app.home, /** @type {string} */ (app.themes))
     // Publish the theme before selecting it; failure leaves the selection intact.
     await write_file_atomic(path.join(themesPath, `${name}.json`), content)
     // Zed merges this CLI-owned layer below settings.json and watches it for changes.

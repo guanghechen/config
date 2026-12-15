@@ -22,8 +22,9 @@
 
 ```sh
 npm test
+npm run typecheck
 node cli/theme.mjs gen
 node cli/theme.mjs apply
 ```
 
-`gen` 生成全部 app × scheme，任一 app 失败时以非零状态退出；`apply [theme]` 应用当前或指定 theme；`toggle` 切换 opposite theme。
+`typecheck` 按 `jsconfig.json` 检查 `cli/`、`src/` 与 `asset/theme/template/` 的 JSDoc 类型，需先 `npm install` devDependencies。`gen` 生成全部 app × scheme，任一 app 失败时以非零状态退出；`apply [theme]` 应用当前或指定 theme；`toggle` 切换 opposite theme。

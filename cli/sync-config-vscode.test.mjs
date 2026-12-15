@@ -18,6 +18,9 @@ import {
   syncVscodeSettings,
 } from './sync-config-vscode.mjs'
 
+/** @typedef {import('./sync-config-vscode.mjs').IVscodeKeybinding} IVscodeKeybinding */
+
+/** @type {string[]} */
 const tempDirs = []
 
 afterEach(() => {
@@ -109,9 +112,9 @@ describe('sync-config-vscode keybinding order', () => {
 describe('sync-config-vscode terminal sequences', () => {
   it('matches each platform tmux keymap for session navigation', () => {
     const root = path.join(import.meta.dirname, '../asset/app/vscode/keybinding')
-    const osx = JSON.parse(fs.readFileSync(path.join(root, 'osx/rebind.json'), 'utf8'))
-    const win = JSON.parse(fs.readFileSync(path.join(root, 'win/rebind.json'), 'utf8'))
-    const sequence = (keybindings, key) => keybindings.find(x => x.key.toLowerCase() === key)?.args?.text
+    const osx = /** @type {IVscodeKeybinding[]} */ (JSON.parse(fs.readFileSync(path.join(root, 'osx/rebind.json'), 'utf8')))
+    const win = /** @type {IVscodeKeybinding[]} */ (JSON.parse(fs.readFileSync(path.join(root, 'win/rebind.json'), 'utf8')))
+    const sequence = (/** @type {IVscodeKeybinding[]} */ keybindings, /** @type {string} */ key) => keybindings.find(x => x.key.toLowerCase() === key)?.args?.text
 
     assert.equal(sequence(osx, 'cmd+,'), '\u0001,')
     assert.equal(sequence(osx, 'cmd+.'), '\u0001.')
@@ -168,7 +171,7 @@ describe('sync-config-vscode cross-platform keybindings', () => {
 
     try {
       assert.equal(syncVscodeKeybindings(targetPath, 'nix'), false)
-      for (const platform of ['win', 'osx', 'wsl']) {
+      for (const platform of /** @type {const} */ (['win', 'osx', 'wsl'])) {
         assert.equal(syncVscodeKeybindings(targetPath, platform), true)
       }
     } finally {
@@ -178,9 +181,9 @@ describe('sync-config-vscode cross-platform keybindings', () => {
 
   it('navigates panel views with ctrl plus the platform modifier', () => {
     const root = path.join(import.meta.dirname, '../asset/app/vscode/keybinding')
-    const osx = JSON.parse(fs.readFileSync(path.join(root, 'osx/customize.json'), 'utf8'))
-    const win = JSON.parse(fs.readFileSync(path.join(root, 'win/customize.json'), 'utf8'))
-    const find = (keybindings, key) => keybindings.find(x => x.key.toLowerCase() === key)
+    const osx = /** @type {IVscodeKeybinding[]} */ (JSON.parse(fs.readFileSync(path.join(root, 'osx/customize.json'), 'utf8')))
+    const win = /** @type {IVscodeKeybinding[]} */ (JSON.parse(fs.readFileSync(path.join(root, 'win/customize.json'), 'utf8')))
+    const find = (/** @type {IVscodeKeybinding[]} */ keybindings, /** @type {string} */ key) => keybindings.find(x => x.key.toLowerCase() === key)
     const when =
       'panelFocus || (activePanel == workbench.view.extension.cspellPanel && !sideBarFocus && !auxiliaryBarFocus && (focusedView == cSpellIssuesViewByFile || focusedView == cSpellIssuesViewByIssue))'
 
@@ -229,9 +232,9 @@ describe('sync-config-vscode cross-platform keybindings', () => {
 
   it('toggles fullscreen from any focus context', () => {
     const root = path.join(import.meta.dirname, '../asset/app/vscode/keybinding')
-    const osx = JSON.parse(fs.readFileSync(path.join(root, 'osx/customize.json'), 'utf8'))
-    const win = JSON.parse(fs.readFileSync(path.join(root, 'win/customize.json'), 'utf8'))
-    const find = (keybindings, key) => keybindings.find(x => x.key.toLowerCase() === key)
+    const osx = /** @type {IVscodeKeybinding[]} */ (JSON.parse(fs.readFileSync(path.join(root, 'osx/customize.json'), 'utf8')))
+    const win = /** @type {IVscodeKeybinding[]} */ (JSON.parse(fs.readFileSync(path.join(root, 'win/customize.json'), 'utf8')))
+    const find = (/** @type {IVscodeKeybinding[]} */ keybindings, /** @type {string} */ key) => keybindings.find(x => x.key.toLowerCase() === key)
 
     assert.deepEqual(find(osx, 'cmd+ctrl+f11'), {
       key: 'cmd+ctrl+f11',
@@ -308,7 +311,7 @@ describe('sync-config-vscode settings', () => {
     const targetKeybindingsPath = path.join(tempDir, 'keybindings.json')
     const targetSettingsPath = path.join(tempDir, 'settings.json')
     const writes = new Map()
-    const writeFileSync = mock.method(fs, 'writeFileSync', (filepath, content) => {
+    const writeFileSync = mock.method(fs, 'writeFileSync', (/** @type {fs.PathOrFileDescriptor} */ filepath, /** @type {unknown} */ content) => {
       writes.set(path.resolve(String(filepath)), content)
     })
 

@@ -5,3 +5,4 @@
 .setting.json
 
 local/
+node_modules/

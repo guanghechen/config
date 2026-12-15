@@ -190,6 +190,7 @@ describe('Command', () => {
     })
 
     it('argv overrides default', async () => {
+      /** @type {Record<string, unknown>} */
       let capturedOpts = {}
       const cmd = new Command({ name: 'cli', description: 'CLI' })
         .option({ long: 'port', short: 'p', type: 'number', default: 3000, description: 'Port' })

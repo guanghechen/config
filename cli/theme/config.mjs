@@ -81,6 +81,7 @@ export function create_theme_apps(definitions) {
  * @param {IThemeAppCondition} condition
  * @param {IAppConfig} app
  * @param {NodeJS.ProcessEnv} [environment]
+ * @return {boolean}
  */
 export function evaluate_theme_app_condition(condition, app, environment = process.env) {
   if ('env' in condition) {

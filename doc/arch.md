@@ -45,7 +45,10 @@ including `#env`, `#setting`, `#stl/*`, and `#util/*`.
 
 ## Validation and side effects
 
-Run `npm test` from the repository root for the CLI test suite. Theme generation
+Run `npm test` from the repository root for the CLI test suite, and
+`npm run typecheck` to check JSDoc types against `jsconfig.json`; TypeScript and
+the Node type definitions are pinned devDependencies, so run `npm install` first.
+Runtime code has no dependencies. Theme generation
 writes application files; theme application can also reload running programs.
 Neither is a read-only check. Their sequencing and failure limits are documented
 in [Theme operations](arch/theme.md#operations).

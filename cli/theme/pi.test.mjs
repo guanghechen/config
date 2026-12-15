@@ -12,7 +12,7 @@ const reporter = {
   debug() {},
   info() {},
   warn() {},
-  error(message) { throw new Error(message) },
+  error(/** @type {unknown} */ message) { throw new Error(String(message)) },
 }
 const pi = apps.find(app => app.name === 'pi')
 
@@ -64,6 +64,7 @@ describe('pi theme', () => {
 
   it('rejects rendered themes whose identity does not match the scheme', async () => {
     const { scheme } = await render('rosepine-main')
+    assert.ok(pi)
     await assert.rejects(
       pi.render(pi, '{"name":"rosepine-moon","appearance":"dark","colors":{}}', scheme),
       /Invalid pi theme identity: rosepine-main/,
@@ -73,10 +74,12 @@ describe('pi theme', () => {
   it('publishes the selected theme as "local" without duplicating a generated name', async t => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), 'pi-theme-test-'))
     t.after(() => fs.rm(home, { recursive: true, force: true }))
+    assert.ok(pi)
     const app = { ...pi, home, active: () => true }
+    assert.ok(app.apply)
     await gen_themes_per_app(reporter, app)
     const { scheme, content } = await render('catppuccin-mocha')
-    await app.apply(app, content, scheme, reporter)
+    await app.apply(/** @type {never} */ (app), content, scheme, reporter)
 
     const directory = path.join(home, 'themes')
     const files = (await fs.readdir(directory)).sort()

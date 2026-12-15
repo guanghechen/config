@@ -3,6 +3,7 @@ import path from 'node:path'
 import { XDG_CONFIG_HOME } from '#env'
 import { load_theme_scheme, render_template } from '#cli/theme/util'
 
+/** @type {Record<string, { light: string, dark: string }>} */
 const variants = {
   catppuccin: { light: 'latte', dark: 'mocha' },
   gruvbox: { light: 'light', dark: 'dark' },
@@ -12,6 +13,7 @@ const variants = {
   vsc: { light: 'light-modern', dark: 'dark-modern' },
 }
 
+/** @type {import('../../../../cli/theme/types.d.ts').IThemeAppMeta} */
 export default {
   location: path.join(XDG_CONFIG_HOME, 'kit'),
   active: { directory: '.' },
@@ -23,11 +25,12 @@ export default {
     if (!pair) throw new Error(`No Kit theme pair for family: ${scheme.theme}`)
     const oppositeMode = scheme.darken ? 'light' : 'dark'
     const counterpart = await load_theme_scheme({
-      error(message) { throw new Error(message) },
+      error(message) { throw new Error(String(message)) },
     }, `${scheme.theme}-${pair[oppositeMode]}`)
     if (!counterpart || counterpart.darken === scheme.darken) {
       throw new Error(`Invalid Kit theme pair for family: ${scheme.theme}`)
     }
+    /** @type {Partial<Record<'light' | 'dark', unknown>>} */
     const palettes = {}
     for (const value of [scheme, counterpart]) {
       const rendered = await render_template(template, value)
