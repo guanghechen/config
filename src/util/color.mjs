@@ -24,35 +24,6 @@ export function hex2ansi256(hex) {
 }
 
 /**
- * @param {string} hex  the hex color
- * @return {string} the rgb color
- */
-export function hex2rgb(hex) {
-  const match = /^#(\w\w)(\w\w)(\w\w)$/.exec(hex)
-  if (!match) return 'rgb(0, 0, 0)'
-  const [, r, g, b] = match
-  const rr = Number.parseInt(r, 16)
-  const gg = Number.parseInt(g, 16)
-  const bb = Number.parseInt(b, 16)
-  return `rgb(${rr}, ${gg}, ${bb})`
-}
-
-/**
- * @param {string} hex    the hex color
- * @param {number} alpha  the alpha value
- * @return {string} the rgb color
- */
-export function hex2rgba(hex, alpha) {
-  const match = /^#(\w\w)(\w\w)(\w\w)$/.exec(hex)
-  if (!match) return `rgba(0, 0, 0, ${alpha})`
-  const [, r, g, b] = match
-  const rr = Number.parseInt(r, 16)
-  const gg = Number.parseInt(g, 16)
-  const bb = Number.parseInt(b, 16)
-  return `rgba(${rr}, ${gg}, ${bb}, ${alpha})`
-}
-
-/**
  * Composite a #RRGGBB or #RRGGBBAA foreground over an opaque #RRGGBB background.
  * @param {string} foreground
  * @param {string} background

@@ -229,17 +229,6 @@ export async function prepare_theme_per_app(reporter, app, scheme) {
 }
 
 /**
- * @param {IReporter} reporter
- * @param {IAppConfig} app
- * @param {IThemeScheme} scheme
- * @return {Promise<void>}
- */
-export async function apply_theme_per_app(reporter, app, scheme) {
-  const apply = await prepare_theme_per_app(reporter, app, scheme)
-  await apply()
-}
-
-/**
  * Generate every scheme for an app; rejects with an AggregateError after all schemes settle.
  * @param {IReporter} reporter
  * @param {IAppConfig} app
