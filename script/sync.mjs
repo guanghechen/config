@@ -28,6 +28,39 @@ const THEME_COLOR_KEYS = [
 ]
 
 /**
+ * Row backgrounds Herdr reads from the palette but the theme JSON does not
+ * carry. Herdr's own palettes draw the active row with surface_dim and the
+ * navigate-mode cursor with surface0; left unset, the base theme's rows show
+ * through, such as a dark active row on a light theme.
+ *
+ * @type {ReadonlyArray<readonly [string, string]>}
+ */
+const DERIVED_THEME_COLORS = [
+  ['active_row_bg', 'surface_dim'],
+  ['selection_bg', 'surface0'],
+]
+
+/**
+ * [theme.custom] sets every color the base theme would, but Herdr still
+ * rejects unknown theme names. Picking the built-in with the same lightness
+ * keeps any color Herdr adds later from falling back to the opposite mode.
+ *
+ * @param {string} text palette text color as #RGB or #RRGGBB
+ * @returns {'catppuccin' | 'catppuccin-latte'}
+ */
+export function baseThemeName(text) {
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text)
+  if (!match) {
+    throw new TypeError('theme/local.json custom.text must be a #RGB or #RRGGBB color')
+  }
+
+  const hex = match[1].length === 3 ? [...match[1]].map(digit => digit + digit).join('') : match[1]
+  const [r, g, b] = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255)
+  // Light themes pair a light background with dark text.
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? 'catppuccin-latte' : 'catppuccin'
+}
+
+/**
  * @param {string} suffix
  * @returns {string}
  */
@@ -79,15 +112,26 @@ export function renderTheme(value) {
   if (!isRecord(custom)) throw new TypeError('theme/local.json custom must contain an object')
   validateKeys(custom, THEME_COLOR_KEYS, 'theme/local.json custom')
 
-  const lines = ['[theme]', `name = ${JSON.stringify(name)}`, '', '[theme.custom]']
+  const colors = []
   for (const key of THEME_COLOR_KEYS) {
     const color = custom[key]
     if (typeof color !== 'string' || !color.trim()) {
       throw new TypeError(`theme/local.json custom.${key} must be a non-empty string`)
     }
-    lines.push(`${key} = ${JSON.stringify(color)}`)
+    colors.push(`${key} = ${JSON.stringify(color)}`)
   }
-  return lines.join('\n')
+  for (const [key, source] of DERIVED_THEME_COLORS) {
+    colors.push(`${key} = ${JSON.stringify(custom[source])}`)
+  }
+
+  return [
+    '[theme]',
+    `# Palette from ${JSON.stringify(name)}; the base name only matches its lightness.`,
+    `name = ${JSON.stringify(baseThemeName(/** @type {string} */ (custom.text)))}`,
+    '',
+    '[theme.custom]',
+    ...colors,
+  ].join('\n')
 }
 
 /**

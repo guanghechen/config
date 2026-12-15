@@ -5,6 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 
 import {
+  baseThemeName,
   CONFIG_DIVIDER,
   renderConfig,
   renderTheme,
@@ -35,7 +36,8 @@ const THEME = {
 }
 
 const THEME_TOML = `[theme]
-name = "vsc-dark-modern"
+# Palette from "vsc-dark-modern"; the base name only matches its lightness.
+name = "catppuccin"
 
 [theme.custom]
 panel_bg = "#1F1F1F"
@@ -53,7 +55,9 @@ yellow = "#DCDCAA"
 red = "#F85149"
 blue = "#0078D4"
 teal = "#4EC9B0"
-peach = "#CE9178"`
+peach = "#CE9178"
+active_row_bg = "#313131"
+selection_bg = "#3C3C3C"`
 
 test('uses an exact 100-character divider', () => {
   assert.equal(CONFIG_DIVIDER, '#'.repeat(100))
@@ -67,6 +71,19 @@ test('renders the complete theme JSON schema as TOML', () => {
   assert.throws(() => renderTheme(missingColor), /must contain exactly/)
   assert.throws(() => renderTheme({ ...THEME, extra: true }), /must contain exactly/)
   assert.throws(() => renderTheme({ ...THEME, name: '' }), /non-empty string/)
+  assert.throws(
+    () => renderTheme({ ...THEME, custom: { ...THEME.custom, text: 'white' } }),
+    /#RGB or #RRGGBB/,
+  )
+})
+
+test('picks the built-in base whose lightness matches the palette text', () => {
+  assert.equal(baseThemeName('#CCCCCC'), 'catppuccin')
+  assert.equal(baseThemeName('#eee'), 'catppuccin')
+  assert.equal(baseThemeName('#3b3b3b'), 'catppuccin-latte')
+  assert.equal(baseThemeName('#333'), 'catppuccin-latte')
+  assert.throws(() => baseThemeName('#12345'), /#RGB or #RRGGBB/)
+  assert.throws(() => baseThemeName('reset'), /#RGB or #RRGGBB/)
 })
 
 test('replaces generated sections and preserves the manual tail', () => {

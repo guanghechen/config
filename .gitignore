@@ -1,5 +1,6 @@
 # Machine-local Herdr runtime state.
 /config.toml
+/session-snapshots/
 /theme/local.json
 /.plugins.lock
 /*.log
