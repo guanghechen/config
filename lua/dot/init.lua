@@ -227,10 +227,12 @@ function M.setup_diagnostics()
     }
 
     local enable_diagnostic_virt_lines = M.context.lsp.diagnostics_virt_lines:snapshot() ---@type boolean
-    if not enable_diagnostic_virt_lines then
+    if enable_diagnostic_virt_lines then
+      -- Virtual lines show the diagnostics of the cursor line, so virtual text leaves that line to them.
+      config.virtual_text.current_line = false
+    else
       config.virtual_lines = false
     end
-    require("dot.diagnostic").set_virtual_text_hides_cursor_line(enable_diagnostic_virt_lines)
     vim.diagnostic.config(config)
   end)
 end
