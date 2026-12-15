@@ -179,7 +179,8 @@ end
 ---@param encoding                      ?string
 ---@return integer
 local function lsp_position_to_col(bufnr, position, encoding)
-  local ok, col = pcall(vim.lsp.util._get_line_byte_from_position, bufnr, position, encoding)
+  local line = vim.api.nvim_buf_get_lines(bufnr, position.line, position.line + 1, false)[1] or "" ---@type string
+  local ok, col = pcall(vim.str_byteindex, line, encoding, position.character, false)
   return ok and col or position.character
 end
 

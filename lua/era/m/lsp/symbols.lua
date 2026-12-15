@@ -133,7 +133,8 @@ end
 ---@return integer
 local function position_to_byte_col(bufnr, position, encoding)
   local normalized = normalize_encoding(encoding) ---@type string
-  local ok, col = pcall(vim.lsp.util._get_line_byte_from_position, bufnr, position, normalized) ---@type boolean, integer
+  local line = vim.api.nvim_buf_get_lines(bufnr, position.line, position.line + 1, false)[1] or "" ---@type string
+  local ok, col = pcall(vim.str_byteindex, line, normalized, position.character, false) ---@type boolean, integer
   if ok and type(col) == "number" then
     return col
   end

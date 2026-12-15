@@ -243,7 +243,8 @@ local function handle_completion_complex_edit(client, command, bufnr)
 
   local ok, err = pcall(function()
     if is_snippet then
-      local start_col = vim.lsp.util._get_line_byte_from_position(bufnr, range.start, client.offset_encoding)
+      local line = vim.api.nvim_buf_get_lines(bufnr, range.start.line, range.start.line + 1, false)[1] or "" ---@type string
+      local start_col = vim.str_byteindex(line, client.offset_encoding, range.start.character, false)
       vim.api.nvim_win_call(winnr, function()
         vim.lsp.util.apply_text_edits({ { range = range, newText = "" } }, bufnr, client.offset_encoding)
         vim.api.nvim_win_set_cursor(winnr, { range.start.line + 1, start_col })
