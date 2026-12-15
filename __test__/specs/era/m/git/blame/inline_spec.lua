@@ -157,7 +157,7 @@ end
 
 t:test("inline blame uses the current unsaved buffer document", function()
   local bufnr = create_buffer(make_repo())
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr })
 
   t.wait_until(function()
     return #inline_marks(bufnr) == 1
@@ -170,7 +170,7 @@ end)
 t:test("inline blame cache follows the current Git attachment owner", function()
   local repo = make_repo()
   local bufnr = create_buffer(repo, "f.txt", { "base" })
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr })
 
   t.wait_until(function()
     local current = inline_marks(bufnr)
@@ -203,7 +203,7 @@ t:test("disabling inline blame cancels and rejects an inflight publish", functio
   local bufnr = create_buffer(make_repo())
   local jobs = fake_jobs(bufnr)
 
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr })
   t.wait_until(function()
     return #jobs == 1
   end, 5000, "blame process should start")
@@ -329,13 +329,13 @@ end)
 t:test("rapid inline off/on can replace a cancellation that has not been acknowledged", function()
   local bufnr = create_buffer(make_repo())
   local jobs = fake_jobs(bufnr)
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr })
   t.wait_until(function()
     return #jobs == 1
   end, 5000, "first inline query")
   blame.inline_toggle()
   blame.inline_toggle()
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr })
   t.wait_until(function()
     return #jobs == 2
   end, 5000, "cancelled query was incorrectly reused")
@@ -360,7 +360,7 @@ t:test("cursor-driven overlay refresh validates attachment identity even at the 
   local previous = attached[bufnr]
   attached[bufnr] = vim.tbl_extend("force", {}, previous, { relpath = "g.txt" })
   vim.api.nvim_win_set_cursor(vim.api.nvim_get_current_win(), { 2, 0 })
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr })
   t.wait_until(function()
     return #jobs == 2
   end, 5000, "new attachment must query again")

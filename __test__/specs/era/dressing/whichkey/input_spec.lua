@@ -35,7 +35,7 @@ t:test("suspend, resume and disable preserve a mapping that replaced a trigger",
   local callback = function()
     calls = calls + 1
   end
-  vim.keymap.set("n", "z", callback, { buffer = bufnr, nowait = true, desc = "buffer z" })
+  vim.keymap.set("n", "z", callback, { buf = bufnr, nowait = true, desc = "buffer z" })
   State.suspend(bufnr, "n")
   t.assert_eq(callback, vim.fn.maparg("z", "n", false, true).callback, "suspend keeps the replacement")
   State.resume(bufnr, "n")
@@ -50,7 +50,7 @@ t:test("trigger attachment checks the target buffer instead of the current buffe
   local bufnr = new_buffer()
   ---@return nil
   local callback = function() end
-  vim.keymap.set("n", "z", callback, { buffer = bufnr, nowait = true, desc = "buffer z" })
+  vim.keymap.set("n", "z", callback, { buf = bufnr, nowait = true, desc = "buffer z" })
   new_buffer()
   Input.__bind__(bufnr, "n", "z", "z")
   local mapping = State.__get_keymap__(bufnr, "n", "z")
@@ -61,7 +61,7 @@ t:test("attaching reads each mode's mappings once and leaves mapped keys alone",
   local bufnr = new_buffer()
   ---@return nil
   local callback = function() end
-  vim.keymap.set("n", "z", callback, { buffer = bufnr, nowait = true, desc = "buffer z" })
+  vim.keymap.set("n", "z", callback, { buf = bufnr, nowait = true, desc = "buffer z" })
   for _, lhs in ipairs({ "gX1", "]X1" }) do
     vim.keymap.set("n", lhs, function() end, { desc = "spec prefix" })
     t:defer(function()
@@ -152,7 +152,7 @@ end
 t:test("exact nowait mapping executes without reading a third key", function()
   local bufnr = t:buffer() ---@type integer
   vim.keymap.set("n", "gs", function() end, {
-    buffer = bufnr,
+    buf = bufnr,
     desc = "diffview: stage",
     nowait = true,
   })

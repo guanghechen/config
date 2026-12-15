@@ -218,7 +218,7 @@ t:test("an unfocused publication keeps the cursor in view when the top row's nod
     return view:frame() ~= nil and not view._busy and not view._latest
   end, 5000)
   t:window(t:buffer(), { split = "above" }, true)
-  vim.api.nvim_win_set_height(view.winnr, 10)
+  vim.api.nvim_win_resize(view.winnr, -1, 10)
   support.await(view:set_cursor(146))
   vim.api.nvim_win_call(view.winnr, function()
     vim.fn.winrestview({ topline = 145 })

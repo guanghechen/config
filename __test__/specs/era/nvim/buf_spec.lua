@@ -358,7 +358,7 @@ t:test("a write hook that fails after the file is written is reported as an erro
   fs.write(dir .. "/a.txt", "old\n")
   local bufnr = edit_file(dir .. "/a.txt", { "new" })
   vim.api.nvim_create_autocmd("BufWritePost", {
-    buffer = bufnr,
+    buf = bufnr,
     callback = function()
       error("post hook failed")
     end,

@@ -295,14 +295,14 @@ t:test("render shares metadata widths without changing balanced pane heights", f
   local history_winnr = lyt.history.commits_winnr
   assert_changes_balanced(lyt, "initial Changes heights")
   t.assert_eq(2, vim.api.nvim_win_get_height(history_winnr), "History shows one content row")
-  vim.api.nvim_win_set_height(staged_winnr, 2)
+  vim.api.nvim_win_resize(staged_winnr, -1, 2)
   view.render_changes(ctx)
   assert_changes_balanced(lyt, "render restores balanced Changes")
   state:set_entries({ entries[2] })
   view.render_changes(ctx)
   assert_changes_balanced(lyt, "content does not bias Changes heights")
   local rendered = #render_calls
-  vim.api.nvim_win_set_height(staged_winnr, 2)
+  vim.api.nvim_win_resize(staged_winnr, -1, 2)
   view.sync_changes_heights(lyt)
   assert_changes_balanced(lyt, "height-only drift corrected")
   t.assert_eq(rendered, #render_calls, "height sync does not rebuild pane buffers")

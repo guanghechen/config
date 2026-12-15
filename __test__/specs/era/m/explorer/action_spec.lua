@@ -151,12 +151,12 @@ t:test("rename applies LSP edits before IO and notifies only after a successful 
     request = function(_, method, changes, done)
       t.assert_eq("workspace/willRenameFiles", method)
       t.assert_true(vim.uv.fs_stat(path .. "/a.lua") ~= nil)
-      t.assert_eq(vim.uri_from_fname(vim.uv.fs_realpath(path) .. "/renamed.lua"), changes.files[1].newUri)
+      t.assert_eq(vim.uri.from_fname(vim.uv.fs_realpath(path) .. "/renamed.lua"), changes.files[1].newUri)
       before = before + 1
       vim.schedule(function()
         done(nil, {
           changes = {
-            [vim.uri_from_bufnr(bufnr)] = {
+            [vim.uri.from_buf(bufnr)] = {
               {
                 range = { start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 4 } },
                 newText = "renamed",

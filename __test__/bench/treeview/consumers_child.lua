@@ -241,7 +241,7 @@ function M.setup(root, mode)
     vim.api.nvim_buf_set_name(M.document_bufnr, M.directory .. "/document.lua")
     vim.api.nvim_buf_set_lines(M.document_bufnr, 0, -1, false, vim.split(document, "\n", { plain = true }))
     vim.api.nvim_set_option_value("filetype", "lua", { buf = M.document_bufnr })
-    M.uri = vim.uri_from_bufnr(M.document_bufnr)
+    M.uri = vim.uri.from_buf(M.document_bufnr)
     local client_id = assert(vim.lsp.start({
       name = "treeview-benchmark-luals",
       cmd = {

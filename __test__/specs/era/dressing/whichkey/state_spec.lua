@@ -113,10 +113,10 @@ t:test("keys a server maps on attach show once its LspAttach handlers have run",
   state.setup()
   state.enable()
   local bufnr = t:buffer(nil, { current = true })
-  vim.keymap.set("n", "gq1", function() end, { buffer = bufnr, desc = "server key" })
+  vim.keymap.set("n", "gq1", function() end, { buf = bufnr, desc = "server key" })
   t.assert_nil(Whichkey.tree.find(state.buf_trees[bufnr].n, "gq1"), "keys are read when the buffer is entered")
 
-  vim.api.nvim_exec_autocmds("LspAttach", { group = "WhichKey", buffer = bufnr, modeline = false })
+  vim.api.nvim_exec_autocmds("LspAttach", { group = "WhichKey", buf = bufnr, modeline = false })
   t.wait_until(function()
     return Whichkey.tree.find(state.buf_trees[bufnr].n, "gq1") ~= nil
   end, 5000, "server key")
@@ -169,7 +169,7 @@ t:test("exact native mapping is resolved after the which-key tree was built", fu
   local tree = assert(state.buf_trees[bufnr].n)
   Whichkey.tree.add(tree, { "gs", group = "surround" })
   vim.keymap.set("n", "gs", function() end, {
-    buffer = bufnr,
+    buf = bufnr,
     desc = "diffview: stage",
     nowait = true,
   })

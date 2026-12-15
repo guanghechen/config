@@ -343,7 +343,7 @@ t:test("semantic brackets follow language delimiters and context exclusions afte
       vim.lsp.semantic_tokens.force_refresh = function(bufnr)
         vim.schedule(function()
           cmp_tokens_ready = true
-          vim.api.nvim_exec_autocmds('LspTokenUpdate', { buffer = bufnr })
+          vim.api.nvim_exec_autocmds('LspTokenUpdate', { buf = bufnr })
         end)
       end
     ]],

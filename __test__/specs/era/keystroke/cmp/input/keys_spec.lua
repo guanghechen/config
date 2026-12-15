@@ -11,7 +11,7 @@ t:test("Tab fallback preserves queued input and existing mappings", function()
       vim.api.nvim_set_option_value('expandtab', false, { buf = 0 })
       require('era.keystroke.cmp.policy').sources_for = function() return {} end
       vim.lsp.inline_completion.get = function() return false end
-      if mapped then vim.keymap.set('i', '<Tab>', function() return 'mapped' end, { buffer = 0, expr = true }) end
+      if mapped then vim.keymap.set('i', '<Tab>', function() return 'mapped' end, { buf = 0, expr = true }) end
     ]],
       mapped
     )
@@ -35,7 +35,7 @@ t:test("disabled completion preserves native keys and existing mappings", functi
         local key, mapped = ...
         vim.api.nvim_set_option_value('filetype', 'gitcommit', { buf = 0 })
         if mapped then
-          vim.keymap.set('i', key, function() return 'mapped' end, { buffer = 0, expr = true })
+          vim.keymap.set('i', key, function() return 'mapped' end, { buf = 0, expr = true })
         end
       ]],
         example.key,

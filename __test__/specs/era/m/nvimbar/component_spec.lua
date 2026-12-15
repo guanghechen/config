@@ -867,7 +867,7 @@ t:test("layout observes pane geometry changes without reacquiring data", functio
   component:request(context())
   wait_status(component, "ready")
   t.assert_eq("20", component:format(context(), 80))
-  vim.api.nvim_win_set_width(winnr, 30)
+  vim.api.nvim_win_resize(winnr, 30, -1)
   t.assert_eq("30", component:format(context(), 80))
   t.assert_eq(1, refreshes)
 end)

@@ -202,7 +202,7 @@ end)
 t:test("split resize moves the menu without changing the editor grid or rebuilding its contents", function()
   local ui = editor(false, "split")
   local before = snapshot(ui)
-  ui:lua("vim.api.nvim_win_set_height(viewport_other, 12)")
+  ui:lua("vim.api.nvim_win_resize(viewport_other, -1, 12)")
   ui:wait_until(function()
     local after = snapshot(ui)
     return after.anchor.row ~= before.anchor.row and after.windows.menu.position[1] == after.anchor.row
@@ -229,8 +229,8 @@ t:test("neighboring splits reposition completion when the source retains its hei
   ui:lua([[
     local source = require('__test__.support.cmp.behavior').winnr
     local height = vim.api.nvim_win_get_height(source)
-    vim.api.nvim_win_set_height(viewport_other, vim.api.nvim_win_get_height(viewport_other) + 4)
-    vim.api.nvim_win_set_height(source, height)
+    vim.api.nvim_win_resize(viewport_other, -1, vim.api.nvim_win_get_height(viewport_other) + 4)
+    vim.api.nvim_win_resize(source, -1, height)
   ]])
   ui:wait_until(function()
     local after = snapshot(ui)

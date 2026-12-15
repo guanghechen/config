@@ -87,11 +87,11 @@ t:test("the toggle detaches and attaches again the buffers attached before it ch
 
   toggle(false)
   t.assert_same({ bufnr }, cleared, "references cleared in the attached buffer")
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr, modeline = false })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr, modeline = false })
   t.assert_eq(0, lookups, "reference lookups while off")
 
   toggle(true)
-  vim.api.nvim_exec_autocmds("CursorMoved", { buffer = bufnr, modeline = false })
+  vim.api.nvim_exec_autocmds("CursorMoved", { buf = bufnr, modeline = false })
   t.assert_true(lookups > 0, "reference lookups once on again")
 end)
 

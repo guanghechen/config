@@ -54,7 +54,7 @@ end
 
 t:test("code actions send each client its own push and pull diagnostics", function()
   local bufnr = t:buffer({ "local value = 1" }, { name = vim.fn.tempname() .. ".lua", listed = true, current = true })
-  local uri = vim.uri_from_bufnr(bufnr) ---@type string
+  local uri = vim.uri.from_buf(bufnr) ---@type string
   local pushed = start_server(bufnr, "push", {
     ["textDocument/didOpen"] = function(dispatchers)
       dispatchers.notification("textDocument/publishDiagnostics", { uri = uri, diagnostics = { diagnostic("push") } })

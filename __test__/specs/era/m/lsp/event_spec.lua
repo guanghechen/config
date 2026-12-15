@@ -319,7 +319,7 @@ t:test("keymaps: the LspDetach event takes back what attaching the client set up
   t.assert_eq("lsp: find all file references", map_desc(bufnr, "n", "gR"), "client mapping")
 
   -- Neovim fires the event while the client is still attached.
-  vim.api.nvim_exec_autocmds("LspDetach", { buffer = bufnr, data = { client_id = vtsls.id } })
+  vim.api.nvim_exec_autocmds("LspDetach", { buf = bufnr, data = { client_id = vtsls.id } })
   vtsls.attached_buffers[bufnr] = nil
 
   t.assert_nil(map_desc(bufnr, "n", "gR"), "client mapping")
@@ -382,7 +382,7 @@ t:test("foldexpr: uses native LSP folding and restores the previous provider", f
 
   Event.on_attach(client, bufnr)
   t.assert_eq("v:lua.vim.lsp.foldexpr()", vim.wo[winnr].foldexpr, "native expression")
-  vim.api.nvim_exec_autocmds("BufWinEnter", { buffer = bufnr, modeline = false })
+  vim.api.nvim_exec_autocmds("BufWinEnter", { buf = bufnr, modeline = false })
   t.assert_eq("v:lua.vim.lsp.foldexpr()", vim.wo[winnr].foldexpr, "entry keeps the native expression")
   Event.on_detach(client, bufnr)
   t.assert_eq("v:lua.vim.treesitter.foldexpr()", vim.wo[winnr].foldexpr, "detach keeps syntax folds")

@@ -325,7 +325,7 @@ local function side_by_side()
   local right = vim.api.nvim_get_current_win() ---@type integer
   vim.cmd("leftabove vsplit")
   local left = vim.api.nvim_get_current_win() ---@type integer
-  vim.api.nvim_win_set_width(left, 20)
+  vim.api.nvim_win_resize(left, 20, -1)
   t:defer(function()
     local in_place = maximized.get_in_place() ---@type dot.state.maximized.IInPlaceContext|nil
     if in_place ~= nil then
@@ -416,7 +416,7 @@ t:test("in-place maximize restores the sizes whatever floats open or close meanw
   vim.api.nvim_set_current_win(right)
   vim.cmd("leftabove vsplit")
   local middle = vim.api.nvim_get_current_win() ---@type integer
-  vim.api.nvim_win_set_width(middle, 20)
+  vim.api.nvim_win_resize(middle, 20, -1)
   local float =
     vim.api.nvim_open_win(t:buffer(), false, { relative = "editor", row = 0, col = 0, width = 5, height = 1 })
 

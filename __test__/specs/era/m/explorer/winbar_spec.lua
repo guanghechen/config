@@ -207,7 +207,7 @@ t:test("root error and retry remain visible after programmatic and native window
         local width, native = ...
         local widget = error_resize_probe.widget
         if native then
-          vim.api.nvim_win_set_width(widget:get_winnr(), width)
+          vim.api.nvim_win_resize(widget:get_winnr(), width, -1)
         else
           widget:set_width(width)
         end

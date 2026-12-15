@@ -11,7 +11,7 @@ local t = harness.new()
 ---@return lsp.Location
 local function location(filepath, line, col, col_end, line_end)
   return {
-    uri = vim.uri_from_fname(filepath),
+    uri = vim.uri.from_fname(filepath),
     range = {
       start = { line = line, character = col },
       ["end"] = { line = line_end or line, character = col_end },
@@ -73,7 +73,7 @@ local function navigate(method, results, clients)
   end)
   t:patch_table(vim.lsp.util, "make_position_params", function(_, encoding)
     return {
-      textDocument = { uri = vim.uri_from_fname(filepath_source) },
+      textDocument = { uri = vim.uri.from_fname(filepath_source) },
       position = { line = 0, character = 0 },
       encoding = encoding,
     }

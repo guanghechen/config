@@ -347,7 +347,7 @@ t:test("resizing Changes renders them again and remembers the width until the se
   end)
 
   local staged = assert(session.layout.changes.staged.winnr)
-  vim.api.nvim_win_set_width(staged, vim.api.nvim_win_get_width(staged) - 4)
+  vim.api.nvim_win_resize(staged, vim.api.nvim_win_get_width(staged) - 4, -1)
   vim.api.nvim_exec_autocmds("WinResized", {})
   t.assert_eq(1, renders, "render")
   t.assert_same({ vim.api.nvim_win_get_width(staged) }, widths, "remembered width")

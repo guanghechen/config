@@ -35,7 +35,7 @@ local function reload_target(ui)
       return (manual or context.trigger == 'typing') and { 'lsp' } or {}
     end
     _G.cmp_reload_fallbacks = 0
-    vim.keymap.set('i', '<C-j>', function() cmp_reload_fallbacks = cmp_reload_fallbacks + 1 end, { buffer = 0 })
+    vim.keymap.set('i', '<C-j>', function() cmp_reload_fallbacks = cmp_reload_fallbacks + 1 end, { buf = 0 })
     _G.cmp_reload = function(command)
       if command == 'checktime' then vim.cmd.checktime() else vim.cmd.edit({ bang = true }) end
     end

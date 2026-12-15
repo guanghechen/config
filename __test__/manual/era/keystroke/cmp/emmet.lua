@@ -54,7 +54,7 @@ local function editor(prefix)
     prefix
   )
   t:defer(function()
-    ui:lua([[vim.lsp.stop_client(cmp_emmet_client, true)]])
+    ui:lua([[local client = vim.lsp.get_client_by_id(cmp_emmet_client); if client then client:stop(true) end]])
   end)
   ui:wait_lua(
     [[local client = vim.lsp.get_client_by_id(cmp_emmet_client); return client and client.initialized]],

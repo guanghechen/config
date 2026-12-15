@@ -187,7 +187,7 @@ local function read_typed(keys, modes, read, after)
   local value ---@type any
   vim.keymap.set(modes, "<F2>", function()
     value = read()
-  end, { buffer = bufnr })
+  end, { buf = bufnr })
   vim.api.nvim_feedkeys(vim.keycode("<Esc>" .. keys .. "<F2>" .. after), "x", false)
   return value
 end

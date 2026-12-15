@@ -265,7 +265,7 @@ t:test("a formula on the line being typed waits until typing ends", function()
   t.assert_same({ "b" }, sources(inline), "the formula on the typed line waits")
 
   mode = "n"
-  vim.api.nvim_exec_autocmds("ModeChanged", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("ModeChanged", { buf = bufnr })
   t.wait_until(function()
     return vim.deep_equal({ "a", "b" }, sources(inline))
   end, 5000, "drawn once typing ended")
@@ -307,7 +307,7 @@ t:test("keys typed in a very long line rescan the images once typing ends", func
   end, 5000, "a key typed in a short line rescans")
   vim.api.nvim_buf_set_text(bufnr, 1, 0, 1, 0, { "y" })
   mode = "n"
-  vim.api.nvim_exec_autocmds("ModeChanged", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("ModeChanged", { buf = bufnr })
   t.wait_until(function()
     return scans == 3
   end, 5000, "rescanned once typing ended")

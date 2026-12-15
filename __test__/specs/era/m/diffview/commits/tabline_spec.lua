@@ -26,7 +26,7 @@ t:test("the commits pane remains the preferred status width", function()
   diffview.repository(t)
   local session = diffview.open_log(t, { layout = 2 })
   local commits_winnr = assert(session.layout.commits_winnr)
-  vim.api.nvim_win_set_width(commits_winnr, 10)
+  vim.api.nvim_win_resize(commits_winnr, 10, -1)
 
   local component = tabline.status_component()
   local context = { tabnr = session.tabnr }

@@ -48,7 +48,7 @@ t:test("roslyn completion: rejects edits targeting another buffer", function()
 
   RoslynConfig.commands["roslyn.client.completionComplexEdit"]({
     arguments = {
-      { uri = vim.uri_from_fname("/tmp/another-buffer.cs") },
+      { uri = vim.uri.from_fname("/tmp/another-buffer.cs") },
       {
         range = {
           start = { line = 0, character = 0 },
@@ -75,7 +75,7 @@ t:test("roslyn completion: restores UTF-16 cursor offset after a plain edit", fu
 
   RoslynConfig.commands["roslyn.client.completionComplexEdit"]({
     arguments = {
-      { uri = vim.uri_from_bufnr(bufnr) },
+      { uri = vim.uri.from_buf(bufnr) },
       {
         range = {
           start = { line = 0, character = 0 },
@@ -104,7 +104,7 @@ t:test("roslyn completion: expands snippet edits instead of inserting placeholde
 
   RoslynConfig.commands["roslyn.client.completionComplexEdit"]({
     arguments = {
-      { uri = vim.uri_from_bufnr(bufnr) },
+      { uri = vim.uri.from_buf(bufnr) },
       {
         range = {
           start = { line = 0, character = 2 },

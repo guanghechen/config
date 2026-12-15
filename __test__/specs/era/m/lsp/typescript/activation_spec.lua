@@ -76,7 +76,7 @@ t:test("one failed read selects vtsls once and the next activation can select ts
   t.assert_eq("vtsls", starts[1], "consistent fallback")
   t.assert_eq(1, reads, "one resolution in the first activation")
 
-  vim.api.nvim_exec_autocmds("FileType", { buffer = bufnr })
+  vim.api.nvim_exec_autocmds("FileType", { buf = bufnr })
   t.drain()
   t.assert_eq(2, #starts, "one additional startup after recovery")
   t.assert_eq("tsc", starts[2], "native selection after recovery")

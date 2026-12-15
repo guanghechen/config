@@ -84,7 +84,7 @@ local ok, result = xpcall(function()
   local renames = client:supports_method("workspace/didRenameFiles")
   assert(prepares or renames, "server does not support file rename notifications or preparation")
   local definition = client:request_sync("textDocument/definition", {
-    textDocument = { uri = vim.uri_from_bufnr(dependent) },
+    textDocument = { uri = vim.uri.from_buf(dependent) },
     position = { line = 1, character = 14 },
   }, 30000, dependent)
   assert(

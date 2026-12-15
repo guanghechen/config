@@ -134,7 +134,7 @@ for _, case in ipairs({
       target_physical = case.destination,
     })
     local expected = {
-      files = { { oldUri = vim.uri_from_fname(case.from), newUri = vim.uri_from_fname(case.to) } },
+      files = { { oldUri = vim.uri.from_fname(case.from), newUri = vim.uri.from_fname(case.to) } },
     }
     for _, method in ipairs({ "workspace/willRenameFiles", "workspace/didRenameFiles" }) do
       t.assert_same(expected, sent[method], method .. ": " .. vim.inspect(sent[method]))
@@ -170,7 +170,7 @@ for _, will_rename in ipairs({ false, true }) do
       end)
       vim.api.nvim_create_autocmd("BufWipeout", {
         group = group,
-        buffer = placeholder,
+        buf = placeholder,
         callback = function()
           wiped = wiped + 1
         end,

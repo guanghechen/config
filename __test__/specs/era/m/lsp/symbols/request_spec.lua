@@ -362,7 +362,7 @@ t:test("the last outstanding client detaching settles the request", function()
   local fixture = setup()
   request(fixture, fixture.winnr)
   fixture.schedule.drain()
-  vim.api.nvim_exec_autocmds("LspDetach", { buffer = fixture.bufnr, data = { client_id = 1 }, modeline = false })
+  vim.api.nvim_exec_autocmds("LspDetach", { buf = fixture.bufnr, data = { client_id = 1 }, modeline = false })
   t.assert_eq(1, fixture.cancels, "detached client request cancelled")
 
   fixture.now = fixture.now + 1000

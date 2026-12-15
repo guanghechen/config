@@ -16,7 +16,7 @@ local path = directory .. "/sample.lua"
 vim.fn.writefile({ "local obj = { alpha = 1, alpine = 2 }", "obj." }, path)
 local ui = UI.open(t, { width = 120, height = 40 })
 t:defer(function()
-  pcall(ui.lua, ui, [[vim.lsp.stop_client(cmp_smoke_client, true)]])
+  pcall(ui.lua, ui, [[local client = vim.lsp.get_client_by_id(cmp_smoke_client); if client then client:stop(true) end]])
 end)
 local started = false ---@type boolean
 

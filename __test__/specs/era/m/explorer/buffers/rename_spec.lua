@@ -34,7 +34,7 @@ t:test("rename: preserves hidden modified buffer and undo", function()
   local undo = vim.api.nvim_buf_call(bufnr, vim.fn.undotree)
   local file_events = 0
   local autocmd = vim.api.nvim_create_autocmd("BufFilePost", {
-    buffer = bufnr,
+    buf = bufnr,
     callback = function()
       file_events = file_events + 1
     end,
@@ -155,10 +155,10 @@ t:test("rename: LSP closes old URI and tracks edits at the new URI", function()
   for i, notification in ipairs(notifications) do
     if notification.method == "textDocument/didClose" then
       close_index = i
-      t.assert_eq(vim.uri_from_fname(from), notification.params.textDocument.uri)
+      t.assert_eq(vim.uri.from_fname(from), notification.params.textDocument.uri)
     elseif notification.method == "textDocument/didOpen" then
       open_index = i
-      t.assert_eq(vim.uri_from_fname(to), notification.params.textDocument.uri)
+      t.assert_eq(vim.uri.from_fname(to), notification.params.textDocument.uri)
       t.assert_true(notification.params.textDocument.text:find("unsaved content", 1, true) ~= nil)
     elseif notification.method == "workspace/didRenameFiles" then
       rename_index = i
@@ -170,7 +170,7 @@ t:test("rename: LSP closes old URI and tracks edits at the new URI", function()
   t.wait_until(function()
     for _, notification in ipairs(notifications) do
       if notification.method == "textDocument/didChange" then
-        return notification.params.textDocument.uri == vim.uri_from_fname(to)
+        return notification.params.textDocument.uri == vim.uri.from_fname(to)
       end
     end
     return false
@@ -181,15 +181,15 @@ t:test("rename: LSP closes old URI and tracks edits at the new URI", function()
       t.assert_true(move(to, target))
     end
     notifications = {}
-    vim.api.nvim_exec_autocmds("BufWritePre", { buffer = bufnr, modeline = false })
+    vim.api.nvim_exec_autocmds("BufWritePre", { buf = bufnr, modeline = false })
     local will_save, wait_until = 0, 0
     for _, notification in ipairs(notifications) do
       if notification.method == "textDocument/willSave" then
         will_save = will_save + 1
-        t.assert_eq(vim.uri_from_fname(target), notification.params.textDocument.uri)
+        t.assert_eq(vim.uri.from_fname(target), notification.params.textDocument.uri)
       elseif notification.method == "textDocument/willSaveWaitUntil" then
         wait_until = wait_until + 1
-        t.assert_eq(vim.uri_from_fname(target), notification.params.textDocument.uri)
+        t.assert_eq(vim.uri.from_fname(target), notification.params.textDocument.uri)
       end
     end
     t.assert_eq(1, will_save, "one willSave per save after repeated renames")
@@ -198,7 +198,7 @@ t:test("rename: LSP closes old URI and tracks edits at the new URI", function()
 
   local filetype_events = 0
   local autocmd = vim.api.nvim_create_autocmd("FileType", {
-    buffer = bufnr,
+    buf = bufnr,
     callback = function(event)
       filetype_events = filetype_events + 1
       t.assert_eq("python", event.match)

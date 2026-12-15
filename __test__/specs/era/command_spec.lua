@@ -182,7 +182,7 @@ t:test(
     vim.cmd("normal! ggV")
     stage_visual:execute()
     vim.cmd("normal! j")
-    vim.api.nvim_exec_autocmds("CursorMoved", { buffer = test_bufnr })
+    vim.api.nvim_exec_autocmds("CursorMoved", { buf = test_bufnr })
     vim.cmd("normal! k")
     assert(state.resolve_stage)({ ok = true })
     t.assert_eq("V", vim.fn.mode(), "changed then restored selection retained after success")
