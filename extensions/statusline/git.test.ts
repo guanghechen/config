@@ -4,14 +4,20 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
-import type { IGitStatus } from "./status.ts"
-import { gitOperation, parseGitStatus, renderGitIndicators } from "./status.ts"
+import type { IGitStatus } from "./git.ts"
+import { gitOperation, parseGitStatus, renderGitIndicators } from "./git.ts"
 
 const plain = (_role: string, text: string): string => text
 const clean: IGitStatus = parseGitStatus("# branch.oid abc\n# branch.head main\n")
 
-test("a clean, synced tree renders nothing", () => {
-  assert.equal(renderGitIndicators(clean, undefined, plain), undefined)
+test("a clean, synced tree has a branch and no indicators", () => {
+  assert.equal(clean.branch, "main")
+  assert.equal(renderGitIndicators(clean, undefined, plain), "")
+})
+
+test("a detached HEAD shows its short object id", () => {
+  const status = parseGitStatus("# branch.oid 0123456789abcdef\n# branch.head (detached)\n")
+  assert.equal(status.branch, "@0123456")
 })
 
 test("porcelain v2 headers and entries are counted by side", () => {
@@ -33,6 +39,7 @@ test("porcelain v2 headers and entries are counted by side", () => {
     "",
   ].join("\n"))
   assert.deepEqual(status, {
+    branch: "main",
     ahead: 2,
     behind: 1,
     stash: 3,
@@ -41,13 +48,13 @@ test("porcelain v2 headers and entries are counted by side", () => {
     staged: { modified: 2, added: 1, deleted: 0, renamed: 1 },
     unstaged: { modified: 2, added: 0, deleted: 1, renamed: 0 },
   })
-  assert.equal(renderGitIndicators(status, "rebase", plain), "⚡rebase ✖1 ↑2 ↓1 ⚑3 ●2 +1 →1 ●2 −1 ?2")
+  assert.equal(renderGitIndicators(status, "rebase", plain), "⚡rebase✖1↑2↓1⚑3●2+1→1●2−1?2")
 })
 
-test("indicators are painted with their theme role", () => {
-  const status = { ...clean, ahead: 1, untracked: 1, staged: { ...clean.staged, added: 1 } }
+test("each indicator carries the role the statusline colors it by", () => {
+  const status = { ...clean, ahead: 1, behind: 2, untracked: 1, staged: { ...clean.staged, added: 1 } }
   const tagged = renderGitIndicators(status, "merge", (role, text) => `<${role}>${text}`)
-  assert.equal(tagged, "<error>⚡merge <accent>↑1 <success>+1 <dim>?1")
+  assert.equal(tagged, "<operation>⚡merge<ahead>↑1<behind>↓2<staged>+1<untracked>?1")
 })
 
 test("the in-progress operation follows git's marker files", () => {
@@ -57,7 +64,7 @@ test("the in-progress operation follows git's marker files", () => {
 })
 
 test("the parser agrees with real git output", (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "pi-git-status-"))
+  const root = mkdtempSync(path.join(tmpdir(), "pi-statusline-git-"))
   // Isolated from the user's global hooks, signing and identity.
   const git = (...args: string[]): string =>
     execFileSync("git", [
@@ -81,10 +88,14 @@ test("the parser agrees with real git output", (t) => {
     rmSync(path.join(root, "b.txt"))
     writeFileSync(path.join(root, "d.txt"), "d\n")
 
-    const status = parseGitStatus(git("status", "--porcelain=v2", "--branch", "--show-stash"))
+    const status = parseGitStatus(git("status", "--porcelain=v2", "--branch", "--show-stash", "-unormal"))
+    assert.equal(status.branch, "main")
     assert.equal(status.untracked, 1)
     assert.deepEqual(status.staged, { modified: 0, added: 1, deleted: 0, renamed: 0 })
     assert.deepEqual(status.unstaged, { modified: 1, added: 0, deleted: 1, renamed: 0 })
+
+    git("checkout", "-q", "--detach")
+    assert.match(parseGitStatus(git("status", "--porcelain=v2", "--branch")).branch, /^@[0-9a-f]{7}$/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

@@ -1,6 +1,5 @@
 /**
- * Git working-tree indicators for the footer, ported from the user's Claude Code statusline.
- * The branch itself is left to pi's built-in footer.
+ * Git working-tree state for the statusline, ported from the user's Claude Code statusline.
  */
 
 export interface IGitChangeCounts {
@@ -11,6 +10,8 @@ export interface IGitChangeCounts {
 }
 
 export interface IGitStatus {
+  /** Branch name, or `@<short oid>` when HEAD is detached; empty outside a branch header. */
+  readonly branch: string
   readonly ahead: number
   readonly behind: number
   readonly stash: number
@@ -20,8 +21,16 @@ export interface IGitStatus {
   readonly unstaged: IGitChangeCounts
 }
 
-/** Theme roles the indicators are painted with. */
-export type IGitIndicatorRole = "error" | "accent" | "success" | "warning" | "dim"
+/** What an indicator reports; the statusline maps each role to a color. */
+export type IGitIndicatorRole =
+  | "operation"
+  | "conflict"
+  | "ahead"
+  | "behind"
+  | "stash"
+  | "staged"
+  | "unstaged"
+  | "untracked"
 
 // Marker files git keeps in its directory while an operation waits for the user.
 const OPERATION_MARKERS: ReadonlyArray<readonly [string, string]> = [
@@ -39,6 +48,8 @@ const OPERATION_MARKERS: ReadonlyArray<readonly [string, string]> = [
  * and Y the worktree side.
  */
 export function parseGitStatus(output: string): IGitStatus {
+  let oid = ""
+  let head = ""
   let ahead = 0
   let behind = 0
   let stash = 0
@@ -50,6 +61,8 @@ export function parseGitStatus(output: string): IGitStatus {
   for (const line of output.split("\n")) {
     const kind = line[0]
     if (kind === "#") {
+      if (line.startsWith("# branch.oid ")) oid = line.slice("# branch.oid ".length)
+      else if (line.startsWith("# branch.head ")) head = line.slice("# branch.head ".length)
       const ab = /^# branch\.ab \+(\d+) -(\d+)$/.exec(line)
       if (ab) {
         ahead = Number(ab[1])
@@ -66,7 +79,9 @@ export function parseGitStatus(output: string): IGitStatus {
       countChange(unstaged, line[3])
     }
   }
-  return { ahead, behind, stash, conflicts, untracked, staged, unstaged }
+
+  const branch = head === "(detached)" ? `@${oid.slice(0, 7)}` : head
+  return { branch, ahead, behind, stash, conflicts, untracked, staged, unstaged }
 }
 
 function countChange(counts: { -readonly [K in keyof IGitChangeCounts]: number }, code: string | undefined): void {
@@ -82,31 +97,31 @@ export function gitOperation(exists: (name: string) => boolean): string | undefi
 }
 
 /**
- * Compact indicators such as `⚡rebase ↑2 ●1 +3 ?4`, or undefined for a clean, synced tree so
- * the footer does not reserve an empty line.
+ * Indicators glued together as in the Claude statusline, such as `⚡rebase↑2●1+3?4`, or an
+ * empty string for a clean, synced tree.
  */
 export function renderGitIndicators(
   status: IGitStatus,
   operation: string | undefined,
   paint: (role: IGitIndicatorRole, text: string) => string,
-): string | undefined {
+): string {
   const parts: string[] = []
   const push = (role: IGitIndicatorRole, symbol: string, count: number): void => {
     if (count > 0) parts.push(paint(role, `${symbol}${count}`))
   }
 
-  if (operation) parts.push(paint("error", `⚡${operation}`))
-  push("error", "✖", status.conflicts)
-  push("accent", "↑", status.ahead)
-  push("accent", "↓", status.behind)
-  push("accent", "⚑", status.stash)
-  for (const [role, counts] of [["success", status.staged], ["warning", status.unstaged]] as const) {
+  if (operation) parts.push(paint("operation", `⚡${operation}`))
+  push("conflict", "✖", status.conflicts)
+  push("ahead", "↑", status.ahead)
+  push("behind", "↓", status.behind)
+  push("stash", "⚑", status.stash)
+  for (const [role, counts] of [["staged", status.staged], ["unstaged", status.unstaged]] as const) {
     push(role, "●", counts.modified)
     push(role, "+", counts.added)
     push(role, "−", counts.deleted)
     push(role, "→", counts.renamed)
   }
-  push("dim", "?", status.untracked)
+  push("untracked", "?", status.untracked)
 
-  return parts.length > 0 ? parts.join(" ") : undefined
+  return parts.join("")
 }
