@@ -105,8 +105,8 @@
           {
             "type": "command",
             "command": "set -- \"${TMPDIR:-/tmp}\"/claude-progress/${CLAUDE_CODE_SESSION_ID:-*}/waiting-*; if [ -e \"$1\" ]; then exec node \"$CLAUDE_CONFIG_DIR/script/hook/progress.mjs\"; fi; cat >/dev/null",
-            "async": true,
-            "timeout": 5
+            "timeout": 5,
+            "async": true
           }
         ]
       }
@@ -252,7 +252,17 @@
   },
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
     }
   },
   "tui": "fullscreen",
