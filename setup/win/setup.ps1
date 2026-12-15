@@ -155,7 +155,7 @@ $env:GEMINI_MODEL                     = "gemini-3-pro-preview"
 $env:GEMINI_CONFIG_DIR                = Join-Path $env:USERPROFILE ".gemini"
 $env:PI_CODING_AGENT_DIR              = Join-Path $env:XDG_CONFIG_HOME "pi"
 $env:PI_CODING_AGENT_SESSION_DIR      = Join-Path $env:XDG_STATE_HOME "pi\sessions"
-$env:PI_TELEMETRY                     = 0
+$env:PI_OFFLINE                       = "1"
 
 Set-GhcUserEnvironmentVariable KIT_COPILOT_URL                  "$env:KIT_COPILOT_URL"
 Set-GhcUserEnvironmentVariable ANTHROPIC_BASE_URL               "$env:ANTHROPIC_BASE_URL"
@@ -170,7 +170,7 @@ Set-GhcUserEnvironmentVariable GEMINI_MODEL                     "$env:GEMINI_MOD
 Set-GhcUserEnvironmentVariable GEMINI_CONFIG_DIR                "$env:GEMINI_CONFIG_DIR"
 Set-GhcUserEnvironmentVariable PI_CODING_AGENT_DIR              "$env:PI_CODING_AGENT_DIR"
 Set-GhcUserEnvironmentVariable PI_CODING_AGENT_SESSION_DIR      "$env:PI_CODING_AGENT_SESSION_DIR"
-Set-GhcUserEnvironmentVariable PI_TELEMETRY                     "$env:PI_TELEMETRY"
+Set-GhcUserEnvironmentVariable PI_OFFLINE                       "$env:PI_OFFLINE"
 
 ####################################################################################################
 
