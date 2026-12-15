@@ -272,16 +272,22 @@ wait_for_foreground() {
 }
 # pane_current_command follows the executable's real name, and macOS kills copies
 # of system binaries, so build a stand-in that reports progress only when given
-# a state, then exits without clearing it.
+# a state, then exits without clearing it. An optional second argument sets the
+# terminal title first, so a test that observes the state also sees the title.
 fake_claude="$tmp/bin/claude"
 mkdir -p "$tmp/bin"
 rustc -o "$fake_claude" - <<'RUST'
 use std::io::Write;
 fn main() {
-    if let Some(state) = std::env::args().nth(1) {
-        print!("\x1b]9;4;{state}\x07");
-        std::io::stdout().flush().unwrap();
+    let mut args = std::env::args().skip(1);
+    let state = args.next();
+    if let Some(title) = args.next() {
+        print!("\x1b]0;{title}\x07");
     }
+    if let Some(state) = state {
+        print!("\x1b]9;4;{state}\x07");
+    }
+    std::io::stdout().flush().unwrap();
     std::thread::sleep(std::time::Duration::from_secs(2));
 }
 RUST
@@ -330,6 +336,50 @@ assert_format "1" "$shell_pane" '#{E:@GHC_PANE_WAITING_FMT}' \
 wait_for_foreground "$shell_pane" bash
 assert_format "" "$shell_pane" '#{E:@GHC_PANE_WAITING_FMT}' \
   "a wait is stale once codex leaves the foreground"
+# Pi reports running and paused itself, like Claude Code, and clears stale
+# progress when it starts. Its `π - ` terminal title identifies it: the
+# foreground name is `pi` on Linux, which other programs can share, and `node`
+# on macOS. send-keys types only ASCII, so the pane's printf builds the title.
+pi_title="\"\$(printf '\\317\\200 - project')\""
+cp "$fake_claude" "$tmp/bin/pi"
+tmux_server send-keys -t "$shell_pane" "$tmp/bin/pi 3 $pi_title" Enter
+wait_for_foreground "$shell_pane" pi
+wait_for_pb_state "$shell_pane" indeterminate
+assert_format "π - project" "$shell_pane" '#{pane_title}' "pi sets its title"
+assert_format "⠋ " "$shell_pane" '#{E:@GHC_PANE_RUNNING_FMT}' \
+  "progress counts while pi holds the foreground"
+assert_format "⠋ " alpha:shell '#{E:@GHC_WINDOW_PREFIX_FMT}' "running pi"
+wait_for_foreground "$shell_pane" bash
+tmux_server send-keys -t "$shell_pane" "$tmp/bin/pi 4 $pi_title" Enter
+wait_for_foreground "$shell_pane" pi
+wait_for_pb_state "$shell_pane" paused
+assert_format "1" "$shell_pane" '#{E:@GHC_PANE_WAITING_FMT}' \
+  "a wait counts while pi holds the foreground"
+wait_for_foreground "$shell_pane" bash
+assert_format "" "$shell_pane" '#{E:@GHC_PANE_WAITING_FMT}' \
+  "a wait is stale once pi leaves the foreground"
+# Another program named pi lacks the title, so its progress does not count.
+tmux_server send-keys -t "$shell_pane" "$tmp/bin/pi 3 other" Enter
+wait_for_foreground "$shell_pane" pi
+wait_for_pb_state "$shell_pane" indeterminate
+assert_format "" "$shell_pane" '#{E:@GHC_PANE_RUNNING_FMT}' \
+  "a program named pi without pi's title does not count"
+wait_for_foreground "$shell_pane" bash
+# On macOS pi holds the foreground as node; the title identifies it there too.
+# The stand-in stays off PATH so it cannot shadow a real node.
+mkdir -p "$tmp/macos-bin"
+cp "$fake_claude" "$tmp/macos-bin/node"
+tmux_server send-keys -t "$shell_pane" "$tmp/macos-bin/node 4 $pi_title" Enter
+wait_for_foreground "$shell_pane" node
+wait_for_pb_state "$shell_pane" paused
+assert_format "1" "$shell_pane" '#{E:@GHC_PANE_WAITING_FMT}' \
+  "a wait counts while pi holds the foreground as node"
+wait_for_foreground "$shell_pane" bash
+tmux_server send-keys -t "$shell_pane" "$tmp/macos-bin/node 3 other" Enter
+wait_for_foreground "$shell_pane" node
+wait_for_pb_state "$shell_pane" indeterminate
+assert_format "" "$shell_pane" '#{E:@GHC_PANE_RUNNING_FMT}' \
+  "node without pi's title does not count"
 # bash -c runs the list without exec, so the shell stays the foreground group leader
 # while the command runs; the pane's start command keeps its progress valid.
 command_pane=$(
