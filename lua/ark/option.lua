@@ -142,6 +142,7 @@ vim.o.diffopt = table.concat({
   "context:0",
   "filler",
   "indent-heuristic",
+  "inline:word",
   "internal",
   "linematch:100",
   "vertical",
