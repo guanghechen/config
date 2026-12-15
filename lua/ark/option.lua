@@ -155,7 +155,7 @@ vim.o.termguicolors = true
 -- Special Characters ------------------------------------------------------------------------------
 
 vim.opt.mouse:append("a")
-vim.opt.shortmess:append({ W = true, I = true, c = true, C = true })
+vim.opt.shortmess:append("WIcC")
 
-vim.opt.fillchars:append(stl.icon.fillchars)
-vim.opt.listchars:append(stl.icon.listchars)
+vim.o.fillchars = stl.icon.fillchars
+vim.o.listchars = stl.icon.listchars
