@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
 import { masonBin, resolveNeovim, run } from "./tooling.mjs"
 
 // StyLua releases change formatting; bump only together with a repository-wide `stylua .`.
-export const STYLUA_VERSION = "2.5.2"
+export const STYLUA_VERSION = "2.6.0"
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(scriptDir, "..")
