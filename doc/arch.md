@@ -45,7 +45,7 @@ including `#env`, `#setting`, `#stl/*`, and `#util/*`.
 
 ## Validation and side effects
 
-Run `npm test` from the repository root for the CLI test suite, and
+Run `npm test` from the repository root for the CLI and `src/stl` tests, and
 `npm run typecheck` to check JSDoc types against `jsconfig.json`; TypeScript and
 the Node type definitions are pinned devDependencies, so run `npm install` first.
 Runtime code has no dependencies. Theme generation

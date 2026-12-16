@@ -12,8 +12,8 @@
     "#cli/*": "./cli/*.mjs"
   },
   "scripts": {
-    "test": "node --test \"cli/**/*.test.mjs\"",
-    "test:coverage": "node --test --experimental-test-coverage \"cli/**/*.test.mjs\"",
+    "test": "node --test \"cli/**/*.test.mjs\" \"src/**/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage \"cli/**/*.test.mjs\" \"src/**/*.test.mjs\"",
     "typecheck": "tsc -p jsconfig.json"
   },
   "devDependencies": {
