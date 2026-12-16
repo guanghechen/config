@@ -13,14 +13,14 @@ import { Reporter } from '#stl/reporter'
 
 const reporter = new Reporter({ prefix: 'sync-config-windows-terminal' })
 
-const DEFAULT_BELL_STYLE = ['taskbar']
 const DEFAULT_SUPPRESS_APPLICATION_TITLE = false
 
 /**
- * Ensure bell notifications are always configured after sync.
+ * Keep application titles visible after sync. The theme CLI owns the other
+ * profile defaults, including the bell style.
  * @param {Record<string, any>} settings
  */
-function ensureBellStyle(settings) {
+function ensureApplicationTitles(settings) {
   if (!settings || typeof settings !== 'object') return
 
   if (!settings.profiles || typeof settings.profiles !== 'object' || Array.isArray(settings.profiles)) {
@@ -35,7 +35,6 @@ function ensureBellStyle(settings) {
     settings.profiles.defaults = {}
   }
 
-  settings.profiles.defaults.bellStyle = [...DEFAULT_BELL_STYLE]
   settings.profiles.defaults.suppressApplicationTitle = DEFAULT_SUPPRESS_APPLICATION_TITLE
 
   if (Array.isArray(settings.profiles.list)) {
@@ -73,7 +72,7 @@ export function handleSyncConfigWindowsTerminal(targetSettingsPath) {
     raw[key] = val
   }
 
-  ensureBellStyle(raw)
+  ensureApplicationTitles(raw)
 
   const content = JSON.stringify(raw, null, 2) + '\n'
   fs.writeFileSync(targetSettingsPath, content, encoding)
