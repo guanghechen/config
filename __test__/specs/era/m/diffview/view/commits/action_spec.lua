@@ -10,6 +10,7 @@ local config = require("era.m.diffview.config")
 local data = require("era.m.diffview.data")
 local pane_commits = require("era.m.diffview.pane.commits")
 local tree = require("era.m.diffview.pane.tree")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 
 ---A repository on main whose history is `messages`, oldest first, each commit editing f.txt; Diffview reads it as the
 ---workspace for the rest of the case.
@@ -105,6 +106,61 @@ local function restored_lines(path)
   return ok and lines or nil
 end
 
+-- Waits for the expansion of `commit` to finish. One left running could expand the commit again after the case has
+-- collapsed it, or outlive the case that started it.
+---@param session                       era.m.diffview.CommitsSession
+---@param commit                        era.m.diffview.ICommit
+---@return nil
+local function expand(session, commit)
+  t.await(stl.async.run_future(action.__expand_commit__, session, commit))
+end
+
+-- A suite process never reports CursorMoved, so the Treeview never observes a window cursor that a case sets, and each
+-- publication puts back the cursor row of its Frame. A case moves the cursor of Commits through the Treeview and waits
+-- for the Frame that shows it, since an accepted cursor is not yet a published one.
+---@param session                       era.m.diffview.CommitsSession
+---@param lnum                          integer
+---@return nil
+local function commits_cursor(session, lnum)
+  local owner = session.state:get_tree("commits")
+  treeview.await(owner.view:set_cursor(lnum))
+  treeview.await(owner:ready())
+  t.assert_eq(lnum, vim.api.nvim_win_get_cursor(session.layout.commits_winnr)[1], "window cursor once ready")
+end
+
+-- Once Git has written the file, a restore reports and then refreshes Commits, which collapses every commit. A case
+-- waits for that refresh: the harness releases the session when the case returns, and a refresh still running would
+-- carry into the next case.
+---@return fun(): integer finished The restores whose refresh has finished, in order.
+local function count_restores()
+  local infos = {} ---@type table[]
+  local info = stl.reporter.info
+  t:patch_table(stl.reporter, "info", function(options)
+    infos[#infos + 1] = options
+    return info(options)
+  end)
+  local done = {} ---@type table<integer, boolean>
+  local refresh = action.refresh
+  t:patch_table(action, "refresh", function(...)
+    local restores = 0 ---@type integer
+    for _, report in ipairs(infos) do
+      if report.subject == "restore_file" then
+        restores = restores + 1
+      end
+    end
+    local applied = refresh(...)
+    done[restores] = true
+    return applied
+  end)
+  return function()
+    local finished = 0 ---@type integer
+    while done[finished + 1] do
+      finished = finished + 1
+    end
+    return finished
+  end
+end
+
 t:test("commit details popup opens above a trigger near the bottom", function()
   local anchor_row = vim.o.lines - 3 ---@type integer
   action.__show_commit_popup__("abc123", { "commit abc123", "Author: Alice" }, {
@@ -130,12 +186,8 @@ t:test("reveal expands and focuses the active file, then hides Commits", functio
   local state = session.state
   local commit = state:get_commits()[1]
   -- The active file is one of the commit's files, as opening it from Commits leaves it.
-  stl.async.run(function()
-    action.__expand_commit__(session, commit)
-  end)
-  t.wait_until(function()
-    return commit.files ~= nil
-  end, 10000, "the commit's files")
+  expand(session, commit)
+  t.assert_true(commit.files ~= nil, "the expansion loaded the commit's files")
   state:collapse_commit(commit.hash)
   local entry = nil ---@type era.m.diffview.IFileEntry|nil
   for _, file in ipairs(commit.files) do
@@ -273,7 +325,13 @@ t:test("rapid page commands preserve every requested step", function()
   local state = session.state
   state:set_commits_total(300)
   local first = state:get_commits()[1]
+  -- Expansion state is the Frame the native owner publishes: an expansion of a log not yet rendered is dropped, and
+  -- one not yet published reads as collapsed. The case starts from an expansion that has taken effect.
+  treeview.await(state:get_tree("commits"):ready())
   state:expand_commit(first.hash)
+  t.wait_until(function()
+    return state:is_commit_expanded(first.hash)
+  end, 5000, "the expanded commit")
   local pending = {} ---@type function[]
   t:patch_table(stl.async, "run", function(callback)
     pending[#pending + 1] = callback
@@ -283,8 +341,10 @@ t:test("rapid page commands preserve every requested step", function()
   action.next_page(session)
 
   t.assert_eq(3, state:get_commits_page(), "requested page")
-  t.assert_false(state:is_commit_expanded(first.hash), "expanded commits")
   t.assert_eq(2, #pending, "page requests")
+  t.wait_until(function()
+    return not state:is_commit_expanded(first.hash)
+  end, 5000, "page commands collapse the expanded commits")
 end)
 
 t:test("the present sign follows its commit below an expanding commit", function()
@@ -299,9 +359,7 @@ t:test("the present sign follows its commit below an expanding commit", function
     return vim.deep_equal({ 2 }, diffview.sign_rows(bufnr))
   end, 5000, "the sign on the base commit")
 
-  stl.async.run(function()
-    action.__expand_commit__(session, newest)
-  end)
+  expand(session, newest)
   diffview.await_rows(t, owner, 3)
   t.wait_until(function()
     return vim.deep_equal({ 3 }, diffview.sign_rows(bufnr))
@@ -363,9 +421,7 @@ t:test("commit pane directories toggle independently and copy their displayed pa
   local session = diffview.open_log(t, { layout = 4 })
   local commit = session.state:get_commits()[1]
   local lyt = session.layout
-  stl.async.run(function()
-    action.__expand_commit__(session, commit)
-  end)
+  expand(session, commit)
   local row, directory = nil, nil ---@type integer|nil, table|nil
   t.wait_until(function()
     for lnum = 1, vim.api.nvim_buf_line_count(lyt.commits_bufnr) do
@@ -378,7 +434,7 @@ t:test("commit pane directories toggle independently and copy their displayed pa
     return false
   end, 10000, "the directory row")
   vim.api.nvim_set_current_win(lyt.commits_winnr)
-  vim.api.nvim_win_set_cursor(lyt.commits_winnr, { assert(row), 0 })
+  commits_cursor(session, assert(row))
 
   local operations = {} ---@type string[]
   for name, label in pairs({
@@ -433,18 +489,18 @@ t:test("restore writes back the bytes of the commit, CRLF and binary content inc
   end)
 
   local session = diffview.open_log(t, { layout = 4 })
+  local finished = count_restores()
   local head = vim.trim(git.run(root, { "rev-parse", "HEAD" }))
-  local commit = nil ---@type era.m.diffview.ICommit|nil
-  for _, candidate in ipairs(session.state:get_commits()) do
-    if candidate.hash == head then
-      commit = candidate
-    end
-  end
   local lyt = session.layout
-  stl.async.run(function()
-    action.__expand_commit__(session, assert(commit))
-  end)
   for path, bytes in pairs(files) do
+    -- The refresh after a restore collapses every commit, so each file needs the commit expanded again.
+    local commit = nil ---@type era.m.diffview.ICommit|nil
+    for _, candidate in ipairs(session.state:get_commits()) do
+      if candidate.hash == head then
+        commit = candidate
+      end
+    end
+    expand(session, assert(commit))
     local row = nil ---@type integer|nil
     t.wait_until(function()
       for lnum = 1, vim.api.nvim_buf_line_count(lyt.commits_bufnr) do
@@ -457,8 +513,9 @@ t:test("restore writes back the bytes of the commit, CRLF and binary content inc
       return false
     end, 10000, "the row of " .. path)
     vim.api.nvim_set_current_win(lyt.commits_winnr)
-    vim.api.nvim_win_set_cursor(lyt.commits_winnr, { assert(row), 0 })
+    commits_cursor(session, assert(row))
 
+    local restored = finished()
     action.restore_file(session)
     t.wait_until(function()
       -- Git replaces the file, which can be missing for a moment.
@@ -470,6 +527,9 @@ t:test("restore writes back the bytes of the commit, CRLF and binary content inc
       file:close()
       return content == bytes
     end, 10000, path .. " restored byte for byte")
+    t.wait_until(function()
+      return finished() > restored
+    end, 10000, "the restore of " .. path .. " refreshes Commits")
   end
   t.assert_eq("", git.run(root, { "status", "--porcelain" }), "worktree and index match the commit")
 end)
@@ -499,12 +559,16 @@ t:test("restore on a file of the filetree takes the version of the commit it sho
   end)
   local session = filetree_at("a.txt")
   local path = dot.path.workspace() .. "/a.txt"
+  local finished = count_restores()
 
   action.restore_file(session)
 
   t.wait_until(function()
     return vim.deep_equal({ "one", "two", "three" }, restored_lines(path))
   end, 10000, "a.txt restored")
+  t.wait_until(function()
+    return finished() == 1
+  end, 10000, "the restore refreshes Commits")
 end)
 
 t:test("restore waits behind the index writes queued before it", function()
@@ -523,6 +587,7 @@ t:test("restore waits behind the index writes queued before it", function()
     end
   end)
 
+  local finished = count_restores()
   action.restore_file(session)
   -- An observation window: the restore must not reach Git while an earlier writer holds the index.
   vim.wait(300)
@@ -534,6 +599,9 @@ t:test("restore waits behind the index writes queued before it", function()
   t.wait_until(function()
     return vim.deep_equal({ "one", "two", "three" }, restored_lines(root .. "/a.txt"))
   end, 10000, "restored once the writer finishes")
+  t.wait_until(function()
+    return finished() == 1
+  end, 10000, "the restore refreshes Commits")
 end)
 
 t:test("l expands a commit or directory and selects a file, and h collapses it or goes to the parent", function()
@@ -541,26 +609,24 @@ t:test("l expands a commit or directory and selects a file, and h collapses it o
   local session = diffview.open_log(t, { layout = 4 })
   local commit = session.state:get_commits()[1]
   local lyt = session.layout
-  stl.async.run(function()
-    action.__expand_commit__(session, commit)
-  end)
+  expand(session, commit)
   vim.api.nvim_set_current_win(lyt.commits_winnr)
   ---Waits for the first row of `kind` and puts the cursor on it.
   ---@param kind                        "commit"|"directory"|"file"
   ---@return table item
   local function cursor_on(kind)
-    local found = nil ---@type table|nil
+    local found, row = nil, nil ---@type table|nil, integer|nil
     t.wait_until(function()
       for lnum = 1, vim.api.nvim_buf_line_count(lyt.commits_bufnr) do
         local item = pane_commits.get_item_at_line(lyt.commits_bufnr, lnum)
         if item and item.type == kind then
-          found = item
-          vim.api.nvim_win_set_cursor(lyt.commits_winnr, { lnum, 0 })
+          found, row = item, lnum
           return true
         end
       end
       return false
     end, 10000, "a " .. kind .. " row")
+    commits_cursor(session, assert(row))
     return assert(found)
   end
   ---@return string|nil
