@@ -97,6 +97,14 @@ local function filetree_at(path)
   return session, commit
 end
 
+-- Git removes a file before it writes the restored version, so a poll can find it missing for a moment.
+---@param path                          string
+---@return string[]|nil
+local function restored_lines(path)
+  local ok, lines = pcall(vim.fn.readfile, path)
+  return ok and lines or nil
+end
+
 t:test("commit details popup opens above a trigger near the bottom", function()
   local anchor_row = vim.o.lines - 3 ---@type integer
   action.__show_commit_popup__("abc123", { "commit abc123", "Author: Alice" }, {
@@ -495,7 +503,7 @@ t:test("restore on a file of the filetree takes the version of the commit it sho
   action.restore_file(session)
 
   t.wait_until(function()
-    return vim.deep_equal({ "one", "two", "three" }, vim.fn.readfile(path))
+    return vim.deep_equal({ "one", "two", "three" }, restored_lines(path))
   end, 10000, "a.txt restored")
 end)
 
@@ -524,7 +532,7 @@ t:test("restore waits behind the index writes queued before it", function()
   release = nil
   finish(nil)
   t.wait_until(function()
-    return vim.deep_equal({ "one", "two", "three" }, vim.fn.readfile(root .. "/a.txt"))
+    return vim.deep_equal({ "one", "two", "three" }, restored_lines(root .. "/a.txt"))
   end, 10000, "restored once the writer finishes")
 end)
 
