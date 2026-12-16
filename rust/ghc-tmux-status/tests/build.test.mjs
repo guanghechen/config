@@ -20,7 +20,13 @@ import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
-import { rendererInputs, replaceFileIfChanged, verifyRenderer } from "../../../script/build.mjs"
+import {
+  rendererFile,
+  rendererInputs,
+  replaceBusyFile,
+  replaceFileIfChanged,
+  verifyRenderer,
+} from "../../../script/build.mjs"
 
 function withTempDir(fn) {
   const dir = mkdtempSync(join(tmpdir(), "tmux-build-test-"))
@@ -170,4 +176,80 @@ test("replaceFileIfChanged removes its temporary file when replacement fails", (
     assert.throws(() => replaceFileIfChanged(source, destination))
     assert.deepEqual(readdirSync(dir).sort(), ["destination", "source"])
   })
+})
+
+test("replaceFileIfChanged removes only the builds an earlier deploy moved aside", () => {
+  withTempDir((dir) => {
+    const source = join(dir, "source")
+    const destination = join(dir, "destination")
+    writeFileSync(source, "same artifact")
+    writeFileSync(destination, "same artifact")
+    writeFileSync(join(dir, "destination.0b9e8c2e-5d3b-4f0a-9c61-6f1d2b7a4e10.old"), "old artifact")
+    writeFileSync(join(dir, "destination.old"), "user backup")
+    writeFileSync(join(dir, "destination.2026-12-01.old"), "user backup")
+    writeFileSync(join(dir, "destination.build.json"), "{}")
+
+    assert.equal(replaceFileIfChanged(source, destination), false)
+    assert.deepEqual(readdirSync(dir).sort(), [
+      "destination",
+      "destination.2026-12-01.old",
+      "destination.build.json",
+      "destination.old",
+      "source",
+    ])
+  })
+})
+
+test(
+  "replaceFileIfChanged keeps a moved-aside build it cannot remove yet",
+  { skip: process.getuid?.() === 0 && "root ignores directory permissions" },
+  () => {
+    withTempDir((dir) => {
+      const source = join(dir, "source")
+      const destination = join(dir, "destination")
+      const aside = join(dir, "destination.0b9e8c2e-5d3b-4f0a-9c61-6f1d2b7a4e10.old")
+      writeFileSync(source, "same artifact")
+      writeFileSync(destination, "same artifact")
+      writeFileSync(aside, "running artifact")
+
+      // A read-only directory fails the removal with EACCES, as a running exe does on Windows.
+      chmodSync(dir, 0o555)
+      try {
+        assert.equal(replaceFileIfChanged(source, destination), false)
+        assert.equal(readFileSync(aside, "utf8"), "running artifact")
+      } finally {
+        chmodSync(dir, 0o755)
+      }
+    })
+  },
+)
+
+test("replaceBusyFile moves the destination aside for the new file", () => {
+  withTempDir((dir) => {
+    const temporary = join(dir, "destination.tmp")
+    const destination = join(dir, "destination")
+    writeFileSync(temporary, "new artifact")
+    writeFileSync(destination, "running artifact")
+
+    replaceBusyFile(temporary, destination)
+    assert.equal(readFileSync(destination, "utf8"), "new artifact")
+    assert.deepEqual(readdirSync(dir), ["destination"])
+  })
+})
+
+test("replaceBusyFile restores the destination when the new file cannot move in", () => {
+  withTempDir((dir) => {
+    const destination = join(dir, "destination")
+    writeFileSync(destination, "running artifact")
+
+    assert.throws(() => replaceBusyFile(join(dir, "missing.tmp"), destination), { code: "ENOENT" })
+    assert.equal(readFileSync(destination, "utf8"), "running artifact")
+    assert.deepEqual(readdirSync(dir), ["destination"])
+  })
+})
+
+test("rendererFile names the Windows build with .exe", () => {
+  assert.equal(rendererFile("win32"), "ghc-tmux-status.exe")
+  assert.equal(rendererFile("linux"), "ghc-tmux-status")
+  assert.equal(rendererFile("darwin"), "ghc-tmux-status")
 })

@@ -182,16 +182,19 @@ Session-local `status off` 始终由 session policy 持有，loader 与 renderer
 
 ### 4.5 Renderer 部署
 
-Scripts 只执行不入库的 `bin/ghc-tmux-status`；`node script/build.mjs` 是它唯一的
-writer：
+Scripts 只执行不入库的 `bin/ghc-tmux-status`（Windows 上是 `ghc-tmux-status.exe`，Git
+Bash 按无后缀路径即可执行）；`node script/build.mjs` 是它唯一的 writer：
 
 1. `cargo build --release --locked` 后复制到 `target/deploy/`，darwin 上 ad-hoc codesign；
 2. staged binary 必须能运行：`help` 成功，且输出以 `ghc-tmux-status` 开头；
 3. build 前后 renderer inputs（crate 内除 `target/` 外的文件）的 fingerprint 必须一致；
 4. 内容变化（或 `--force`）时以同目录 temp + rename 替换 deployed binary：每次调用都
-   看到完整文件，运行中的进程保留旧 inode；
-5. 写 `bin/ghc-tmux-status.build.json` receipt，记录 artifact SHA-256、input
-   fingerprint 与 toolchain。
+   看到完整文件，运行中的进程保留旧 inode。Windows 不允许替换运行中的 exe，rename 被拒
+   时先把旧文件改名移开再放入新文件。两次 rename 之间 deployed path 短暂缺失，恰在此时
+   启动的调用按 missing binary 处理（§10.2），scheduler tick 会因此让 scheduler 停到下一
+   次 reload；移开的旧文件由之后的部署在没有进程运行它时删除；
+5. 在 deployed binary 旁写 `.build.json` receipt（如 `bin/ghc-tmux-status.build.json`），
+   记录 artifact SHA-256、input fingerprint 与 toolchain。
 
 开发构建只写 `target/`，不改变 live renderer；`--output <new-dir>` 在新目录完成同一流程，
 不触碰 checkout；`--force` 清空 target 后重新构建，并无条件替换 deployed binary。部署不
@@ -684,4 +687,5 @@ tmux 集成测试是 `rust/ghc-tmux-status/tests/` 下按领域划分的 cargo t
 - render revision、generation fence、CAS 与 lease recovery；
 - driver crash/hang、timeout-after-commit 与 old-generation isolation；
 - focus fallback 与 session-scoped render ownership；
-- renderer deploy 的 runnable check、atomic replace 与 renderer failure fallback。
+- renderer deploy 的 runnable check、atomic replace，Windows busy-file 的移开、回滚与
+  清理，以及 renderer failure fallback。

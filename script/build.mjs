@@ -25,6 +25,15 @@ const RESET = "\x1b[0m"
 
 const RENDERER = "ghc-tmux-status"
 const PACKAGE_DIR = "rust/ghc-tmux-status"
+// Windows errors for renaming onto or removing a file it holds open, such as a running exe.
+const BUSY_FILE_ERRORS = new Set(["EPERM", "EACCES", "EBUSY"])
+// The name replaceBusyFile gives a file it moves aside, after `<file>.`.
+const MOVED_ASIDE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.old$/
+
+// Windows builds carry .exe; Git Bash still runs them by the bare bin/ghc-tmux-status path.
+export function rendererFile(platform = process.platform) {
+  return platform === "win32" ? `${RENDERER}.exe` : RENDERER
+}
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit" })
@@ -87,6 +96,7 @@ export function verifyRenderer(filepath) {
 }
 
 export function replaceFileIfChanged(source, destination, { force = false } = {}) {
+  removeMovedAside(destination)
   if (
     !force &&
     existsSync(destination) &&
@@ -99,11 +109,52 @@ export function replaceFileIfChanged(source, destination, { force = false } = {}
   const temporary = `${destination}.${randomUUID()}.tmp`
   try {
     copyFileSync(source, temporary)
-    renameSync(temporary, destination)
+    try {
+      renameSync(temporary, destination)
+    } catch (error) {
+      const busy =
+        process.platform === "win32" &&
+        BUSY_FILE_ERRORS.has(error.code) &&
+        statSync(destination, { throwIfNoEntry: false })?.isFile()
+      if (!busy) throw error
+      replaceBusyFile(temporary, destination)
+    }
   } finally {
     rmSync(temporary, { force: true })
   }
   return true
+}
+
+/**
+ * Windows refuses to replace an executable that is running, such as a renderer in the
+ * middle of a tick, but lets it be renamed. The busy file moves aside for the new one,
+ * so the path is missing only between the two renames, and stays until a deploy finds
+ * nothing running it.
+ */
+export function replaceBusyFile(temporary, destination) {
+  const aside = `${destination}.${randomUUID()}.old`
+  renameSync(destination, aside)
+  try {
+    renameSync(temporary, destination)
+  } catch (error) {
+    renameSync(aside, destination)
+    throw error
+  }
+  removeMovedAside(destination)
+}
+
+function removeMovedAside(destination) {
+  const directory = dirname(destination)
+  const prefix = `${basename(destination)}.`
+  for (const entry of readdirSync(directory)) {
+    if (!entry.startsWith(prefix) || !MOVED_ASIDE.test(entry.slice(prefix.length))) continue
+    try {
+      rmSync(join(directory, entry), { force: true })
+    } catch (error) {
+      // Still running; a later deploy removes it.
+      if (!BUSY_FILE_ERRORS.has(error.code)) throw error
+    }
+  }
 }
 
 function writeBuildReceipt(path, source, build) {
@@ -130,9 +181,9 @@ function main() {
   if (output && existsSync(output)) throw new Error(`output directory already exists: ${output}`)
   const targetDir = output ? join(output, "target") : join(packageDir, "target")
   const binDir = output ? join(output, "bin") : join(checkout, "bin")
-  const source = join(targetDir, "release", RENDERER)
-  const staged = join(targetDir, "deploy", "bin", RENDERER)
-  const binOutput = join(binDir, RENDERER)
+  const source = join(targetDir, "release", rendererFile())
+  const staged = join(targetDir, "deploy", "bin", rendererFile())
+  const binOutput = join(binDir, rendererFile())
 
   if (!existsSync(packageDir)) throw new Error(`package not found: ${packageDir}`)
   const inputs = rendererInputs(checkout)
