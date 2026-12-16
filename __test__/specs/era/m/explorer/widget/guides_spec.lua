@@ -9,6 +9,9 @@ t:test("guides stay visible through Visual selection and clip correctly when scr
     vim.fn.writefile({ "content" }, path .. "/" .. name)
   end
   local ui, grid = explorer.open_ui(t, { width = 100, height = 30, path = path })
+  -- The Explorer maps <Esc><Esc>, so a lone <Esc> leaves Visual only after 'timeoutlen'; a short one keeps each of the
+  -- twelve exits from idling for the default second.
+  ui:lua("vim.o.timeoutlen = 50")
   ui:lua(
     [=[
     local path = ...
