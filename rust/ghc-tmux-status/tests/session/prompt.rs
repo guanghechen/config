@@ -18,7 +18,7 @@ const REJECTED_INPUTS: [&str; 2] = ["", "#{GHC_UNSET_FORMAT}"];
 fn prefix_prompts_take_names_literally() {
     exercise_prompts(
         "prompt-prefix",
-        "conf/keymap.tmux.conf",
+        "keymap/prefix.tmux.conf",
         &["C-a", "N"],
         &["C-a", "?"],
     );
@@ -26,12 +26,7 @@ fn prefix_prompts_take_names_literally() {
 
 #[test]
 fn meta_prompts_take_names_literally() {
-    exercise_prompts(
-        "prompt-meta",
-        "conf/keymap.nix.tmux.conf",
-        &["M-N"],
-        &["M-?"],
-    );
+    exercise_prompts("prompt-meta", "keymap/alt.tmux.conf", &["M-N"], &["M-?"]);
 }
 
 fn exercise_prompts(name: &str, keymap: &str, new_key: &[&str], rename_key: &[&str]) {
