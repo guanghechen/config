@@ -23,28 +23,34 @@ description: >-
 
 每个上游库只有一份维护文档；一个库影响多个本地模块时，在同一文档中维护各自锚点。
 下表覆盖已确认的派生实现、数据来源和重要适配层，不是全部插件或 Cargo dependencies 清单。
-镜像分支状态于 2026-10-14 通过远端 refs 核实；每次检查或同步前重新查询。
+镜像分支状态于 2026-12-17 通过远端 refs 核实；每次检查或同步前重新查询。
 历史来源 revision 来自本地源码/设计记录，不表示已经同步到镜像当前 tip。
 
-| 库与文档                                                                 | 镜像分支                           | 本地范围                                           | 分支状态 |
-| ------------------------------------------------------------------------ | ---------------------------------- | -------------------------------------------------- | -------- |
-| [mini.ai](references/mini-ai.md)                                         | `nvim@mini.ai`                     | `era.keystroke.textobject`                         | 已确认   |
-| [nvim-treesitter-textobjects](references/nvim-treesitter-textobjects.md) | `nvim@nvim-treesitter-textobjects` | textobject queries、Treesitter 选择与交换          | 已确认   |
-| [mini.splitjoin](references/mini-splitjoin.md)                           | `nvim@mini.splitjoin`              | `era.keystroke.splitjoin`                          | 已确认   |
-| [mini.indentscope](references/mini-indentscope.md)                       | `nvim@mini.indentscope`            | `era.dressing.indentscope`                         | 已确认   |
-| [mini.hipatterns](references/mini-hipatterns.md)                         | `nvim@mini.hipatterns`             | `era.dressing.hipattern`                           | 已确认   |
-| [mini.icons](references/mini-icons.md)                                   | `nvim@mini.icons`                  | `stl.fileicon`、MiniIcons adapter                  | 已确认   |
-| [blink.indent](references/blink-indent.md)                               | `nvim@blink.indent`                | `era.dressing.indentline`                          | 已确认   |
-| [blink.cmp](references/blink-cmp.md)                                     | `nvim@blink.cmp`                   | `era.keystroke.cmp` 的相关机制与比较工具           | 已确认   |
-| [snacks.nvim](references/snacks-nvim.md)                                 | `nvim@snacks.nvim`                 | scroll、dim、statuscolumn、input、illuminate、Proc | 远端缺失 |
-| [ts-comments.nvim](references/ts-comments-nvim.md)                       | `nvim@ts-comments.nvim`            | `era.dressing.commentstring`                       | 远端缺失 |
-| [nvim-tmux-navigation](references/nvim-tmux-navigation.md)               | `nvim@nvim-tmux-navigation`        | `stl.tmux`                                         | 已确认   |
-| [gitsigns.nvim](references/gitsigns-nvim.md)                             | `nvim@gitsigns.nvim`               | `era.m.git`                                        | 已确认   |
-| [img-clip.nvim](references/img-clip-nvim.md)                             | `nvim@img-clip.nvim`               | `era.fn.paste-image`                               | 已确认   |
-| [lazygit](references/lazygit.md)                                         | `nvim@lazygit`                     | `era.m.diffview.commit_graph`                      | 远端缺失 |
-| [easing](references/easing.md)                                           | `nvim@easing`                      | `stl.external.easing`                              | 远端缺失 |
-| [nvim-lint](references/nvim-lint.md)                                     | `nvim@nvim-lint`                   | `era.plugin.nvim-lint`                             | 已确认   |
-| [nvim-lspconfig](references/nvim-lspconfig.md)                           | `nvim@nvim-lspconfig`              | `lsp/*.lua` server definitions、`era.m.lsp` 接入   | 已确认   |
+| 库与文档                                                                 | 镜像分支                           | 本地范围                                            | 分支状态 |
+| ------------------------------------------------------------------------ | ---------------------------------- | --------------------------------------------------- | -------- |
+| [mini.ai](references/mini-ai.md)                                         | `nvim@mini.ai`                     | `era.keystroke.textobject`                          | 已确认   |
+| [nvim-treesitter-textobjects](references/nvim-treesitter-textobjects.md) | `nvim@nvim-treesitter-textobjects` | textobject queries、Treesitter 选择与交换           | 已确认   |
+| [nvim-treesitter-context](references/nvim-treesitter-context.md)         | `nvim@nvim-treesitter-context`     | context queries、`era.dressing.treesitter_context`  | 已确认   |
+| [nvim-treesitter](references/nvim-treesitter.md)                         | `nvim@nvim-treesitter`             | Lua injections、`era.plugin.nvim-treesitter`        | 已确认   |
+| [mini.surround](references/mini-surround.md)                             | `nvim@mini.surround`               | `era.keystroke.surrounds`                           | 已确认   |
+| [mini.splitjoin](references/mini-splitjoin.md)                           | `nvim@mini.splitjoin`              | `era.keystroke.splitjoin`                           | 已确认   |
+| [mini.indentscope](references/mini-indentscope.md)                       | `nvim@mini.indentscope`            | `era.dressing.indentscope`                          | 已确认   |
+| [mini.hipatterns](references/mini-hipatterns.md)                         | `nvim@mini.hipatterns`             | `era.dressing.hipattern`                            | 已确认   |
+| [mini.icons](references/mini-icons.md)                                   | `nvim@mini.icons`                  | `stl.fileicon`、MiniIcons adapter                   | 已确认   |
+| [blink.indent](references/blink-indent.md)                               | `nvim@blink.indent`                | `era.dressing.indentline`                           | 已确认   |
+| [blink.cmp](references/blink-cmp.md)                                     | `nvim@blink.cmp`                   | `era.keystroke.cmp` 的相关机制与比较工具            | 已确认   |
+| [blink.pairs](references/blink-pairs.md)                                 | `nvim@blink.pairs`                 | `era.keystroke.pairs`、`yoz.pairs`、pairs queries   | 已确认   |
+| [snacks.nvim](references/snacks-nvim.md)                                 | `nvim@snacks.nvim`                 | scroll、dim、statuscolumn、input、illuminate、image | 远端缺失 |
+| [ts-comments.nvim](references/ts-comments-nvim.md)                       | `nvim@ts-comments.nvim`            | `era.dressing.commentstring`                        | 远端缺失 |
+| [nvim-tmux-navigation](references/nvim-tmux-navigation.md)               | `nvim@nvim-tmux-navigation`        | `stl.tmux`                                          | 已确认   |
+| [gitsigns.nvim](references/gitsigns-nvim.md)                             | `nvim@gitsigns.nvim`               | `era.m.git`                                         | 已确认   |
+| [img-clip.nvim](references/img-clip-nvim.md)                             | `nvim@img-clip.nvim`               | `era.fn.paste-image`                                | 已确认   |
+| [lazygit](references/lazygit.md)                                         | `nvim@lazygit`                     | `era.m.diffview.commit_graph`                       | 远端缺失 |
+| [easing](references/easing.md)                                           | `nvim@easing`                      | `stl.external.easing`                               | 远端缺失 |
+| [fzf](references/fzf.md)                                                 | `nvim@fzf`                         | `yoz.fuzzy`                                         | 远端缺失 |
+| [nvim-lint](references/nvim-lint.md)                                     | `nvim@nvim-lint`                   | `era.plugin.nvim-lint`、nvimbar lint 组件           | 已确认   |
+| [render-markdown.nvim](references/render-markdown-nvim.md)               | `nvim@render-markdown.nvim`        | `era.plugin.render-markdown`                        | 已确认   |
+| [nvim-lspconfig](references/nvim-lspconfig.md)                           | `nvim@nvim-lspconfig`              | `lsp/*.lua` server definitions、`era.m.lsp` 接入    | 已确认   |
 
 来源仍需定位：`lua/stl/external/color.lua` 只记录 Leon Heidelbach 的作者链接和 MIT notice，
 没有明确 repository/revision。指定该模块时先核实来源及对应镜像分支，再新增库文档；不猜测同步目标。

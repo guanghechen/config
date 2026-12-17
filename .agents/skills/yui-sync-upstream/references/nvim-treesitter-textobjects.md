@@ -12,7 +12,8 @@
 - 数据：[queries/](../../../../queries/) 下的 `*/textobjects.scm`；本地消费者是 [textobject/treesitter.lua](../../../../lua/era/keystroke/textobject/treesitter.lua)、`find.lua` 和 `swap.lua`。
 - 历史来源锚点：`898ee307df58f854d11cd7edd06472574d48014e` 的 `queries/`。
   [本地契约](../../../../spec/design/feat/textobject.md) 记录了最初 28 个 query 文件和 Apache-2.0 来源；实际语言集合以当前文件为准。
-- 关系：queries 数据移植，选择/跳转/交换由本地实现；parser 仍由现有 nvim-treesitter 集成管理。
+- 各文件首行是本地来源注释（许可见 [licenses/nvim-treesitter-textobjects.txt](../../../../licenses/nvim-treesitter-textobjects.txt)），与上游逐字比较时跳过。
+- 关系：queries 数据移植，选择/跳转/交换由本地实现；parser 仍由现有 nvim-treesitter 集成管理，见 [nvim-treesitter](nvim-treesitter.md)。
 
 ## 如何更新
 

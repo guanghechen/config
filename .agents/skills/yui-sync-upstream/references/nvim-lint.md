@@ -9,7 +9,8 @@
 ## 来源与本地范围
 
 - 原始项目（仅归属说明）：`mfussenegger/nvim-lint`，主要核对 `lua/lint.lua` 与所用 linter definitions。
-- 本地：[lua/era/plugin/nvim-lint.lua](../../../../lua/era/plugin/nvim-lint.lua)。
+- 本地：[lua/era/plugin/nvim-lint.lua](../../../../lua/era/plugin/nvim-lint.lua)；状态栏的
+  [lint 组件](../../../../lua/era/m/nvimbar/component/lint.lua) 同样调用 `_resolve_linter_by_ft`。
 - 本地契约：[Buffer 归属与调度](../../../../spec/design/feat/nvim-lint.md)。
 - 历史接口审计参考：`a219b2c9e5b4765e5c845aba119dad55806fcaf1`；它不是当前安装版本声明，实际 plugin revision 须从当前插件管理状态核实。
 - 关系：上游 API 的本地适配层，依赖 `_resolve_linter_by_ft`、`linters` 与 `try_lint()` 的具体语义。
@@ -30,6 +31,7 @@ nvim -l __test__/run.lua __test__/specs/era/plugin/nvim-lint_spec.lua
 
 覆盖同一 debounce window 的多个 buffer、隐藏被动加载、隐藏显式请求、unloaded/deleted buffer、重新 setup 和批内失败隔离。
 需要真实 linter 验证时使用任务 fixture 与已安装工具，并区分 adapter 测试和外部工具行为。
+状态栏 lint 组件没有专用 suite；`_resolve_linter_by_ft` 的语义变化时一并 headless 检查它显示的 linter 名称。
 
 ## 最近核对（2026-10-14）
 
