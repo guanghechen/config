@@ -142,7 +142,7 @@ t:test("a buffer reloaded from disk drops the colors of the text it replaced", f
   local path = t:tempdir() .. "/reload.lua"
   vim.fn.writefile({ "f(a[b]c)" }, path)
   local ui, grid = open({}, "lua")
-  ui:lua("vim.cmd.edit(...)", path)
+  ui:lua("vim.cmd.edit(vim.fn.fnameescape(...))", path)
   redraw(ui)
   shown(grid, "f(a[b]c)", function(drawn)
     return drawn[2].foreground == COLORS[1]

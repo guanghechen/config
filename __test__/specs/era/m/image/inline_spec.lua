@@ -81,7 +81,7 @@ end
 local function edited_file(lines)
   local file = t:tempdir() .. "/doc.md" ---@type string
   vim.fn.writefile(lines, file)
-  vim.cmd.edit(file)
+  vim.cmd.edit(vim.fn.fnameescape(file))
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   t:defer(function()
     if vim.api.nvim_buf_is_valid(bufnr) then
@@ -369,7 +369,7 @@ t:test("unloading a document disposes its renderer", function()
   local file, bufnr = edited_file({ "img:a" })
 
   for _, unload in ipairs({ "edit!", "bdelete" }) do
-    vim.cmd.edit(file)
+    vim.cmd.edit(vim.fn.fnameescape(file))
     local inline = Inline.new(bufnr, line_document)
     inline:update()
     t.assert_eq(1, vim.tbl_count(inline.imgs), unload .. ": placements")

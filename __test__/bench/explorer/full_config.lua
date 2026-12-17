@@ -64,7 +64,7 @@ local ok, error = xpcall(function()
         acceptance.errors[#acceptance.errors + 1] = vim.inspect(value)
         report(value)
       end
-      vim.cmd.edit(directory .. "/files/file-001.txt")
+      vim.cmd.edit(vim.fn.fnameescape(directory .. "/files/file-001.txt"))
       acceptance.source_winnr = vim.api.nvim_get_current_win()
       era.widget.explorer.focus()
       acceptance.widget = era.widget.explorer.get_widget()
