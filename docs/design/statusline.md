@@ -66,7 +66,7 @@ order → per-session layout → widget render + composition → delta commit pl
 | global `status-format`、`@GHC_SL_LAYOUT`             | global             | loader 清除                                                                       |
 | `@GHC_SL_SESSION_ORDER{,_REV,_OP}`                   | global / server    | `session swap`                                                                    |
 | palette                                              | global             | `theme/scheme/*.tmux.conf`（经 `local/theme.tmux.conf` 选定）                     |
-| symbols 与 indicator formats                         | global             | `conf/variable.tmux.conf`、`theme/general.tmux.conf`                              |
+| symbols 与 indicator formats                         | global             | `variable.tmux.conf`、`theme/general.tmux.conf`                                   |
 | `[40]` renderer hooks；`[0]` policy 与 landing hooks | global             | loader；`tmux.conf`                                                               |
 | `bin/ghc-tmux-status` 与 build receipt               | file               | `script/build.mjs`                                                                |
 
@@ -259,7 +259,7 @@ Group、virtual order、index、focus 与 last session 的语义见 `session-nav
 ### 4.2 State 定义
 
 Window 与 session 显示其 panes 状态的去重集合。Liveness 各条件的原因见
-`conf/variable.tmux.conf` 中 `@GHC_PANE_PROGRESS_LIVE_FMT` 的注释；设置 `default-command`
+`variable.tmux.conf` 中 `@GHC_PANE_PROGRESS_LIVE_FMT` 的注释；设置 `default-command`
 （Windows）时每个 pane 都带启动命令，`live` 退化为 `!pane_dead`。
 
 ```text
