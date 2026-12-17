@@ -65,7 +65,8 @@ order → per-session layout → widget render + composition → delta commit pl
 | global status options 与 fallback cache              | global             | Rust commit（status02）；loader 与 `theme/status0{1,2}.tmux.conf`（加载时）       |
 | global `status-format`、`@GHC_SL_LAYOUT`             | global             | loader 清除                                                                       |
 | `@GHC_SL_SESSION_ORDER{,_REV,_OP}`                   | global / server    | `session swap`                                                                    |
-| palette；symbols 与 indicator formats                | global             | `theme/scheme/*.tmux.conf`（经 `local/theme.tmux.conf` 选定）；`conf/*.tmux.conf` |
+| palette                                              | global             | `theme/scheme/*.tmux.conf`（经 `local/theme.tmux.conf` 选定）                     |
+| symbols 与 indicator formats                         | global             | `conf/variable.tmux.conf`、`theme/general.tmux.conf`                              |
 | `[40]` renderer hooks；`[0]` policy 与 landing hooks | global             | loader；`tmux.conf`                                                               |
 | `bin/ghc-tmux-status` 与 build receipt               | file               | `script/build.mjs`                                                                |
 
@@ -91,7 +92,8 @@ order → per-session layout → widget render + composition → delta commit pl
 5. 加载 `status01`；或在一个 queue 中 source `theme/status02.tmux.conf` 并注册 gated hooks。
 6. Bootstrap `ghc-tmux-status apply theme-loaded <gen>`，再为空的 metric options 写 placeholder。
 7. CAS 激活：`GEN`、`ACTIVE=0` 与 mode 都未变时置 `ACTIVE=1`，否则视为已被取代并退出。
-8. 加载 pane status、`local/theme.tmux.conf` 与 `conf/theme.tmux.conf`，最后 `refresh-client -S`。
+8. 加载 pane status、`local/theme.tmux.conf` 与 `theme/general.tmux.conf`，最后
+   `refresh-client -S`。
 
 Hooks 在激活前注册，但 standard apply 的 snapshot guard 要求 `ACTIVE=1`，激活前全部 skip。
 Bootstrap 只在 `ACTIVE=0` 且 `GEN` 等于本 loader 写入的值时提交；它失败而 `GEN` 已被更新的

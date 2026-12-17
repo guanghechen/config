@@ -45,7 +45,7 @@ fn a_theme_reload_replaces_a_stale_window_decorator() {
     fixture
         .server
         .run(["set-option", "-g", "@GHC_WINDOW_PREFIX_FMT", "stale-prefix"]);
-    let theme = repo_dir().join("conf/theme.tmux.conf");
+    let theme = repo_dir().join("theme/general.tmux.conf");
     fixture
         .server
         .run(["source-file", theme.to_str().expect("theme path")]);

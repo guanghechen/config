@@ -12,7 +12,7 @@ use super::server::TmuxServer;
  * status formats, with status02 selected and its scheduler marked active.
  */
 pub fn load_status02(server: &TmuxServer, theme: &str) {
-    for config in ["conf/variable.tmux.conf", theme, "conf/theme.tmux.conf"] {
+    for config in ["conf/variable.tmux.conf", theme, "theme/general.tmux.conf"] {
         let path = repo_dir().join(config);
         server.run(["source-file", path.to_str().expect("config path")]);
     }

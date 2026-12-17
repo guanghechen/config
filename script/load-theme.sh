@@ -353,7 +353,7 @@ function _ghc_tmux_load_theme_ {
   esac
   tmux "${pane_status_args[@]}" \
     source -q "$HOME/.config/tmux/local/theme.tmux.conf" ';' \
-    source "$HOME/.config/tmux/conf/theme.tmux.conf"
+    source "$theme_dir/general.tmux.conf"
   # Without an attached client refresh-client fails, so it stays out of the queue.
   tmux refresh-client -S 2>/dev/null || true
 }

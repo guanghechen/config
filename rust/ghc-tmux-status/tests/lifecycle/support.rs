@@ -170,7 +170,7 @@ impl LoaderHome {
         }
         let config = home.path().join(".config/tmux");
         let confs = [
-            "conf/theme.tmux.conf",
+            "theme/general.tmux.conf",
             "theme/status01.tmux.conf",
             "theme/status02.tmux.conf",
             "theme/panestatus01.tmux.conf",
