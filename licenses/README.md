@@ -3,27 +3,28 @@
 The licenses of code and queries adapted from other projects. Each adapted file keeps a one-line note on its
 source that points here.
 
-| File                              | Source                        | License    | Used by                                                                                  |
-| --------------------------------- | ----------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| `blink.cmp.txt`                   | [blink.cmp]                   | MIT        | `lua/era/keystroke/cmp/repeat.lua`                                                       |
-| `blink.indent.txt`                | [blink.indent]                | MIT        | `lua/era/dressing/indentline/`                                                           |
-| `blink.pairs.txt`                 | [blink.pairs]                 | MIT        | `lua/era/keystroke/pairs/`, `queries/*/pairs_*.scm`, `rust/yoz/src/pairs/`               |
-| `color.txt`                       | [Leon Heidelbach]             | MIT        | `lua/stl/external/color.lua`                                                             |
-| `easing.txt`                      | [easing], after Robert Penner | BSD        | `lua/stl/external/easing.lua`                                                            |
-| `fzf.txt`                         | [fzf]                         | MIT        | `rust/yoz/src/fuzzy/`                                                                    |
-| `gitsigns.nvim.txt`               | [gitsigns.nvim]               | MIT        | `lua/era/m/git/`                                                                         |
-| `img-clip.nvim.txt`               | [img-clip.nvim]               | MIT        | `lua/era/fn/paste-image.lua`                                                             |
-| `lazygit.txt`                     | [lazygit]                     | MIT        | `lua/era/m/diffview/commit_graph.lua`                                                    |
-| `mini.hipatterns.txt`             | [mini.hipatterns]             | MIT        | `lua/era/dressing/hipattern/`                                                            |
-| `mini.icons.txt`                  | [mini.icons]                  | MIT        | `lua/stl/fileicon.lua`                                                                   |
-| `mini.indentscope.txt`            | [mini.indentscope]            | MIT        | `lua/era/dressing/indentscope/`                                                          |
-| `mini.splitjoin.txt`              | [mini.splitjoin]              | MIT        | `lua/era/keystroke/splitjoin/`                                                           |
-| `nvim-lspconfig.txt`              | [nvim-lspconfig]              | Apache-2.0 | `lsp/*.lua`                                                                              |
-| `nvim-tmux-navigation.txt`        | [nvim-tmux-navigation]        | MIT        | `lua/stl/tmux.lua`                                                                       |
-| `nvim-treesitter-context.txt`     | [nvim-treesitter-context]     | MIT        | `queries/*/context.scm`                                                                  |
-| `nvim-treesitter-textobjects.txt` | [nvim-treesitter-textobjects] | Apache-2.0 | `queries/*/textobjects.scm`                                                              |
-| `snacks.nvim.txt`                 | [snacks.nvim]                 | Apache-2.0 | `lua/era/dressing/{dim,scroll,statuscolumn}.lua`, `lua/era/m/{input,lsp/illuminate}.lua` |
-| `ts-comments.nvim.txt`            | [ts-comments.nvim]            | Apache-2.0 | `lua/era/dressing/commentstring.lua`                                                     |
+| File                              | Source                        | License    | Used by                                                                                                                              |
+| --------------------------------- | ----------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `blink.cmp.txt`                   | [blink.cmp]                   | MIT        | `lua/era/keystroke/cmp/repeat.lua`                                                                                                   |
+| `blink.indent.txt`                | [blink.indent]                | MIT        | `lua/era/dressing/indentline/`                                                                                                       |
+| `blink.pairs.txt`                 | [blink.pairs]                 | MIT        | `lua/era/keystroke/pairs/`, `queries/*/pairs_*.scm`, `rust/yoz/src/pairs/`                                                           |
+| `color.txt`                       | [Leon Heidelbach]             | MIT        | `lua/stl/external/color.lua`                                                                                                         |
+| `easing.txt`                      | [easing], after Robert Penner | BSD        | `lua/stl/external/easing.lua`                                                                                                        |
+| `fzf.txt`                         | [fzf]                         | MIT        | `rust/yoz/src/fuzzy/`                                                                                                                |
+| `gitsigns.nvim.txt`               | [gitsigns.nvim]               | MIT        | `lua/era/m/git/`                                                                                                                     |
+| `img-clip.nvim.txt`               | [img-clip.nvim]               | MIT        | `lua/era/fn/paste-image.lua`                                                                                                         |
+| `lazygit.txt`                     | [lazygit]                     | MIT        | `lua/era/m/diffview/commit_graph.lua`                                                                                                |
+| `mini.hipatterns.txt`             | [mini.hipatterns]             | MIT        | `lua/era/dressing/hipattern/`                                                                                                        |
+| `mini.icons.txt`                  | [mini.icons]                  | MIT        | `lua/stl/fileicon.lua`                                                                                                               |
+| `mini.indentscope.txt`            | [mini.indentscope]            | MIT        | `lua/era/dressing/indentscope/`                                                                                                      |
+| `mini.splitjoin.txt`              | [mini.splitjoin]              | MIT        | `lua/era/keystroke/splitjoin/`                                                                                                       |
+| `nvim-lspconfig.txt`              | [nvim-lspconfig]              | Apache-2.0 | `lsp/*.lua`                                                                                                                          |
+| `nvim-tmux-navigation.txt`        | [nvim-tmux-navigation]        | MIT        | `lua/stl/tmux.lua`                                                                                                                   |
+| `nvim-treesitter-context.txt`     | [nvim-treesitter-context]     | MIT        | `queries/*/context.scm`                                                                                                              |
+| `nvim-treesitter-textobjects.txt` | [nvim-treesitter-textobjects] | Apache-2.0 | `queries/*/textobjects.scm`                                                                                                          |
+| `nvim-treesitter.txt`             | [nvim-treesitter]             | Apache-2.0 | `queries/lua/injections.scm`                                                                                                         |
+| `snacks.nvim.txt`                 | [snacks.nvim]                 | Apache-2.0 | `lua/era/dressing/{dim,scroll,statuscolumn}.lua`, `lua/era/m/image/`, `lua/era/m/{input,lsp/illuminate}.lua`, `queries/*/images.scm` |
+| `ts-comments.nvim.txt`            | [ts-comments.nvim]            | Apache-2.0 | `lua/era/dressing/commentstring.lua`                                                                                                 |
 
 [blink.cmp]: https://github.com/Saghen/blink.cmp
 [blink.indent]: https://github.com/Saghen/blink.indent
@@ -42,5 +43,6 @@ source that points here.
 [nvim-tmux-navigation]: https://github.com/alexghergh/nvim-tmux-navigation
 [nvim-treesitter-context]: https://github.com/nvim-treesitter/nvim-treesitter-context
 [nvim-treesitter-textobjects]: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+[nvim-treesitter]: https://github.com/nvim-treesitter/nvim-treesitter
 [snacks.nvim]: https://github.com/folke/snacks.nvim
 [ts-comments.nvim]: https://github.com/folke/ts-comments.nvim

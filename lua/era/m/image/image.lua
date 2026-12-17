@@ -1,3 +1,5 @@
+--- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
+
 ---@class era.m.image.Image
 ---@field public src                      string
 ---@field public file                     string

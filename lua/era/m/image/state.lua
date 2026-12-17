@@ -1,3 +1,5 @@
+--- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
+
 local env = require("era.m.image.env")
 
 ---@class era.m.image.state.data

@@ -1,3 +1,4 @@
+; Derived from snacks.nvim (Apache-2.0; see licenses/snacks.nvim.txt).
 (jsx_element
   (jsx_opening_element
     (identifier) @tag (#any-of? @tag "img" "Image")

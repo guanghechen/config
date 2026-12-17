@@ -1,3 +1,4 @@
+; Derived from snacks.nvim (Apache-2.0; see licenses/snacks.nvim.txt).
 (declaration
   (call_expression
     (function_name) @fn (#eq? @fn "url")

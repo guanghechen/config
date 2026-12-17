@@ -1,3 +1,4 @@
+; Derived from snacks.nvim (Apache-2.0; see licenses/snacks.nvim.txt).
 (element
   (start_tag
     (tag_name) @tag (#eq? @tag "img")

@@ -1,3 +1,4 @@
+; Derived from nvim-treesitter 1a4f47b (Apache-2.0; see licenses/nvim-treesitter.txt).
 ; nvim-treesitter's Lua injections without luadoc: luadoc trees make every scroll or edit that moves doc comments
 ; reparse all of them and redraw the window, and LuaLS semantic tokens color annotations instead.
 ; nvim-treesitter's queries come before this config on the runtimepath, so era.plugin.nvim-treesitter sets this
