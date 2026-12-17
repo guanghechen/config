@@ -150,7 +150,7 @@ t:test("raw bytes in a background file cannot interrupt valid completion", funct
     ui:lua(
       [[
       vim.o.hidden = true
-      vim.cmd('edit ++enc=utf-8 ++bad=keep ' .. vim.fn.fnameescape(...))
+      vim.cmd.edit({ '++enc=utf-8 ++bad=keep ' .. (...), magic = { file = false } })
       _G.cmp_bytes_bufnr = vim.api.nvim_get_current_buf()
       vim.api.nvim_set_option_value('swapfile', false, { buf = cmp_bytes_bufnr })
       vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(true, false))

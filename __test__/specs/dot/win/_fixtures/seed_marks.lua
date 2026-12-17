@@ -41,10 +41,10 @@ for _, name in ipairs(names) do
   end
   local path = dir .. "/" .. name .. ".lua"
   vim.fn.writefile(lines, path)
-  vim.cmd("edit " .. vim.fn.fnameescape(path))
+  vim.cmd.edit({ path, magic = { file = false } })
   vim.api.nvim_win_set_cursor(0, { 80, 6 })
 end
 vim.cmd("enew")
-vim.cmd("wshada! " .. vim.fn.fnameescape(dir .. "/marks.shada"))
+vim.cmd.wshada({ dir .. "/marks.shada", bang = true, magic = { file = false } })
 vim.fn.writefile({ "return 1" }, dir .. "/short.lua")
 vim.fn.writefile({}, dir .. "/empty.lua")

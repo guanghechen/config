@@ -212,7 +212,7 @@ for _, command in ipairs({ "cd", "lcd", "tcd" }) do
       [[
       local path, command = ...
       picker:hide()
-      vim.cmd[command]({args={path.."/other"}})
+      vim.cmd[command]({args={path.."/other"},magic={file=false}})
       require("era.fn.find-explorer")("sub")
     ]],
       path,

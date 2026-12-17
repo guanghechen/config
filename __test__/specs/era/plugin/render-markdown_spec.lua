@@ -65,7 +65,7 @@ t:test("a color swatch in a table cell keeps the table's columns aligned", funct
   )
   local ui, grid = start()
   ui:wait_lua("return vim.v.vim_did_enter == 1", 20000, "configuration started")
-  ui:lua("vim.cmd.edit(vim.fn.fnameescape(...))", path)
+  ui:lua("vim.cmd.edit({ ..., magic = { file = false } })", path)
   ui:wait_lua("return package.loaded['render-markdown'] ~= nil", 20000, "render-markdown loaded")
   ui:lua("require('era.dressing.hipattern').enable(0); require('render-markdown').render({ buf = 0 })")
   local markers = { "╭", "├", "╰", "name", "plain", "ff8800" }

@@ -186,7 +186,7 @@ local ok, failure = xpcall(function()
         return input and select and loader and vim.ui.input == input.open and vim.ui.select == select.select
           and loader.get_startup_profile().finalized or false
       end, 5), "full configuration input/select UI did not initialize")
-      vim.cmd.edit(vim.fn.fnameescape(directory .. "/files/source.txt"))
+      vim.cmd.edit({ directory .. "/files/source.txt", magic = { file = false } })
       era.widget.explorer.focus()
       acceptance.widget = era.widget.explorer.get_widget()
       assert(vim.ui.input == require("era.m.input").open)

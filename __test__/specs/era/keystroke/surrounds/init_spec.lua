@@ -239,7 +239,7 @@ t:test("keymaps come back when :bdelete reopens the same buffer number", functio
   end)
   -- Filetype detection is off here; setting it stands in for the detection of a real start.
   local function open()
-    vim.cmd.edit(vim.fn.fnameescape(path))
+    vim.cmd.edit({ path, magic = { file = false } })
     local bufnr = vim.api.nvim_get_current_buf() ---@type integer
     vim.api.nvim_set_option_value("filetype", "lua", { buf = bufnr })
     return bufnr

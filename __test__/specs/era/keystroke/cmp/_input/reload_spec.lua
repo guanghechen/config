@@ -27,7 +27,7 @@ local function reload_target(ui)
   vim.fn.writefile({ "old", "fo" }, path)
   ui:lua(
     [[
-    vim.cmd.edit({ args = { vim.fn.fnameescape(...) }, bang = true })
+    vim.cmd.edit({ args = { ... }, bang = true, magic = { file = false } })
     vim.api.nvim_set_option_value('autoread', true, { buf = 0 })
     vim.api.nvim_set_option_value('filetype', 'lua', { buf = 0 })
     vim.api.nvim_win_set_cursor(0, { 2, 1 })

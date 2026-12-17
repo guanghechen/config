@@ -56,9 +56,9 @@ t:test("mkdirs takes a relative path from the process directory, not the CWD set
   local cwd = vim.uv.cwd()
   defer_cwd_restore()
   native.path.set_cwd(stale)
-  vim.cmd.cd(vim.fn.fnameescape(root))
+  vim.cmd.cd({ root, magic = { file = false } })
   t:defer(function()
-    vim.cmd.cd(vim.fn.fnameescape(cwd))
+    vim.cmd.cd({ cwd, magic = { file = false } })
   end)
 
   native.path.mkdirs("relative/path")

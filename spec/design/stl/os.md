@@ -43,6 +43,8 @@
 3. Windows 下不混用仅大小写不同的文件或目录名；lexical path identity 和 descendant comparison 保持 case-sensitive。
 4. 假定 `runtimepath` 条目（含 plugin 安装目录）不含 glob 元字符（如 `[`、`{`、`*`、`?`）或逗号：Neovim 以逗号分隔
    runtimepath，并把条目作为 glob pattern 查找 runtime 文件。不为这类路径增加兼容逻辑或专项测试。
+5. 假定 `:source`、`:cd`、`:lcd`、`:tcd`、`chdir()` 与 `nvim_set_current_dir()` 的路径不含 `$NAME` 形式的环境变量
+   引用：它们在内部展开环境变量，`magic` 与 `fnameescape()` 都无法传入这类字面路径。不为这类路径增加兼容逻辑或专项测试。
 
 ## stl.os.path API
 
@@ -79,8 +81,11 @@
 1. 通用 Lua 业务模块使用 `filepath`，通过公共 API 拼接路径。`dot` 及其上层使用 `dot.path.join()`，`stl` 使用 `stl.os.path.join()`。
 2. 通用 Lua 文件读写通过 `stl.os.fs`，或在调用前用 `yoz.canonical_path.to_os_path`。
 3. 禁止在业务层散落私有 `to_os_filepath` 实现。
-4. 文件名可以包含空格、`#` 和 `%`。在 `:edit`、`:tabnew` 等会展开文件名的 Ex 命令入口，用 `vim.fn.fnameescape()`
-   转义完整路径。文件系统调用和路径拼接始终使用未转义的路径。
+4. 文件名可以包含空格、`#`、`%`、`$` 等字符。会展开文件名的 Ex 命令（`:edit`、`:tabnew`、`:write` 等）以结构化
+   `vim.cmd` 传入绝对路径，并设置 `magic = { file = false }` 关闭展开。`:edit` 等命令仍按参数开头解析 `+cmd` 与
+   `++opt`：相对路径先经 `vim.fs.abspath(path, { plain = true })` 转换（不展开 `~`），避免 `+page.svelte`
+   被当作 `+cmd`；需要 `++opt` 时写在同一参数开头。`vim.fn.fnameescape()` 在 Windows 上不转义 `$`，只用于
+   模拟用户输入命令行。文件系统调用和路径拼接始终使用原始路径。
 
 Filetree/Explorer 使用 [Filetree 的路径与资源契约](../ux/filetree/README.md#资源记录与路径)：Lua 通过
 `ux.filetree.path` 处理路径，文件操作提交 native Jobs，OS 路径转换与 identity 校验在 Rust 边界完成。

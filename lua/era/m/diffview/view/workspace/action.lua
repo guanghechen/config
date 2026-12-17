@@ -935,10 +935,10 @@ function M.goto_file(ctx)
   if target_tabnr then
     -- Switch to existing tab and open file
     vim.api.nvim_set_current_tabpage(target_tabnr)
-    vim.cmd.edit(vim.fn.fnameescape(filepath))
+    vim.cmd.edit({ filepath, magic = { file = false } })
   else
     -- No suitable tab exists, create new tab
-    vim.cmd("tabnew " .. vim.fn.fnameescape(filepath))
+    vim.cmd.tabnew({ filepath, magic = { file = false } })
     local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
     vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
   end
@@ -963,7 +963,7 @@ function M.goto_file_tab(ctx)
   end
 
   -- Create new tab with file
-  vim.cmd("tabnew " .. vim.fn.fnameescape(filepath))
+  vim.cmd.tabnew({ filepath, magic = { file = false } })
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
 end

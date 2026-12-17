@@ -80,7 +80,7 @@ t:test("attach keeps authoritative index documents across edits, failures, and m
     },
   })
 
-  vim.cmd("edit " .. vim.fn.fnameescape(filepath))
+  vim.cmd.edit({ filepath, magic = { file = false } })
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   t:defer(function()
     if vim.api.nvim_buf_is_valid(bufnr) then

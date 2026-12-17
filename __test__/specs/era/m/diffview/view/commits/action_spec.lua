@@ -181,7 +181,13 @@ t:test("commit details popup opens above a trigger near the bottom", function()
 end)
 
 t:test("goto file opens a literal path in the existing tab", function()
-  local relative = "folder#78/100% done.txt"
+  -- Defined, `$NVIM_TEST_EX` names another path wherever an Ex entry expands it.
+  local previous = vim.env.NVIM_TEST_EX
+  vim.env.NVIM_TEST_EX = "expanded"
+  t:defer(function()
+    vim.env.NVIM_TEST_EX = previous
+  end)
+  local relative = "folder#78/100% $NVIM_TEST_EX done.txt"
   local root = diffview.committed(t, { [relative] = { "literal" } })
   local target_tabnr = vim.api.nvim_get_current_tabpage()
   local session = diffview.open_log(t, { layout = 4 })

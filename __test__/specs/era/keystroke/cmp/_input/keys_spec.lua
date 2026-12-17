@@ -148,11 +148,11 @@ t:test("insert keys come back when :bdelete reopens the same buffer number", fun
     ]])
   end
 
-  ui:rpc("nvim_command", "edit " .. vim.fn.fnameescape(path))
+  ui:lua("vim.cmd.edit({ ..., magic = { file = false } })", path)
   local bufnr = assert(enter_mapped_bufnr(), "<CR> mapped in the opened file")
   ui:rpc("nvim_command", "enew")
   ui:rpc("nvim_command", "bdelete " .. bufnr)
-  ui:rpc("nvim_command", "edit " .. vim.fn.fnameescape(path))
+  ui:lua("vim.cmd.edit({ ..., magic = { file = false } })", path)
   t.assert_eq(bufnr, enter_mapped_bufnr(), "<CR> mapped again in the reopened buffer")
 end)
 

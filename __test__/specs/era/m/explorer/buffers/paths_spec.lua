@@ -143,7 +143,7 @@ for _, case in ipairs({
 
     local old_alias = path .. "/" .. case.old_alias
     local written = pcall(vim.api.nvim_buf_call, from, function()
-      vim.cmd.write({ args = { vim.fn.fnameescape(old_alias) }, bang = true })
+      vim.cmd.write({ args = { old_alias }, bang = true, magic = { file = false } })
     end)
     t.assert_false(written, "explicit writes to an old-path alias must remain protected")
     vim.api.nvim_buf_set_name(from, old_alias)
@@ -156,7 +156,7 @@ for _, case in ipairs({
 
     local recovery = path .. "/recovered.txt"
     vim.api.nvim_buf_call(from, function()
-      vim.cmd.write({ args = { vim.fn.fnameescape(recovery) } })
+      vim.cmd.write({ args = { recovery }, magic = { file = false } })
     end)
     t.assert_eq("source edits", vim.fn.readfile(recovery)[1])
     t.assert_eq(target, vim.b[from].filetree_move_target, "writing a copy keeps the original name protected")
@@ -270,7 +270,7 @@ t:test("a parent replaced by a file still permits an independent copy and explic
   t.assert_eq(undo.seq_cur, vim.api.nvim_buf_call(bufnr, vim.fn.undotree).seq_cur)
   local copy = path .. "/copy.txt"
   vim.api.nvim_buf_call(bufnr, function()
-    vim.cmd.write({ args = { vim.fn.fnameescape(copy) } })
+    vim.cmd.write({ args = { copy }, magic = { file = false } })
   end)
   t.assert_eq("destination edits", vim.fn.readfile(copy)[1])
   t.assert_eq(target, vim.b[bufnr].filetree_move_target, "a copy does not clear protection of the old name")
@@ -340,7 +340,7 @@ for _, fail_rename in ipairs({ false, true }) do
       t.assert_true(tostring(reason):find("resolve this buffer's filename", 1, true) ~= nil)
       local copy = path .. "/copy.txt"
       vim.api.nvim_buf_call(bufnr, function()
-        vim.cmd.write({ args = { vim.fn.fnameescape(copy) } })
+        vim.cmd.write({ args = { copy }, magic = { file = false } })
       end)
       t.assert_eq("source edits", vim.fn.readfile(copy)[1])
       t.assert_eq(target, vim.b[bufnr].filetree_move_target)

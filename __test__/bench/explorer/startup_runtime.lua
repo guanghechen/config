@@ -48,7 +48,7 @@ end
 ---@param native                        boolean
 ---@return nil
 function M.open(directory, entries, native)
-  vim.cmd.edit(vim.fn.fnameescape(directory .. "/files/file-00000.txt"))
+  vim.cmd.edit({ directory .. "/files/file-00000.txt", magic = { file = false } })
   era.widget.explorer.focus()
   M.widget = era.widget.explorer.get_widget()
   observe("first_explorer", 2, function()

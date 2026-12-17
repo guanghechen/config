@@ -138,7 +138,7 @@ end
 ---@return number elapsed Milliseconds to open, attach and draw the window.
 function M.open(path, row)
   local started = hrtime()
-  vim.cmd.edit(vim.fn.fnameescape(path))
+  vim.cmd.edit({ path, magic = { file = false } })
   M.bufnr, M.winnr = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
   vim.api.nvim_win_set_cursor(M.winnr, { row + 1, 0 })
   vim.cmd("normal! zz")

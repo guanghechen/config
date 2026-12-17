@@ -203,10 +203,10 @@ function M.__load_plugin__(state)
       local plugin_dir = dot.path.join(state.path, "plugin") ---@type string
       if yoz.path.is_exist(plugin_dir) then
         for _, file in ipairs(vim.fn.glob(plugin_dir .. "/*.lua", false, true)) do
-          vim.cmd.source(vim.fn.fnameescape(file))
+          vim.cmd.source({ file, magic = { file = false } })
         end
         for _, file in ipairs(vim.fn.glob(plugin_dir .. "/*.vim", false, true)) do
-          vim.cmd.source(vim.fn.fnameescape(file))
+          vim.cmd.source({ file, magic = { file = false } })
         end
       end
 

@@ -36,7 +36,7 @@ local function switch_source_header(bufnr, client)
       })
       return
     end
-    vim.cmd.edit(vim.fn.fnameescape(vim.uri.to_fname(result)))
+    vim.cmd.edit({ vim.uri.to_fname(result), magic = { file = false } })
   end, bufnr)
 end
 

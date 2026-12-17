@@ -359,7 +359,7 @@ end)
 
 t:test("a working-tree file has the side-by-side mappings only while the cursor is on it in the preview", function()
   local root = diffview.repository(t)
-  vim.cmd.edit(vim.fn.fnameescape(root .. "/a.txt"))
+  vim.cmd.edit({ root .. "/a.txt", magic = { file = false } })
   local home, bufnr = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
   t:defer(function()
     if vim.api.nvim_buf_is_valid(bufnr) then
@@ -388,7 +388,7 @@ end)
 
 t:test("a working-tree file keeps its own mappings through the preview", function()
   local root = diffview.repository(t)
-  vim.cmd.edit(vim.fn.fnameescape(root .. "/a.txt"))
+  vim.cmd.edit({ root .. "/a.txt", magic = { file = false } })
   local bufnr = vim.api.nvim_get_current_buf()
   t:defer(function()
     if vim.api.nvim_buf_is_valid(bufnr) then
@@ -409,7 +409,7 @@ end)
 
 t:test("a working-tree file leaves the preview with its own window options", function()
   local root = diffview.repository(t)
-  vim.cmd.edit(vim.fn.fnameescape(root .. "/a.txt"))
+  vim.cmd.edit({ root .. "/a.txt", magic = { file = false } })
   local bufnr = vim.api.nvim_get_current_buf()
   t:defer(function()
     if vim.api.nvim_buf_is_valid(bufnr) then

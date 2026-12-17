@@ -141,7 +141,9 @@ end
 ---@param filepath                      string
 ---@return boolean success, string|nil error
 local function safe_edit(filepath)
-  local ok, err = pcall(vim.cmd.edit, vim.fn.fnameescape(filepath))
+  -- An absolute path keeps a leading `+` in a name such as `+page.svelte` from parsing as `+cmd`. The path is already
+  -- expanded, so `plain` keeps a leading `~` literal.
+  local ok, err = pcall(vim.cmd.edit, { vim.fs.abspath(filepath, { plain = true }), magic = { file = false } })
   if not ok then
     return false, tostring(err)
   end
