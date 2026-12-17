@@ -1,4 +1,5 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/34229c6e021f8d2b9c947222ccd03605040b81b5/lsp/lua_ls.lua
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#lua_ls
 
 ---@type vim.lsp.Config

@@ -1,4 +1,5 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/78596b61676d361a74ea3f3abbbf83d5fe6f5519/lsp/vtsls.lua
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#vtsls
 
 local __module_name__ = "lsp.vtsls" ---@type string

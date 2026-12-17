@@ -1,5 +1,7 @@
 ---@see https://github.com/folke/snacks.nvim/blob/fe7cfe9800a182274d0f868a74b7263b8c0c020b/lua/snacks/input.lua
 
+--- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
+
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.input" ---@type string
 

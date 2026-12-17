@@ -10,7 +10,7 @@
 
 - 原始项目（仅归属说明）：`saghen/blink.indent`，入口 `lua/blink/indent/init.lua` 及关联模块。
 - 本地：[lua/era/dressing/indentline/](../../../../lua/era/dressing/indentline/) 的 `init.lua`、`parser.lua`、`render.lua`。
-- 来源锚点：`8b69b9262891fe81fe728fe6a52fa2a84dd5d5e0`，见本地 `init.lua` 首行；MIT notice 已保留。
+- 来源锚点：`8b69b9262891fe81fe728fe6a52fa2a84dd5d5e0`，见本地 `init.lua` 首行；许可见 [licenses/blink.indent.txt](../../../../licenses/blink.indent.txt)。
 - 本地 indent guides 与 [indentscope](mini-indentscope.md) 是不同模块，后者有独立上游。
 
 ## 如何更新

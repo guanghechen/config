@@ -1,4 +1,5 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/ff18d1256877361113edc2970a2c367043d6414c/lsp/emmet_language_server.lua
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/olrtg/emmet-language-server
 
 ---@type vim.lsp.Config

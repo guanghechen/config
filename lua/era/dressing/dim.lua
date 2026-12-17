@@ -1,5 +1,7 @@
 ---@see https://github.com/folke/snacks.nvim/blob/fe7cfe9800a182274d0f868a74b7263b8c0c020b/lua/snacks/dim.lua
 
+--- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
+
 ---@class era.dressing.dim
 local M = {}
 

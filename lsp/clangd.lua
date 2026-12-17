@@ -1,6 +1,7 @@
 local __module_name__ = "lsp.clangd" ---@type string
 
 -- https://github.com/neovim/nvim-lspconfig/blob/cfc12beefe39cdcb77ff81fa49e71cc42cdf4fbc/lsp/clangd.lua
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#clangd
 
 ---@class lsp.clangd.InitializeResult: lsp.InitializeResult

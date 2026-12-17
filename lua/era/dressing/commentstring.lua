@@ -1,7 +1,6 @@
 ---@see https://github.com/folke/ts-comments.nvim/blob/2002692ad1d3f6518d016550c20c2a890f0cbf0e/lua/ts-comments/comments.lua
 ---@see https://github.com/folke/ts-comments.nvim/blob/2002692ad1d3f6518d016550c20c2a890f0cbf0e/lua/ts-comments/config.lua
---- Derived from ts-comments.nvim under Apache-2.0.
---- SPDX-License-Identifier: Apache-2.0
+--- Derived from ts-comments.nvim (Apache-2.0); license in licenses/ts-comments.nvim.txt.
 
 ---@alias era.dressing.commentstring.ISpec
 ---| string

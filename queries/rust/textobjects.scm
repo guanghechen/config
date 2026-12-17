@@ -1,3 +1,4 @@
+; Derived from nvim-treesitter-textobjects 898ee30 (Apache-2.0; see licenses/nvim-treesitter-textobjects.txt).
 ; functions
 (function_signature_item) @function.outer
 

@@ -1,7 +1,8 @@
 //! fzf-style fuzzy matching for pickers and Explorer filters.
 //!
 //! The algorithms port fzf v0.74.5 (`src/algo/algo.go`, `src/pattern.go`; MIT License, Copyright (c)
-//! 2013-2024 Junegunn Choi). Matching runs over a [`Corpus`] that keeps candidates on the native side.
+//! 2013-2026 Junegunn Choi; see `licenses/fzf.txt`). Matching runs over a [`Corpus`] that keeps candidates on the
+//! native side.
 
 mod algo;
 mod class;

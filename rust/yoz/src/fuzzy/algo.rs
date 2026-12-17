@@ -1,6 +1,6 @@
-//! Match functions ported from fzf's `algo.go` (v0.74.5, MIT, © Junegunn Choi): FuzzyMatchV2 (a modified
-//! Smith-Waterman that finds the highest-scoring alignment), FuzzyMatchV1 (greedy, for long input) and the
-//! exact, prefix, suffix and equal matchers. Positions and offsets index characters of the text.
+//! Match functions ported from fzf's `algo.go` (v0.74.5, MIT, © Junegunn Choi; see `licenses/fzf.txt`):
+//! FuzzyMatchV2 (a modified Smith-Waterman that finds the highest-scoring alignment), FuzzyMatchV1 (greedy, for
+//! long input) and the exact, prefix, suffix and equal matchers. Positions and offsets index characters of the text.
 //!
 //! `pattern` is lowercase when matching case-insensitively. ASCII text matches as bytes, with fzf's fast
 //! paths for one- and two-character patterns.

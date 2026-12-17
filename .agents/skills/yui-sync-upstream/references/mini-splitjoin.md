@@ -10,7 +10,7 @@
 
 - 原始项目（仅归属说明）：`nvim-mini/mini.splitjoin`，主要入口 `lua/mini/splitjoin.lua`。
 - 本地：[lua/era/keystroke/splitjoin/](../../../../lua/era/keystroke/splitjoin/) 的 `init.lua` 与 `action.lua`。
-- 来源证据：两个文件首行指向该库，`action.lua` 保留 MIT notice；未记录固定 upstream commit。
+- 来源证据：两个文件首行指向该库，许可见 [licenses/mini.splitjoin.txt](../../../../licenses/mini.splitjoin.txt)；未记录固定 upstream commit。
 - 关系：本地派生实现，入口负责 lazy loading、`gS/gJ` 与 operatorfunc，action 负责扫描和编辑。
 
 ## 如何更新

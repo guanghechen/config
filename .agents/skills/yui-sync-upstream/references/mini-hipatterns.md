@@ -10,7 +10,7 @@
 
 - 原始项目（仅归属说明）：`nvim-mini/mini.hipatterns`，主要入口 `lua/mini/hipatterns.lua`。
 - 本地：[lua/era/dressing/hipattern/](../../../../lua/era/dressing/hipattern/)。
-- 来源锚点：`7c840c71d6a91f53d734cab2b6fe2290d285ec3b`，见本地 `init.lua`；保留 MIT notice。
+- 来源锚点：`7c840c71d6a91f53d734cab2b6fe2290d285ec3b`，见本地 `init.lua`；许可见 [licenses/mini.hipatterns.txt](../../../../licenses/mini.hipatterns.txt)。
 - 本地已经拆分 buffer、dirty、matcher、highlight、render 和 `rule/`，包含 keyword、Markdown、color、Tailwind 等规则。
 
 ## 如何更新

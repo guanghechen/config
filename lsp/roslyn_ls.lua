@@ -1,4 +1,5 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/43ed3797b266e1ee8d222e491379ad471c9d3146/lsp/roslyn_ls.lua
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#roslyn_ls
 
 local __module_name__ = "lsp.roslyn_ls" ---@type string

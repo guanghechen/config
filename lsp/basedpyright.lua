@@ -1,4 +1,5 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/a1d25809c5f732756cbc06a995e1426b956cdad9/lsp/basedpyright.lua
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#basedpyright
 
 local Methods = vim.lsp.protocol.Methods

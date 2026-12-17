@@ -10,7 +10,7 @@
 
 - 原始项目（仅归属说明）：`folke/ts-comments.nvim`。
 - 本地：[lua/era/dressing/commentstring.lua](../../../../lua/era/dressing/commentstring.lua)。
-- 来源锚点：`2002692ad1d3f6518d016550c20c2a890f0cbf0e` 下的 `lua/ts-comments/comments.lua` 与 `config.lua`；本地保留 Apache-2.0 来源说明。
+- 来源锚点：`2002692ad1d3f6518d016550c20c2a890f0cbf0e` 下的 `lua/ts-comments/comments.lua` 与 `config.lua`；许可见 [licenses/ts-comments.nvim.txt](../../../../licenses/ts-comments.nvim.txt)。
 - 关系：语言/node-type 配置与 commentstring 解析的派生实现。
 
 ## 如何更新

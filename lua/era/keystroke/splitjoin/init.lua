@@ -1,5 +1,7 @@
 ---@see https://github.com/nvim-mini/mini.splitjoin
 
+--- MIT License, Copyright (c) 2021 Evgeni Chasnovski; see licenses/mini.splitjoin.txt.
+
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.keystroke.splitjoin" ---@type string
 

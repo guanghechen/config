@@ -1,5 +1,7 @@
 ---@see https://github.com/folke/snacks.nvim/blob/85b8ec210975aa137af4b7bef1fb7b7098be331a/lua/snacks/statuscolumn.lua
 
+--- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
+
 local __module_name__ = "era.dressing.statuscolumn" ---@type string
 local initialized = false ---@type boolean
 

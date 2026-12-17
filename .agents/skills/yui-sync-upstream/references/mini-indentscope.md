@@ -10,7 +10,7 @@
 
 - 原始项目（仅归属说明）：`nvim-mini/mini.indentscope`。
 - 本地：[lua/era/dressing/indentscope/](../../../../lua/era/dressing/indentscope/) 的 `init.lua`、`scope.lua`、`draw.lua`、`action.lua`。
-- 来源锚点：`92fbaf895f83c59575ec599df532b297ebf62b14`，见本地 `init.lua` 首行和 MIT notice。
+- 来源锚点：`92fbaf895f83c59575ec599df532b297ebf62b14`，见本地 `init.lua` 首行；许可见 [licenses/mini.indentscope.txt](../../../../licenses/mini.indentscope.txt)。
 - 关联消费者：[dim.lua](../../../../lua/era/dressing/dim.lua)、[textobject](../../../../lua/era/keystroke/textobject/)。
 
 ## 如何更新

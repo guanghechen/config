@@ -1,5 +1,7 @@
 ---@see https://github.com/folke/snacks.nvim/blob/fe7cfe9800a182274d0f868a74b7263b8c0c020b/lua/snacks/words.lua#L1
 
+--- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
+
 local __module_name__ = "era.m.lsp.illuminate" ---@type string
 
 ---@class era.m.lsp.illuminate.ILspWord

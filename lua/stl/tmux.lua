@@ -1,5 +1,7 @@
 ---@see https://github.com/alexghergh/nvim-tmux-navigation/blob/4898c98702954439233fdaf764c39636681e2861/lua/nvim-tmux-navigation/tmux_util.lua#L1
 
+--- MIT License, Copyright (c) 2023 Alexandru Gherghescu; see licenses/nvim-tmux-navigation.txt.
+
 local TMUX_QUERY_TIMEOUT_MS = 1000
 
 local tmux_directions = { ["p"] = "l", ["h"] = "L", ["j"] = "D", ["k"] = "U", ["l"] = "R", ["n"] = "t:.+" }

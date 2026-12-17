@@ -115,4 +115,4 @@ Lua 的 parameter captures 也包含 table 字段，因此字段可以跳转和�
 
 本地模块位于 `lua/era/keystroke/textobject/`，按输入映射、动作、范围查找、Treesitter、pattern、纯搜索与交换规划分工。
 Neovim / Neovide 在 which-key、indentscope 之后幂等初始化；VSCode / Yozvim / Yuivim 不安装映射。
-本地 28 个 query 文件来自 [nvim-treesitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects/tree/898ee307df58f854d11cd7edd06472574d48014e/queries)，revision 为 `898ee307df58f854d11cd7edd06472574d48014e`，使用 Apache 2.0 license；具体语言见 `queries/*/textobjects.scm`。
+本地 28 个 query 文件来自 [nvim-treesitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects/tree/898ee307df58f854d11cd7edd06472574d48014e/queries)，revision 为 `898ee307df58f854d11cd7edd06472574d48014e`，使用 Apache 2.0 license（原文见 [licenses/nvim-treesitter-textobjects.txt](../../../licenses/nvim-treesitter-textobjects.txt)）；具体语言见 `queries/*/textobjects.scm`。
