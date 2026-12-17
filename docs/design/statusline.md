@@ -190,7 +190,8 @@ session 的 group 只有一个 session 或 width ≥ 200 时一行，否则两�
 Metric 显示顺序为 network → CPU → memory → duration → date → time，宽度不足时依次隐藏 duration →
 date → memory → CPU → network；time 始终保留，最后与 wide row 的 window list 溢出一样交给 tmux
 截断。Metric 值引用 sampler-owned options；duration 引用 `@GHC_SESSION_DURATION_FMT`，由 tmux 按
-`%s` 与 `session_created` 在每次 redraw 计算。非 macOS 平台不渲染 network、CPU 与 memory pill。
+`@GHC_NOW_FMT` 与 `session_created` 在每次 redraw 计算；Windows 的 strftime 不支持 `%s`，
+`@GHC_NOW_FMT` 在那里由标准占位符推算。非 macOS 平台不渲染 network、CPU 与 memory pill。
 
 | 项                    | 规则（列）                                                                                          |
 | --------------------- | --------------------------------------------------------------------------------------------------- |
