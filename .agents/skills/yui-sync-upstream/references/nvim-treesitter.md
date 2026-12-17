@@ -38,8 +38,8 @@ injections 变更另用真实 lua parser 解析本地文件；去掉 luadoc 的�
 
 ## 最近核对（2026-12-17）
 
-- 审查目标：`d3b72927d068ca6d30a7e2abf2eea660a14414a9`（`nvim@nvim-treesitter`，即当前锁定版本）。
-- 基线与范围：只核对数据。来源锚点与目标的 `runtime/queries/lua/injections.scm` 内容相同，本地文件与它只差去掉的
-  luadoc 注入（6 行）。
+- 审查目标：`194492ac65136f5ad94e1815624cc8c2c59851c1`（`nvim@nvim-treesitter` 的 tip，也是 `846967f04` 升级后的锁定版本）。
+- 基线与范围：只核对数据。来源锚点、升级前的锁定版本 `d3b7292` 与目标的 `runtime/queries/lua/injections.scm`
+  内容相同，本地文件与它只差去掉的 luadoc 注入（6 行）。
 - 结果：无需改动；适配层不在本次范围内。
-- 验证：`nvim-treesitter_spec` 通过，`vim.treesitter.query.parse("lua", …)` 可解析本地文件。
+- 验证：`nvim-treesitter_spec` 通过，`vim.treesitter.query.parse("lua", …)` 可解析本地文件；spec 运行时本机安装的插件仍是 `d3b7292`。
