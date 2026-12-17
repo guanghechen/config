@@ -8,7 +8,7 @@ import { exec } from '#util/command'
 export default {
   location: path.join(XDG_CONFIG_HOME, 'tmux'),
   active: { directory: '.' },
-  themes: 'theme/',
+  themes: 'theme/scheme/',
   extname: '.tmux.conf',
   local: 'local/theme.tmux.conf',
   on_after_apply: async function (app, _scheme, reporter) {
