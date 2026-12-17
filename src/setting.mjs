@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import {
   PLATFORM,
+  XDG_CONFIG_NODE_ASSET_THEMES,
   XDG_CONFIG_NODE_SETTING_LOCAL,
   XDG_CONFIG_NODE_SETTING_LOCAL_PS1,
 } from '#env'
@@ -38,6 +39,8 @@ import { Reporter } from '#stl/reporter'
 /**
  * @typedef {Object} ISettingProps
  * @property {IReporter} [reporter]
+ * @property {string} [bashPath] - Local overrides sourced by bash; defaults to env/setting.local.bash
+ * @property {string} [ps1Path] - Local overrides dot-sourced by PowerShell; defaults to env/setting.local.ps1
  */
 
 /** @type {Set<IEdition>} */
@@ -47,6 +50,22 @@ const VALID_EDITIONS = new Set(['nix', 'nix-remote', 'osx', 'win'])
 const VALID_APP_EDITIONS = new Set(['latest', 'nightly', 'manual'])
 
 const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/
+// A leading `-` or `.` would make conda read the name as an option or a path.
+const PYTHON_ENV_PATTERN = /^\w[\w.-]*$/
+
+/**
+ * Accepted values per setting. Shells source the saved files, so string settings
+ * are limited to plain tokens that need no shell quoting.
+ * @type {Record<keyof ISettingData, (value: unknown) => boolean>}
+ */
+const VALIDATORS = {
+  app_edition_node: value => Number.isInteger(value) && /** @type {number} */ (value) > 0,
+  app_edition_nvim: value => VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (value)),
+  app_edition_tmux: value => VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (value)),
+  app_python_env: value => typeof value === 'string' && PYTHON_ENV_PATTERN.test(value),
+  edition: value => VALID_EDITIONS.has(/** @type {IEdition} */ (value)),
+  theme: value => typeof value === 'string' && XDG_CONFIG_NODE_ASSET_THEMES.includes(value),
+}
 
 const DEFAULT_APP_EDITION_NODE = 24
 const DEFAULT_APP_PYTHON_ENV = 'lemon'
@@ -54,13 +73,22 @@ const DEFAULT_APP_PYTHON_ENV = 'lemon'
 /** @type {IReporter} */
 const defaultReporter = new Reporter({ prefix: 'setting' })
 
+/** @param {unknown} value */
+const trim = value => (typeof value === 'string' ? value.trim() : value)
+
 export class Setting {
   /** @type {IReporter} */
   #reporter
+  /** @type {string} */
+  #bashPath
+  /** @type {string} */
+  #ps1Path
 
   /** @param {ISettingProps} [props] */
   constructor(props) {
     this.#reporter = props?.reporter ?? defaultReporter
+    this.#bashPath = props?.bashPath ?? XDG_CONFIG_NODE_SETTING_LOCAL
+    this.#ps1Path = props?.ps1Path ?? XDG_CONFIG_NODE_SETTING_LOCAL_PS1
   }
 
   /** @returns {ISettingData} */
@@ -97,6 +125,7 @@ export class Setting {
   }
 
   /**
+   * Keep each valid stored value; invalid ones fall back to the defaults with a warning.
    * @param {unknown} data
    * @returns {ISettingData}
    */
@@ -105,43 +134,23 @@ export class Setting {
     if (!data || typeof data !== 'object') return result
 
     const obj = /** @type {Record<string, unknown>} */ (data)
-
-    if (typeof obj.app_edition_node === 'number' && obj.app_edition_node > 0) {
-      result.app_edition_node = obj.app_edition_node
+    for (const [key, isValid] of Object.entries(VALIDATORS)) {
+      const value = trim(obj[key])
+      if (isValid(value)) {
+        /** @type {Record<string, unknown>} */ (result)[key] = value
+      } else if (value !== undefined && value !== '') {
+        // The next save persists the default, so make the dropped value visible.
+        this.#reporter.warn(`Ignoring invalid ${key} in ${this.#bashPath}:`, value)
+      }
     }
-    if (
-      typeof obj.app_edition_nvim === 'string' &&
-      VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (obj.app_edition_nvim))
-    ) {
-      result.app_edition_nvim = /** @type {IAppEdition} */ (obj.app_edition_nvim)
-    }
-    if (
-      typeof obj.app_edition_tmux === 'string' &&
-      VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (obj.app_edition_tmux))
-    ) {
-      result.app_edition_tmux = /** @type {IAppEdition} */ (obj.app_edition_tmux)
-    }
-    if (typeof obj.app_python_env === 'string' && obj.app_python_env.trim()) {
-      result.app_python_env = obj.app_python_env.trim()
-    }
-    if (
-      typeof obj.edition === 'string' &&
-      VALID_EDITIONS.has(/** @type {IEdition} */ (obj.edition))
-    ) {
-      result.edition = /** @type {IEdition} */ (obj.edition)
-    }
-    if (typeof obj.theme === 'string' && obj.theme.trim()) {
-      result.theme = obj.theme.trim()
-    }
-
     return result
   }
 
   /** @returns {Promise<ISettingData>} */
   async load() {
-    if (!existsSync(XDG_CONFIG_NODE_SETTING_LOCAL)) return this.#defaults()
+    if (!existsSync(this.#bashPath)) return this.#defaults()
     try {
-      const content = await fs.readFile(XDG_CONFIG_NODE_SETTING_LOCAL, 'utf8')
+      const content = await fs.readFile(this.#bashPath, 'utf8')
       const env = parseEnv(content)
       return this.#normalize({
         app_edition_node: env.GHC_APP_EDITION_NODE,
@@ -152,35 +161,26 @@ export class Setting {
         theme: env.GHC_THEME,
       })
     } catch {
-      this.#reporter.error('Failed to load', XDG_CONFIG_NODE_SETTING_LOCAL)
+      this.#reporter.error('Failed to load', this.#bashPath)
       return this.#defaults()
     }
   }
 
   /**
+   * Merge explicit values into the stored settings and write both shell formats.
+   * Rejects an invalid value instead of silently keeping the previous one.
    * @param {Partial<ISettingData>} patch
    * @returns {Promise<void>}
    */
   async save(patch) {
     const data = await this.load()
-
-    if (patch.app_edition_node !== undefined && patch.app_edition_node > 0) {
-      data.app_edition_node = patch.app_edition_node
-    }
-    if (patch.app_edition_nvim !== undefined && VALID_APP_EDITIONS.has(patch.app_edition_nvim)) {
-      data.app_edition_nvim = patch.app_edition_nvim
-    }
-    if (patch.app_edition_tmux !== undefined && VALID_APP_EDITIONS.has(patch.app_edition_tmux)) {
-      data.app_edition_tmux = patch.app_edition_tmux
-    }
-    if (patch.app_python_env !== undefined && patch.app_python_env.trim()) {
-      data.app_python_env = patch.app_python_env.trim()
-    }
-    if (patch.edition !== undefined && VALID_EDITIONS.has(patch.edition)) {
-      data.edition = patch.edition
-    }
-    if (patch.theme !== undefined && patch.theme.trim()) {
-      data.theme = patch.theme.trim()
+    for (const [key, raw] of Object.entries(patch)) {
+      if (raw === undefined) continue
+      const value = trim(raw)
+      if (!Object.hasOwn(VALIDATORS, key) || !VALIDATORS[/** @type {keyof ISettingData} */ (key)](value)) {
+        throw new Error(`Invalid setting ${key}: ${typeof raw === 'string' ? JSON.stringify(raw) : String(raw)}`)
+      }
+      /** @type {Record<string, unknown>} */ (data)[key] = value
     }
 
     const envData = {
@@ -199,8 +199,8 @@ export class Setting {
     }
 
     await Promise.all([
-      fs.writeFile(XDG_CONFIG_NODE_SETTING_LOCAL, stringifyEnv(envData, { exportPrefix: true }), 'utf8'),
-      fs.writeFile(XDG_CONFIG_NODE_SETTING_LOCAL_PS1, stringifyEnvPs1(envData), 'utf8'),
+      fs.writeFile(this.#bashPath, stringifyEnv(envData, { exportPrefix: true }), 'utf8'),
+      fs.writeFile(this.#ps1Path, stringifyEnvPs1(envData), 'utf8'),
     ])
   }
 
@@ -221,24 +221,7 @@ export class Setting {
    * @returns {Promise<boolean>}
    */
   async set(key, value) {
-    switch (key) {
-      case 'app_edition_node':
-        if (typeof value !== 'number' || value <= 0) return false
-        break
-      case 'app_edition_nvim':
-      case 'app_edition_tmux':
-        if (!VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (value))) return false
-        break
-      case 'app_python_env':
-      case 'theme':
-        if (typeof value !== 'string' || !value.trim()) return false
-        break
-      case 'edition':
-        if (!VALID_EDITIONS.has(/** @type {IEdition} */ (value))) return false
-        break
-      default:
-        return false
-    }
+    if (!Object.hasOwn(VALIDATORS, key) || !VALIDATORS[key](trim(value))) return false
     await this.save({ [key]: value })
     return true
   }

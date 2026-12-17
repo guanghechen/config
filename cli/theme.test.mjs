@@ -521,6 +521,31 @@ describe('theme app template resolution', () => {
   })
 })
 
+describe('theme scheme loading', () => {
+  it('rejects a scheme that references a missing swatch', async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-scheme-'))
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+    const filepath = path.join(directory, 'demo-dark.json')
+    fs.writeFileSync(filepath, JSON.stringify({
+      theme: 'demo',
+      variant: 'dark',
+      opposite: '',
+      darken: true,
+      palette: {
+        demo: { base: '#101010' },
+        unified: { bg0: '{{base}}', fg0: '{{bsae}}', fg1: '{{toString}}' },
+      },
+    }))
+    const { errors, reporter } = createReporter()
+
+    assert.equal(await load_theme_scheme(reporter, 'demo-dark', directory), undefined)
+    assert.deepEqual(errors, [[
+      'Unresolved swatch references in scheme.',
+      { theme: 'demo-dark', filepath, references: ['bsae', 'toString'] },
+    ]])
+  })
+})
+
 describe('theme template rendering', () => {
   it('renders falsy expression values as text', async () => {
     const { errors, reporter } = createReporter()

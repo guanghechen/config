@@ -23,7 +23,8 @@ variant. `opposite` names the target variant for one toggle operation.
 
 `palette.<family>` holds native swatches; `palette.unified` holds shared roles
 such as `bg0`, `fg0`, and `brightBlue`. The loader resolves named swatch
-references in the JSON before rendering. For example,
+references in the JSON before rendering and rejects a scheme whose reference
+matches no swatch. Only `*.json` files in the scheme directory are schemes. For example,
 [catppuccin-mocha.json](../../asset/theme/scheme/catppuccin-mocha.json) defines
 `palette.unified.bg0` as `{{base}}` from its native palette.
 

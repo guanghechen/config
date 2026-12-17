@@ -78,6 +78,11 @@ export function parse(content, inputEnv = null) {
 
 /**
  * Stringify a single value for .env format.
+ *
+ * Strings are double-quoted when `parse` would otherwise read them back as a
+ * different value: type-coerced literals (`true`, `false`, `null`, numbers) and
+ * values containing `#`, which starts a comment when unquoted.
+ *
  * @param {IEnvPrimitive} value
  * @returns {string}
  */
@@ -85,7 +90,9 @@ function stringifyValue(value) {
   if (value === null) return 'null'
   if (typeof value === 'boolean' || typeof value === 'number') return String(value)
   const str = value ?? ''
-  if (str.includes(' ') || str.includes('"') || str.includes("'") || str.includes('\n') || str.includes('\r') || str.includes('\t')) {
+  const coercible = str !== '' &&
+    (str === 'null' || str === 'true' || str === 'false' || !Number.isNaN(Number(str)))
+  if (coercible || /[ "'#\n\r\t]/.test(str)) {
     return `"${str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t')}"`
   }
   return str

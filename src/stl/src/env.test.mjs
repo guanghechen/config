@@ -187,6 +187,15 @@ describe('env', () => {
       assert.equal(result, 'MSG="line1\\nline2"\n')
     })
 
+    it('quotes strings that parse would otherwise read back differently', () => {
+      for (const value of ['3.11', '007', '1e3', 'true', 'false', 'null', 'a#b']) {
+        const content = stringify({ X: value })
+        assert.equal(content, `X="${value}"\n`)
+        assert.equal(parse(content).X, value)
+      }
+      assert.equal(stringify({ X: '' }), 'X=\n')
+    })
+
     it('excludes specified keys', () => {
       const result = stringify({ A: 1, B: 2, C: 3 }, { exclude: ['B'] })
       assert.equal(result, 'A=1\nC=3\n')

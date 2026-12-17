@@ -73,5 +73,7 @@ $endif
 
 # Application-specific settings
 $if Bash
+  # `set keymap` outlives `$endif`, so switch back from vi-command first.
+  set keymap vi-insert
   Space: magic-space
 $endif

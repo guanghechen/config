@@ -138,6 +138,7 @@ const env = {
   DEBUG: true,
   SECRET: null,
   DESC: 'Hello "World"',
+  VERSION: '3.11',
 }
 
 const content = stringify(env)
@@ -146,10 +147,14 @@ const content = stringify(env)
 // DEBUG=true
 // SECRET=null
 // DESC="Hello \"World\""
+// VERSION="3.11"
 
 // With exclusions
 const filtered = stringify(env, { exclude: ['SECRET'] })
 ```
+
+Strings that `parse` would type-coerce (`true`, `false`, `null`, numbers) or that
+contain `#` are double-quoted, so they read back as the same strings.
 
 ### Shell-Specific Output
 

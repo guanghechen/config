@@ -16,9 +16,15 @@ format that both the Node CLI and shell setup scripts can consume.
   load adjacent `setting.local.bash` / `setting.local.ps1` overrides.
 
 `Setting.load()` reads the Bash local file, normalizes known fields, and falls
-back to its own platform defaults when needed. It does not read the checked-in
-shell defaults or the PowerShell mirror. `save()` merges supported fields and
-writes both local formats; unknown exports are not retained. The two writes
+back to its own platform defaults when needed; an invalid stored value also
+falls back to its default with a warning, and the next save persists that
+default. It does not read the checked-in shell defaults or the
+PowerShell mirror. `save()` merges supported fields and writes both local
+formats; unknown exports are not retained. An explicit value that is not valid
+rejects the save, because shells source these files: the theme must name an
+existing scheme, and the Python environment must start with a letter, digit, or
+`_` and contain only letters, digits, `.`, `_`, and `-`. Strings that would read
+back as numbers or booleans are quoted, so `3.11` stays a string. The two writes
 are not a transaction, so a write failure can leave the mirrors out of sync.
 Export keys are validated against `[A-Z][A-Z0-9_]*` before serialization.
 

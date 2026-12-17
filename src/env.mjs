@@ -53,8 +53,10 @@ export const XDG_CONFIG_NODE_ASSET_THEME_SCHEME_DIR = path.join(
   XDG_CONFIG_NODE_ASSET_THEME_DIR,
   'scheme',
 )
+// Only *.json entries are schemes; stray files such as macOS .DS_Store must not become themes.
 export const XDG_CONFIG_NODE_ASSET_THEMES = fs
   .readdirSync(XDG_CONFIG_NODE_ASSET_THEME_SCHEME_DIR)
-  .map(p => p.replace(/\.json$/, ''))
+  .filter(p => p.endsWith('.json'))
+  .map(p => p.slice(0, -5))
 
 export const F_WINDOWS_TERMINAL_SETTINGS = process.env.f_windows_terminal_settings

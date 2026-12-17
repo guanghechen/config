@@ -148,17 +148,28 @@ export async function render_template(template, scheme) {
 }
 
 /**
+ * Load a scheme and resolve its `{{swatch}}` references against the native palettes.
+ * Reports and returns undefined when the file is missing, is not valid JSON, or
+ * references a swatch that does not exist.
+ *
  * @param {Pick<IReporter, 'error'>} reporter
  * @param {string} theme
+ * @param {string} [schemeDir]
  * @return {Promise<IThemeScheme|undefined>}
  */
-export async function load_theme_scheme(reporter, theme) {
-  const filepath = path.join(XDG_CONFIG_NODE_ASSET_THEME_SCHEME_DIR, `${theme}.json`)
+export async function load_theme_scheme(
+  reporter,
+  theme,
+  schemeDir = XDG_CONFIG_NODE_ASSET_THEME_SCHEME_DIR,
+) {
+  const filepath = path.join(schemeDir, `${theme}.json`)
   if (!existsSync(filepath)) {
     reporter.error('Unknown theme.', { theme })
     return
   }
   const content = await fs.readFile(filepath, 'utf8')
+  /** @type {Set<string>} */
+  const unresolved = new Set()
   try {
     const scheme = JSON.parse(content)
 
@@ -171,13 +182,19 @@ export async function load_theme_scheme(reporter, theme) {
     }
     const resolvedContent = content.replaceAll(
       /\{{2}([\w]+)\}{2}/g,
-      (_, key) => data[key] || `{{${key}}}`,
+      (source, key) => {
+        if (Object.hasOwn(data, key) && data[key]) return data[key]
+        unresolved.add(key)
+        return source
+      },
     )
-    return JSON.parse(resolvedContent)
+    if (unresolved.size === 0) return JSON.parse(resolvedContent)
   } catch (error) {
     reporter.error('Bad scheme, not a valid json.', { theme, filepath, content })
     return
   }
+  // A typo would otherwise reach every app config as a literal `{{name}}` color.
+  reporter.error('Unresolved swatch references in scheme.', { theme, filepath, references: [...unresolved] })
 }
 
 /**
