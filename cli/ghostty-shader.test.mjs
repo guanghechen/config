@@ -110,7 +110,10 @@ describe('Ghostty shared shader selection', () => {
     const before = await snapshot(home)
     let now = 0
     t.mock.method(Date, 'now', () => { now += 5_001; return now })
-    await assert.rejects(selectGhosttyShader({ home, shader: 'cubes' }), /Timed out waiting for Ghostty state lock/)
+    await assert.rejects(selectGhosttyShader({ home, shader: 'cubes' }), {
+      message: `Timed out waiting for Ghostty state lock: ${path.join(home, 'local/.shader-state.lock')}. ` +
+        'Once all theme and shader commands have stopped, remove the lock and reapply the theme.',
+    })
     assert.deepEqual(await snapshot(home), before)
     assert.equal(await read(home, 'local/.shader-state.lock'), lock)
   })

@@ -233,7 +233,10 @@ async function withGhosttyShaderStateLock(home, task) {
     } catch (error) {
       if (!hasErrorCode(error, 'EEXIST')) throw error
       if (Date.now() >= deadline) {
-        throw new Error(`Timed out waiting for Ghostty state lock: ${paths.lock}`)
+        throw new Error(
+          `Timed out waiting for Ghostty state lock: ${paths.lock}. ` +
+          'Once all theme and shader commands have stopped, remove the lock and reapply the theme.',
+        )
       }
       await sleep(LOCK_RETRY_MS)
     }
