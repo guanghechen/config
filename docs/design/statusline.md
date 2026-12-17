@@ -74,7 +74,7 @@ order → per-session layout → widget render + composition → delta commit pl
 
 ### 2.1 Mode
 
-`01` / `11` 是 shell-backed `status01`，`02` / `12` 是 Rust-owned `status02`；十位 `0` 为 top，
+`01` / `11` 是纯 format 的 `status01`，`02` / `12` 是 Rust-owned `status02`；十位 `0` 为 top，
 `1` 为 bottom。归一化：空值 → `02`；legacy `03`/`04`/`13`/`14` → `01`/`02`/`11`/`12`；其他值 →
 `01`。`prefix F11` / `S-F11` 循环切换 mode 后重跑 loader；`prefix F9` / `S-F9` 在 `2`、`auto`、
 `1` 之间循环 `@GHC_SL_ROWS`，随后执行一次 `apply manual-apply`。

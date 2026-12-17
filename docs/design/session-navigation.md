@@ -32,8 +32,7 @@ popup / agent 设 `status off` 与 `detach-on-destroy on`；其他 session 设 `
 
 同一 rule 硬编码在以下位置，必须一起修改：`src/session/group.rs`；`tmux.conf` 的
 `session-created[0]` 与 `client-session-changed[0]`；`script/load-theme.sh` 中
-`session-created[40]` / `session-closed[40]` 的 listed gate；`script/leave-hidden-session.sh`；
-`script/focus-session.sh` 的 shell fallback；`script/session-status.sh` 的 status01 列表。
+`session-created[40]` / `session-closed[40]` 的 listed gate；`script/leave-hidden-session.sh`。
 
 ## 3. Virtual order
 
@@ -58,11 +57,9 @@ migration。Swap 只交换当前 group 中两个 session 在 global order 中的
 - `index` 是可见 ordered group 内的一基索引；`prev` / `next` 在 group 内 wrap。
 - Target 不存在时显示 `No session at index <n>` 或 `No session to focus`，不切换；target 是
   current session 时 no-op；否则以 session id 执行 `switch-client`。
-- `focus-session.sh`：`bin/ghc-tmux-status` 可执行时每次按键只启动一次 renderer，失败时只显示
-  `Session focus failed`，输出一律丢弃以免 view mode。不可执行时走 shell fallback：同一 group
-  rule，按 `list-sessions` 的名字顺序编号，以 session 名 `switch-client`，不读 virtual order。
-- 顺序一致性：status02 的列表 index 与 numeric focus 一致。status01 的 `session-status.sh` 按名字
-  编号，而 focus 与 swap 只要 renderer 可执行就走 virtual order，两者可能不一致（已知差异）。
+- `focus-session.sh`：每次按键只启动一次 renderer，失败时只显示 `Session focus failed`，
+  `bin/ghc-tmux-status` 不可执行时显示 `Session focus unavailable`；输出一律丢弃以免 view mode。
+- status02 的列表 index 与 numeric focus 同序；status01 只显示当前 session，不显示列表。
 
 ## 5. Swap
 

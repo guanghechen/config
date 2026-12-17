@@ -103,6 +103,22 @@ fn focus_success_stays_silent() {
 }
 
 #[test]
+fn focus_without_a_renderer_reports_it_unavailable() {
+    let wrapper = WrapperFixture::new("focus-wrapper-unavailable");
+    fs::set_permissions(
+        wrapper.home.renderer_path(),
+        fs::Permissions::from_mode(0o644),
+    )
+    .expect("make renderer non-executable");
+    let output = wrapper.run("focus-session.sh", "prev", None);
+    assert_silent_success(&output, "unavailable focus");
+    assert_eq!(
+        wrapper.tmux_calls(),
+        "display-message Session focus unavailable"
+    );
+}
+
+#[test]
 fn swap_failure_becomes_a_status_message() {
     let wrapper = WrapperFixture::new("swap-wrapper-failure");
     let output = wrapper.run("swap-session.sh", "prev", None);
