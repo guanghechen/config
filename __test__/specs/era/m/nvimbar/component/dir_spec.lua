@@ -182,4 +182,15 @@ t:test("forks sharing a raw definition keep independent button targets", functio
   t.assert_eq("/project/old", current.clicked[3])
 end)
 
+t:test("buttons pass literal directory paths to the explorer", function()
+  local current = scene()
+  vim.api.nvim_buf_set_name(current.bufnr, "/project/folder#78/100% done/file.lua")
+  current.bar:refresh()
+  current.clock:advance(3)
+  for id, callback in current.bar:render():gmatch("%%(%d+)@v:lua%.([%w_]+)@") do
+    current.callbacks[callback](assert(tonumber(id)))
+  end
+  t.assert_same({ "/project/folder#78", "/project/folder#78/100% done" }, current.clicked)
+end)
+
 t:run()

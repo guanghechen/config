@@ -327,4 +327,38 @@ t:test("a config require failure restores the primary module cache", function()
   t.assert_nil(package.loaded[module_name], "main cache after config require failure")
 end)
 
+t:test("plugin scripts are sourced from a literal plugin path", function()
+  local path = t:tempdir() .. "/folder#78/100% done"
+  vim.fn.mkdir(path .. "/plugin", "p")
+  vim.fn.writefile({ 'table.insert(plugin_loader_sourced, "lua")' }, path .. "/plugin/script.lua")
+  vim.fn.writefile({ 'lua table.insert(plugin_loader_sourced, "vim")' }, path .. "/plugin/script.vim")
+  local sourced = {} ---@type string[]
+  t:patch_global("plugin_loader_sourced", sourced)
+  bootstrap.with_global(t, "yoz", {
+    path = {
+      is_exist = function(target)
+        return vim.uv.fs_stat(target) ~= nil
+      end,
+    },
+  })
+  bootstrap.with_global(t, "dot", {
+    path = {
+      join = function(...)
+        return table.concat({ ... }, "/")
+      end,
+    },
+  })
+  local runtimepath = vim.o.runtimepath ---@type string
+  t:defer(function()
+    vim.o.runtimepath = runtimepath
+  end)
+  local states = use_states({ plugin = { name = "plugin" } })
+  states.plugin.path = path
+
+  loader.__load_plugin__(states.plugin)
+
+  t.assert_same({ "lua", "vim" }, sourced, "sourced plugin scripts")
+  t.assert_true(states.plugin.loaded, "loaded state")
+end)
+
 t:run()

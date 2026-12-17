@@ -15,7 +15,7 @@ local target_id = 0
 local fn_open_explorer = dot.G.register_anonymous_fn(function(id)
   local target = targets_by_id[id]
   if target ~= nil then
-    dot.command.definitions.find.explorer:execute(vim.fn.fnameescape(target.path))
+    dot.command.definitions.find.explorer:execute(target.path)
   end
 end)
 
