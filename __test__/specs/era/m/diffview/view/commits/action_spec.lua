@@ -193,7 +193,8 @@ t:test("goto file opens a literal path in the existing tab", function()
     vim.api.nvim_buf_delete(bufnr, { force = true })
   end)
   t.assert_eq(target_tabnr, vim.api.nvim_get_current_tabpage(), "existing tab")
-  t.assert_eq(vim.uv.fs_realpath(root .. "/" .. relative), vim.api.nvim_buf_get_name(bufnr), "literal filepath")
+  local filepath = assert(vim.uv.fs_realpath(root .. "/" .. relative)) ---@type string
+  t.assert_eq(vim.uri.from_fname(filepath), vim.uri.from_buf(bufnr), "literal filepath")
 end)
 
 t:test("reveal expands and focuses the active file, then hides Commits", function()

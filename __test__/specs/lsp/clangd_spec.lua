@@ -35,7 +35,7 @@ t:test("switching source and header opens the literal header path", function()
   t:defer(function()
     vim.api.nvim_buf_delete(opened, { force = true })
   end)
-  t.assert_eq(vim.uv.fs_realpath(header), vim.api.nvim_buf_get_name(opened), "literal header path")
+  t.assert_eq(vim.uri.from_fname(header), vim.uri.from_buf(opened), "literal header path")
 end)
 
 t:run()
