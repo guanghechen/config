@@ -34,7 +34,6 @@ export default {
     const palettes = {}
     for (const value of [scheme, counterpart]) {
       const rendered = await render_template(template, value)
-      if (rendered.includes('{{')) throw new Error('Unresolved expression in Kit theme')
       const palette = JSON.parse(rendered)
       const keys = ['background', 'foreground', 'muted', 'accent', 'recording', 'error', 'border']
       if (Object.keys(palette).length !== keys.length ||
