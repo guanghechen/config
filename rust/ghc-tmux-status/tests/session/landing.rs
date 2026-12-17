@@ -17,7 +17,7 @@ fn displaced_clients_leave_hidden_sessions() {
     home.install_script("leave-hidden-session.sh");
     let config = fs::read_to_string(repo_dir().join("tmux.conf")).expect("read tmux.conf");
     let hooks = &config[config.find("## Hooks").expect("hooks section")
-        ..config.find("## Plugins").expect("plugins section")];
+        ..config.find("## Keymaps").expect("keymaps section")];
     let hooks_path = workspace.join("hooks.conf");
     fs::write(&hooks_path, hooks).expect("write hooks");
 
