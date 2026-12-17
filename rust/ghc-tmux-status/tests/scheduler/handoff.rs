@@ -47,7 +47,7 @@ impl HandoffFixture {
         let server = TmuxServer::new(&workspace, "tmux");
         server.run("new-session -d -s alpha -n main".split_whitespace());
         server.run("new-session -d -s beta -n main".split_whitespace());
-        load_status02(&server, "theme/catppuccin-mocha.tmux.conf");
+        load_status02(&server, "theme/scheme/catppuccin-mocha.tmux.conf");
         server.run([
             "set-option",
             "-g",

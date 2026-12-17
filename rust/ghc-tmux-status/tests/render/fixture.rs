@@ -61,7 +61,7 @@ impl RenderFixture {
 
     /// Loads the status02 configuration with the dark theme and a current scheduler generation.
     pub fn load_status02(&self) {
-        load_status02(&self.server, "theme/vsc-dark-modern.tmux.conf");
+        load_status02(&self.server, "theme/scheme/vsc-dark-modern.tmux.conf");
         self.server
             .run(["set-option", "-s", "@GHC_SL_SCHED_GEN", "1"]);
     }
