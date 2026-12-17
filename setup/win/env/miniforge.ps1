@@ -40,13 +40,18 @@ if ($condaEnvList | Select-String -Pattern $pythonEnvPattern) {
     if ($LASTEXITCODE -ne 0) {
       throw "[setup miniforge] failed to create the '$pythonEnv' environment (exit code: $LASTEXITCODE)."
     }
+}
 
+# Check a package rather than the env, so a failed pip install is retried on rerun.
+if (Test-Path -LiteralPath "$env:APP_HOME_MINIFORGE\envs\$pythonEnv\Scripts\ipython.exe") {
+    Write-Host "Python packages are already installed (skipped)" -ForegroundColor Yellow
+} else {
     conda activate $pythonEnv
     if ($LASTEXITCODE -ne 0) {
       throw "[setup miniforge] failed to activate the '$pythonEnv' environment (exit code: $LASTEXITCODE)."
     }
 
-    pip install debugpy httpie ipython yt-dlp
+    pip install debugpy httpie ipython
     if ($LASTEXITCODE -ne 0) {
       throw "[setup miniforge] failed to install Python packages into '$pythonEnv' (exit code: $LASTEXITCODE)."
     }

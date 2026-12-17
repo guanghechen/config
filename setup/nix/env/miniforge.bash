@@ -112,8 +112,14 @@ else
   printf "\e[96mcreating '%s' env with conda...\e[0m\n" \
     "$GHC_APP_PYTHON_ENV"
   conda create --yes --name "$GHC_APP_PYTHON_ENV" python=3.12
+fi
+
+# Check a package rather than the env, so a failed pip install is retried on rerun.
+if [ -x "$HOME_MINIFORGE/envs/$GHC_APP_PYTHON_ENV/bin/ipython" ]; then
+  printf "\e[93mPython packages are already installed (skipped)\e[0m\n"
+else
   conda activate "$GHC_APP_PYTHON_ENV"
-  pip install debugpy httpie ipython
+  pip install debugpy ipython
 fi
 
 ### Setup ipython
