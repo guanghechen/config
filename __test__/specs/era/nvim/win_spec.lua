@@ -34,6 +34,37 @@ t:test("Workspace left navigation delegates to Diffview only when handled", func
   t.assert_eq("h", table.concat(directions, ","), "normal navigation bypass")
 end)
 
+t:test("next navigation from the last split passes to tmux while floats are open", function()
+  local panes = {} ---@type string[]
+  t:patch_table(stl.env, "IS_TMUX", true)
+  t:patch_table(stl, "nvim", { win = require("stl.nvim.win") })
+  t:patch_table(stl, "tmux", {
+    change_pane = function(direction)
+      panes[#panes + 1] = direction
+    end,
+  })
+  local first = vim.api.nvim_get_current_win() ---@type integer
+  vim.cmd("vsplit")
+  local second = vim.api.nvim_get_current_win() ---@type integer
+  t:defer(function()
+    if vim.api.nvim_win_is_valid(second) then
+      vim.api.nvim_win_close(second, true)
+    end
+  end)
+  -- A float, such as a treesitter context row, comes after every split in the window list.
+  t:window(
+    vim.api.nvim_get_current_buf(),
+    { relative = "editor", row = 0, col = 0, width = 10, height = 1, focusable = false }
+  )
+  -- The splits come first, from left to right: the second is the last.
+  vim.api.nvim_set_current_win(vim.api.nvim_tabpage_list_wins(0)[2])
+  t.assert_eq(first, vim.api.nvim_get_current_win(), "the last split")
+
+  local win = assert(loadfile("lua/era/nvim/win.lua"))()
+  win.focus_next()
+  t.assert_same({ "n" }, panes, "tmux takes the next pane")
+end)
+
 t:test("a window move Vim refuses reports the error Vim gave", function()
   local reports = {} ---@type table[]
   t:patch_table(stl.reporter, "error", function(report)

@@ -106,7 +106,15 @@ return {
     },
     search = {
       mode = "exact",
-      exclude = stl.filetype.get_no_flash_filetypes(),
+      -- The list replaces flash's default, so its rule for non-focusable windows, such as treesitter context floats
+      -- that show the buffer itself, comes back here.
+      exclude = vim.list_extend(stl.filetype.get_no_flash_filetypes(), {
+        ---@param winnr integer
+        ---@return boolean
+        function(winnr)
+          return not vim.api.nvim_win_get_config(winnr).focusable
+        end,
+      }),
     },
   },
 }

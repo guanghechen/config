@@ -161,6 +161,10 @@ local function render(winnr)
   if winnr == nil or not stl.nvim.win.is_valid(winnr) then
     return
   end
+  -- A non-focusable float, such as a treesitter context row showing a diffview buffer, takes no winbar.
+  if vim.api.nvim_win_get_config(winnr).focusable == false then
+    return
+  end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string

@@ -239,12 +239,13 @@ function M:error()
   end
 end
 
+-- A non-focusable window showing the buffer, such as a one-row treesitter context float, does not size its images.
 ---@return integer[]
 function M:wins()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   ---@param winnr integer
   return vim.tbl_filter(function(winnr)
-    return vim.api.nvim_win_get_buf(winnr) == self.bufnr
+    return vim.api.nvim_win_get_buf(winnr) == self.bufnr and vim.api.nvim_win_get_config(winnr).focusable ~= false
   end, vim.api.nvim_tabpage_list_wins(tabnr))
 end
 

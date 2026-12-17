@@ -95,9 +95,9 @@ function M.gen_hlgroup_map(context)
     NotifyDEBUGTitle = { link = "NotifyDEBUGIcon" },
     NotifyTRACETitle = { link = "NotifyTRACEIcon" },
 
-    ---! nvim-treesitter-context
+    ---! treesitter-context
     TreesitterContext = { fg = c.fg1, bg = treesitter_context_bg },
-    TreesitterContextBottom = {},
+    TreesitterContextBottom = { fg = c.fg1, bg = treesitter_context_bg },
     TreesitterContextLineNumber = { fg = c.orange, bg = treesitter_context_bg },
     TreesitterContextLineNumberBottom = { underline = true },
 

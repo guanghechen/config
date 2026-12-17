@@ -67,6 +67,7 @@ local function setup()
   } ---@type era.dressing.scroll.test.IRuntime
 
   t:patch_global("stl", {
+    e = require("stl.e"),
     easing = {
       outQuad = function(_, _, _, _)
         return 0
@@ -307,6 +308,47 @@ t:test("renderer-owned cursors do not start scroll animations", function()
   runtime.check_scroll(1)
   t.assert_eq(0, #runtime.timers, "animation timers")
   t.assert_nil(runtime.get_states()[1], "animation state")
+end)
+
+t:test("a treesitter context float gets no animation state, while other non-focusable floats keep theirs", function()
+  local runtime = setup()
+  local wintypes = { [2] = "ux:treesitter-context" } ---@type table<integer, string>
+  t:patch_table(vim.api, "nvim_win_get_config", function()
+    return { relative = "win", focusable = false }
+  end)
+  t:patch_table(
+    vim,
+    "w",
+    setmetatable({}, {
+      __index = function(_, winnr)
+        return { wintype = wintypes[winnr] }
+      end,
+    })
+  )
+
+  runtime.view.lnum = 100
+  runtime.view.topline = 100
+  runtime.check_scroll(2)
+  t.assert_nil(runtime.get_states()[2], "context float")
+  t.assert_eq(0, #runtime.timers, "animation timers")
+
+  -- The completion documentation is not focusable either, and scrolls with keys.
+  runtime.check_scroll(3)
+  t.assert_true(runtime.get_states()[3] ~= nil, "documentation float")
+end)
+
+t:test("starting an animation reports the start view it restores", function()
+  local runtime = setup()
+  local events = {} ---@type table[]
+  t:patch_table(vim.api, "nvim_exec_autocmds", function(event, options)
+    events[#events + 1] = { event = event, pattern = options.pattern, winnr = options.data and options.data.winnr }
+  end)
+
+  runtime.view.lnum = 100
+  runtime.view.topline = 100
+  runtime.check_scroll(1)
+  t.assert_eq(1, #runtime.timers, "animation starts")
+  t.assert_same({ { event = "User", pattern = "EraScrollRestore", winnr = 1 } }, events, "events")
 end)
 
 t:test("switching to an Explorer buffer releases animation options and queued work", function()

@@ -13,6 +13,7 @@ source that points here.
 | `mini.icons.txt`              | [mini.icons]                  | MIT        | `lua/stl/fileicon.lua`                                                     |
 | `mini.splitjoin.txt`          | [mini.splitjoin]              | MIT        | `lua/era/keystroke/splitjoin/action.lua`                                   |
 | `nvim-lspconfig.txt`          | [nvim-lspconfig]              | Apache-2.0 | `lsp/*.lua`                                                                |
+| `nvim-treesitter-context.txt` | [nvim-treesitter-context]     | MIT        | `queries/*/context.scm`                                                    |
 
 [blink.cmp]: https://github.com/Saghen/blink.cmp
 [blink.pairs]: https://github.com/Saghen/blink.pairs
@@ -22,3 +23,4 @@ source that points here.
 [mini.icons]: https://github.com/nvim-mini/mini.icons
 [mini.splitjoin]: https://github.com/nvim-mini/mini.splitjoin
 [nvim-lspconfig]: https://github.com/neovim/nvim-lspconfig
+[nvim-treesitter-context]: https://github.com/nvim-treesitter/nvim-treesitter-context

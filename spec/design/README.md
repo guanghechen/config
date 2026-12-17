@@ -51,6 +51,7 @@ feature。多文档主题使用独立子目录与 `README.md`，例如 [Treeview
 - [Pairs](feat/pairs.md)：rainbow 高亮、matchparen 与成对键入。
 - [输入法切换](feat/im.md)：input source 捕获、恢复与平台行为。
 - [Maximize](feat/maximize.md)：普通窗口投影、浮窗最大化与侧栏沉浸。
+- [Treesitter Context](feat/treesitter-context.md)：context 的来源与选取、source buffer float 与 gutter、事件隔离与同帧更新。
 - [Nvimbar](feat/nvimbar.md)：组件取数、状态提交、通知、布局与 tabline 注册。
 - [Winline LSP 面包屑](feat/lsp-symbols.md)：documentSymbol 请求合并、新鲜度契约与超大文档节奏。
 - [Notepad](feat/notepad.md)：source、storage engine、便签编辑与导航。

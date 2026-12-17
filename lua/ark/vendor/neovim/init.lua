@@ -45,6 +45,7 @@ vim.schedule(function()
     "indentline",
     "indentscope",
     "pairs",
+    "treesitter_context",
     "dim",
     "whichkey",
 

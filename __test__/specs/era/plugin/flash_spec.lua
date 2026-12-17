@@ -30,4 +30,20 @@ t:test("flash is loaded only by its proxy keys", function()
   t.assert_true(search_keys["?"], "backward search proxy")
 end)
 
+t:test("flash searches no non-focusable window, such as a treesitter context float", function()
+  local bufnr = t:buffer({ "text" })
+  local float = t:window(bufnr, { relative = "editor", row = 0, col = 0, width = 10, height = 1, focusable = false })
+  local excluded = function(winnr)
+    for _, exclude in ipairs(spec.opts.search.exclude) do
+      if type(exclude) == "function" and exclude(winnr) then
+        return true
+      end
+    end
+    return false
+  end
+
+  t.assert_true(excluded(float), "non-focusable float")
+  t.assert_false(excluded(vim.api.nvim_get_current_win()), "split")
+end)
+
 t:run()

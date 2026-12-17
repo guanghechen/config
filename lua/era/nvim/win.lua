@@ -100,7 +100,14 @@ local function __tmux_navigate__(direction)
     local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
     local winnrs = vim.api.nvim_tabpage_list_wins(tabnr) ---@type integer[]
     local winnr_current = vim.api.nvim_tabpage_get_win(tabnr) ---@type integer
-    local winnr_last = winnrs[#winnrs] ---@type integer|nil
+    -- Floats come after every split in the list, and treesitter context floats stay there while hidden.
+    local winnr_last = nil ---@type integer|nil
+    for index = #winnrs, 1, -1 do
+      if not stl.nvim.win.is_float(winnrs[index]) then
+        winnr_last = winnrs[index]
+        break
+      end
+    end
     local is_last_win = winnr_last ~= nil and winnr_current == winnr_last
 
     if is_last_win then

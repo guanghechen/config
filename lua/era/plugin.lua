@@ -32,7 +32,6 @@ local raw_specs = {
   { name = "mason.nvim",                  main = "mason",                         cond = conds.lsp                    },
   { name = "nvim-lint",                   main = "lint",                          cond = conds.lsp                    },
   { name = "nvim-treesitter",             main = "nvim-treesitter",               cond = conds.standalone             },
-  { name = "nvim-treesitter-context",     main = "treesitter-context",            cond = conds.standalone             },
   { name = "render-markdown.nvim",        main = "render-markdown",               cond = conds.standalone             },
   -- stylua: ignore end
 }

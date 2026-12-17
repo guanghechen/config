@@ -44,6 +44,7 @@ local augroup = stl.nvim.fn.augroup(__module_name__)
 local states = {} ---@type table<integer, era.dressing.scroll.IState>
 local pending_winnrs = {} ---@type table<integer, true>
 local mouse_scrolling = false ---@type boolean
+local context_press = false ---@type boolean
 local on_key_ns = nil ---@type integer|nil
 local initialized = false ---@type boolean
 local enabled = false ---@type boolean
@@ -158,10 +159,39 @@ local function calc_scroll_lines(winnr, from, to)
   return height.all + f.topfill - t.topfill
 end
 
+-- A treesitter context float shows a row of a buffer that scrolls; the completion documentation, which is not focusable
+-- either, scrolls with keys and animates.
+---@param winnr                         integer
+---@return boolean
+local function is_context_float(winnr)
+  return vim.api.nvim_win_get_config(winnr).focusable == false
+    and vim.w[winnr].wintype == stl.e.WinTypeEnum.TREESITTER_CONTEXT
+end
+
+-- The mouse reports the text under a context float, which is not focusable.
+---@param position                      vim.fn.getmousepos.ret
+---@return boolean
+local function is_on_context(position)
+  for _, winnr in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if is_context_float(winnr) and not vim.api.nvim_win_get_config(winnr).hide then
+      local row, col = unpack(vim.api.nvim_win_get_position(winnr)) ---@type integer, integer
+      if
+        position.screenrow > row
+        and position.screenrow <= row + vim.api.nvim_win_get_height(winnr)
+        and position.screencol > col
+        and position.screencol <= col + vim.api.nvim_win_get_width(winnr)
+      then
+        return true
+      end
+    end
+  end
+  return false
+end
+
 ---@param winnr                         integer
 ---@return era.dressing.scroll.IState|nil
 local function get_state(winnr)
-  local bufnr = vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_get_buf(winnr)
+  local bufnr = vim.api.nvim_win_is_valid(winnr) and not is_context_float(winnr) and vim.api.nvim_win_get_buf(winnr)
   if not bufnr or not is_enabled(bufnr) then
     if states[winnr] then
       stop_animation(states[winnr])
@@ -265,6 +295,8 @@ local function check_scroll(winnr)
     col_from = vim.fn.virtcol({ state.current.lnum, state.current.col }) --[[@as integer]]
     col_to = vim.fn.virtcol({ state.target.lnum, state.target.col }) --[[@as integer]]
   end)
+  -- The restore runs in a WinScrolled or SafeState handler, so no WinScrolled reports the view it sets.
+  vim.api.nvim_exec_autocmds("User", { pattern = "EraScrollRestore", modeline = false, data = { winnr = state.winnr } })
 
   if scrolls == 0 then
     stop_animation(state)
@@ -371,13 +403,16 @@ local function enable()
   enabled = true
 
   states = {}
+  context_press = false
 
   -- Typed keys act on the cursor, which an animation holds short of its target, so running animations
   -- finish on their targets first. A click acts on the screen as drawn, so they stop where they are and
   -- no later frame moves the cursor it placed. Keys of the frames are not typed and a moving mouse does
   -- not act. Mapped wheels reach here as the keys of their mappings, so the typed key identifies them.
   -- A click off the text, such as on a winbar button, acts on no text either: the release of a breadcrumb
-  -- click would otherwise stop the jump it started halfway.
+  -- click would otherwise stop the jump it started halfway. So do the drags and the release of a press on
+  -- a treesitter context row, which jumps to that row; the context under the mouse changes as the view
+  -- moves, so the press decides.
   on_key_ns = vim.on_key(function(key, typed)
     local name = typed ~= "" and vim.fn.keytrans(typed) or "" ---@type string
     if key == MOUSE_SCROLL_DOWN or key == MOUSE_SCROLL_UP or name:find("ScrollWheel") then
@@ -388,8 +423,17 @@ local function enable()
       return
     end
     local click = name:find("Mouse>$") or name:find("Drag>$") or name:find("Release>$")
-    if click and vim.fn.getmousepos().line == 0 then
-      return
+    if click then
+      local position = vim.fn.getmousepos()
+      if name:find("Mouse>$") then
+        context_press = is_on_context(position)
+      elseif context_press then
+        context_press = name:find("Release>$") == nil
+        return
+      end
+      if position.line == 0 then
+        return
+      end
     end
     for _, state in pairs(states) do
       if state.timer and click then

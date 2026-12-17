@@ -77,6 +77,51 @@ t:test("diffview winbar renders hunk navigation on the right", function()
   t.assert_eq("diffview:///repo/index/file.lua%=G 2/3", rendered, "diffview winbar")
 end)
 
+t:test("a non-focusable float showing a diffview buffer takes no winbar", function()
+  local bufnr = t:buffer(nil, { name = "diffview:///repo/index/file.lua" })
+  -- One row of the buffer, as a treesitter context float shows it.
+  local winnr = t:window(bufnr, { relative = "editor", row = 0, col = 0, width = 40, height = 1, focusable = false })
+  local on_dirty = nil ---@type fun(winnr: integer)|nil
+
+  patch_stl(function()
+    return false
+  end, {
+    is_valid = function(target_winnr)
+      return target_winnr == winnr
+    end,
+  }, { env = { HOME_NVIM_CONFIG = "/nvim" } })
+  t:patch_global("dot", {
+    state = {
+      status = {
+        dirty_winline_nr = {
+          subscribe = function(_, subscriber)
+            on_dirty = subscriber.on_next
+          end,
+        },
+      },
+    },
+  })
+  t:patch_global("era", {
+    m = {
+      nvimbar = {
+        component = {
+          git = {
+            render_hunk_nav = function()
+              return "G 2/3", "G 2/3"
+            end,
+          },
+        },
+      },
+    },
+  })
+
+  local winline = assert(loadfile("lua/era/dressing/winline.lua"))()
+  winline.dressing()
+  assert(on_dirty)(winnr)
+
+  t.assert_eq("", vim.api.nvim_get_option_value("winbar", { win = winnr }), "winbar")
+end)
+
 t:test("external winline delegates dirty renders to its owned nvimbar", function()
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   t:buffer(nil, { filetype = "diffview-commits-test", current = true })

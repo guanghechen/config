@@ -193,6 +193,7 @@
 ---| "ux:select"
 ---| "ux:terminal"
 ---| "ux:textarea"
+---| "ux:treesitter-context"
 ---| "ux:winpicker"
 ---| "ux:winsep"
 
@@ -215,5 +216,6 @@
 ---@field public SELECT                 "ux:select"
 ---@field public TERMINAL               "ux:terminal"
 ---@field public TEXTAREA               "ux:textarea"
+---@field public TREESITTER_CONTEXT     "ux:treesitter-context"
 ---@field public WINPICKER              "ux:winpicker"
 ---@field public WINSEP                 "ux:winsep"

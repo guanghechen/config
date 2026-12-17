@@ -100,7 +100,7 @@ function M.gen_hlgroup_map(context)
 
     ---! treesitter-context
     TreesitterContext = { fg = c.text, bg = treesitter_context_bg },
-    TreesitterContextBottom = { underline = true, sp = c.rose },
+    TreesitterContextBottom = { fg = c.text, bg = treesitter_context_bg, underline = true, sp = c.rose },
     TreesitterContextLineNumber = { fg = c.gold, bg = treesitter_context_bg },
     TreesitterContextLineNumberBottom = { underline = true, sp = c.rose },
   }

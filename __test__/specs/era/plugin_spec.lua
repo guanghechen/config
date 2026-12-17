@@ -8,7 +8,6 @@ local plugin_names = {
   "mason.nvim",
   "nvim-lint",
   "nvim-treesitter",
-  "nvim-treesitter-context",
   "render-markdown.nvim",
 } ---@type string[]
 
@@ -17,17 +16,6 @@ for _, host in ipairs({ "neovim", "neovide", "vscode", "yozvim", "yuivim" }) do
     local specs = {} ---@type era.m.plugin.IPluginSpec[]
     t:patch_table(vim, "g", host == "neovim" and {} or { [host] = true })
     bootstrap.with_runtime(t, {
-      dot = {
-        context = {
-          plugin = {
-            treesitter_context = {
-              snapshot = function()
-                return true
-              end,
-            },
-          },
-        },
-      },
       era = {
         m = {
           plugin = {

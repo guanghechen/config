@@ -17,6 +17,7 @@ local mods = {
   statusline = "era.dressing.statusline",
   tabline = "era.dressing.tabline",
   trailspace = "era.dressing.trailspace",
+  treesitter_context = "era.dressing.treesitter_context",
   ui_attach = "era.dressing.ui_attach",
   virtcolumn = "era.dressing.virtcolumn",
   whichkey = "era.dressing.whichkey",
@@ -42,6 +43,7 @@ local load_times = {} ---@type table<string, number>
 ---@field public statusline             era.dressing.statusline
 ---@field public tabline                era.dressing.tabline
 ---@field public trailspace             era.dressing.trailspace
+---@field public treesitter_context     era.dressing.treesitter_context
 ---@field public ui_attach              era.dressing.ui_attach
 ---@field public virtcolumn             era.dressing.virtcolumn
 ---@field public whichkey               era.dressing.whichkey

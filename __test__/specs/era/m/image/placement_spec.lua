@@ -160,6 +160,24 @@ t:test("an image is no wider than the text area of its windows", function()
   t.assert_eq(info.width - info.textoff, Placement.state(placement).loc.width, "image width")
 end)
 
+t:test("a non-focusable window showing the buffer leaves the size of its images alone", function()
+  local image = support.fake_image({ ready = true })
+  local Placement = support.load_placement(t, image)
+  t:patch_table(package.loaded["era.m.image.state"], "fit", function(_, cells)
+    return cells
+  end)
+  local bufnr = support.shown_buf(t)
+  -- One row of the buffer, as a treesitter context float shows it.
+  t:window(bufnr, { relative = "editor", row = 0, col = 0, width = 10, height = 1, focusable = false })
+  local placement = Placement.new(bufnr, image.src, { inline = true, max_width = 1000 })
+  t:defer(function()
+    placement:close()
+  end)
+
+  local info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
+  t.assert_eq(info.width - info.textoff, Placement.state(placement).loc.width, "image width")
+end)
+
 t:test("an inline formula takes one row and the columns its pixels need at that height", function()
   local image = support.fake_image({ ready = true })
   local Placement = support.load_placement(t, image)
