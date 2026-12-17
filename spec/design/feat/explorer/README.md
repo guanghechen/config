@@ -150,7 +150,7 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   创建完成使用 Job 已发布的 NodeId 定位，保留创建时的逻辑 occurrence，不按同一路径重新绑定资源。
 - `r` 接受一个源项及单一 basename，保持父目录；无选区时用光标项。Space menu 的 Copy/Move to path 只接受一个源项，
   输入为完整目标路径，相对输入以 cwd 解析，允许补父目录；多项使用 Copy/Move to directory，逐项映射为原 basename。
-  Rename 默认值按平台从 native raw path 提取，Unix 文件名中的反斜杠和原始 bytes 不被重解释为分隔符或 display label。
+  Rename 默认值按平台从 native raw path 提取，保留原始 basename，遵循 [Filetree 的路径契约](../../ux/filetree/README.md#资源记录与路径)。
 - Normal `d` 使用选区，无选区时用光标项，先确认。`dot.context.explorer.trash=true` 时明确送[回收站](../../ux/filetree/jobs.md#新建回收站与移动准备)，否则明确永久删除；
   确认显示固定源项的总数与前五个名称，目录以 `/` 标识，超出部分显示剩余数量，默认 Cancel。
   使用 `vim.ui.input` 的 confirmation 模式，在当前光标附近按 `y` 确认，`n` / `<Esc>` / 空 `<CR>` 取消。

@@ -72,13 +72,14 @@ IO error 保留操作、对应资源、平台错误类别与原始 error code；
 每个逻辑目录项包含独立的 occurrence key、原始名称、资源类型及可观察的 filesystem identity。
 目录项是 symlink 时另外保存链接文本与按需取得的目标信息，不能把目标身份当成链接自身身份。
 
-- **路径契约：除底层 filesystem / OS 操作边界外，路径字符串一律使用 `/` 分隔目录。**
+- 路径遵循[业务路径的适用前提](../../stl/os.md#适用前提与非目标)。
+  **除底层 filesystem / OS 操作边界外，路径字符串一律使用 `/` 分隔目录。**
   Filetree/Explorer 的 Lua 输入输出、root/reveal、Resource.path、link、Job 确认与结果（包括 physical paths）、
   annotations、导航、操作准备与持久化偏好均遵循此契约；`physical` 表示解析后的资源位置，不表示使用系统分隔符。
-  Lua 使用 `ux.filetree.path` 处理这些路径；不得送入同时把 `/` 和 `\` 当分隔符的通用字符串函数。
+  Lua 使用 `ux.filetree.path` 处理这些路径。
   Windows 输入在 OS 边界把 `\` 转为 `/`，调用系统 API 时才反向转换；drive、UNC 和 verbatim 前缀保持身份，
   分别可表示为 `C:/`、`//server/share/`、`//?/C:/`、`//?/UNC/server/share/`。
-  Unix 中只有 `/` 是目录分隔符，名称里的字面量 `\` 和非 UTF-8 bytes 必须原样保留。
+  Unix 名称中的非 UTF-8 bytes 必须原样保留。
   转换不折叠 `..`、改写大小写或跟随 symlink；例如 `link/../file` 由实际 filesystem 解析。
   Neovim buffer 名称、系统 cwd 与路径补全结果在进入此协议时转换；显示缩写、控制字符转义不回流到 IO。
 - 原始名称/路径由 Rust `OsString` / `PathBuf` 表达。子项保存原始 basename，路径由 source 的 parent 链组成；

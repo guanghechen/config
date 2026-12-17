@@ -38,7 +38,8 @@
 当前个人配置采用以下路径前提，不为超出范围的路径增加兼容逻辑：
 
 1. Windows repo 不位于 drive root（例如 `C:\`）；repo 和 workspace 路径至少包含一个非 root component。
-2. 文件或目录名称不包含字面量 `\` 字符。Windows `os_path` 中作为 separator 的 `\` 不受此限制，进入业务层后仍统一转换为 `/`。
+2. 假定文件名和目录名均不含字面反斜杠（`\`）。此约定也适用于 POSIX 文件系统和 Git 相对路径，不为这类名称增加兼容逻辑或专项测试。
+   Windows `os_path` 中的 `\` 是目录分隔符，进入业务层时统一转换为 `/`。
 3. Windows 下不混用仅大小写不同的文件或目录名；lexical path identity 和 descendant comparison 保持 case-sensitive。
 
 ## stl.os.path API
@@ -73,9 +74,11 @@
 
 ## 使用规范
 
-1. 通用 Lua 业务模块内部使用 `filepath`。
+1. 通用 Lua 业务模块使用 `filepath`，通过公共 API 拼接路径。`dot` 及其上层使用 `dot.path.join()`，`stl` 使用 `stl.os.path.join()`。
 2. 通用 Lua 文件读写通过 `stl.os.fs`，或在调用前用 `yoz.canonical_path.to_os_path`。
 3. 禁止在业务层散落私有 `to_os_filepath` 实现。
+4. 文件名可以包含空格、`#` 和 `%`。在 `:edit`、`:tabnew` 等会展开文件名的 Ex 命令入口，用 `vim.fn.fnameescape()`
+   转义完整路径。文件系统调用和路径拼接始终使用未转义的路径。
 
 Filetree/Explorer 使用 [Filetree 的路径与资源契约](../ux/filetree/README.md#资源记录与路径)：Lua 通过
 `ux.filetree.path` 处理路径，文件操作提交 native Jobs，OS 路径转换与 identity 校验在 Rust 边界完成。

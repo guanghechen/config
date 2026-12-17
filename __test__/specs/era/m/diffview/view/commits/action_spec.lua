@@ -180,6 +180,22 @@ t:test("commit details popup opens above a trigger near the bottom", function()
   t.assert_true(config.row ~= math.floor((vim.o.lines - config.height) / 2), "popup is not centered")
 end)
 
+t:test("goto file opens a literal path in the existing tab", function()
+  local relative = "folder#78/100% done.txt"
+  local root = diffview.committed(t, { [relative] = { "literal" } })
+  local target_tabnr = vim.api.nvim_get_current_tabpage()
+  local session = diffview.open_log(t, { layout = 4 })
+  session.state:set_current_entry({ filepath = relative, status = "A" })
+
+  action.goto_file(session)
+  local bufnr = vim.api.nvim_get_current_buf()
+  t:defer(function()
+    vim.api.nvim_buf_delete(bufnr, { force = true })
+  end)
+  t.assert_eq(target_tabnr, vim.api.nvim_get_current_tabpage(), "existing tab")
+  t.assert_eq(vim.uv.fs_realpath(root .. "/" .. relative), vim.api.nvim_buf_get_name(bufnr), "literal filepath")
+end)
+
 t:test("reveal expands and focuses the active file, then hides Commits", function()
   diffview.repository(t)
   local session = diffview.open_log(t, { layout = 3 })
