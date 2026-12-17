@@ -16,7 +16,7 @@ use crate::support::{
  */
 fn waiting_window(fixture: &IndicatorFixture) -> (String, String) {
     monitor_bells(fixture);
-    let config = repo_dir().join("conf/theme/panestatus02.tmux.conf");
+    let config = repo_dir().join("theme/panestatus02.tmux.conf");
     fixture
         .server
         .run(["source-file", config.to_str().expect("config path")]);

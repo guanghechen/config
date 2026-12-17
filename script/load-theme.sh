@@ -190,7 +190,7 @@ function _ghc_tmux_load_status01_ {
   _ghc_tmux_set_status_ on
   tmux set -g status-justify centre
   tmux set -g status-position "$status_position"
-  tmux source "$HOME/.config/tmux/conf/theme/status01.tmux.conf"
+  tmux source "$HOME/.config/tmux/theme/status01.tmux.conf"
 }
 
 function _ghc_tmux_status02_fallback_ {
@@ -285,7 +285,7 @@ function _ghc_tmux_load_theme_ {
         # Attach/detach change the attached-width set, so they share the
         # client-resized event kind. Attach is kept alongside session-changed
         # because older tmux releases do not always fire both.
-        tmux source "$HOME/.config/tmux/conf/theme/status02.tmux.conf" ';' \
+        tmux source "$HOME/.config/tmux/theme/status02.tmux.conf" ';' \
           set-hook -g 'client-attached[40]' \
             "$(_ghc_tmux_status_layout_hook_command_ client-resized "$status_renderer" "$_GHC_TMUX_CLIENT_GATE")" ';' \
           set-hook -g 'client-detached[40]' \
@@ -343,7 +343,7 @@ function _ghc_tmux_load_theme_ {
       ;;
   esac
 
-  local theme_dir="$HOME/.config/tmux/conf/theme"
+  local theme_dir="$HOME/.config/tmux/theme"
   local -a pane_status_args=()
   case "$panestatus_mode" in
     "01") pane_status_args=(set -g pane-border-status top ';' source "$theme_dir/panestatus01.tmux.conf" ';') ;;

@@ -168,18 +168,19 @@ impl LoaderHome {
                 write_executable(&home.script_path("status-scheduler.sh"), INERT_DRIVER)
             }
         }
-        let conf = home.path().join(".config/tmux/conf");
-        fs::create_dir_all(conf.join("theme")).expect("create theme conf dir");
-        let repo_conf = repo_dir().join("conf");
+        let config = home.path().join(".config/tmux");
         let confs = [
-            "theme.tmux.conf",
+            "conf/theme.tmux.conf",
             "theme/status01.tmux.conf",
             "theme/status02.tmux.conf",
             "theme/panestatus01.tmux.conf",
             "theme/panestatus02.tmux.conf",
         ];
         for name in confs {
-            fs::copy(repo_conf.join(name), conf.join(name)).expect("install theme conf");
+            let target = config.join(name);
+            fs::create_dir_all(target.parent().expect("theme conf dir"))
+                .expect("create theme conf dir");
+            fs::copy(repo_dir().join(name), target).expect("install theme conf");
         }
         Self { home }
     }
