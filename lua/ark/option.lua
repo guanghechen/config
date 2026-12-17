@@ -136,7 +136,7 @@ vim.o.spelllang = "en"
 
 -- Diff --------------------------------------------------------------------------------------------
 
-vim.o.diffopt = table.concat({
+vim.o.diffopt = {
   "algorithm:histogram",
   "closeoff",
   "context:0",
@@ -146,7 +146,7 @@ vim.o.diffopt = table.concat({
   "internal",
   "linematch:100",
   "vertical",
-}, ",")
+}
 
 -- Appearance --------------------------------------------------------------------------------------
 
