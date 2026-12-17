@@ -1,4 +1,4 @@
-; From blink.pairs v0.5.0 (MIT License, Copyright (c) 2025 Liam Dyer; see lua/era/keystroke/pairs/LICENSE.blink).
+; From blink.pairs v0.5.0 (MIT License, Copyright (c) 2025 Liam Dyer; see licenses/blink.pairs.txt).
 (type_arguments) @pair.inside
 
 (type_identifier) @pair.inside_or_after

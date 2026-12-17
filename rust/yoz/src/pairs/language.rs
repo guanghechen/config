@@ -1,9 +1,9 @@
 //! Static language definitions, compiled into the ordered match arms of blink.pairs' `define_matcher!`.
 //!
-//! The definitions and the arm order reproduce blink.pairs v0.5.0 (`src/parser/languages`, `matcher/src`; MIT
-//! License, Copyright (c) 2025 Liam Dyer). Its span sections are maps keyed by name, so a later span of the same name
-//! replaced an earlier one: markdown's `bold` is `**` only. Raw strings differ on purpose: blink.pairs let a backslash
-//! hide their closing and had neither Rust's `r"` nor C#'s `"""`.
+//! The definitions and the arm order reproduce blink.pairs v0.5.0 (`src/parser/languages`, `matcher/src`; MIT License,
+//! Copyright (c) 2025 Liam Dyer; see `licenses/blink.pairs.txt`). Its span sections are maps keyed by name, so a later
+//! span of the same name replaced an earlier one: markdown's `bold` is `**` only. Raw strings differ on purpose:
+//! blink.pairs let a backslash hide their closing and had neither Rust's `r"` nor C#'s `"""`.
 
 use std::sync::OnceLock;
 

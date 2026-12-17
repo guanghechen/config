@@ -2,7 +2,7 @@
 local __module_name__ = "era.keystroke.pairs.context" ---@type string
 
 -- Ported from blink.pairs v0.5.0 (`lua/blink/pairs/context`; MIT License, Copyright (c) 2025 Liam Dyer; see
--- LICENSE.blink). The command line reads as Vim script and never looks at the current buffer's syntax tree or pairs.
+-- licenses/blink.pairs.txt). The command line reads as Vim script and never looks at the current buffer's syntax tree or pairs.
 
 --- The text around the cursor when a pair key is typed. Fields that need a call are computed on first read.
 ---@class era.keystroke.pairs.Context

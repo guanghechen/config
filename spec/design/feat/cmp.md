@@ -166,7 +166,7 @@ native `load()` 完整验证输入后替换状态，失败时保留原记录。
 filetype 改变会使旧 snapshot 失去准入资格。文件访问历史继续由 `stl.c.Frecency` 管理。
 保留独立 undo boundary，支持 Unicode 和括号内 cursor 的 dot repeat。
 多行 plain-text 的 dot repeat 不保留多行结构。
-repeat 的 scratch-completion 技术参考 Blink，许可位于模块的 `LICENSE.blink`。
+repeat 的 scratch-completion 技术参考 Blink，许可见 `licenses/blink.cmp.txt`。
 
 Snippet 展开与跳转使用 `vim.snippet`。常用文件、workspace、时间、注释和 register variables
 在选择或接受时展开并按逻辑输入缓存，支持 placeholder 内的变量；收集候选不读取 register。

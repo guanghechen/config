@@ -2,7 +2,7 @@
 local __module_name__ = "era.keystroke.pairs.rule" ---@type string
 
 -- Ported from blink.pairs v0.5.0 (`lua/blink/pairs/rule.lua` and the default `mappings.pairs`; MIT License,
--- Copyright (c) 2025 Liam Dyer; see LICENSE.blink). Rules of equal priority keep their definition order.
+-- Copyright (c) 2025 Liam Dyer; see licenses/blink.pairs.txt). Rules of equal priority keep their definition order.
 
 ---@alias era.keystroke.pairs.Predicate fun(ctx: era.keystroke.pairs.Context): boolean
 

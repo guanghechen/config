@@ -75,4 +75,4 @@ nvim -l __test__/run.lua lsp/
 - 结果：已移植 cssls/eslint/html/jsonls/tailwindcss/yamlls 的按 workspace 选择 executable；修正 Tailwind 在加载时绑定 editor cwd 的问题。rust_analyzer 支持显式 `cargo.sysrootSrc/sysroot` 复用，并在 Cargo 项目缺少 cargo 时停止 metadata 启动。clangd 复合 filetypes、Pyright tagged hints、ESLint workspace URI/flat-config 默认值及 Rust runnable environment 已由本地实现覆盖。
 - 验证：`era/m/lsp/`：11 suites、84 cases 通过；6 个已改 command 的真实已安装 server 均通过 initialization smoke。其他 server 未逐一进行实机回归。
 - 实机环境：macOS、Neovim 0.12.6；cssls/eslint/html/jsonls 使用 `vscode-langservers-extracted 4.10.0`，Tailwind 使用 `@tailwindcss/language-server 0.16.0`，YAML 使用 `yaml-language-server 1.24.0`。
-- 保留差异：TypeScript 的项目版本选择、tsc/vtsls/Deno 准入、Biome/ESLint 共存、schema 与 UI settings；不引入全局 TypeScript fallback、同步 `--version` 探测或每次 root 解析的同步 `cargo -Z` sysroot 查询。继续使用本地异步 metadata 路径。完整许可见 [LSP 入口顶部注释](../../../../lua/era/m/lsp/init.lua)。
+- 保留差异：TypeScript 的项目版本选择、tsc/vtsls/Deno 准入、Biome/ESLint 共存、schema 与 UI settings；不引入全局 TypeScript fallback、同步 `--version` 探测或每次 root 解析的同步 `cargo -Z` sysroot 查询。继续使用本地异步 metadata 路径。完整许可见 [licenses/nvim-lspconfig.txt](../../../../licenses/nvim-lspconfig.txt)。

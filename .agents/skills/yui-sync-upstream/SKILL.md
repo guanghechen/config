@@ -77,8 +77,8 @@ git ls-remote --heads https://github.com/guanghechen/mirror.git 'refs/heads/nvim
    若历史 SHA 无法在镜像确认，只保留其来源记录并报告基线缺口；不从原始仓库补取材料。
 4. 对相关差异给出本地影响：需要移植、已经等价实现、本地契约要求保留差异，或证据不足。
    按本地模块边界移植，保留 attribution/license；版本升级不等于整文件覆盖或重新引入插件运行时。
-   本仓库偏好将完整许可放在对应主入口顶部的注释中，参考 [fileicon.lua](../../../lua/stl/fileicon.lua)；
-   多文件模块注明许可覆盖的派生内容，子文件引用该入口，避免新增独立 license 文件。
+   完整许可原文集中在 [licenses/](../../../licenses/README.md)，每个上游项目一个文件，并在该目录的 README 索引中
+   记录来源、许可与使用位置；派生文件只保留一行来源注释并指向对应许可文件，不在源码或模块目录中放许可原文。
    最终行为以 `spec/design/` 为准（Treeview 见 `spec/design/ux/treeview/`）；待讨论设计遵循仓库 draft 约定。
 5. 按库文档验证真实触发场景，运行对应测试和格式检查。声明未覆盖的行为及环境失败，
    不以其他 suite 通过替代关键验证。Git 写操作、包安装及其他副作用沿用当前用户授权和仓库规则。

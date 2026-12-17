@@ -1,7 +1,7 @@
 local __module_name__ = "lsp.eslint" ---@type string
 
 -- Upstream reference: https://github.com/neovim/nvim-lspconfig/blob/ac062d0d01c019c0dbdb798968f3e5d8b35c3853/lsp/eslint.lua
--- Derived from nvim-lspconfig (Apache-2.0); license in lua/era/m/lsp/init.lua.
+-- Derived from nvim-lspconfig (Apache-2.0); license in licenses/nvim-lspconfig.txt.
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#eslint
 
 ---@type string[]
