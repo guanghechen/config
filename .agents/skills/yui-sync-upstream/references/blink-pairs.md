@@ -35,7 +35,7 @@
 ## 验证
 
 ```sh
-cargo test --manifest-path rust/Cargo.toml -p yoz pairs
+cargo test --manifest-path rust/Cargo.toml -p yoz pairs::
 node script/build.mjs
 nvim -l __test__/run.lua era/keystroke/pairs/
 nvim -l __test__/run.lua __test__/specs/yoz/pairs_spec.lua

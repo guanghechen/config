@@ -27,7 +27,7 @@
 ## 验证
 
 ```sh
-cargo test --manifest-path rust/Cargo.toml -p yoz fuzzy
+cargo test --manifest-path rust/Cargo.toml -p yoz fuzzy::
 node script/build.mjs
 nvim -l __test__/run.lua __test__/specs/yoz/fuzzy_spec.lua
 ```
