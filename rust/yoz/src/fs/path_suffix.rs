@@ -415,6 +415,18 @@ mod tests {
         (root, path)
     }
 
+    /// Whether the volume refuses to hold a name: APFS answers EILSEQ for code points newer than its Unicode
+    /// tables, so no entry can carry such a name and it has no directory rule to compare.
+    #[cfg(unix)]
+    fn refuses_name(error: &io::Error) -> bool {
+        error.raw_os_error() == Some(libc::EILSEQ)
+    }
+
+    #[cfg(not(unix))]
+    fn refuses_name(_: &io::Error) -> bool {
+        false
+    }
+
     fn compare(base: &Path, path: &Path) -> Result<Option<Vec<u8>>, String> {
         path_suffix(&output_path(base).unwrap(), &output_path(path).unwrap())
     }
@@ -518,6 +530,7 @@ mod tests {
     #[test]
     fn t_unicode_case_mapping_pairs_follow_actual_directory_rules() {
         let (_root, root) = temp_root();
+        let (mut compared, mut refused) = (0_usize, 0_usize);
         for character in (0..=0x10ffff).filter_map(char::from_u32) {
             let original = character.to_string();
             for variant in [
@@ -530,7 +543,14 @@ mod tests {
                 let left = root.join(format!("name-{original}"));
                 let right = root.join(format!("name-{variant}"));
                 let missing = compare(&left, &right).unwrap();
-                fs::write(&left, "sentinel").unwrap();
+                match fs::write(&left, "sentinel") {
+                    Ok(()) => {}
+                    Err(error) if refuses_name(&error) => {
+                        refused += 1;
+                        continue;
+                    }
+                    Err(error) => panic!("create entry {left:?}: {error}"),
+                }
                 let same = match fs::OpenOptions::new()
                     .write(true)
                     .create_new(true)
@@ -538,8 +558,14 @@ mod tests {
                 {
                     Ok(_) => false,
                     Err(error) if error.kind() == io::ErrorKind::AlreadyExists => true,
-                    Err(error) => panic!("create comparison entry: {error}"),
+                    Err(error) if refuses_name(&error) => {
+                        refused += 1;
+                        fs::remove_file(left).unwrap();
+                        continue;
+                    }
+                    Err(error) => panic!("create comparison entry {right:?}: {error}"),
                 };
+                compared += 1;
                 assert_eq!(
                     missing,
                     same.then(Vec::new),
@@ -551,6 +577,11 @@ mod tests {
                 }
             }
         }
+        /* Fail rather than pass vacuously when the volume refuses as many case pairs as it holds. */
+        assert!(
+            refused < compared,
+            "the volume refused {refused} case pairs and held {compared}"
+        );
     }
 
     #[test]
