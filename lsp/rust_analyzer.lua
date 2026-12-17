@@ -113,7 +113,8 @@ local function root_dir(bufnr, on_dir)
     cargo_crate_dir .. "/Cargo.toml",
   }
 
-  vim.system(cmd, { text = true }, function(output)
+  -- Opening a file should not install the toolchain pinned by rust-toolchain.toml.
+  vim.system(cmd, { text = true, env = { RUSTUP_AUTO_INSTALL = "0" } }, function(output)
     vim.schedule(function()
       if output.code == 0 then
         if output.stdout then

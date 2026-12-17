@@ -84,7 +84,8 @@ local function stub_cargo_metadata(workspace)
     return 1
   end)
   local commands = {} ---@type string[][]
-  t:patch_table(vim, "system", function(command, _, on_exit)
+  t:patch_table(vim, "system", function(command, opts, on_exit)
+    t.assert_eq("0", vim.tbl_get(opts, "env", "RUSTUP_AUTO_INSTALL"), "metadata must not install a toolchain")
     commands[#commands + 1] = command
     on_exit({ code = 0, stdout = vim.json.encode({ workspace_root = workspace }) })
     return {}
