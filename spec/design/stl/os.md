@@ -41,6 +41,8 @@
 2. 假定文件名和目录名均不含字面反斜杠（`\`）。此约定也适用于 POSIX 文件系统和 Git 相对路径，不为这类名称增加兼容逻辑或专项测试。
    Windows `os_path` 中的 `\` 是目录分隔符，进入业务层时统一转换为 `/`。
 3. Windows 下不混用仅大小写不同的文件或目录名；lexical path identity 和 descendant comparison 保持 case-sensitive。
+4. 假定 `runtimepath` 条目（含 plugin 安装目录）不含 glob 元字符（如 `[`、`{`、`*`、`?`）或逗号：Neovim 以逗号分隔
+   runtimepath，并把条目作为 glob pattern 查找 runtime 文件。不为这类路径增加兼容逻辑或专项测试。
 
 ## stl.os.path API
 
