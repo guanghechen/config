@@ -282,14 +282,15 @@ M.await = Harness.await
 M.settle = Harness.settle
 
 ---Creates a directory under the system temporary directory, removed when the case (or the suite, outside a
----case) ends.
+---case) ends. The path is real and, on Windows, uses `/` as buffer names and business-layer paths do.
 ---@return string
 function Harness:tempdir()
   local path = assert(vim.uv.fs_mkdtemp(vim.fs.joinpath(vim.uv.os_tmpdir(), "nvim-test-XXXXXX"))) ---@type string
   self:defer(function()
     vim.fn.delete(path, "rf")
   end)
-  return assert(vim.uv.fs_realpath(path))
+  local realpath = assert(vim.uv.fs_realpath(path)) ---@type string
+  return vim.fn.has("win32") == 1 and (realpath:gsub("\\", "/")) or realpath
 end
 
 ---@class __test__.support.harness.IBufferOptions

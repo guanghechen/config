@@ -229,7 +229,12 @@ t:test("tempdir lives under the system temporary directory until its case ends",
   local result = run_inner(function(inner)
     path = inner:tempdir()
     vim.fn.writefile({ "x" }, path .. "/file")
-    t.assert_true(vim.startswith(path, assert(vim.uv.fs_realpath(vim.uv.os_tmpdir()))), path)
+    local tmpdir = assert(vim.uv.fs_realpath(vim.uv.os_tmpdir())) ---@type string
+    if vim.fn.has("win32") == 1 then
+      t.assert_nil(path:find("\\", 1, true), "Windows paths use '/'")
+      tmpdir = (tmpdir:gsub("\\", "/"))
+    end
+    t.assert_true(vim.startswith(path, tmpdir), path)
   end)
   t.assert_eq(1, result.passed)
   t.assert_nil(vim.uv.fs_stat(path), "removed with its case")

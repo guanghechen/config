@@ -72,7 +72,8 @@ Lua、Node 测试及跨语言共享 fixture 位于顶层 `__test__/`，与生产
 | `*_spec.lua`                 | 定义可观察行为与回归用例               | 本地 fixture、资源 handle       |
 
 Support 创建的进程、目录、仓库、buffer 与 window 都通过调用方 harness 的 `defer` 清理；临时目录一律位于系统
-临时目录，不写入 checkout。
+临时目录，不写入 checkout。`t:tempdir()` 返回 realpath，Windows 上以 `/` 分隔，与 buffer 名和
+[业务层路径](stl/os.md#路径语义约束)一致。
 
 进程内依赖保持单向：
 
