@@ -43,3 +43,7 @@ injections 变更另用真实 lua parser 解析本地文件；去掉 luadoc 的�
   内容相同，本地文件与它只差去掉的 luadoc 注入（6 行）。
 - 结果：无需改动；适配层不在本次范围内。
 - 验证：`nvim-treesitter_spec` 通过，`vim.treesitter.query.parse("lua", …)` 可解析本地文件；spec 运行时本机安装的插件仍是 `d3b7292`。
+- 后续核对（本机插件升级到 `194492ac65` 后）：`a7250f678e` 把 go parser 改为维护中的 fork
+  `stefanvanburen/tree-sitter-go`，`5cd21b8761` 升级了 latex parser；本机 parser-info 分别为 `228db229`、`1d822221`，
+  与锁定 revision 一致。本地 `queries/go/` 的 2 份与 `queries/latex/` 的 4 份 query 均可解析；go 的 context 与
+  textobjects query 在覆盖函数、方法、闭包、条件、循环、switch/select、类型与参数的样例上产出预期 capture。

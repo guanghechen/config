@@ -35,5 +35,7 @@ query 变更另用真实 parser 编译 `vim.treesitter.query.get(lang, "context"
 
 ## 最近检查（2026-12-17）
 
-- `nvim@nvim-treesitter-context` 的 tip 就是来源锚点 `67f432e`，26 份 query 没有需要核对的增量。
-- 本地运行时替代插件后，已在真实会话中逐一核对 26 种语言的 context；glsl 只取函数，与该 revision 的上游 query 一致。
+- `nvim@nvim-treesitter-context` 的 tip 为 `020b45f4e7`，相对来源锚点 `67f432e` 只多出这一个 commit：render 复制
+  extmark 时排除 `nvim.multicursor` 命名空间。本地 render 只写自己 namespace 的 extmark，不复制源 buffer 的 extmark，
+  不适用。26 份 query 没有需要核对的增量。
+- 本地运行时替代插件后，已在真实会话中逐一核对 26 种语言的 context；glsl 只取函数，与 `67f432e` 的上游 query 一致。

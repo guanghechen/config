@@ -76,3 +76,17 @@ nvim -l __test__/run.lua lsp/
 - 验证：`era/m/lsp/`：11 suites、84 cases 通过；6 个已改 command 的真实已安装 server 均通过 initialization smoke。其他 server 未逐一进行实机回归。
 - 实机环境：macOS、Neovim 0.12.6；cssls/eslint/html/jsonls 使用 `vscode-langservers-extracted 4.10.0`，Tailwind 使用 `@tailwindcss/language-server 0.16.0`，YAML 使用 `yaml-language-server 1.24.0`。
 - 保留差异：TypeScript 的项目版本选择、tsc/vtsls/Deno 准入、Biome/ESLint 共存、schema 与 UI settings；不引入全局 TypeScript fallback、同步 `--version` 探测或每次 root 解析的同步 `cargo -Z` sysroot 查询。继续使用本地异步 metadata 路径。完整许可见 [licenses/nvim-lspconfig.txt](../../../../licenses/nvim-lspconfig.txt)。
+
+## 增量检查（2026-12-17）
+
+- 范围：只核对 mirror 2026-12-17 changelog 列出的 20 个 commit（其中 10 个是 `configs.md` 自动更新）；
+  `ac062d0..6658acf2cc` 共 88 个，其余 68 个未核对。下次完整核对仍以 `ac062d0d01c019c0dbdb798968f3e5d8b35c3853` 为基线。
+- 采纳：`40ab3fd8a0` 在 workspace 发现时禁用 rustup 自动安装；本地 `579440aee` 为 cargo metadata 调用设置
+  `RUSTUP_AUTO_INSTALL=0`。上游另一处 `rustc --print sysroot` 调用在本地不存在。
+- 待决定：`5f9cbe5c4b` 将 `taplo` 标为不再维护并建议改用 `tombi`；本地仍使用 `taplo`（`lsp/taplo.lua`、Mason 安装
+  列表与 toml 映射），迁移需要安装 `tombi`。
+- 不适用：`07d912b7aa` 只改文档注释，本地 roslyn_ls 未携带该注释；`7df20bfd64`（hls）、`c69545b6fe`（codebook、
+  cspell_ls）、`7b3496db90`（gitlab_duo）、`c1e7b85528` 与 `19f719b8ea`（scilab_ls）、`3ff3f5d434`（tsrs）、
+  `16c3a09c85`（cook）只涉及本地未使用的 server。
+- 区间内另有 6 个改动本地 server 的 commit 待核对：`759bd4348c`、`01e3046490`（roslyn_ls），`887509bea3`、
+  `6e72b89d49`（biome），`2b9f210c62`、`233d203cd3`（rust_analyzer）。

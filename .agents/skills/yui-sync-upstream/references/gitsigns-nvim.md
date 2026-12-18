@@ -36,3 +36,28 @@ nvim -l __test__/run.lua era/m/git/
 - 基线与范围：已核实来源锚点到目标的祖先关系并核对相关差异；范围按本地 Git 模块与现有 native backend 划分。
 - 结果：已移植 watcher 失败 fallback：事件 watcher 创建/启动/回调失败后关闭旧 handles，异步轮询 HEAD/index/packed-refs/reftable/当前 ref，最多一轮 stat 在途；完整契约见现有 Git 设计。保留本地 native status/ignore/blame/staging、零计数 hunk 语义与 Diffview，不引入上游 CLI、diff panel 或 config runtime。完整许可见 [licenses/gitsigns.nvim.txt](../../../../licenses/gitsigns.nvim.txt)。
 - 验证：`era/m/git/`：25 suites、204 cases 通过；包含 fs_event 启动及回调失败、ref 创建/切换、index 替换与 dispose 清理。
+
+## 增量检查（2026-12-17）
+
+- 范围：只核对 mirror 2026-12-17 changelog 列出的 14 个 commit；`fd78092..af9d944f19` 共 44 个，其余 30 个未核对。
+  下次完整核对仍以 `fd780920613e541cbdfac41bf711583ed49f9249` 为基线。
+- 采纳：`af9d944f19` 让推荐的 diff 导航 keymap 保留 count；本地 `[h` / `]h` / `[H` / `]H` 与 diff window 导航
+  改为接受 count，契约见 [Git](../../../../spec/design/feat/git.md#hunk-navigation)；Git Files preview 的同名键位一并
+  接受 count，见 [Git Files](../../../../spec/design/feat/git-files.md)。
+- 不适用：
+  - `3a807e2df9` 关闭 Ex 文件名展开后打开 revision/blame buffer。`era.m.git` 没有用 Ex 命令打开 buffer 或在 winbar
+    显示文件名的入口；Diffview 的同类入口遵循 [stl.os 使用规范](../../../../spec/design/stl/os.md#使用规范)。
+  - `98e478f9b6`、`c932f605ba` 修复 current-line blame 的读取竞态。本地 inline blame 绘制时重读窗口、光标与
+    changedtick，以 cancellation token 丢弃过期结果，并在绘制时读取配置，不存在对应竞态。
+  - `01c2e4effe`（inspect 的 Tree-sitter capture API）、`18afa45c4c`（移除 Neovim 0.11 兼容，util 只改注释）、
+    `2f3c877325`（只改测试）：本地没有对应代码。
+  - diff panel 内部重构 `eeb12bad24`、`6cee4b9af3`、`9c45cf52c4`、`f9daf28780`：本地不引入 diff panel。
+- 待决定：`ec43a5bc12` 除 patch view 外，还让 word diff 对行数不等的 hunk 先用 linematch（上限 40）对齐再逐行比较。
+  本地 `compute_hunk_word_diff`（`lua/era/m/git/diff.lua`）按位置配对，hunk preview 在改动行旁有插入时会错配：
+  `local timeout = 30` 改为 `-- Network settings` 加 `local timeout = 60` 时，改动行没有高亮。该 commit 另含
+  `git/blame.lua` 的 `no_such_path` fallback，主要服务 patch view，适用性未评估。
+- 待核对：`43522561d6`（stage 后保留已展开的 fold）与 `27dbb8d4b0`（stage 最后一个 hunk 后文件留在原位）只按 diff panel
+  排除，尚未核对本地 Diffview workspace 是否有同类问题。
+- 验证：`hunk_nav_spec` 14 cases 通过，其中 3 个 count 用例针对改动前的 `hunk_nav.lua` 失败；Git Files 的
+  `preview_spec` 以真实键位覆盖 `3]h`、`2]j`、`2[H`。隔离运行时中 `3]h`、`]h`、`2[H`、`4[j` 分别以 count 3、1、2、4
+  调用导航。
