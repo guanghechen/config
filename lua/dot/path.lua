@@ -114,15 +114,28 @@ function M.relative(from, to, sep)
   return yoz.path.relative(from, to, false, sep or SEP)
 end
 
+---On Windows, `path` in the form roots and buffer names take there: `/` separators and an upper-case drive.
+---@param path                          string
+---@return string
+local function windows_path(path)
+  return (path:gsub("\\", "/"):gsub("^%a:", string.upper))
+end
+
 ---The absolute path a query term names: one under an existing top directory, so that a term such as `/init.lua`
----that matches a separator stays a pattern, or one under `~/`. Nil otherwise.
+---that matches a separator stays a pattern, or one under `~/`. On Windows a drive path such as `c:\Users\x` names one
+---too, and both come back in the `C:/` form. Nil otherwise.
 ---@param term                          string
 ---@return string|nil
 function M.typed_path(term)
   if term:sub(1, 2) == "~/" then
-    return vim.uv.os_homedir() .. term:sub(2)
+    local path = vim.uv.os_homedir() .. term:sub(2)
+    return stl.env.IS_WIN and windows_path(path) or path
   end
-  local top = term:match("^/[^/]+")
+  local top = term:match("^/[^/]+") ---@type string|nil
+  if top == nil and stl.env.IS_WIN then
+    top = term:match("^%a:[/\\][^/\\]+")
+    term = windows_path(term)
+  end
   if top and yoz.path.is_exist_directory(top) then
     return term
   end
