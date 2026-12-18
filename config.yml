@@ -29,7 +29,8 @@ git:
       command: delta --paging=never
   parseEmoji: true # Render emoji strings like :rocket: as 🚀
   remoteBranchSortOrder: alphabetical # Sort remote branches alphabetically
-  skipHookPrefix: WIP # Prefix to skip pre-commit hooks
+  skipHookPrefixes: # Prefix to skip pre-commit hooks
+    - WIP
   truncateCopiedCommitHashesTo: 40 # Copy full commit hash (40 chars)
 gui:
   animateExplosion: true # Show explosion animation when nuking working tree
