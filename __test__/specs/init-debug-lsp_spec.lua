@@ -35,6 +35,9 @@ local function check(output)
 end
 
 t:test("an LSP check that cannot write its report exits non-zero rather than keep running", function()
+  if vim.fn.has("win32") == 1 or vim.uv.getuid() == 0 then
+    t.skip("chmod cannot deny directory writes to root or on Windows")
+  end
   local dir = t:tempdir()
   local readonly = dir .. "/readonly"
   vim.fn.mkdir(readonly, "p")

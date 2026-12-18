@@ -300,6 +300,9 @@ t:test("private descendants expose stable Job item IDs without requiring browse 
 end)
 
 t:test("a member that cannot be read fails alone and the rest of the batch goes on", function()
+  if vim.fn.has("win32") == 1 or vim.uv.getuid() == 0 then
+    t.skip("chmod cannot deny directory search to root or on Windows")
+  end
   local path = t:tempdir()
   assert(vim.uv.fs_mkdir(path .. "/locked", 448))
   write(path .. "/locked/member")

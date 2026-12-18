@@ -129,6 +129,9 @@ t:test("exec_async preserves canonical and native UNC roots", function()
 end)
 
 t:test("exec raw mode preserves CRLF bytes inside NUL-delimited paths", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("Windows forbids line breaks in filenames")
+  end
   local repo = git.repo(t)
   local filename = "a\r\nb.lua"
   vim.fn.writefile({ "content" }, repo .. "/" .. filename)

@@ -12,6 +12,9 @@ local function staged_names(root)
 end
 
 t:test("stage, unstage, and discard treat pathspec-magic filenames literally", function()
+  if stl.env.IS_WIN then
+    t.skip("Windows forbids ':' and '*' in filenames")
+  end
   local magic = ":(glob)o*.txt" ---@type string
   local root = diffview.committed(t, { [magic] = { "magic base" }, ["other.txt"] = { "other base" } })
   fs.write(root .. "/" .. magic, { "magic changed" })

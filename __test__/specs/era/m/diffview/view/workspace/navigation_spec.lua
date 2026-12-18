@@ -211,6 +211,9 @@ t:test("navigation falls back to state order without a changes panel", function(
 end)
 
 t:test("goto file preserves a literal POSIX backslash", function()
+  if stl.env.IS_WIN then
+    t.skip("a backslash is a path separator on Windows")
+  end
   local relative = "back\\slash.lua"
   local target_tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local session, root = open({ edited = { relative } })

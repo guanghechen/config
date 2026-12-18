@@ -111,7 +111,7 @@ t:test("missing executables and invalid nearest installations fall back without 
       assert(vim.uv.fs_unlink(package_dir .. "/package.json"))
     else
       vim.fn.delete(package_dir, "rf")
-      assert(vim.uv.fs_symlink(package_root .. "/missing", package_dir))
+      fs.symlink(t, package_root .. "/missing", package_dir)
     end
     assert_route(package_root .. "/main.ts", "vtsls", package_root)
   end
@@ -143,7 +143,7 @@ t:test("pnpm-style symlinks and Windows command shims resolve locally", function
     local root = project()
     local binpath = lsp.install_typescript(root, "7.0.2")
     assert(vim.uv.fs_rename(root .. "/node_modules/typescript", root .. "/typescript-store"))
-    assert(vim.uv.fs_symlink(root .. "/typescript-store", root .. "/node_modules/typescript"))
+    fs.symlink(t, root .. "/typescript-store", root .. "/node_modules/typescript", { dir = true })
     t.assert_eq(binpath, TypeScript.resolve(root).binpath, "local shim")
     restore()
   end

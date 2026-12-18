@@ -177,7 +177,7 @@ end
 
 t:test("pid shows the process of a running terminal job", function()
   local component = setup("").pid("right")
-  local bufnr, channel = open_terminal({ "sleep", "30" })
+  local bufnr, channel = open_terminal({ vim.v.progpath, "--clean", "--headless" })
   t:defer(function()
     pcall(vim.fn.jobstop, channel)
   end)
@@ -190,8 +190,8 @@ end)
 
 t:test("pid shows nothing once the terminal job exits", function()
   local component = setup("").pid("right")
-  local bufnr, channel = open_terminal({ "sh", "-c", "exit 0" })
-  t.assert_eq(0, vim.fn.jobwait({ channel }, 2000)[1], "job exited")
+  local bufnr, channel = open_terminal({ vim.v.progpath, "--clean", "--headless", "-c", "qa!" })
+  t.assert_eq(0, vim.fn.jobwait({ channel }, 5000)[1], "job exited")
 
   ---@diagnostic disable-next-line: missing-fields
   t.assert_eq("", component.refresh({ bufnr = bufnr }).text, "exited job")

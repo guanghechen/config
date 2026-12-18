@@ -1,6 +1,7 @@
 local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
+local fs = require("__test__.support.fs")
 local buffers = require("era.m.explorer.buffers")
 
 ---@return string
@@ -180,7 +181,7 @@ for _, dangling in ipairs({ false, true }) do
       assert(vim.uv.fs_mkdir(path .. "/real", 448))
       assert(vim.uv.fs_mkdir(path .. "/real/old", 448))
       fixture.write(path .. "/real/old/notes.txt")
-      assert(vim.uv.fs_symlink(dangling and "real/new" or "real", path .. "/alias", { dir = true }))
+      fs.symlink(t, dangling and "real/new" or "real", path .. "/alias", { dir = true })
       local name = path .. (dangling and "/alias/notes.txt" or "/alias/new/notes.txt")
       local bufnr = edited_buffer(name, "destination edits")
       t.assert_eq(name, vim.api.nvim_buf_get_name(bufnr), "Neovim retains aliases when the immediate parent is missing")
@@ -201,7 +202,7 @@ t:test("overwriting a directory symlink protects its missing descendant buffer",
   local path = directory()
   local source, target = path .. "/source", path .. "/target"
   assert(vim.uv.fs_mkdir(path .. "/external", 448))
-  assert(vim.uv.fs_symlink("external", target, { dir = true }))
+  fs.symlink(t, "external", target, { dir = true })
   fixture.write(source)
   local name = target .. "/missing/notes.txt"
   local bufnr = edited_buffer(name, "destination edits")
@@ -227,10 +228,10 @@ t:test("an aliased parent keeps descendant buffer dependencies in target checks"
   assert(vim.uv.fs_mkdir(path .. "/work", 448))
   assert(vim.uv.fs_mkdir(path .. "/aliases", 448))
   assert(vim.uv.fs_mkdir(path .. "/external", 448))
-  assert(vim.uv.fs_symlink("../work", path .. "/aliases/mount", { dir = true }))
+  fs.symlink(t, "../work", path .. "/aliases/mount", { dir = true })
   local source, target = path .. "/work/source", path .. "/work/target"
   fixture.write(source)
-  assert(vim.uv.fs_symlink(path .. "/external", target, { dir = true }))
+  fs.symlink(t, path .. "/external", target, { dir = true })
   local name = path .. "/aliases/mount/target/missing/notes.txt"
   local bufnr = edited_buffer(name, "destination edits")
   t.assert_eq(name, vim.api.nvim_buf_get_name(bufnr))
@@ -253,7 +254,7 @@ t:test("a parent replaced by a file still permits an independent copy and explic
   local path = directory()
   local source, target = path .. "/source", path .. "/target"
   assert(vim.uv.fs_mkdir(path .. "/external", 448))
-  assert(vim.uv.fs_symlink("external", target, { dir = true }))
+  fs.symlink(t, "external", target, { dir = true })
   fixture.write(source)
   local name = target .. "/missing/notes.txt"
   local bufnr = edited_buffer(name, "destination edits")
@@ -289,7 +290,7 @@ t:test("a moved directory synchronizes missing descendants through an existing p
   assert(vim.uv.fs_mkdir(path .. "/real", 448))
   assert(vim.uv.fs_mkdir(path .. "/real/old", 448))
   fixture.write(path .. "/real/old/sentinel")
-  assert(vim.uv.fs_symlink("real", path .. "/alias", { dir = true }))
+  fs.symlink(t, "real", path .. "/alias", { dir = true })
   local bufnr = edited_buffer(path .. "/alias/old/missing/notes.txt", "source edits")
   local undo = vim.api.nvim_buf_call(bufnr, vim.fn.undotree)
   local widget = fixture.widget(path .. "/real")
@@ -311,7 +312,7 @@ for _, fail_rename in ipairs({ false, true }) do
       local path = directory()
       assert(vim.uv.fs_mkdir(path .. "/old", 448))
       fixture.write(path .. "/old/sentinel")
-      assert(vim.uv.fs_symlink("old", path .. "/alias", { dir = true }))
+      fs.symlink(t, "old", path .. "/alias", { dir = true })
       local name = path .. "/alias/missing/notes.txt"
       local bufnr = edited_buffer(name, "source edits")
       local target = path .. "/new/missing/notes.txt"

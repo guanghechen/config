@@ -146,9 +146,9 @@ Node tests、Lua tests、Clippy、Cross-target clippy 与 Rust tests，保留各
 - Case 内注册的资源归该 case；顶层注册的资源归 suite，可供所有 case 使用。成功和失败后都按注册逆序清理。
 - 资源在获取后立即登记：`t:tempdir()`、`t:buffer()`、`t:window()`、`UI.open()`、`git.repo()` 自带登记；其余
   资源紧随获取调用 `t:defer`。释放资源前，异步任务必须完成或取消。
-- 环境无法执行某个行为时（例如文件系统拒绝某个文件名、缺少平台工具或本机 plugin），case 调用
-  `t.skip(reason)`：输出 `SKIP <case>: <reason>`，计入汇总，不使 suite 失败。不以 skip 掩盖失败，也不以
-  `return` 代替 skip。
+- 环境无法执行某个行为时（例如文件系统拒绝某个文件名、系统拒绝创建 symbolic link、缺少平台工具或本机
+  plugin），case 调用 `t.skip(reason)`：输出 `SKIP <case>: <reason>`，计入汇总，不使 suite 失败。
+  `fs.symlink` 在系统拒绝创建 symbolic link 时以 skip 结束 case。不以 skip 掩盖失败，也不以 `return` 代替 skip。
 - Case 名称描述可观察行为。回归用例包含触发输入，并断言受影响结果。
 
 ## 时序

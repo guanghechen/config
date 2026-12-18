@@ -84,6 +84,9 @@ t:test("quitting right after a rename keeps the note under its new name", functi
 end)
 
 t:test("a rename whose file cannot move keeps the note under its old name", function()
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
+    t.skip("chmod cannot deny directory writes to root or on Windows")
+  end
   local reports = bootstrap.with_reporter(t)
   local dirpath = t:tempdir()
   local source = cached_source(dirpath)
@@ -104,6 +107,9 @@ t:test("a rename whose file cannot move keeps the note under its old name", func
 end)
 
 t:test("a note whose file cannot be deleted stays listed", function()
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
+    t.skip("chmod cannot deny directory writes to root or on Windows")
+  end
   local reports = bootstrap.with_reporter(t)
   local dirpath = t:tempdir()
   local source = cached_source(dirpath)

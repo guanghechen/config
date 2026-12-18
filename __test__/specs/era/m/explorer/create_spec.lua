@@ -1,6 +1,7 @@
 local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
+local fs = require("__test__.support.fs")
 
 t:test("new relative file creates parents, reveals it, and opens in a source window", function()
   local path = t:tempdir()
@@ -24,7 +25,7 @@ end)
 t:test("creation through a directory link reveals the created logical occurrence", function()
   local path = t:tempdir()
   assert(vim.uv.fs_mkdir(path .. "/target", 448))
-  assert(vim.uv.fs_symlink("target", path .. "/alias", { dir = true }))
+  fs.symlink(t, "target", path .. "/alias", { dir = true })
   local target = vim.api.nvim_get_current_win()
   t:patch_table(dot.win, "pick_sourcefile", function()
     return target

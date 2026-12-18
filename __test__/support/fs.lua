@@ -29,4 +29,19 @@ function M.read(path)
   return assert(data, err)
 end
 
+---Creates a symbolic link at `path` to `target`. A system that refuses to create links, as Windows does without
+---Developer Mode or administrator rights, ends the case as skipped.
+---@param t                             __test__.support.Harness
+---@param target                        string
+---@param path                          string
+---@param flags                         ?{ dir: boolean?, junction: boolean? }
+---@return nil
+function M.symlink(t, target, path, flags)
+  local linked, err, name = vim.uv.fs_symlink(target, path, flags)
+  if name == "EPERM" then
+    t.skip("needs permission to create symbolic links")
+  end
+  assert(linked, err)
+end
+
 return M

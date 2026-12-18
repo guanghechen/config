@@ -133,6 +133,9 @@ t:test("create input shows the current directory prefix and accepts normal appen
 end)
 
 t:test("a newline in the create parent keeps a usable input and the original directory target", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("Windows forbids line breaks in filenames")
+  end
   local context = open_ui({ "a\nb/", "placeholder.txt" })
   context.ui:lua("widget:action():create(false)")
   local popup = dialog(context)

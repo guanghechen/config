@@ -469,6 +469,9 @@ t:test("a stale load cannot overwrite a shared preview buffer", function()
 end)
 
 t:test("index content tells a digit-colon filename from an unmerged stage", function()
+  if stl.env.IS_WIN then
+    t.skip("a colon names an alternate data stream on Windows")
+  end
   local root = diffview.workspace(t, git.repo(t))
   vim.fn.writefile({ "digit-colon" }, root .. "/2:foo")
   vim.fn.writefile({ "plain" }, root .. "/foo")

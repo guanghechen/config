@@ -62,6 +62,9 @@ local function assert_windows_case_only_rename(old_filepath, new_filepath)
 end
 
 t:test("POSIX lookup keeps literal backslashes distinct from separators", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("a backslash is a path separator on Windows")
+  end
   local prefix = vim.fn.tempname()
   local literal = prefix .. "/back\\slash.lua"
   local nested = prefix .. "/back/slash.lua"
@@ -75,7 +78,13 @@ t:test("POSIX lookup keeps literal backslashes distinct from separators", functi
 end)
 
 t:test("POSIX lookup keeps literal environment variables distinct from expanded paths", function()
-  local literal = vim.fn.tempname() .. "/$HOME/file.lua"
+  -- Defined, `$NVIM_TEST_ENV` expands to another directory.
+  local previous = vim.env.NVIM_TEST_ENV
+  vim.env.NVIM_TEST_ENV = "expanded"
+  t:defer(function()
+    vim.env.NVIM_TEST_ENV = previous
+  end)
+  local literal = vim.fn.tempname() .. "/$NVIM_TEST_ENV/file.lua"
   local expanded = vim.fs.normalize(literal)
   t.assert_true(literal ~= expanded, "fixture must exercise environment expansion")
 

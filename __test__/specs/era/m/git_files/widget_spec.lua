@@ -146,7 +146,7 @@ t:test("oi shows the details of the file at the cursor and reports a file absent
   t.assert_eq(1, #state.warnings, vim.inspect(state.warnings))
 
   widget:hide()
-  assert(vim.uv.fs_symlink(state.root .. "/missing", state.root .. "/link.lua"))
+  fs.symlink(t, state.root .. "/missing", state.root .. "/link.lua")
   widget:toggle()
   support.ready(widget)
   support.cursor(widget, "unstaged", "link.lua")

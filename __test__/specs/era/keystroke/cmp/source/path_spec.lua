@@ -1,4 +1,5 @@
 local harness = require("__test__.support.harness")
+local fs = require("__test__.support.fs")
 local runtime = require("__test__.specs.era.keystroke.cmp._support.runtime")
 local fixture = require("__test__.specs.era.keystroke.cmp._support.fixture")
 runtime.setup()
@@ -50,9 +51,9 @@ t:test("directory scans skip invalid UTF-8 file and symlink names while preservi
   local directory = t:tempdir()
   vim.fn.mkdir(directory .. "/child", "p")
   vim.fn.writefile({}, directory .. "/alpha.txt")
-  -- APFS refuses names that are not UTF-8; such names only exist on byte-oriented filesystems.
+  -- APFS refuses and Windows cannot encode names that are not UTF-8; only byte-oriented filesystems hold them.
   local written, err = pcall(vim.fn.writefile, {}, directory .. "/a\255.txt")
-  if not written and tostring(err):find("illegal byte sequence", 1, true) then
+  if not written and (vim.fn.has("win32") == 1 or tostring(err):find("illegal byte sequence", 1, true)) then
     t.skip("the filesystem refuses names that are not UTF-8")
   end
   assert(written, err)
@@ -80,7 +81,7 @@ t:test("directory scans include late entries and resolve symlink directories", f
     vim.fn.writefile({}, directory .. "/item" .. index)
   end
   vim.fn.mkdir(directory .. "/child")
-  assert(vim.uv.fs_symlink(directory .. "/child", directory .. "/linked"))
+  fs.symlink(t, directory .. "/child", directory .. "/linked", { dir = true })
   t:patch_table(dot.path, "cwd", function()
     return directory
   end)
@@ -125,6 +126,9 @@ t:test("cancelled path scans never publish and the same context can retry", func
 end)
 
 t:test("path documentation reads regular files and skips current FIFO targets", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("needs Unix FIFOs")
+  end
   local directory = t:tempdir()
   vim.fn.writefile({ "preview body" }, directory .. "/regular.txt")
   vim.fn.writefile({}, directory .. "/changed")

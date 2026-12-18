@@ -35,6 +35,9 @@ local function new_picker_ui()
 end
 
 t:test("create rejects a directory replaced while its prompt is open", function()
+  if stl.env.IS_WIN then
+    t.skip("Windows cannot rename the working directory of a running process")
+  end
   local ui, directory = new_picker_ui()
   ui:lua([[
     vim.ui.input = function(_, callback) pending = callback end

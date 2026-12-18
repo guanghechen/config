@@ -124,6 +124,9 @@ t:test("clean reports inline task progress and retains its result", function()
 end)
 
 t:test("removing a plugin directory that cannot be deleted reports the failure", function()
+  if vim.fn.has("win32") == 1 or vim.uv.getuid() == 0 then
+    t.skip("chmod cannot deny directory writes to root or on Windows")
+  end
   local reports = bootstrap.with_reporter(t)
   local dir = t:tempdir() .. "/unused.nvim"
   vim.fn.mkdir(dir .. "/locked", "p")

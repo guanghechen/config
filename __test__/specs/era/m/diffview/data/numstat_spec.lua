@@ -228,11 +228,6 @@ t:test("numstat: reads real untracked text while preserving binary and empty sem
   local repo = git.repo(t)
   fs.write(repo .. "/plain.txt", { "one", "two", "three" })
   fs.write(repo .. "/empty.txt", {})
-  local special = "tab\tand\nnewline.txt" ---@type string
-  fs.write(repo .. "/" .. special, { "one", "two" })
-  local magic = ":(glob)o*.txt" ---@type string
-  fs.write(repo .. "/" .. magic, { "magic", "only" })
-  fs.write(repo .. "/other.txt", { "other" })
   fs.write(repo .. "/binary.dat", "before\0after")
 
   use_git(real_exec, repo)
@@ -240,10 +235,7 @@ t:test("numstat: reads real untracked text while preserving binary and empty sem
   local plain = { filepath = "plain.txt", stage_type = "unstaged", status = "?" }
   local empty = { filepath = "empty.txt", stage_type = "unstaged", status = "?" }
   local binary_entry = { filepath = "binary.dat", stage_type = "unstaged", status = "?" }
-  local special_entry = { filepath = special, stage_type = "unstaged", status = "?" }
-  local magic_entry = { filepath = magic, stage_type = "unstaged", status = "?" }
-  local other_entry = { filepath = "other.txt", stage_type = "unstaged", status = "?" }
-  data.__fetch_untracked_numstat__({ plain, empty, binary_entry, special_entry, magic_entry, other_entry })
+  data.__fetch_untracked_numstat__({ plain, empty, binary_entry })
 
   t.assert_eq(3, plain.insertions, "text insertions")
   t.assert_eq(0, plain.deletions, "text deletions")
@@ -251,6 +243,26 @@ t:test("numstat: reads real untracked text while preserving binary and empty sem
   t.assert_eq(0, empty.deletions, "empty deletions")
   t.assert_nil(binary_entry.insertions, "binary insertions")
   t.assert_nil(binary_entry.deletions, "binary deletions")
+end)
+
+t:test("numstat: reads real untracked special and pathspec-magic filenames literally", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("Windows forbids tabs, line breaks, ':' and '*' in filenames")
+  end
+  local repo = git.repo(t)
+  local special = "tab\tand\nnewline.txt" ---@type string
+  fs.write(repo .. "/" .. special, { "one", "two" })
+  local magic = ":(glob)o*.txt" ---@type string
+  fs.write(repo .. "/" .. magic, { "magic", "only" })
+  fs.write(repo .. "/other.txt", { "other" })
+
+  use_git(real_exec, repo)
+
+  local special_entry = { filepath = special, stage_type = "unstaged", status = "?" }
+  local magic_entry = { filepath = magic, stage_type = "unstaged", status = "?" }
+  local other_entry = { filepath = "other.txt", stage_type = "unstaged", status = "?" }
+  data.__fetch_untracked_numstat__({ special_entry, magic_entry, other_entry })
+
   t.assert_eq(2, special_entry.insertions, "special-path insertions")
   t.assert_eq(0, special_entry.deletions, "special-path deletions")
   t.assert_eq(2, magic_entry.insertions, "pathspec-magic filename insertions")
@@ -260,6 +272,9 @@ t:test("numstat: reads real untracked text while preserving binary and empty sem
 end)
 
 t:test("numstat: an unreadable untracked file does not block the Changes snapshot", function()
+  if vim.fn.has("win32") == 1 or vim.uv.getuid() == 0 then
+    t.skip("chmod cannot deny file reads to root or on Windows")
+  end
   local repo = git.repo(t)
   local unreadable = repo .. "/unreadable.txt" ---@type string
   t:defer(function()

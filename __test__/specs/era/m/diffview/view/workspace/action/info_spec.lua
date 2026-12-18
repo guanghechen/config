@@ -36,7 +36,7 @@ end)
 
 t:test("a dangling symlink in Changes shows the details of the link itself", function()
   local root = diffview.committed(t, { ["src/main.lua"] = { "main" } })
-  assert(vim.uv.fs_symlink(root .. "/missing", root .. "/src/link.lua"))
+  fs.symlink(t, root .. "/missing", root .. "/src/link.lua")
   git.run(root, { "add", "src/link.lua" })
   local session = diffview.open_workspace(t)
   local shown = {} ---@type string[]

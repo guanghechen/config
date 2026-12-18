@@ -1,4 +1,5 @@
 local explorer = require("__test__.specs.era.m.explorer._support.explorer")
+local fs = require("__test__.support.fs")
 local t = require("__test__.support.harness").new()
 local support = explorer.new(t)
 local await = support.await
@@ -10,10 +11,10 @@ local function directory()
   vim.fn.mkdir(root .. "/container", "p")
   support.write(root .. "/target/nested/file.lua")
   support.write(root .. "/plain.lua")
-  assert(vim.uv.fs_symlink("target", root .. "/dir-link", { dir = true }))
-  assert(vim.uv.fs_symlink("plain.lua", root .. "/file-link.lua"))
-  assert(vim.uv.fs_symlink("missing", root .. "/broken-link", { dir = true }))
-  assert(vim.uv.fs_symlink("../target", root .. "/container/alias", { dir = true }))
+  fs.symlink(t, "target", root .. "/dir-link", { dir = true })
+  fs.symlink(t, "plain.lua", root .. "/file-link.lua")
+  fs.symlink(t, "missing", root .. "/broken-link", { dir = true })
+  fs.symlink(t, "../target", root .. "/container/alias", { dir = true })
   return root
 end
 
@@ -109,7 +110,7 @@ t:test("refresh updates link identity after same-name replacements in both direc
     else
       assert(vim.uv.fs_unlink(path))
     end
-    assert(vim.uv.fs_symlink(case[2] and "target" or "plain.lua", path, { dir = case[2] }))
+    fs.symlink(t, case[2] and "target" or "plain.lua", path, { dir = case[2] })
     await(session:refresh())
     t.assert_eq("link", await(session.data:resolve(path)):info().kind)
   end

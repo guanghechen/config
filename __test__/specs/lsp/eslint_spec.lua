@@ -1,4 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
+local fs = require("__test__.support.fs")
 local harness = require("__test__.support.harness")
 local lsp = require("__test__.support.lsp")
 local t = harness.new()
@@ -64,14 +65,14 @@ t:test("symlinked ESLint configuration and package metadata retain ESLint", func
       ["pnpm-lock.yaml"] = "",
       ["config/shared"] = name == "package.json" and '{"eslintConfig":{}}' or "export default []",
     })
-    assert(vim.uv.fs_symlink(root .. "/config/shared", root .. "/" .. name))
+    fs.symlink(t, root .. "/config/shared", root .. "/" .. name)
     t.assert_eq(root, lsp.root_dir(eslint, bufnr), "symlinked " .. name)
   end
 end)
 
 t:test("broken symlinks and directories are not ESLint configurations", function()
   local root, bufnr = lsp.project(t, { ["biome.json"] = "{}", ["eslint.config.js/placeholder"] = "" })
-  assert(vim.uv.fs_symlink(root .. "/missing", root .. "/eslint.config.mjs"))
+  fs.symlink(t, root .. "/missing", root .. "/eslint.config.mjs")
   t.assert_nil(lsp.root_dir(eslint, bufnr), "no valid ESLint config")
 end)
 

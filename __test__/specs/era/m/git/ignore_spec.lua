@@ -1,4 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
+local fs = require("__test__.support.fs")
 local harness = require("__test__.support.harness")
 local t = harness.new()
 local git = require("__test__.support.git")
@@ -172,8 +173,8 @@ t:test("nested symlink paths inherit the outermost link instead of failing beyon
   vim.fn.mkdir(root .. "/target/leaf", "p")
   vim.fn.writefile({ "content" }, root .. "/target/leaf/file")
   vim.fn.writefile({ "link" }, root .. "/.gitignore")
-  assert(vim.uv.fs_symlink("target", root .. "/link", { dir = true }))
-  assert(vim.uv.fs_symlink("leaf", root .. "/target/inner", { dir = true }))
+  fs.symlink(t, "target", root .. "/link", { dir = true })
+  fs.symlink(t, "leaf", root .. "/target/inner", { dir = true })
   local path = root .. "/link/inner/file"
   local before = #warnings
   t.await(reference.preload_ignored({ path }))
