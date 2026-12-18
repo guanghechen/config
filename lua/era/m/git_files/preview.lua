@@ -268,33 +268,39 @@ function M:_start()
 end
 
 ---Moves the cursor to the first line of the next or previous run of changed lines and wraps at either end, matching
----buffer hunk navigation: a cursor inside a run moves back to the preceding run rather than its own start.
+---buffer hunk navigation: a cursor inside a run moves back to the preceding run rather than its own start, and a count
+---repeats the move from the run each step reaches.
 ---@param direction                     "next"|"prev"
+---@param count                         ?integer Runs to move; 1 by default.
 ---@return nil
-function M:goto_hunk(direction)
+function M:goto_hunk(direction, count)
   local winnr = self.surface:get_winnr()
   local changes = self._changes
   if not winnr or not vim.api.nvim_win_is_valid(winnr) or #changes == 0 then
     return
   end
   local lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
-  local target = nil ---@type era.m.git_files.preview.IChange|nil
-  if direction == "next" then
-    for _, change in ipairs(changes) do
-      if change.first > lnum then
-        target = change
-        break
+  local target = changes[1] ---@type era.m.git_files.preview.IChange
+  for _ = 1, math.max(count or 1, 1) do
+    local found = nil ---@type era.m.git_files.preview.IChange|nil
+    if direction == "next" then
+      for _, change in ipairs(changes) do
+        if change.first > lnum then
+          found = change
+          break
+        end
       end
-    end
-    target = target or changes[1]
-  else
-    for index = #changes, 1, -1 do
-      if changes[index].last < lnum then
-        target = changes[index]
-        break
+      target = found or changes[1]
+    else
+      for index = #changes, 1, -1 do
+        if changes[index].last < lnum then
+          found = changes[index]
+          break
+        end
       end
+      target = found or changes[#changes]
     end
-    target = target or changes[#changes]
+    lnum = target.first
   end
   vim.api.nvim_win_set_cursor(winnr, { target.first, 0 })
 end

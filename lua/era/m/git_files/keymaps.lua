@@ -357,7 +357,7 @@ function M.preview(widget)
       aliases = { "]H", "]j" },
       desc = "Git Files: next hunk",
       callback = function()
-        widget.preview:goto_hunk("next")
+        widget.preview:goto_hunk("next", vim.v.count1)
       end,
     },
     {
@@ -366,7 +366,7 @@ function M.preview(widget)
       aliases = { "[H", "[j" },
       desc = "Git Files: previous hunk",
       callback = function()
-        widget.preview:goto_hunk("prev")
+        widget.preview:goto_hunk("prev", vim.v.count1)
       end,
     },
     {

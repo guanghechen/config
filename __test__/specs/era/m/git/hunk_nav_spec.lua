@@ -527,4 +527,131 @@ t:test("diff navigation caches a large canonical map until a peer edit invalidat
   hunk_nav.clear_nav()
 end)
 
+t:test("a count moves across that many hunks and wraps around like repeated keys", function()
+  local winnr = vim.api.nvim_get_current_win()
+  t:buffer({ "1", "2", "3", "4", "5", "6", "7", "8", "9" }, { current = true })
+  t:patch_global("era", {
+    m = {
+      git = {
+        buffer = {
+          is_attached = function()
+            return true
+          end,
+          get_unstaged_hunks = function()
+            return {
+              { added = { start = 2 }, vend = 2 },
+              { added = { start = 4 }, vend = 4 },
+              { added = { start = 6 }, vend = 6 },
+              { added = { start = 8 }, vend = 8 },
+            }
+          end,
+        },
+      },
+    },
+  })
+  with_dirty_winline()
+  t:defer(hunk_nav.clear_nav)
+
+  vim.api.nvim_win_set_cursor(winnr, { 1, 0 })
+  for _, case in ipairs({
+    { direction = "next", count = 3, lnum = 6, index = 3 },
+    { direction = "next", count = 2, lnum = 2, index = 1 },
+    { direction = "prev", count = 2, lnum = 6, index = 3 },
+  }) do
+    hunk_nav.nav(case.direction, case.count)
+    local label = case.count .. " " .. case.direction ---@type string
+    local index, total = hunk_nav.get_nav_indicator(winnr)
+    t.assert_eq(case.lnum, vim.api.nvim_win_get_cursor(winnr)[1], label .. " target line")
+    t.assert_eq(case.index, index, label .. " index")
+    t.assert_eq(4, total, label .. " total")
+  end
+end)
+
+t:test("a diff count lands where repeated keys do and adds one jump", function()
+  local left_bufnr = t:buffer({ "a", "b", "c", "d", "e" })
+  local right_bufnr = t:buffer({ "A", "b", "c", "D", "e", "f" })
+  local left_winnr, right_winnr = diff_pair(left_bufnr, right_bufnr, "left")
+  vim.cmd("diffupdate")
+  with_dirty_winline()
+  t:defer(hunk_nav.clear_nav)
+
+  ---@param cursorbind                  boolean
+  ---@param lnum                        integer
+  ---@param navigate                    fun(): nil
+  ---@return integer target_lnum
+  ---@return integer|nil index
+  ---@return integer jumps
+  local function run(cursorbind, lnum, navigate)
+    hunk_nav.clear_nav()
+    vim.api.nvim_set_option_value("cursorbind", cursorbind, { win = left_winnr, scope = "local" })
+    vim.api.nvim_set_option_value("cursorbind", cursorbind, { win = right_winnr, scope = "local" })
+    vim.api.nvim_win_set_cursor(left_winnr, { lnum, 0 })
+    vim.api.nvim_win_set_cursor(right_winnr, { lnum, 0 })
+    vim.api.nvim_set_current_win(left_winnr)
+    vim.cmd("clearjumps")
+    navigate()
+    return vim.api.nvim_win_get_cursor(left_winnr)[1], hunk_nav.get_nav_indicator(left_winnr), #vim.fn.getjumplist()[1]
+  end
+
+  for _, cursorbind in ipairs({ false, true }) do
+    for _, case in ipairs({ { direction = "next", lnum = 1, index = 3 }, { direction = "prev", lnum = 5, index = 1 } }) do
+      local label = string.format("%s (cursorbind=%s)", case.direction, cursorbind)
+      local repeated_lnum, repeated_index = run(cursorbind, case.lnum, function()
+        hunk_nav.nav_diff(case.direction)
+        hunk_nav.nav_diff(case.direction)
+      end)
+      local lnum, index, jumps = run(cursorbind, case.lnum, function()
+        hunk_nav.nav_diff(case.direction, 2)
+      end)
+      t.assert_eq(case.index, index, label .. " index")
+      t.assert_eq(repeated_index, index, label .. " index matches repeated keys")
+      t.assert_eq(repeated_lnum, lnum, label .. " target matches repeated keys")
+      t.assert_eq(1, jumps, label .. " one jump entry")
+    end
+  end
+end)
+
+t:test("a diff count without a canonical map moves natively like repeated keys", function()
+  local left_bufnr = t:buffer({ "a", "b", "c", "d", "e", "f", "g" })
+  local right_bufnr = t:buffer({ "A", "b", "c", "D", "e", "F", "g" })
+  local third_bufnr = t:buffer({ "a", "b", "c", "d", "e", "f", "g" })
+  local left_winnr, right_winnr = diff_pair(left_bufnr, right_bufnr, "left", true)
+  local third_winnr = t:window(third_bufnr, { split = "right", win = right_winnr }, true)
+  t:defer(function()
+    vim.api.nvim_set_option_value("diff", false, { win = third_winnr, scope = "local" })
+  end)
+  vim.cmd("diffthis")
+  vim.api.nvim_set_current_win(left_winnr)
+  vim.cmd("diffupdate")
+  with_dirty_winline()
+  t:defer(hunk_nav.clear_nav)
+
+  ---@param navigate                    fun(): nil
+  ---@return integer target_lnum
+  ---@return integer|nil index
+  ---@return integer jumps
+  local function run(navigate)
+    hunk_nav.clear_nav()
+    for _, winnr in ipairs({ left_winnr, right_winnr, third_winnr }) do
+      vim.api.nvim_win_set_cursor(winnr, { 1, 0 })
+    end
+    vim.api.nvim_set_current_win(left_winnr)
+    vim.cmd("clearjumps")
+    navigate()
+    return vim.api.nvim_win_get_cursor(left_winnr)[1], hunk_nav.get_nav_indicator(left_winnr), #vim.fn.getjumplist()[1]
+  end
+
+  local repeated_lnum, repeated_index = run(function()
+    hunk_nav.nav_diff("next")
+    hunk_nav.nav_diff("next")
+  end)
+  local lnum, index, jumps = run(function()
+    hunk_nav.nav_diff("next", 2)
+  end)
+  t.assert_true(index ~= nil, "published index")
+  t.assert_eq(repeated_lnum, lnum, "target matches repeated keys")
+  t.assert_eq(repeated_index, index, "index matches repeated keys")
+  t.assert_eq(1, jumps, "one jump entry")
+end)
+
 t:run()

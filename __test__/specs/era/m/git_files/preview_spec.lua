@@ -142,6 +142,10 @@ t:test("hunk keys walk runs of changed lines like buffer hunk navigation and wra
   t.assert_eq(runs[1], press("[H"), "inside a run, previous skips its own start")
   vim.api.nvim_win_set_cursor(winnr, { runs[2] + 2, 0 })
   t.assert_eq(runs[2], press("[j"), "from context, previous lands on the run above")
+  vim.api.nvim_win_set_cursor(winnr, { headers[1], 0 })
+  t.assert_eq(runs[3], press("3]h"), "a count moves across that many runs")
+  t.assert_eq(runs[1], press("2]j"), "a count wraps forward like repeated keys")
+  t.assert_eq(runs[3], press("2[H"), "a count wraps backward like repeated keys")
 end)
 
 t:test("late preview output cannot replace a newer target or write after closing", function()

@@ -365,8 +365,9 @@ end
 ---@param cache                         era.m.git.hunk_nav.IDiffNavCache
 ---@param winnr                         integer
 ---@param direction                     "next"|"prev"
+---@param keepjumps                     boolean
 ---@return integer|nil
-local function navigate_shared_diff(cache, winnr, direction)
+local function navigate_shared_diff(cache, winnr, direction, keepjumps)
   local source_lnums = { ---@type table<integer, integer>
     [cache.winnr_a] = vim.api.nvim_win_get_cursor(cache.winnr_a)[1],
     [cache.winnr_b] = vim.api.nvim_win_get_cursor(cache.winnr_b)[1],
@@ -377,7 +378,7 @@ local function navigate_shared_diff(cache, winnr, direction)
   local motion = direction == "next" and "]c" or "[c" ---@type string
 
   for count = 1, max_motions do
-    if count == 1 then
+    if count == 1 and not keepjumps then
       vim.cmd.normal({ motion, bang = true })
     else
       vim.cmd.normal({ motion, bang = true, mods = { keepjumps = true } })
@@ -458,8 +459,11 @@ local function get_native_diff_hunk_lnums(winnr)
   end)
 end
 
+---A count moves that many hunks, as repeating the key would; only the first native motion adds a jump.
 ---@param direction                     "next"|"prev"
-function M.nav_diff(direction)
+---@param count                         ?integer Hunks to move; 1 by default.
+function M.nav_diff(direction, count)
+  count = math.max(count or 1, 1)
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   if not vim.api.nvim_get_option_value("diff", { win = winnr }) then
     return
@@ -472,31 +476,41 @@ function M.nav_diff(direction)
     and vim.api.nvim_get_option_value("cursorbind", { win = cache.winnr_a, scope = "local" })
     and vim.api.nvim_get_option_value("cursorbind", { win = cache.winnr_b, scope = "local" })
   then
-    local index = navigate_shared_diff(cache, winnr, direction) ---@type integer|nil
-    if index ~= nil then
-      show_nav_indicator(winnr, bufnr, index, cache.total)
-    end
-    return
-  end
-
-  local source_lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
-  vim.cmd.normal({ direction == "next" and "]c" or "[c", bang = true })
-  local target_lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
-  if cache ~= nil then
-    if target_lnum == source_lnum then
-      local index = find_diff_nav_index(cache.ranges[bufnr], source_lnum) ---@type integer|nil
-      if index ~= nil then
-        show_nav_indicator(winnr, bufnr, index, cache.total)
+    local index = nil ---@type integer|nil
+    for step = 1, count do
+      local lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
+      index = navigate_shared_diff(cache, winnr, direction, step > 1) or index
+      if vim.api.nvim_win_get_cursor(winnr)[1] == lnum then
+        break
       end
-      return
     end
-    local index = resolve_diff_nav_candidate(cache.ranges[bufnr], source_lnum, target_lnum, direction, cache.total)
     if index ~= nil then
       show_nav_indicator(winnr, bufnr, index, cache.total)
     end
     return
   end
 
+  local motion = direction == "next" and "]c" or "[c" ---@type string
+  if cache ~= nil then
+    local index = nil ---@type integer|nil
+    for step = 1, count do
+      local source_lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
+      vim.cmd.normal({ motion, bang = true, mods = { keepjumps = step > 1 } })
+      local target_lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
+      if target_lnum == source_lnum then
+        index = index or find_diff_nav_index(cache.ranges[bufnr], source_lnum)
+        break
+      end
+      index = resolve_diff_nav_candidate(cache.ranges[bufnr], source_lnum, target_lnum, direction, cache.total)
+    end
+    if index ~= nil then
+      show_nav_indicator(winnr, bufnr, index, cache.total)
+    end
+    return
+  end
+
+  vim.cmd.normal({ count .. motion, bang = true })
+  local target_lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
   local hunk_lnums = get_native_diff_hunk_lnums(winnr) ---@type integer[]
   for index, lnum in ipairs(hunk_lnums) do
     if lnum == target_lnum then
@@ -508,7 +522,8 @@ end
 
 ---@param direction                     "next"|"prev"
 ---@param include_staged                boolean
-local function nav_impl(direction, include_staged)
+---@param count                         integer
+local function nav_impl(direction, include_staged, count)
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   if not era.m.git.buffer.is_attached(bufnr) then
     era.m.git.buffer.attach(bufnr)
@@ -538,24 +553,29 @@ local function nav_impl(direction, include_staged)
 
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   local lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
-  local target_idx = nil ---@type integer|nil
+  local target_idx = 0 ---@type integer
 
-  if direction == "next" then
-    for i, h in ipairs(hunks) do
-      if h.lnum > lnum then
-        target_idx = i
-        break
+  -- Each step starts from the hunk the previous one reached, so a count wraps around as repeated keys do.
+  for _ = 1, count do
+    local found = nil ---@type integer|nil
+    if direction == "next" then
+      for i, h in ipairs(hunks) do
+        if h.lnum > lnum then
+          found = i
+          break
+        end
       end
-    end
-    target_idx = target_idx or 1
-  else
-    for i = #hunks, 1, -1 do
-      if hunks[i].vend < lnum then
-        target_idx = i
-        break
+      target_idx = found or 1
+    else
+      for i = #hunks, 1, -1 do
+        if hunks[i].vend < lnum then
+          found = i
+          break
+        end
       end
+      target_idx = found or #hunks
     end
-    target_idx = target_idx or #hunks
+    lnum = hunks[target_idx].lnum
   end
 
   local target = hunks[target_idx]
@@ -564,13 +584,15 @@ local function nav_impl(direction, include_staged)
 end
 
 ---@param direction                     "next"|"prev"
-function M.nav(direction)
-  nav_impl(direction, false)
+---@param count                         ?integer Hunks to move; 1 by default.
+function M.nav(direction, count)
+  nav_impl(direction, false, math.max(count or 1, 1))
 end
 
 ---@param direction                     "next"|"prev"
-function M.nav_all(direction)
-  nav_impl(direction, true)
+---@param count                         ?integer Hunks to move; 1 by default.
+function M.nav_all(direction, count)
+  nav_impl(direction, true, math.max(count or 1, 1))
 end
 
 return M

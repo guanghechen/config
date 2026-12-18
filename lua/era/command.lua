@@ -746,9 +746,9 @@ command
     action = function()
       local winnr = vim.api.nvim_get_current_win() ---@type integer
       if vim.api.nvim_get_option_value("diff", { win = winnr }) then
-        era.m.git.hunk_nav.nav_diff("prev")
+        era.m.git.hunk_nav.nav_diff("prev", vim.v.count1)
       else
-        era.m.git.hunk_nav.nav("prev")
+        era.m.git.hunk_nav.nav("prev", vim.v.count1)
       end
     end,
   })
@@ -758,9 +758,9 @@ command
     action = function()
       local winnr = vim.api.nvim_get_current_win() ---@type integer
       if vim.api.nvim_get_option_value("diff", { win = winnr }) then
-        era.m.git.hunk_nav.nav_diff("next")
+        era.m.git.hunk_nav.nav_diff("next", vim.v.count1)
       else
-        era.m.git.hunk_nav.nav("next")
+        era.m.git.hunk_nav.nav("next", vim.v.count1)
       end
     end,
   })
@@ -770,9 +770,9 @@ command
     action = function()
       local winnr = vim.api.nvim_get_current_win() ---@type integer
       if vim.api.nvim_get_option_value("diff", { win = winnr }) then
-        era.m.git.hunk_nav.nav_diff("prev")
+        era.m.git.hunk_nav.nav_diff("prev", vim.v.count1)
       else
-        era.m.git.hunk_nav.nav_all("prev")
+        era.m.git.hunk_nav.nav_all("prev", vim.v.count1)
       end
     end,
   })
@@ -782,9 +782,9 @@ command
     action = function()
       local winnr = vim.api.nvim_get_current_win() ---@type integer
       if vim.api.nvim_get_option_value("diff", { win = winnr }) then
-        era.m.git.hunk_nav.nav_diff("next")
+        era.m.git.hunk_nav.nav_diff("next", vim.v.count1)
       else
-        era.m.git.hunk_nav.nav_all("next")
+        era.m.git.hunk_nav.nav_all("next", vim.v.count1)
       end
     end,
   })

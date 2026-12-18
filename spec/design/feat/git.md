@@ -147,6 +147,8 @@ Hunk preview 以浮窗显示光标所在的 unstaged hunk（没有时取 staged 
 
 `hunk_nav` 在普通 buffer 中导航 unstaged hunks 或全部 hunks（含 staged）；diff window 使用原生 `[c` / `]c`
 并发布 hunk 位置。位置以 transient index/total 显示。
+导航接受 count，效果等同连续导航 count 次：普通 buffer 沿 hunk 顺序循环回绕；diff window 逐次执行导航，
+只有第一个原生 motion 记入 jumplist；没有 canonical hunk map 时直接使用原生 `[count]]c` / `[count][c`。
 
 #### Canonical hunk map 的构建
 
