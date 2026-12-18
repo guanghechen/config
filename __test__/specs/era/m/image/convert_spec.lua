@@ -85,6 +85,7 @@ t:test("an undecodable data URI fails its own conversion instead of raising", fu
 end)
 
 t:test("a step whose output an earlier step of the same run wrote does not run again", function()
+  support.require_tool_doubles(t)
   local file = t:tempdir() .. "/photo.jpg" ---@type string
   vim.fn.writefile({ "jpg" }, file)
   local conversion = conversion_of(file)
@@ -105,6 +106,7 @@ t:test("a step whose output an earlier step of the same run wrote does not run a
 end)
 
 t:test("a conversion step that hangs is stopped and frees its slot", function()
+  support.require_tool_doubles(t)
   t:patch_table(state.data, "convert_timeout", 300)
   local dir = t:tempdir() ---@type string
   local conversions = {} ---@type era.m.image.Convert[]
@@ -132,6 +134,7 @@ t:test("a conversion step that hangs is stopped and frees its slot", function()
 end)
 
 t:test("a step that ignores SIGTERM is killed past its timeout", function()
+  support.require_tool_doubles(t)
   t:patch_table(state.data, "convert_timeout", 300)
   local file = t:tempdir() .. "/stubborn.png" ---@type string
   vim.fn.writefile({ "png" }, file)
@@ -143,6 +146,7 @@ t:test("a step that ignores SIGTERM is killed past its timeout", function()
 end)
 
 t:test("a step whose child still holds its output ends at the timeout as its process did", function()
+  support.require_tool_doubles(t)
   t:patch_table(state.data, "convert_timeout", 300)
   t:defer(function()
     local pidfile = bin .. "/orphan.pid" ---@type string
@@ -228,6 +232,7 @@ end
 local POSTSCRIPT = { "%!PS-Adobe-3.0", "showpage" } ---@type string[]
 
 t:test("ImageMagick reads a source only as the format its extension names", function()
+  support.require_tool_doubles(t)
   local dir = t:tempdir() ---@type string
   -- A PNG is only identified, other formats are converted first: either way ImageMagick reads the source itself.
   for name, coder in pairs({ ["disguised.png"] = "PNG", ["photo.JPG"] = "JPEG" }) do
@@ -265,6 +270,10 @@ t:test("a data URI names the format of its decoded file, never a path", function
 end)
 
 t:test("the cache is the account's own and keeps what a conversion used within a month", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("needs Unix file permissions")
+  end
+  support.require_tool_doubles(t)
   local dir = t:tempdir() ---@type string
   t:patch_table(state.data, "tmpdir", dir)
   vim.uv.fs_chmod(dir, tonumber("755", 8))
@@ -303,6 +312,7 @@ t:test("the cache is the account's own and keeps what a conversion used within a
 end)
 
 t:test("a formula is typeset once, and each color only recolors it", function()
+  support.require_tool_doubles(t)
   local file = t:tempdir() .. "/0123456789abcdef-content.math.tex" ---@type string
   vim.fn.writefile({ "x" }, file)
   local source = convert.source(file)
@@ -341,6 +351,7 @@ local function position(events, match)
 end
 
 t:test("a new theme color redraws a formula under a new id without typesetting it again", function()
+  support.require_tool_doubles(t)
   local Image = require("era.m.image.image")
   local events = {} ---@type table[]
   t:patch_table(package.loaded["era.m.image.terminal"], "request", function(opts)
@@ -392,6 +403,7 @@ t:test("a new theme color redraws a formula under a new id without typesetting i
 end)
 
 t:test("a formula nothing shows is left alone by a theme change and takes the new color once shown", function()
+  support.require_tool_doubles(t)
   local Image = require("era.m.image.image")
   local transmitted = {} ---@type table[]
   t:patch_table(package.loaded["era.m.image.terminal"], "request", function(opts)
@@ -429,6 +441,7 @@ t:test("a formula nothing shows is left alone by a theme change and takes the ne
 end)
 
 t:test("a formula in black ink alone takes the color", function()
+  support.require_tool_doubles(t)
   -- The ImageMagick installed, which reads such an image as grayscale.
   local previous = vim.env.PATH ---@type string
   t:defer(function()
@@ -472,6 +485,7 @@ t:test("a formula in black ink alone takes the color", function()
 end)
 
 t:test("a chart is drawn once for each background, in the style of the one it was asked for", function()
+  support.require_tool_doubles(t)
   local background = vim.o.background ---@type string
   t:defer(function()
     vim.o.background = background
@@ -502,6 +516,7 @@ t:test("a chart is drawn once for each background, in the style of the one it wa
 end)
 
 t:test("a new background draws a chart again under a new id", function()
+  support.require_tool_doubles(t)
   local Image = require("era.m.image.image")
   local events = {} ---@type table[]
   t:patch_table(package.loaded["era.m.image.terminal"], "request", function(opts)

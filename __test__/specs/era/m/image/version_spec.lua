@@ -61,6 +61,7 @@ t:test("a rewritten source is converted under a new name", function()
 end)
 
 t:test("conversion outputs are reused only after a run completed", function()
+  support.require_tool_doubles(t)
   local convert = require("era.m.image.convert")
   local file = t:tempdir() .. "/b.png" ---@type string
   write_png(file, 4, 2)
@@ -79,6 +80,7 @@ t:test("conversion outputs are reused only after a run completed", function()
 end)
 
 t:test("a replaced version releases its terminal data and outputs once nothing shows it", function()
+  support.require_tool_doubles(t)
   local Image = require("era.m.image.image")
   local file = t:tempdir() .. "/c.png" ---@type string
   write_png(file, 4, 2)
@@ -111,6 +113,7 @@ t:test("a replaced version releases its terminal data and outputs once nothing s
 end)
 
 t:test("the terminal lets go of an image no placement shows, which is sent again once one does", function()
+  support.require_tool_doubles(t)
   local Image = require("era.m.image.image")
   local file = t:tempdir() .. "/g.png" ---@type string
   write_png(file, 4, 2)
@@ -136,6 +139,7 @@ t:test("the terminal lets go of an image no placement shows, which is sent again
 end)
 
 t:test("a placement shows an image whose source appears later", function()
+  support.require_tool_doubles(t)
   local Placement = require("era.m.image.placement")
   local bufnr = t:buffer(nil, { current = true })
   local file = t:tempdir() .. "/later.png" ---@type string
@@ -158,6 +162,7 @@ t:test("a placement shows an image whose source appears later", function()
 end)
 
 t:test("a viewer follows its rewritten source and stays unmodified", function()
+  support.require_tool_doubles(t)
   local Placement = require("era.m.image.placement")
   -- A file buffer, which tracks `modified`.
   local bufnr = t:buffer(nil, { scratch = false, current = true })
@@ -204,6 +209,7 @@ t:test("image ids are random, unique and fit a 24-bit color", function()
 end)
 
 t:test("a placement leaves by its own id and the image is sent again after a resend", function()
+  support.require_tool_doubles(t)
   local Image = require("era.m.image.image")
   local file = t:tempdir() .. "/f.png" ---@type string
   write_png(file, 4, 2)
@@ -247,6 +253,7 @@ t:test("the pixel size of a PNG rewritten in place is read again", function()
 end)
 
 t:test("discarding a conversion deletes only its own files in the cache", function()
+  support.require_tool_doubles(t)
   local convert = require("era.m.image.convert")
   local dir = t:tempdir() ---@type string
   local file = dir .. "/e.png" ---@type string

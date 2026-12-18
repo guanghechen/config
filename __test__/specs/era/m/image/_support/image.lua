@@ -182,6 +182,15 @@ function M.executable(dir, name, lines)
   vim.fn.setfperm(dir .. "/" .. name, "rwxr-xr-x")
 end
 
+---Ends the case as skipped on Windows, which cannot run the shell scripts that stand in for the conversion tools.
+---@param t                             __test__.support.Harness
+---@return nil
+function M.require_tool_doubles(t)
+  if vim.fn.has("win32") == 1 then
+    t.skip("the conversion tool doubles are POSIX shell scripts")
+  end
+end
+
 ---Runs `conversion` and waits until it is done.
 ---@param conversion                    era.m.image.Convert
 ---@return nil
