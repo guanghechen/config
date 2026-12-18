@@ -32,7 +32,8 @@ local function read_major_version(filepath)
     return nil
   end
 
-  -- One entry covers consecutive server-selection/startup calls without retaining old projects.
+  -- One entry covers consecutive server-selection/startup calls without retaining old projects. On Windows a file's
+  -- change time can move on its first read, so the change time only counts elsewhere.
   if
     filepath == cached_filepath
     and cached_stat ~= nil
@@ -41,8 +42,7 @@ local function read_major_version(filepath)
     and stat.size == cached_stat.size
     and stat.mtime.sec == cached_stat.mtime.sec
     and stat.mtime.nsec == cached_stat.mtime.nsec
-    and stat.ctime.sec == cached_stat.ctime.sec
-    and stat.ctime.nsec == cached_stat.ctime.nsec
+    and (stl.env.IS_WIN or stat.ctime.sec == cached_stat.ctime.sec and stat.ctime.nsec == cached_stat.ctime.nsec)
   then
     return cached_major
   end
