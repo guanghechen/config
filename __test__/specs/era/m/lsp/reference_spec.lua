@@ -58,7 +58,7 @@ local function navigate(method, results, clients)
     return winnr_source
   end)
   t:patch_table(dot.path, "cwd", function()
-    return "/workspace"
+    return dot.path.normalize("/workspace")
   end)
   t:patch_table(dot.win, "open_filepath", function(winnr, filepath, lnum, col)
     t.assert_eq(winnr_source, winnr, "jump window")
@@ -181,7 +181,8 @@ for _, reversed in ipairs({ false, true }) do
     })
     t.assert_false(focused, "picker remains closed")
     t.assert_eq(1, #jumps, "single jump")
-    t.assert_eq(filepath, jumps[1].filepath, "target filepath")
+    -- Items carry the dot.path form of a location, which uses the OS separator.
+    t.assert_eq(dot.path.normalize(filepath), jumps[1].filepath, "target filepath")
     t.assert_eq(2, jumps[1].lnum, "target line")
     t.assert_eq(2, jumps[1].col, "field name column")
   end)
@@ -273,7 +274,7 @@ t:test("definitions: preserves the existing current-line filter", function()
   })
   t.assert_false(focused, "current-line target remains excluded")
   t.assert_eq(1, #jumps, "single external target")
-  t.assert_eq(filepath, jumps[1].filepath, "external filepath")
+  t.assert_eq(dot.path.normalize(filepath), jumps[1].filepath, "external filepath")
 end)
 
 ---@param uri                           string
@@ -308,7 +309,7 @@ t:test("definitions: the current-line filter reads the name of a link", function
   })
   t.assert_false(focused, "current-line link remains excluded")
   t.assert_eq(1, #jumps, "single external target")
-  t.assert_eq(filepath, jumps[1].filepath, "external filepath")
+  t.assert_eq(dot.path.normalize(filepath), jumps[1].filepath, "external filepath")
 end)
 
 t:test("definitions: positions follow each client's encoding both ways", function()

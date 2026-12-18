@@ -161,6 +161,8 @@ t:test("find: a renamed buffer renders under its new name only", function()
 end)
 
 t:test("find: compares names without locating among every buffer", function()
+  -- The comparison is the POSIX lookup; Windows keeps the full one (next case).
+  t:patch_table(stl.env, "IS_WIN", false)
   local store = new_store()
   local bufnr = named_buffer(ROOT .. "/fast.lua")
   set(bufnr, { severity.ERROR })

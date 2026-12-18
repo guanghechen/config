@@ -100,7 +100,8 @@ t:test("Find Files coalesces a pending root and applies flag changes to that req
   t.wait_until(function()
     return #scans > count
   end, 5000)
-  t.assert_eq("/requested", scans[#scans].cwd)
+  -- The walk runs on the OS path of the root.
+  t.assert_eq(yoz.canonical_path.to_os_path("/requested"), scans[#scans].cwd)
   t.assert_true(scans[#scans].flag_gitignore)
   t.assert_eq(1, cancels, "the walk the flag change replaced stops")
   first.resolve({ kind = "Superseded" })
