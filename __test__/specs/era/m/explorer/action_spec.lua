@@ -70,7 +70,7 @@ t:test("rename preserves a modified buffer and delete leaves that buffer alive",
   fixture.cursor(widget, path .. "/a")
   await(widget:action():operate({ kind = "rename", name = "renamed" }))
   fixture.idle(widget)
-  t.assert_eq(vim.uv.fs_realpath(path .. "/renamed"), vim.api.nvim_buf_get_name(bufnr))
+  t.assert_eq(fs.realpath(path .. "/renamed"), vim.api.nvim_buf_get_name(bufnr))
   t.assert_eq("unsaved content", vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)[1])
   t.assert_true(vim.api.nvim_get_option_value("modified", { buf = bufnr }))
   fixture.cursor(widget, path .. "/renamed")

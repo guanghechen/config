@@ -1,4 +1,5 @@
 local t = require("__test__.support.harness").new()
+local fs = require("__test__.support.fs")
 local support = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await, write = support.await, support.write
 local mark, press, assert_selection = support.mark, support.press, support.assert_selection
@@ -21,7 +22,7 @@ local function setup_open()
   local root = t:tempdir()
   filepath = root .. "/file.txt"
   support.write(filepath)
-  filepath = assert(vim.uv.fs_realpath(filepath))
+  filepath = assert(fs.realpath(filepath))
   vim.api.nvim_win_set_buf(source_winnr, old_bufnr)
   local widget = support.widget(root)
   support.cursor(widget, filepath)
@@ -127,7 +128,7 @@ t:test("open captures its input before asynchronous selection inspection and pre
   local opening = widget:action():open()
   vim.api.nvim_win_set_cursor(view.winnr, { view:frame():position(other:node()), 0 })
   await(opening)
-  t.assert_eq(vim.uv.fs_realpath(path .. "/a"), vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)))
+  t.assert_eq(fs.realpath(path .. "/a"), vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)))
   widget:focus()
   support.cursor(widget, path .. "/a")
   mark(widget, "copy")
@@ -158,7 +159,7 @@ t:test("Enter and l open the cursor while explicit open uses and preserves the l
     support.cursor(widget, path .. "/b")
     press(step[1])
     t.wait_until(function()
-      return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)) == vim.uv.fs_realpath(path .. "/" .. step[2])
+      return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)) == fs.realpath(path .. "/" .. step[2])
     end, 10000)
     assert_selection(session, a:node(), "copy")
   end
@@ -170,7 +171,7 @@ t:test("Enter and l open the cursor while explicit open uses and preserves the l
       local row = view:frame():position(dir:node())
       return view:frame():rows(row, row).expanded[1] == step[2]
     end, 10000)
-    t.assert_eq(vim.uv.fs_realpath(path .. "/b"), vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)))
+    t.assert_eq(fs.realpath(path .. "/b"), vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)))
     assert_selection(session, a:node(), "copy")
   end
 end)

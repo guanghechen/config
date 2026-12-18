@@ -123,7 +123,10 @@ t:test("create input shows the current directory prefix and accepts normal appen
   t.assert_eq("folder/", popup.lines[1])
   context.ui:rpc("nvim_input", "Achild.txt<CR>")
   context.ui:wait_lua(
-    "return not session:busy() and vim.api.nvim_buf_get_name(vim.api.nvim_get_current_buf()) == vim.uv.fs_realpath(...)",
+    [[
+      local path = require("__test__.support.fs").realpath(...)
+      return not session:busy() and vim.api.nvim_buf_get_name(vim.api.nvim_get_current_buf()) == path
+    ]],
     10000,
     "the created file must open",
     context.path .. "/folder/child.txt"

@@ -1,5 +1,6 @@
 local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.fn._support.find-explorer")
+local fs = require("__test__.support.fs")
 
 ---@param ui                            __test__.support.UI
 ---@return nil
@@ -75,7 +76,7 @@ t:test("native create/copy/rename/delete update the current directory and editor
     8000,
     "rename listed"
   )
-  t.assert_eq(vim.uv.fs_realpath(path .. "/renamed.lua"), ui:lua("return vim.api.nvim_buf_get_name(renamed_buffer)"))
+  t.assert_eq(fs.realpath(path .. "/renamed.lua"), ui:lua("return vim.api.nvim_buf_get_name(renamed_buffer)"))
   t.assert_nil(vim.uv.fs_stat(path .. "/copied.lua"))
   ui:lua([[action("../","a","new-dir/")]])
   ui:wait_lua(
@@ -220,7 +221,7 @@ for _, command in ipairs({ "cd", "lcd", "tcd" }) do
     )
     ui:wait_lua([[return present("only-other.txt")]], 8000, "relative path listed")
     t.assert_eq(
-      vim.uv.fs_realpath(path .. "/other/sub"),
+      fs.realpath(path .. "/other/sub"),
       ui:lua([[return surface.data:inspect(surface:frame():source(),surface:frame():header().root.node):path()]])
     )
     ui:lua([[picker:hide(); require("era.fn.find-explorer")()]])

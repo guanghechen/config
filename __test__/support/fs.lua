@@ -29,6 +29,19 @@ function M.read(path)
   return assert(data, err)
 end
 
+---The real path of `path` as `vim.uv.fs_realpath` resolves it, with `/` separators on Windows as buffer names and
+---business-layer paths use; nil and the error when it cannot be resolved.
+---@param path                          string
+---@return string|nil
+---@return string|nil error
+function M.realpath(path)
+  local realpath, err = vim.uv.fs_realpath(path)
+  if realpath == nil then
+    return nil, err
+  end
+  return vim.fn.has("win32") == 1 and (realpath:gsub("\\", "/")) or realpath
+end
+
 ---Creates a symbolic link at `path` to `target`. A system that refuses to create links, as Windows does without
 ---Developer Mode or administrator rights, ends the case as skipped.
 ---@param t                             __test__.support.Harness

@@ -15,6 +15,13 @@ t:test("lines end with a newline as writefile writes them, and no lines leave th
   t.assert_eq("", fs.read(root .. "/empty"))
 end)
 
+t:test("realpath resolves a path in the form tempdir returns, and nil for a missing one", function()
+  local root = t:tempdir()
+  fs.write(root .. "/target", "data")
+  t.assert_eq(root .. "/target", fs.realpath(root .. "/./target"))
+  t.assert_nil(fs.realpath(root .. "/missing"))
+end)
+
 t:test("symlink links a path to its target", function()
   local root = t:tempdir()
   fs.write(root .. "/target", "data")

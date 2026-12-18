@@ -16,7 +16,7 @@ t:test("new relative file creates parents, reveals it, and opens in a source win
   await(widget:action():create(false))
   fixture.idle(widget)
   t.wait_until(function()
-    return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)) == vim.uv.fs_realpath(path .. "/notes/todo")
+    return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)) == fs.realpath(path .. "/notes/todo")
   end, 10000)
   t.assert_eq(target, vim.api.nvim_get_current_win())
   t.assert_true(vim.uv.fs_stat(path .. "/notes/todo") ~= nil)
@@ -38,8 +38,7 @@ t:test("creation through a directory link reveals the created logical occurrence
   await(widget:action():create(false))
   fixture.idle(widget)
   t.wait_until(function()
-    return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target))
-        == vim.uv.fs_realpath(path .. "/target/notes/todo")
+    return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(target)) == fs.realpath(path .. "/target/notes/todo")
       and widget:get_cursor_filepath() == path .. "/alias/notes/todo"
   end, 10000)
   t.assert_eq(path, widget:get_root_filepath())

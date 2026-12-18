@@ -1,6 +1,8 @@
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "__test__.support.harness" ---@type string
 
+local fs = require("__test__.support.fs")
+
 ---@class __test__.support.harness.ICase
 ---@field public name                   string
 ---@field public callback               fun()
@@ -289,8 +291,7 @@ function Harness:tempdir()
   self:defer(function()
     vim.fn.delete(path, "rf")
   end)
-  local realpath = assert(vim.uv.fs_realpath(path)) ---@type string
-  return vim.fn.has("win32") == 1 and (realpath:gsub("\\", "/")) or realpath
+  return assert(fs.realpath(path))
 end
 
 ---@class __test__.support.harness.IBufferOptions

@@ -1,3 +1,4 @@
+local bootstrap = require("__test__.support.bootstrap")
 local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
@@ -16,7 +17,7 @@ local function directory()
   else
     path = t:tempdir()
   end
-  path = assert(vim.uv.fs_realpath(path))
+  path = assert(fs.realpath(path))
   fixture.discard_buffers(path)
   return path
 end
@@ -398,18 +399,23 @@ t:test("path-query failure refuses a move before IO", function()
   fixture.write(source)
   edited_buffer(target, "destination edits")
   local compare = yoz.fs.path_suffix
+  local entry = assert(yoz.fs.entry_path(require("ux.filetree.path").to_os(target)))
   t:patch_table(yoz.fs, "path_suffix", function(base, name)
-    if base == target and name == target then
+    if base == entry and name == entry then
       return nil, "injected filename-rule lookup failure"
     end
     return compare(base, name)
   end)
+  local reports = bootstrap.with_reporter(t)
   local widget = fixture.widget(path)
   fixture.cursor(widget, source)
   await(widget:action():operate({ kind = "rename", name = "target" }))
   fixture.idle(widget)
   t.assert_eq(0, widget:context()._counts.success)
   t.assert_eq(1, widget:context()._counts.skipped)
+  -- The edited target alone refuses the move too; only the injected failure names the lookup.
+  local warning = table.concat(bootstrap.messages(reports.warn), "\n")
+  t.assert_true(warning:find("injected filename-rule lookup failure", 1, true) ~= nil, warning)
   t.assert_true(vim.uv.fs_stat(source) ~= nil)
   t.assert_eq(nil, vim.uv.fs_stat(target))
 end)
@@ -421,8 +427,10 @@ t:test("path-query failure after IO preserves and protects the unresolved buffer
   local bufnr = edited_buffer(source, "source edits")
   assert(vim.uv.fs_rename(source, target))
   local compare = yoz.fs.path_suffix
+  -- The Explorer compares entry paths, which Windows spells in their verbatim form.
+  local entry = assert(yoz.fs.entry_path(require("ux.filetree.path").to_os(source)))
   t:patch_table(yoz.fs, "path_suffix", function(base, name)
-    if base == source and name == source then
+    if base == entry and name == entry then
       return nil, "injected filename-rule lookup failure"
     end
     return compare(base, name)

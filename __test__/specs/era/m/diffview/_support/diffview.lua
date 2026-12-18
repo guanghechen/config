@@ -88,7 +88,7 @@ end
 ---@param root                          string
 ---@return string root                  The real path of `root`.
 function M.workspace(t, root)
-  local realpath = assert(vim.uv.fs_realpath(root))
+  local realpath = assert(fs.realpath(root))
   t:patch_table(dot.path, "workspace", function()
     return realpath
   end)
