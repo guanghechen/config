@@ -58,6 +58,9 @@ t:test("locate_lsp_root: preserves the search root for nested markers", function
 end)
 
 t:test("non-executable package binaries do not shadow a working ancestor binary", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("needs Unix executable permissions")
+  end
   local root = t:tempdir()
   local binpath = root .. "/node_modules/.bin/biome"
   fs.write(binpath, { "#!/bin/sh" })

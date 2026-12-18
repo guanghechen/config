@@ -1,9 +1,10 @@
 local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
+local lsp = require("__test__.support.lsp")
 local t = harness.new()
 
 t:patch_global("yoz", require("yoz"))
-bootstrap.with_global(t, "stl", { env = { IS_WIN = false } })
+bootstrap.with_global(t, "stl", { env = { IS_WIN = vim.fn.has("win32") == 1 } })
 bootstrap.with_global(t, "era", { m = { lsp = { fn = require("era.m.lsp.fn") } } })
 bootstrap.with_global(t, "dot", {
   path = {
@@ -46,25 +47,22 @@ local function project(files)
     vim.fn.mkdir(vim.fs.dirname(root .. "/" .. name), "p")
     vim.fn.writefile({ "{}" }, root .. "/" .. name)
   end
-  vim.fn.mkdir(root .. "/node_modules/.bin", "p")
-  vim.fn.writefile({ "#!/bin/sh", "exit 0" }, root .. "/node_modules/.bin/prettier")
-  vim.uv.fs_chmod(root .. "/node_modules/.bin/prettier", 493)
+  lsp.install_node_bin(root, "prettier")
 
   local bufnr = t:buffer(nil, { name = root .. "/src/main.ts", filetype = "typescript", scratch = false }) ---@type integer
   return root, bufnr
 end
 
 ---@param root                          string
----@return nil
+---@return string binpath
 local function install_fixture_binary(root)
-  vim.fn.writefile({ "#!/bin/sh", "exit 0" }, root .. "/node_modules/.bin/biome")
-  vim.uv.fs_chmod(root .. "/node_modules/.bin/biome", 493)
+  return lsp.install_node_bin(root, "biome")
 end
 
 t:test("configured projects select only Biome for supported filetypes", function()
   for _, name in ipairs({ "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" }) do
     local root, bufnr = project({ name })
-    install_fixture_binary(root)
+    local binpath = install_fixture_binary(root)
     for _, ft in ipairs({
       "javascript",
       "javascriptreact",
@@ -76,11 +74,11 @@ t:test("configured projects select only Biome for supported filetypes", function
       "graphql",
     }) do
       vim.api.nvim_set_option_value("filetype", ft, { buf = bufnr })
-      local formatters, lsp = conform.list_formatters_to_run(bufnr)
+      local formatters, uses_lsp = conform.list_formatters_to_run(bufnr)
       t.assert_eq(1, #formatters, ft .. " formatter count")
       t.assert_eq("biome", formatters[1].name, ft .. " formatter")
-      t.assert_eq(root .. "/node_modules/.bin/biome", formatters[1].command, "project binary")
-      t.assert_false(lsp, "no additional LSP formatting")
+      t.assert_eq(binpath, formatters[1].command, "project binary")
+      t.assert_false(uses_lsp, "no additional LSP formatting")
     end
   end
 end)
@@ -154,20 +152,20 @@ t:test("package-local Biome takes precedence over the ancestor installation", fu
   local root, bufnr = project({ "biome.json" })
   install_fixture_binary(root)
   vim.fn.mkdir(root .. "/src/node_modules/.bin", "p")
-  install_fixture_binary(root .. "/src")
+  local binpath = install_fixture_binary(root .. "/src")
   local formatters = conform.list_formatters_to_run(bufnr)
-  t.assert_eq(root .. "/src/node_modules/.bin/biome", formatters[1].command, "package binary")
+  t.assert_eq(binpath, formatters[1].command, "package binary")
   t.assert_eq(root, formatters[1].cwd, "inherited configuration")
 end)
 
 t:test("Biome's disabled response selects Prettier using an empty per-file probe", function()
   local root, bufnr = project({ "biome.jsonc" })
-  install_fixture_binary(root)
+  local binpath = install_fixture_binary(root)
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "export const value =" })
   local calls = 0
   t:patch_table(vim, "system", function(command, opts)
     calls = calls + 1
-    t.assert_eq(root .. "/node_modules/.bin/biome", command[1], "project binary")
+    t.assert_eq(binpath, command[1], "project binary")
     t.assert_eq("format", command[2], "probe command")
     t.assert_eq("--stdin-file-path", command[3], "target filename flag")
     t.assert_eq(vim.api.nvim_buf_get_name(bufnr), command[4], "target file for overrides")

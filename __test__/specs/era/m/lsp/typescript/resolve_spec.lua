@@ -5,7 +5,7 @@ local lsp = require("__test__.support.lsp")
 local t = harness.new()
 
 t:patch_global("yoz", require("yoz"))
-bootstrap.with_global(t, "stl", { env = { PATH_SEP = "/", IS_WIN = false }, fs = require("stl.fs") })
+bootstrap.with_global(t, "stl", { env = { PATH_SEP = "/", IS_WIN = vim.fn.has("win32") == 1 }, fs = require("stl.fs") })
 bootstrap.with_global(t, "era", {
   m = {
     lsp = {
@@ -138,7 +138,8 @@ t:test("Deno roots remain excluded even when TypeScript 7 is installed", functio
 end)
 
 t:test("pnpm-style symlinks and Windows command shims resolve locally", function()
-  for _, windows in ipairs({ false, true }) do
+  -- Windows tells executables by their extension, so only its command shims resolve there.
+  for _, windows in ipairs(vim.fn.has("win32") == 1 and { true } or { false, true }) do
     local restore = t:patch_table(stl.env, "IS_WIN", windows)
     local root = project()
     local binpath = lsp.install_typescript(root, "7.0.2")
@@ -245,6 +246,9 @@ t:test("metadata cache follows edits, replacement, deletion and recreation", fun
 end)
 
 t:test("cached versions do not cache root decisions or executable permissions", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("needs Unix executable permissions")
+  end
   local root = project()
   local binpath = lsp.install_typescript(root, "7.0.2")
   local nested = root .. "/packages/app"

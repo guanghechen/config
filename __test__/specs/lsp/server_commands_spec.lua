@@ -3,7 +3,7 @@ local harness = require("__test__.support.harness")
 local lsp = require("__test__.support.lsp")
 local t = harness.new()
 
-bootstrap.with_global(t, "stl", { env = { IS_WIN = false } })
+bootstrap.with_global(t, "stl", { env = { IS_WIN = vim.fn.has("win32") == 1 } })
 bootstrap.with_global(t, "era", {
   m = {
     lsp = {
@@ -44,9 +44,7 @@ t:test("server commands select each workspace executable independently of editor
   for server, executable in pairs(servers) do
     local config = dofile(previous_cwd .. "/lsp/" .. server .. ".lua")
     for _, root in ipairs(roots) do
-      local binpath = root .. "/node_modules/.bin/" .. executable
-      vim.fn.writefile({ "#!/bin/sh" }, binpath)
-      assert(vim.uv.fs_chmod(binpath, 493))
+      local binpath = lsp.install_node_bin(root, executable)
       t.assert_eq(client, config.cmd(dispatchers, { root_dir = root }), server .. " client")
       local command = commands[#commands]
       t.assert_eq(binpath, command.args[1], server .. " executable")
@@ -59,6 +57,9 @@ t:test("server commands select each workspace executable independently of editor
 end)
 
 t:test("server commands keep ancestor lookup and PATH fallback for unavailable local executables", function()
+  if vim.fn.has("win32") == 1 then
+    t.skip("needs Unix executable permissions")
+  end
   local root = project()
   local nested = root .. "/packages/app"
   vim.fn.mkdir(nested .. "/node_modules/.bin", "p")

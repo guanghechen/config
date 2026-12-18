@@ -116,8 +116,27 @@ function M.root_dir(config, bufnr)
   return root
 end
 
----Installs TypeScript `version` in `root`: its package metadata, the `lib/tsserver.js` of a version before 7, and an
----executable `node_modules/.bin/tsc` (`tsc.cmd` when `stl.env.IS_WIN`). Returns the path of that executable.
+---The path, relative to a package root, of the executable `name` a Node package installs: `node_modules/.bin/<name>`,
+---or its `.cmd` shim when `stl.env.IS_WIN`, as Windows tells executables by their extension.
+---@param name                          string
+---@return string
+function M.node_bin(name)
+  return "node_modules/.bin/" .. name .. (stl.env.IS_WIN and ".cmd" or "")
+end
+
+---Installs the executable `name` in `root` at `M.node_bin(name)`. Returns its path.
+---@param root                          string
+---@param name                          string
+---@return string binpath
+function M.install_node_bin(root, name)
+  local binpath = root .. "/" .. M.node_bin(name)
+  fs.write(binpath, { "#!/bin/sh", "exit 0" })
+  assert(vim.uv.fs_chmod(binpath, 493))
+  return binpath
+end
+
+---Installs TypeScript `version` in `root`: its package metadata, the `lib/tsserver.js` of a version before 7, and the
+---executable `tsc` (see `M.node_bin`). Returns the path of that executable.
 ---@param root                          string
 ---@param version                       string
 ---@return string binpath
@@ -130,10 +149,7 @@ function M.install_typescript(root, version)
   if tonumber(version:match("^(%d+)")) < 7 then
     fs.write(root .. "/node_modules/typescript/lib/tsserver.js", {})
   end
-  local binpath = root .. "/node_modules/.bin/" .. (stl.env.IS_WIN and "tsc.cmd" or "tsc")
-  fs.write(binpath, { "#!/bin/sh", "exit 0" })
-  assert(vim.uv.fs_chmod(binpath, 493))
-  return binpath
+  return M.install_node_bin(root, "tsc")
 end
 
 return M

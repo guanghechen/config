@@ -5,7 +5,7 @@ local lsp = require("__test__.support.lsp")
 local t = harness.new()
 
 t:patch_global("yoz", require("yoz"))
-bootstrap.with_global(t, "stl", { env = { PATH_SEP = "/", IS_WIN = false }, fs = require("stl.fs") })
+bootstrap.with_global(t, "stl", { env = { PATH_SEP = "/", IS_WIN = vim.fn.has("win32") == 1 }, fs = require("stl.fs") })
 bootstrap.with_global(t, "era", {
   m = {
     lsp = {
@@ -24,9 +24,7 @@ local function setup()
   local root = t:tempdir()
   fs.write(root .. "/pnpm-lock.yaml", {})
   fs.write(root .. "/node_modules/typescript/package.json", { '{"name":"typescript","version":"7.0.2"}' })
-  local binpath = root .. "/node_modules/.bin/tsc"
-  fs.write(binpath, { "#!/bin/sh", "exit 0" })
-  assert(vim.uv.fs_chmod(binpath, 493))
+  local binpath = lsp.install_node_bin(root, "tsc")
 
   local native = dofile("lsp/tsc.lua")
   local legacy = dofile("lsp/vtsls.lua")

@@ -5,7 +5,7 @@ local lsp = require("__test__.support.lsp")
 local t = harness.new()
 
 t:patch_global("yoz", require("yoz"))
-bootstrap.with_global(t, "stl", { env = { PATH_SEP = "/", IS_WIN = false }, fs = require("stl.fs") })
+bootstrap.with_global(t, "stl", { env = { PATH_SEP = "/", IS_WIN = vim.fn.has("win32") == 1 }, fs = require("stl.fs") })
 bootstrap.with_global(t, "era", {
   m = {
     lsp = {
