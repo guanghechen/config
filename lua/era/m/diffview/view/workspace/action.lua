@@ -874,8 +874,9 @@ function M.copy_filepath()
     return
   end
 
+  local paths = require("ux.filetree.path")
   era.fn.select_copy_filepath({
-    filepath = util.workspace_path(entry.filepath),
+    filepath = paths.from_os(util.workspace_path(entry.filepath)),
     relative = "cursor",
     row = 1,
     col = 4,
