@@ -149,6 +149,8 @@ t:test("stage: existing executable mode is preserved", function()
   local repo = make_repo()
   fs.write(repo .. "/f.txt", "#!/bin/sh\none\ntwo\n")
   vim.fn.setfperm(repo .. "/f.txt", "rwxr-xr-x")
+  -- Windows keeps no executable bit, so the index records the mode itself.
+  git.run(repo, { "add", "--chmod=+x", "f.txt" })
   git.commit(repo, "base")
 
   t.assert_true(stage(repo, staging.from_text("#!/bin/sh\nONE\ntwo\n"), { 2, 2 }).ok, "staged")
@@ -176,6 +178,8 @@ t:test("stage: a missing index entry reuses the executable mode from HEAD", func
   local repo = make_repo()
   fs.write(repo .. "/f.txt", "#!/bin/sh\none\n")
   vim.fn.setfperm(repo .. "/f.txt", "rwxr-xr-x")
+  -- Windows keeps no executable bit, so the index records the mode itself.
+  git.run(repo, { "add", "--chmod=+x", "f.txt" })
   git.commit(repo, "base")
   git.run(repo, { "rm", "-q", "--cached", "f.txt" })
 
@@ -389,6 +393,8 @@ t:test("stage: HEAD mode lookup failure does not default to regular file", funct
   local repo = make_repo()
   fs.write(repo .. "/f.txt", "#!/bin/sh\none\n")
   vim.fn.setfperm(repo .. "/f.txt", "rwxr-xr-x")
+  -- Windows keeps no executable bit, so the index records the mode itself.
+  git.run(repo, { "add", "--chmod=+x", "f.txt" })
   git.commit(repo, "base")
   git.run(repo, { "rm", "-q", "--cached", "f.txt" })
 
