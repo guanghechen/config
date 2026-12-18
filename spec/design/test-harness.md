@@ -104,6 +104,7 @@ native module。Baseline 比较按同样的路径加载另一个 checkout 中安
 - 每个 suite 使用独立的 `--headless -u NONE -i NONE -n` Neovim 进程。应用配置与 plugin 不自动启动；测试
   composed runtime 时显式加载 `ark.bootstrap`。只有断言完整启动结果的 suite（如 keymap 覆盖）在子进程中以本
   checkout 为 config 目录启动完整配置，state 与 cache 位于临时目录，依赖本机已安装的 plugin，未安装时 skip。
+  Suite 进程按 `ark.option` 设置 `fileformat=unix` 与 `fileformats=unix,dos`，Windows 上新 buffer 也写出 LF。
 - Runner 以 argv 形式的 `vim.system` 并发执行最多 N 个 suite（`--jobs`，默认取硬件线程数的一半，最多 8）；各
   suite 的输出整块写出，并按发现顺序排列，与顺序执行时一致。`--jobs 1` 即顺序执行。
 - 启动顺序按上次记录的耗时从长到短，没有记录的 suite 最先启动，避免慢 suite 最后才开始而拖长全程。CLI 每次
@@ -114,7 +115,8 @@ native module。Baseline 比较按同样的路径加载另一个 checkout 中安
   index。每个 suite 使用本次运行目录下独立的 `XDG_STATE_HOME`，运行结束后删除，undo 文件等 state 不进入
   用户目录；环境同时去掉 `NVIM_LOG_FILE`，Neovim 按该 `XDG_STATE_HOME` 重新导出，日志也落在这个目录。
 - 默认每个 suite 超时 30 秒，可由 CLI 覆盖；超过共享上限的 suite 在开头的注释行声明 `--- Timeout: <ms>`，取两者
-  较大值。超时先发 TERM；Neovim 只在事件循环中处理 TERM，2 秒后仍未退出的 suite（如忙于 Lua 或原生代码）被 KILL。
+  较大值。Windows 上进程启动与文件操作慢得多，默认值与声明值都放大为 3 倍，CLI 显式给出的值不放大。超时先发
+  TERM；Neovim 只在事件循环中处理 TERM，2 秒后仍未退出的 suite（如忙于 Lua 或原生代码）被 KILL。
   失败或超时不阻止其它 suite；不自动重试、安装依赖或编译 native module。
 - Suite 与 CLI 以 `:cquit` / `:qall!` 退出：退出码不变，并执行 Neovim 的退出清理，删除各进程的 server socket
   目录。

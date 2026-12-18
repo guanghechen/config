@@ -5,7 +5,9 @@ local M = {}
 
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))) ---@type string
 local ROOT = vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(source))) ---@type string
-local DEFAULT_TIMEOUT_MS = 30000 ---@type integer
+-- Windows starts processes and touches files far more slowly, so suite limits there are three times as long.
+local TIMEOUT_SCALE = vim.fn.has("win32") == 1 and 3 or 1 ---@type integer
+local DEFAULT_TIMEOUT_MS = 30000 * TIMEOUT_SCALE ---@type integer
 -- Time a suite gets to exit after its timeout sends TERM, before it is killed.
 local KILL_GRACE_MS = 2000 ---@type integer
 -- Suites run at once by default: half the hardware threads, at most eight. Suites start child processes and native
@@ -153,7 +155,7 @@ end
 ---@return nil
 local function start_suite(suite, timeout_ms, env, on_done)
   local name = display_path(suite) ---@type string
-  local suite_timeout_ms = math.max(timeout_ms, declared_timeout_ms(suite) or 0) ---@type integer
+  local suite_timeout_ms = math.max(timeout_ms, (declared_timeout_ms(suite) or 0) * TIMEOUT_SCALE) ---@type integer
   local started_at = vim.uv.hrtime() ---@type number
   local killer = assert(vim.uv.new_timer()) ---@type uv.uv_timer_t
   local process = vim.system({

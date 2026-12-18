@@ -18,6 +18,9 @@ if arg[1] == "--suite" then
   -- empty file or a forgotten run call must not report a successful suite.
   local suite = assert(arg[2], "missing suite path") ---@type string
   assert(arg[3] == nil and suite:match("_spec%.lua$"), "expected one *_spec.lua path")
+  -- New buffers write LF as `ark.option` configures, not the CRLF Neovim defaults to on Windows.
+  vim.o.fileformat = "unix"
+  vim.o.fileformats = "unix,dos"
   arg = { [0] = suite }
   dofile(suite)
   error("suite returned without calling harness:run(): " .. suite, 0)
