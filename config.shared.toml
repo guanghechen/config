@@ -80,6 +80,41 @@ generate_memories = false
 disable_on_external_context = true
 use_memories = false
 
+[sandbox_workspace_write]
+network_access = true
+
+[shell_environment_policy]
+ignore_default_excludes = false
+inherit = "all"
+
+[tui]
+notifications = true
+notification_method = "bel"
+notification_condition = "always"
+screen_reader_detection_done = true
+status_line = [
+  "current-dir",
+  "git-branch",
+  "pull-request-number",
+  "model-with-reasoning",
+  "context-window-size",
+  "codex-version",
+  "thread-id"
+]
+terminal_title = ["activity", "project-name", "git-branch", "model-with-reasoning"]
+theme = "local"
+vim_mode_default = false
+
+[tui.model_availability_nux]
+"gpt-5.5" = 4
+"gpt-5.6-sol" = 4
+"gpt-6.1-sol" = 4
+
+[windows]
+sandbox = "elevated"
+
+[notice]
+
 [[hooks.PreToolUse]]
 matcher = "apply_patch"
 
@@ -173,69 +208,3 @@ type = "command"
 command = 'node "${CODEX_HOME}/script/hook/progress.mjs" SessionEnd'
 timeout = 3
 
-# Approved progress hooks shared by profiles. Hashes include the rendered
-# command paths; a different CODEX_HOME requires approval again.
-[hooks.state."${CODEX_HOME}/config.toml:pre_model_request:0:0"]
-trusted_hash = "sha256:eeb91bf8bd8fa0e3af487e3f91a736f4a8e3b54067abba00149bea9800b62446"
-
-[hooks.state."${CODEX_HOME}/config.toml:pre_tool_use:2:0"]
-trusted_hash = "sha256:4ef2655775f56310659d308223e1b1f62b1fc62714d1e834cf44869164df88c7"
-
-[hooks.state."${CODEX_HOME}/config.toml:permission_request:0:0"]
-trusted_hash = "sha256:a2d6b759e55a4a71a94be0c0e6cc017d51a7d99ac68db75173c62bda2f74eaf6"
-
-[hooks.state."${CODEX_HOME}/config.toml:post_tool_use:0:0"]
-trusted_hash = "sha256:a0a6fc183a43e0a0254dac8280b1d9d9b85df556fff9783cc279e10e66e75f61"
-
-[hooks.state."${CODEX_HOME}/config.toml:session_start:0:0"]
-trusted_hash = "sha256:4bafee5ad08b666edbf326cedde050fa786a5f183bff458d02af56142d3f6119"
-
-[hooks.state."${CODEX_HOME}/config.toml:session_end:0:0"]
-trusted_hash = "sha256:02cf9e73537e1a7cbc8d086c3ae724dd6487d55d7e37cfba264d7bf7af2313f2"
-
-[hooks.state."${CODEX_HOME}/config.toml:user_prompt_submit:0:0"]
-trusted_hash = "sha256:738709fef54ddf95dc9be09a12946573914d447b88ffee452aa430ac0934fe5e"
-
-[hooks.state."${CODEX_HOME}/config.toml:subagent_stop:0:0"]
-trusted_hash = "sha256:d67aeb3772515535b47103c1ce0467cc81b5009bf136a45ebabca251e7e29b44"
-
-[hooks.state."${CODEX_HOME}/config.toml:stop:0:0"]
-trusted_hash = "sha256:e09937d102f7cdc62a4cce98d485b3b398498424dd4927998ed5f558b0ee4c17"
-
-[hooks.state."${CODEX_HOME}/config.toml:interrupt:0:0"]
-trusted_hash = "sha256:e9221238f90a471269ba67550992b96a79339e78e527f5850f5070287e3baf85"
-
-[sandbox_workspace_write]
-network_access = true
-
-[shell_environment_policy]
-ignore_default_excludes = false
-inherit = "all"
-
-[tui]
-notifications = true
-notification_method = "bel"
-notification_condition = "always"
-screen_reader_detection_done = true
-status_line = [
-  "current-dir",
-  "git-branch",
-  "pull-request-number",
-  "model-with-reasoning",
-  "context-window-size",
-  "codex-version",
-  "thread-id"
-]
-terminal_title = ["activity", "project-name", "git-branch", "model-with-reasoning"]
-theme = "local"
-vim_mode_default = false
-
-[tui.model_availability_nux]
-"gpt-5.5" = 4
-"gpt-5.6-sol" = 4
-"gpt-6.1-sol" = 4
-
-[windows]
-sandbox = "elevated"
-
-[notice]
