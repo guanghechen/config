@@ -83,7 +83,9 @@ end
 ---@return era.m.git.Document
 function M.from_buffer(bufnr)
   local fileformat = vim.api.nvim_get_option_value("fileformat", { buf = bufnr }) ---@type string
-  local eol = M.eol_from_fileformat(fileformat) ---@type string
+  -- Writing a 'binary' buffer ends lines with a line feed whatever its 'fileformat' says.
+  local binary = vim.api.nvim_get_option_value("binary", { buf = bufnr }) ---@type boolean
+  local eol = binary and "\n" or M.eol_from_fileformat(fileformat) ---@type string
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false) ---@type string[]
   local text = table.concat(lines, eol) ---@type string
 

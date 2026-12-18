@@ -122,27 +122,33 @@ t:test("from_buffer: preserves document text without reparsing buffer lines", fu
   end
 end)
 
-t:test("from_buffer: ends with the line break writing the buffer ends with", function()
-  -- 'fixendofline' writes the line break that 'noendofline' leaves out, unless 'binary' is set.
+t:test("from_buffer: separates and ends lines as writing the buffer does", function()
+  -- 'fixendofline' writes the line break that 'noendofline' leaves out, unless 'binary' is set; 'binary' also writes
+  -- line feeds whatever the 'fileformat'.
   local cases = {
     { eol = true, fixeol = true, binary = false },
     { eol = false, fixeol = true, binary = false },
     { eol = false, fixeol = false, binary = false },
     { eol = false, fixeol = true, binary = true },
+    { eol = true, fixeol = true, binary = true },
   }
   local directory = t:tempdir()
 
   for index, case in ipairs(cases) do
-    local filepath = directory .. "/" .. index ---@type string
-    local bufnr = t:buffer({ "a", "b" }, { name = filepath, scratch = false })
-    for name, value in pairs({ endofline = case.eol, fixendofline = case.fixeol, binary = case.binary }) do
-      vim.api.nvim_set_option_value(name, value, { buf = bufnr })
-    end
-    vim.api.nvim_buf_call(bufnr, function()
-      vim.cmd("silent write!")
-    end)
+    for _, fileformat in ipairs({ "unix", "dos" }) do
+      local filepath = directory .. "/" .. index .. "-" .. fileformat ---@type string
+      local bufnr = t:buffer({ "a", "b" }, { name = filepath, scratch = false })
+      local options =
+        { fileformat = fileformat, endofline = case.eol, fixendofline = case.fixeol, binary = case.binary }
+      for name, value in pairs(options) do
+        vim.api.nvim_set_option_value(name, value, { buf = bufnr })
+      end
+      vim.api.nvim_buf_call(bufnr, function()
+        vim.cmd("silent write!")
+      end)
 
-    t.assert_eq(fs.read(filepath), staging.from_buffer(bufnr).text, vim.inspect(case))
+      t.assert_eq(fs.read(filepath), staging.from_buffer(bufnr).text, vim.inspect(options))
+    end
   end
 end)
 
