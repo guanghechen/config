@@ -35,22 +35,15 @@ local function check(output)
 end
 
 t:test("an LSP check that cannot write its report exits non-zero rather than keep running", function()
-  if vim.fn.has("win32") == 1 or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory writes to root or on Windows")
-  end
   local dir = t:tempdir()
-  local readonly = dir .. "/readonly"
-  vim.fn.mkdir(readonly, "p")
-  vim.uv.fs_chmod(readonly, tonumber("555", 8))
-  t:defer(function()
-    vim.uv.fs_chmod(readonly, tonumber("755", 8))
-  end)
+  vim.fn.mkdir(dir .. "/folder", "p")
+  vim.fn.writefile({}, dir .. "/file")
 
   local written = check(dir .. "/report/out.json")
   t.assert_eq(0, written.code, written.stderr)
   t.assert_true(vim.uv.fs_stat(dir .. "/report/out.json") ~= nil, "report written")
-  -- One output cannot be written in its folder, the other cannot have its folder created.
-  for _, output in ipairs({ readonly .. "/out.json", readonly .. "/report/out.json" }) do
+  -- One output names a folder, so it cannot be written; the other cannot have its folder created under a file.
+  for _, output in ipairs({ dir .. "/folder", dir .. "/file/report/out.json" }) do
     local failed = check(output)
     t.assert_eq(1, failed.code, output .. ": " .. failed.stderr)
   end

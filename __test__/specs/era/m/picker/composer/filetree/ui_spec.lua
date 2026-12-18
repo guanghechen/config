@@ -4,14 +4,16 @@ require("ark.bootstrap").setup()
 local t = harness.new()
 local UI = require("__test__.support.ui")
 
+---@param outside_root                  ?boolean Whether the child works in the parent of the root rather than in it.
 ---@return __test__.support.UI
 ---@return string
-local function new_picker_ui()
+local function new_picker_ui(outside_root)
   local directory = require("ux.filetree.path").from_os(t:tempdir())
   vim.fn.mkdir(directory .. "/root", "p")
   vim.fn.writefile({ "a" }, directory .. "/root/a.lua")
   vim.fn.writefile({ "b" }, directory .. "/root/b.lua")
-  local ui = UI.open(t, { width = 100, height = 32, runtime = "ark" }, { cwd = directory .. "/root" })
+  local cwd = outside_root and directory or directory .. "/root" ---@type string
+  local ui = UI.open(t, { width = 100, height = 32, runtime = "ark" }, { cwd = cwd })
   ui:lua(
     [[
     local path = ...
@@ -35,10 +37,8 @@ local function new_picker_ui()
 end
 
 t:test("create rejects a directory replaced while its prompt is open", function()
-  if stl.env.IS_WIN then
-    t.skip("Windows cannot rename the working directory of a running process")
-  end
-  local ui, directory = new_picker_ui()
+  -- Windows cannot rename the working directory of a running process, so the child works outside the root there.
+  local ui, directory = new_picker_ui(vim.fn.has("win32") == 1)
   ui:lua([[
     vim.ui.input = function(_, callback) pending = callback end
     picker:__file_operation__("create")
