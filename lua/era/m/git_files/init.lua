@@ -299,6 +299,22 @@ function M:use_target()
   self:_set_active(self:target())
 end
 
+---Takes in the query typed ahead of a key, which TextChangedI reports only once no typed-ahead key is left, and
+---waits in place, up to 1 s, for both trees to show it, so the key resolves its target tree and row on the rows the
+---query leaves.
+---@return nil
+function M:settle()
+  self.input:sync()
+  local shown = {} ---@type stl.c.Future[]
+  for _, scope in ipairs(scopes) do
+    local pane = self.panes[scope]
+    shown[#shown + 1] = pane.tree.pattern == self._query and pane.tree:ready() or pane.result:draw_now()
+  end
+  vim.wait(1000, function()
+    return shown[1]:is_done() and shown[2]:is_done()
+  end, 1)
+end
+
 ---Move the inputbox's target tree like its own motions while focus stays in the inputbox; rows do not wrap.
 ---@param motion                        "down"|"up"|"first"|"last"
 ---@param count                         integer `v:count`; zero applies the motion's default.

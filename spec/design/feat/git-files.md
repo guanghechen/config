@@ -53,9 +53,13 @@ Status: Design。入口代码位于 `lua/era/m/git_files/`，树视图为 `era.v
   之后首选最近使用的树；解析出的目标树成为最近使用的树，preview 随之切换。
 - Inputbox 中 `j` / `k`（Normal）以及 `<Down>` / `<Up>`、`<C-j>` / `<C-k>`（Insert / Normal）按 count 逐行移动目标树的光标，
   `gg` / `G`（Normal）移到首行 / 末行，有 count 时移到该行。移动停在边界、不循环；焦点与 mode 不变，位置计数与 preview 随之更新。
-- `/` 聚焦输入并进入 Insert；inputbox 中 `<CR>` 进入目标树，`]p` / `[p`（Normal）分别进入 Staged / Unstaged；
+- `/` 聚焦输入并进入 Insert；inputbox 中 `]p` / `[p`（Normal）分别进入 Staged / Unstaged；
   `<Tab>`（Insert / Normal）切换目标树当前行的选择，目标树成为最近使用的树；`<S-Tab>`（Insert）为空操作，不向 query
   插入缩进。
+- Inputbox 中 `<CR>`（Insert / Normal）作用于目标树的当前行，效果与在树中按下相同：目录切换展开，焦点与 mode 不变；
+  文件打开并关闭浮窗。它以按键时的 query 为准：先取入 inputbox 的内容，两棵树尚未显示该 query 时在按键内原地等待
+  发布（最长 1 s），再解析目标树与当前行，紧跟 query 输入的 `<CR>` 因此不会作用于旧结果（`TextChangedI` 的时机见
+  [Picker 按键与查询同步](picker-surface.md#picker-按键与查询同步)）。
 - 树 pane 中作用于当前行的 `oc`、`oi` / `K`、`oe`、`of`、`os`、`oo`、`oz` 与 `<C-q>` 在 inputbox（Normal）中同样可用，
   作用于目标树，效果与在树中按下相同。`gs` / `gu`、`t3` 等会与编辑 query 冲突的键只在树 pane 中。
 - `t3` 切换目录压缩，默认开启；`t*` 开关键的分配见[开关键](toggle-keys.md)。

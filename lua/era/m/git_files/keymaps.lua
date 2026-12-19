@@ -384,6 +384,9 @@ end
 ---@param widget                        era.m.git_files.Widget
 ---@return stl.t.IKeymap[]
 function M.input(widget)
+  local activate = after_expansion(widget, function()
+    widget:activate()
+  end)
   ---@type stl.t.IKeymap[]
   local keys = {
     {
@@ -406,9 +409,11 @@ function M.input(widget)
     {
       modes = { "i", "n" },
       key = "<CR>",
-      desc = "Git Files: focus target tree",
+      desc = "Git Files: target tree expand or open",
       callback = function()
-        widget:focus(widget:target())
+        widget:settle()
+        widget:use_target()
+        activate()
       end,
     },
     {

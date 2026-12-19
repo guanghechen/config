@@ -75,11 +75,11 @@ t:test("live search filters both trees and picker keys stage, unstage and copy t
     "return widget._query == 'mixed' and widget.panes.staged.tree:linecount() > 0 and widget.panes.unstaged.tree:linecount() > 0",
     5000
   )
-  ui:rpc("nvim_input", "<CR>")
+  ui:rpc("nvim_input", "<Esc>[p")
   ui:wait_lua(
     "return widget.panes.unstaged.result:isfocused() and vim.api.nvim_get_mode().mode == 'n'",
     5000,
-    "Enter leaves the input in Normal mode on the current tree"
+    "[p leaves the input for Unstaged in Normal mode"
   )
   ui:rpc("nvim_input", "gs")
   ui:wait_lua(
@@ -337,7 +337,44 @@ t:test("the input drives its target tree in Normal and Insert modes while the bo
     marks = { staged = marker, unstaged = "─" },
   }, "entering a tree makes it the most recently used tree")
   expect("<C-a>k", { focus = "input", mode = "n", active = "staged" }, "the input keeps the empty tree preferred")
-  expect("<CR>", { focus = "unstaged", active = "unstaged" }, "Enter resolves the target the same way")
+  ui:rpc("nvim_input", "<CR>")
+  ui:wait_lua(
+    "local path = ...; return not widget:isvisible() and vim.api.nvim_buf_get_name(0) == path",
+    5000,
+    "Enter resolves the target the same way and opens its current file, which only Unstaged has",
+    root .. "/outside.lua"
+  )
+  t.assert_eq(0, #ui:lua("return errors"))
+end)
+
+t:test("Enter in the input toggles a target directory in place and opens the target file its query leaves", function()
+  local root = support.changes(t, {
+    ["dir/mixed.lua"] = { "one", "two", "three", "staged" },
+    ["dir/second.lua"] = { "base", "staged" },
+  }, { ["outside.lua"] = { "base", "unstaged" } })
+  local ui = support.surface(t, 140, 42, root)
+  ui:lua("open()")
+  -- The input targets Staged, whose first row is dir above its two files.
+  ui:rpc("nvim_input", "<CR>")
+  ui:wait_lua(
+    "return widget.panes.staged.tree:linecount() == 1 and widget.input:isfocused() and vim.api.nvim_get_mode().mode == 'n'",
+    5000,
+    "Enter collapses the target directory while the input keeps the focus"
+  )
+  ui:rpc("nvim_input", "i<CR>")
+  ui:wait_lua(
+    "return widget.panes.staged.tree:linecount() == 3 and widget.input:isfocused() and vim.api.nvim_get_mode().mode == 'i'",
+    5000,
+    "Enter expands it again in Insert mode"
+  )
+  -- Enter runs before TextChangedI reports the query typed ahead of it; only Unstaged keeps a row for that query.
+  ui:rpc("nvim_input", "outside<CR>")
+  ui:wait_lua(
+    "local path = ...; return not widget:isvisible() and vim.api.nvim_buf_get_name(0) == path and vim.api.nvim_get_mode().mode == 'n'",
+    5000,
+    "Enter opens the file the query leaves and ends Insert mode",
+    root .. "/outside.lua"
+  )
   t.assert_eq(0, #ui:lua("return errors"))
 end)
 
