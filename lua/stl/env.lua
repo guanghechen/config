@@ -79,7 +79,7 @@ function M.locate_gitroot(dirpath)
   local trimmed_output = vim.trim(output_gitroot or "")
   local shell_error = vim.v.shell_error ---@type integer
 
-  if ok_gitroot and shell_error == 0 and trimmed_output ~= "" and yoz.path.is_exist_dirpath(trimmed_output) then
+  if ok_gitroot and shell_error == 0 and trimmed_output ~= "" and yoz.path.is_exist_directory(trimmed_output) then
     return trimmed_output
   end
 

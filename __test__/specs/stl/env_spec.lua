@@ -33,4 +33,19 @@ t:test("mkdirs fails where a file stands in the way", function()
   t.assert_false(pcall(Env.mkdirs, vim.fs.joinpath(root, "file", "sub"), true))
 end)
 
+t:test("locate_gitroot takes the toplevel Git reports when no .git lies above the directory", function()
+  local root = t:tempdir()
+  local worktree = vim.fs.joinpath(root, "worktree")
+  local gitdir = vim.fs.joinpath(root, "repo.git")
+  vim.fn.system({ "git", "init", "-q", worktree })
+  t.assert_eq(0, vim.v.shell_error, "git init")
+  assert(vim.uv.fs_rename(vim.fs.joinpath(worktree, ".git"), gitdir))
+  local previous_dir, previous_work_tree = vim.env.GIT_DIR, vim.env.GIT_WORK_TREE
+  vim.env.GIT_DIR, vim.env.GIT_WORK_TREE = gitdir, worktree
+  t:defer(function()
+    vim.env.GIT_DIR, vim.env.GIT_WORK_TREE = previous_dir, previous_work_tree
+  end)
+  t.assert_eq(vim.uv.fs_realpath(worktree), Env.locate_gitroot(worktree))
+end)
+
 t:run()
