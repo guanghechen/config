@@ -17,6 +17,7 @@ const rustDir = join(rootDir, "rust")
 
 const REQUIREMENTS = [
   { name: "fd", command: "fd" },
+  { name: "fzf", command: "fzf" },
   { name: "lazygit", command: "lazygit" },
   { name: "rg", command: "rg" },
   { name: "git", command: "git" },

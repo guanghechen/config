@@ -18,6 +18,12 @@
     brew install fnm
     ```
 
+* fzf: https://github.com/junegunn/fzf#installation
+  - homebrew
+    ```fish
+    brew install fzf
+    ```
+
 * lazygit: https://github.com/jesseduffield/lazygit#installation
   - homebrew
     ```fish

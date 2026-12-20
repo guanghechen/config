@@ -18,6 +18,11 @@ fn first_english_input_locale(input_locales: impl IntoIterator<Item = u64>) -> O
         .find(|input_locale| is_english_input_locale(*input_locale))
 }
 
+#[cfg(any(target_os = "windows", test))]
+pub(super) fn input_locale_matches(current: u64, requested: u64) -> bool {
+    current == requested
+}
+
 #[cfg(target_os = "windows")]
 mod native {
     use std::ffi::c_void;
@@ -25,6 +30,7 @@ mod native {
 
     use crate::CaptureAndSelectError;
 
+    use super::input_locale_matches;
     type Dword = u32;
     type Hkl = *mut c_void;
     type Hwnd = *mut c_void;
@@ -130,7 +136,7 @@ mod native {
     }
 
     fn select(foreground: Foreground, input_locale: usize, subject: &str) -> Result<(), String> {
-        if foreground.input_locale == input_locale {
+        if input_locale_matches(foreground.input_locale as u64, input_locale as u64) {
             return Ok(());
         }
 
@@ -160,7 +166,7 @@ mod native {
             return Err(format!("[{subject}] Foreground thread has no input locale"));
         }
         let selected = selected as usize;
-        if selected != input_locale {
+        if !input_locale_matches(selected as u64, input_locale as u64) {
             return Err(format!(
                 "[{subject}] Foreground window did not select {input_locale}; current input locale is {selected}"
             ));
@@ -233,7 +239,7 @@ pub use native::Backend;
 
 #[cfg(test)]
 mod tests {
-    use super::{first_english_input_locale, is_english};
+    use super::{first_english_input_locale, input_locale_matches, is_english};
 
     #[test]
     fn t_classifies_english_language_ids_and_full_input_locales() {
@@ -246,6 +252,15 @@ mod tests {
         assert!(!is_english("1041"));
         assert!(!is_english("2052"));
         assert!(!is_english("invalid"));
+    }
+
+    #[test]
+    fn t_matches_language_ids_and_exact_input_locales() {
+        assert!(input_locale_matches(1033, 1033));
+        assert!(input_locale_matches(67_699_721, 67_699_721));
+        assert!(!input_locale_matches(67_699_721, 1033));
+        assert!(!input_locale_matches(134_481_924, 2052));
+        assert!(!input_locale_matches(67_699_721, 134_481_924));
     }
 
     #[test]
