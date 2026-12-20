@@ -8,8 +8,9 @@ local t = harness.new()
 ---@param get_file_info (fun(bufnr: integer): stl.c.Future|nil)|nil
 ---@param get_buf_name (fun(bufnr: integer): string)|nil
 ---@param create_repo (fun(repo: table): stl.c.Future)|nil
----@return era.m.git.buffer, table<string, fun(event: { buf: integer })>, fun(): nil, fun(bufnr: integer, visible: boolean), fun(bufnr: integer, valid: boolean), table<integer, integer>, { count: integer, opts: vim.api.keyset.buf_attach|nil }, table<string, string|string[]|nil>
-local function setup(initial_visible, get_file_info, get_buf_name, create_repo)
+---@param is_ignored (fun(filepath: string): boolean)|nil
+---@return era.m.git.buffer, table<string, fun(event: { buf: integer })>, fun(): nil, fun(bufnr: integer, visible: boolean), fun(bufnr: integer, valid: boolean), table<integer, integer>, { count: integer, opts: vim.api.keyset.buf_attach|nil }, table<string, string|string[]|nil>, fun(): nil
+local function setup(initial_visible, get_file_info, get_buf_name, create_repo, is_ignored)
   local callbacks = {} ---@type table<string, fun(event: { buf: integer })>
   local patterns = {} ---@type table<string, string|string[]|nil>
   local file_info_calls = {} ---@type table<integer, integer>
@@ -17,6 +18,7 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo)
   local valid = {} ---@type table<integer, boolean>
   local visible = vim.deepcopy(initial_visible) ---@type table<integer, boolean>
   local listener_calls = { count = 0 } ---@type { count: integer, opts: vim.api.keyset.buf_attach|nil }
+  local invalidation_subscribers = {} ---@type { on_next: fun(): nil }[]
   local bufnrs = vim.tbl_keys(initial_visible) ---@type integer[]
   table.sort(bufnrs)
 
@@ -36,6 +38,13 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo)
 
   local Buffer = git_buffer.load(t, {
     stl = {
+      c = {
+        Subscriber = {
+          new = function(subscriber)
+            return subscriber
+          end,
+        },
+      },
       git = {
         info = {
           get_file_info = function(_, relpath)
@@ -85,6 +94,20 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo)
       m = {
         git = {
           hunk = { remove = function() end },
+          ignore = {
+            is_ignored = function(filepath)
+              return is_ignored ~= nil and is_ignored(filepath)
+            end,
+            o_invalidated = {
+              subscribe = function(_, subscriber)
+                invalidation_subscribers[#invalidation_subscribers + 1] = subscriber
+                return { unsubscribe = function() end }
+              end,
+            },
+            preload = function()
+              return Future.resolve(nil)
+            end,
+          },
           repo = {
             create = function()
               return create_repo and create_repo(repo) or Future.resolve(repo)
@@ -170,7 +193,12 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo)
     ---@diagnostic disable-next-line: redundant-return-value
     file_info_calls,
     listener_calls,
-    patterns
+    patterns,
+    function()
+      for _, subscriber in ipairs(invalidation_subscribers) do
+        subscriber.on_next()
+      end
+    end
 end
 
 t:test("setup initializes visible buffers immediately", function()
@@ -380,6 +408,34 @@ t:test("failed initialization remains dirty for a later visibility event", funct
   flush()
   t.assert_eq(2, calls[11], "visibility retry")
   t.assert_true(Buffer.is_dirty(11), "failed retry dirty")
+end)
+
+t:test("a file outside the index that Git ignores stays detached until the ignore cache clears", function()
+  local ignored = true ---@type boolean
+  local queries = 0 ---@type integer
+  local Buffer, callbacks, flush, _, _, _, _, _, invalidate = setup(
+    { [11] = true },
+    function()
+      queries = queries + 1
+      -- Later queries stay pending, so attaching again stops before it reads Git documents.
+      return queries == 1 and Future.resolve({ ok = false, missing = true }) or nil
+    end,
+    nil,
+    nil,
+    function()
+      return ignored
+    end
+  )
+
+  t.assert_false(Buffer.is_attached(11), "ignored file detached")
+  callbacks.BufEnter({ buf = 11 })
+  flush()
+  t.assert_eq(1, queries, "entering the ignored buffer queries nothing")
+
+  ignored = false
+  invalidate()
+  t.assert_true(Buffer.is_attached(11), "attached once the ignore cache clears")
+  t.assert_eq(2, queries, "index query after the ignore cache clears")
 end)
 
 t:run()

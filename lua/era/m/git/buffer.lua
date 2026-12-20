@@ -23,6 +23,10 @@ local attach_owners = {}
 ---@type table<integer, true>
 local buffer_listeners = {}
 
+--- Buffers left detached because Git ignores their file; clearing the ignore cache attaches them again.
+---@type table<integer, true>
+local ignored_bufnrs = {}
+
 ---@param bufnr                      integer
 ---@return table
 local function claim_attach(bufnr)
@@ -602,6 +606,7 @@ function M.attach(bufnr, opts)
 
     cache[bufnr] = buf_cache
     attach_owners[bufnr] = nil
+    ignored_bufnrs[bufnr] = nil
     refresh_dirty_if_visible(bufnr)
   end
 
@@ -630,6 +635,7 @@ end
 ---@return nil
 function M.detach(bufnr)
   attach_owners[bufnr] = nil
+  ignored_bufnrs[bufnr] = nil
   local buf_cache = cache[bufnr]
   if not buf_cache then
     return
@@ -784,7 +790,26 @@ function M.refresh(bufnr, invalidate_index)
         buf_cache.mode_bits = file_info and file_info.mode_bits
         buf_cache.object_name = new_object_name
         buf_cache.force_next_update = true
-        refresh_hunks()
+        if new_object_name ~= nil then
+          refresh_hunks()
+          return
+        end
+
+        -- Outside the index the file is untracked or ignored, and an ignored file carries no Git state, as in
+        -- git status. A failed check-ignore leaves the file untracked.
+        era.m.git.ignore.preload({ buf_cache.file }):finally(function()
+          if cache[bufnr] ~= buf_cache then
+            resolve(nil)
+            return
+          end
+          if not era.m.git.ignore.is_ignored(buf_cache.file) then
+            refresh_hunks()
+            return
+          end
+          M.detach(bufnr)
+          ignored_bufnrs[bufnr] = true
+          resolve(nil)
+        end)
       end)
     else
       buf_cache.force_next_update = true
@@ -1310,6 +1335,18 @@ function M.setup()
       end
     end,
   })
+
+  -- Clearing the ignore cache, as a new HEAD does, may stop ignoring the files of buffers left detached.
+  era.m.git.ignore.o_invalidated:subscribe(
+    stl.c.Subscriber.new({
+      on_next = function()
+        for _, bufnr in ipairs(vim.tbl_keys(ignored_bufnrs)) do
+          M.attach(bufnr)
+        end
+      end,
+    }),
+    true
+  )
 
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_loaded(buf) and vim.api.nvim_buf_is_valid(buf) then

@@ -278,4 +278,39 @@ t:test("a single left click on a fold sign toggles the fold, and other clicks on
   t.assert_same({ 5, -1 }, { click(2, textoff, 1, "r", "    ") }, "a right click")
 end)
 
+t:test("Git signs color the line number, except the untracked sign every line of an untracked file carries", function()
+  t:patch_global("__statuscolumn_spec", assert(loadfile("lua/era/dressing/statuscolumn.lua"))())
+  local winnr, bufnr = setup_window()
+  vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "untracked", "added" })
+  vim.api.nvim_set_option_value("number", true, { win = winnr })
+  vim.api.nvim_set_option_value("relativenumber", false, { win = winnr })
+  vim.api.nvim_set_option_value("signcolumn", "yes", { win = winnr })
+  vim.api.nvim_set_option_value("foldcolumn", "0", { win = winnr })
+  local ns = vim.api.nvim_create_namespace("__test__.statuscolumn.git_number") ---@type integer
+  vim.api.nvim_buf_set_extmark(bufnr, ns, 0, 0, { sign_text = "┆", sign_hl_group = "m_git_sign_untracked" })
+  vim.api.nvim_buf_set_extmark(bufnr, ns, 1, 0, { sign_text = "┃", sign_hl_group = "m_git_sign_add" })
+
+  local expression = "%!v:lua.__statuscolumn_spec.statuscolumn()" ---@type string
+  ---@param lnum                        integer
+  ---@param text                        string
+  ---@return string|nil
+  local function group_at(lnum, text)
+    local result =
+      vim.api.nvim_eval_statusline(expression, { winid = winnr, use_statuscol_lnum = lnum, highlights = true })
+    local col = assert(result.str:find(text, 1, true), text) - 1 ---@type integer
+    local group = nil ---@type string|nil
+    for _, highlight in ipairs(result.highlights) do
+      if highlight.start <= col then
+        group = highlight.group
+      end
+    end
+    return group
+  end
+
+  t.assert_eq("m_git_sign_untracked", group_at(1, "┆"), "untracked sign")
+  t.assert_true(group_at(1, "1") ~= "m_git_sign_untracked", "untracked line number")
+  t.assert_eq("m_git_sign_add", group_at(2, "┃"), "added sign")
+  t.assert_eq("m_git_sign_add", group_at(2, "2"), "added line number")
+end)
+
 t:run()

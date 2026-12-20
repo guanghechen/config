@@ -312,7 +312,10 @@ local function statuscolumn()
 
       local git = signs_by_type.git
       if git then
-        git_hl = git.texthl
+        -- Every line of an untracked file carries the untracked sign, so its numbers keep their own color.
+        if git.name ~= "m_git_sign_untracked" then
+          git_hl = git.texthl
+        end
         if left and left.type == "fold" then
           left.texthl = git.texthl
         end

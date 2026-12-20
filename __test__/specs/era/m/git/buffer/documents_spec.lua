@@ -58,6 +58,14 @@ t:test("attach keeps authoritative index documents across edits, failures, and m
         git = {
           diff = require("era.m.git.diff"),
           hunk = require("era.m.git.hunk"),
+          ignore = {
+            is_ignored = function()
+              return false
+            end,
+            preload = function()
+              return Future.resolve(nil)
+            end,
+          },
           index = require("era.m.git.index"),
           repo = {
             create = function()
