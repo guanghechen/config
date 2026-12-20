@@ -14,7 +14,6 @@ local modules = {
     dressing_input = {},
     dressing_select = {},
     dressing_winsep = {},
-    gitdiff_expand_all = {},
   },
   ["dot.context.workspace.lsp"] = {
     code_lens = {},

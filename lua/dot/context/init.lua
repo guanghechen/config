@@ -27,9 +27,6 @@ local __mods = {
   select = "dot.context.workspace.select",
 }
 
----@class dot.context.state.IWatchChangeParams
----@field public on_theme_changed       ?fun(): nil
-
 ---@class dot.context.storage
 ---@field public editor                 ?string
 ---@field public workspace              ?string
@@ -60,10 +57,7 @@ local __mods = {
 ---@field public get_storage            fun(): dot.context.storage
 ---@field public set_storage            fun(storage: dot.context.storage): nil
 ---
----@field public observe                fun(observables: stl.c.Observable[], callback: (fun(): nil), ignore_initial: boolean|nil): nil
----
----@field public refresh                fun(): nil
----@field public watch_changes          fun(params: dot.context.state.IWatchChangeParams): nil
+---@field public watch_changes          fun(): nil
 
 ---@class dot.context : dot.context.state
 ---@field public behavior               dot.context.behavior
@@ -347,7 +341,6 @@ function M.watch_changes()
     M.flight.dressing_input,
     M.flight.dressing_select,
     M.flight.dressing_winsep,
-    M.flight.gitdiff_expand_all,
     M.lsp.code_lens,
     M.lsp.diagnostics_virt_lines,
     M.lsp.inlay_hints,

@@ -44,7 +44,6 @@ local group_flags = {
     dressing_ui_attach = dot.context.flight.dressing_ui_attach,
     dressing_virtcolumn = dot.context.flight.dressing_virtcolumn,
     dressing_winsep = dot.context.flight.dressing_winsep,
-    gitdiff_expand_all = dot.context.flight.gitdiff_expand_all,
   },
 
   ---lsp

@@ -14,8 +14,6 @@
 ---@field public dressing_ui_attach     boolean
 ---@field public dressing_virtcolumn    boolean
 ---@field public dressing_winsep        boolean
----
----@field public gitdiff_expand_all     boolean
 
 ---@class dot.context.flight.state
 ---@field public autoformat             stl.c.Observable
@@ -33,8 +31,6 @@
 ---@field public dressing_ui_attach     stl.c.Observable
 ---@field public dressing_virtcolumn    stl.c.Observable
 ---@field public dressing_winsep        stl.c.Observable
----
----@field public gitdiff_expand_all     stl.c.Observable
 
 ---@class dot.context.flight : dot.context.flight.state
 ---@field public defaults               fun(): dot.context.flight.data
@@ -66,8 +62,6 @@ function M.defaults()
     dressing_ui_attach = true,
     dressing_virtcolumn = true,
     dressing_winsep = true,
-
-    gitdiff_expand_all = false,
   }
 end
 
@@ -119,10 +113,6 @@ function M.normalize(data)
     if type(data.dressing_winsep) == "boolean" then
       resolved.dressing_winsep = data.dressing_winsep
     end
-
-    if type(data.gitdiff_expand_all) == "boolean" then
-      resolved.gitdiff_expand_all = data.gitdiff_expand_all
-    end
   end
   return resolved
 end
@@ -146,8 +136,6 @@ function M.dump()
     dressing_ui_attach = M.dressing_ui_attach:snapshot(),
     dressing_virtcolumn = M.dressing_virtcolumn:snapshot(),
     dressing_winsep = M.dressing_winsep:snapshot(),
-
-    gitdiff_expand_all = M.gitdiff_expand_all:snapshot(),
   }
 end
 
@@ -171,8 +159,6 @@ function M.load(raw_data)
   M.dressing_ui_attach:next(data.dressing_ui_attach)
   M.dressing_virtcolumn:next(data.dressing_virtcolumn)
   M.dressing_winsep:next(data.dressing_winsep)
-
-  M.gitdiff_expand_all:next(data.gitdiff_expand_all)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -193,7 +179,5 @@ M.dressing_trailspace = stl.c.Observable.from_value(_defaults.dressing_trailspac
 M.dressing_ui_attach = stl.c.Observable.from_value(_defaults.dressing_ui_attach)
 M.dressing_virtcolumn = stl.c.Observable.from_value(_defaults.dressing_virtcolumn)
 M.dressing_winsep = stl.c.Observable.from_value(_defaults.dressing_winsep, stl.fn.falsy)
-
-M.gitdiff_expand_all = stl.c.Observable.from_value(_defaults.gitdiff_expand_all)
 
 return M

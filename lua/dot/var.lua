@@ -127,7 +127,6 @@ M.toggler = {
   "dressing_input_flight",
   "dressing_select_flight",
   "dressing_winsep_flight",
-  "gitdiff_expand_all_flight",
 
   "code_lens_lsp",
   "diagnostics_virt_lines_lsp",
