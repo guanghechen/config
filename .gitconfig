@@ -22,6 +22,7 @@
   # pager = delta
   quotepath = false
   excludesfile = ~/.config/git/ignore
+  symlinks = true
 
 [color]
   ui = true
