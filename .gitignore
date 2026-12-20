@@ -14,6 +14,7 @@ stats-cache.json
 /ide/
 /image-cache/
 /jobs/
+/rm-guard/
 /sessions/
 /session-env/
 /skills/.system
