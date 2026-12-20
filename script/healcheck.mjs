@@ -17,11 +17,9 @@ const rustDir = join(rootDir, "rust")
 
 const REQUIREMENTS = [
   { name: "fd", command: "fd" },
-  { name: "fzf", command: "fzf" },
   { name: "lazygit", command: "lazygit" },
   { name: "rg", command: "rg" },
   { name: "git", command: "git" },
-  { name: "node", command: process.execPath },
   { name: "nvim", command: "nvim" },
   { name: "cargo", command: "cargo" },
   { name: "rustc", command: "rustc" },
@@ -31,7 +29,7 @@ const REQUIREMENTS = [
 export const CROSS_TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
 
 // The variables `git rev-parse --local-env-vars` lists, which Git clears before it runs in another repository.
-export const GIT_LOCAL_ENV_VARS = [
+const GIT_LOCAL_ENV_VARS = [
   "GIT_ALTERNATE_OBJECT_DIRECTORIES",
   "GIT_CONFIG",
   "GIT_CONFIG_PARAMETERS",
@@ -269,6 +267,6 @@ function main() {
   }
 }
 
-if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   main()
 }

@@ -22,13 +22,12 @@ const BLUE = "\x1b[0;34m"
 const CYAN = "\x1b[0;36m"
 const RESET = "\x1b[0m"
 
-export function getPlatformBuild(platform) {
+function getPlatformBuild(platform) {
   switch (platform) {
     case "darwin":
       return {
         source: "libyoz.dylib",
         lua: "yoz.so",
-        bin: "osx.yoz.so",
         codesign: true,
         cargoConfig: "config.macos.toml",
       }
@@ -36,14 +35,12 @@ export function getPlatformBuild(platform) {
       return {
         source: "libyoz.so",
         lua: "yoz.so",
-        bin: "nix.yoz.so",
         codesign: false,
       }
     case "win32":
       return {
         source: "yoz.dll",
         lua: "yoz.dll",
-        bin: "win.yoz.dll",
         codesign: false,
       }
     default:
@@ -156,11 +153,7 @@ function buildWslImHelper(rustDir, targetDir, stagedBin) {
   const programFilesX86 = capture("wslpath", ["-u", "C:\\Program Files (x86)"], rustDir)
   const sdk = findWindowsSdkLibraries(join(programFilesX86, "Windows Kits", "10", "Lib"))
   const sysroot = capture("rustc", ["--print", "sysroot"], rustDir)
-  const host = capture("rustc", ["-vV"], rustDir)
-    .split("\n")
-    .find((line) => line.startsWith("host: "))
-    ?.slice("host: ".length)
-  if (!host) throw new Error("rustc host triple is unavailable")
+  const host = capture("rustc", ["--print", "host-tuple"], rustDir)
   const linker = join(sysroot, "lib", "rustlib", host, "bin", "rust-lld")
   if (!existsSync(linker)) throw new Error(`Rust linker not found: ${linker}`)
 
@@ -232,10 +225,8 @@ function main() {
   const binDir = output ? join(output, "bin") : join(checkout, "bin")
   const source = join(targetDir, "release", build.source)
   const stagedLua = join(targetDir, "deploy", "lua", build.lua)
-  const stagedBin = join(targetDir, "deploy", "bin", build.bin)
   const wslImStagedBin = join(targetDir, "deploy", "bin", "wsl.yoz-im.exe")
   const luaOutput = join(luaDir, build.lua)
-  const binOutput = join(binDir, build.bin)
   const wslImBinOutput = join(binDir, "wsl.yoz-im.exe")
   const isWslBuild = process.platform === "linux" && isWslRuntime(process.env, readKernelRelease())
 
@@ -250,7 +241,7 @@ function main() {
   }
 
   mkdirSync(luaDir, { recursive: true })
-  mkdirSync(binDir, { recursive: true })
+  if (isWslBuild) mkdirSync(binDir, { recursive: true })
 
   if (force) rmSync(targetDir, { recursive: true, force: true })
 
@@ -262,13 +253,10 @@ function main() {
   }
   run("cargo", cargoArgs, packageDir)
   mkdirSync(dirname(stagedLua), { recursive: true })
-  mkdirSync(dirname(stagedBin), { recursive: true })
   copyFileSync(source, stagedLua)
-  copyFileSync(source, stagedBin)
 
   if (build.codesign) {
     run("codesign", ["--force", "--sign", "-", stagedLua], rustDir)
-    run("codesign", ["--force", "--sign", "-", stagedBin], rustDir)
   }
 
   if (isWslBuild) {
@@ -276,23 +264,20 @@ function main() {
   }
 
   verifyNativeModule(stagedLua)
-  verifyNativeModule(stagedBin)
   if (nativeInputs(checkout).sha256 !== inputs.sha256) throw new Error("native inputs changed during the build")
 
   if (isWslBuild) {
     replaceFileIfChanged(wslImStagedBin, wslImBinOutput)
   }
   replaceFileIfChanged(stagedLua, luaOutput)
-  replaceFileIfChanged(stagedBin, binOutput)
   const provenance = { ...toolchain, command: ["cargo", ...cargoArgs], source_root: checkout }
   writeBuildReceipt(luaOutput, inputs, provenance)
-  writeBuildReceipt(binOutput, inputs, provenance)
 
   console.log(`${GREEN}[neovim yoz] ✓ built${RESET}`)
   console.log(`${BLUE}[neovim build] done${RESET}`)
 }
 
-if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   try {
     main()
   } catch (error) {

@@ -120,7 +120,7 @@ function main() {
   }
 }
 
-if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   try {
     main()
   } catch (error) {
