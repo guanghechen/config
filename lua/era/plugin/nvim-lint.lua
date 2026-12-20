@@ -145,6 +145,9 @@ local function do_lint_current(bufnr)
     end, names)
   end
 
+  -- Linters switched off from the statusline stay off until switched on again.
+  names = vim.tbl_filter(era.m.nvimbar.component.lint.is_linter_enabled, names)
+
   -- Filter out linters that don't exist or don't match the condition.
   local ctx = { filename = filepath, dirname = dirpath }
 

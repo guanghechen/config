@@ -41,6 +41,15 @@ end
 ---@return nil
 local function toggle_linter(name)
   disabled_linters[name] = not disabled_linters[name]
+  local lint = package.loaded["lint"]
+  if disabled_linters[name] then
+    -- nvim-lint replaces only the diagnostics of the linters it runs, so a switched-off one leaves its own behind.
+    if lint ~= nil then
+      vim.diagnostic.reset(lint.get_namespace(name))
+    end
+  else
+    dot.state.status.lint_schedule_nr:next(vim.api.nvim_get_current_buf())
+  end
   dot.state.status.dirtier_statusline:mark_dirty()
 end
 

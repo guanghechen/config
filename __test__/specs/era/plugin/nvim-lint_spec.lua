@@ -50,6 +50,7 @@ end
 
 ---@class __test__.specs.era.plugin.nvim_lint.ISetupOpts
 ---@field public spellcheck             ?boolean
+---@field public disabled               ?table<string, true> Linters switched off from the statusline.
 ---@field public linters                ?string[] Linters every filetype resolves to.
 ---@field public relative               ?fun(filepath: string): string Workspace-relative path of a buffer name.
 
@@ -189,6 +190,19 @@ local function setup(opts)
       is_absolute = function()
         return false
       end,
+    },
+  })
+  bootstrap.with_global(t, "era", {
+    m = {
+      nvimbar = {
+        component = {
+          lint = {
+            is_linter_enabled = function(name)
+              return not (opts.disabled or {})[name]
+            end,
+          },
+        },
+      },
     },
   })
 
@@ -474,6 +488,16 @@ t:test("turning spellcheck off skips cspell and keeps the other linters", functi
   ctx.flush()
   t.assert_eq(1, #ctx.calls, "lint without spellcheck")
   t.assert_same({ "shellcheck" }, ctx.calls[1].names, "linters")
+end)
+
+t:test("a linter switched off from the statusline does not run", function()
+  local bufnr = create_buffer("sh")
+  vim.api.nvim_set_current_buf(bufnr)
+
+  local ctx = setup({ disabled = { shellcheck = true }, linters = { "shellcheck", "cspell" } })
+  ctx.flush()
+  t.assert_eq(1, #ctx.calls, "lint without the switched-off linter")
+  t.assert_same({ "cspell" }, ctx.calls[1].names, "linters")
 end)
 
 t:test("exclusions match whole directory names and extensions of the workspace-relative path", function()
