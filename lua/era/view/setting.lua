@@ -13,6 +13,8 @@ local __module_name__ = "era.view.setting" ---@type string
 ---@field public col                    ?number
 ---@field public width                  ?number
 ---@field public height                 ?number
+---@field public text_cursor_row        ?integer
+---@field public text_cursor_col        ?integer
 ---@field public win_cursor_row         ?integer
 ---@field public win_cursor_col         ?integer
 
@@ -138,6 +140,8 @@ function M:open(params)
     col = params.col,
     height = params.height or self.height or #lines + 1,
     width = params.width,
+    text_cursor_row = params.text_cursor_row,
+    text_cursor_col = params.text_cursor_col,
     win_cursor_col = params.win_cursor_col,
     win_cursor_row = params.win_cursor_row,
   }
