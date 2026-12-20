@@ -13,7 +13,7 @@ machine; they are not validation commands for documentation or theme changes.
 | Linux / WSL  | [setup/nix/setup.bash](../../setup/nix/setup.bash)               | Requires `sudo` and `apt`; adds Windows Terminal setup under WSL |
 | Remote Linux | [setup/nix-remote/setup.bash](../../setup/nix-remote/setup.bash) | Smaller runtime/app set and `nix-remote` edition                 |
 | macOS        | [setup/osx/setup.bash](../../setup/osx/setup.bash)               | Reuses Unix helpers with Homebrew and font adjustments           |
-| Windows      | [setup/win/setup.ps1](../../setup/win/setup.ps1)                 | Requires PowerShell 7.4+, Git, winget, Cargo, and rustc          |
+| Windows      | [setup/win/setup.ps1](../../setup/win/setup.ps1)                 | Requires PowerShell 7.4+, Git, and winget                        |
 
 ## Execution order
 
@@ -21,18 +21,14 @@ machine; they are not validation commands for documentation or theme changes.
    this repository.
 2. Bootstrap shell settings and package-manager integration.
 3. Prepare the selected runtimes; refresh the shell environment when needed.
-4. Ensure Cargo and `kit-repo`, attach the `kit` worktree, set its
-   `config.edition`, and run `kit-repo sync` to prepare app worktrees and local
-   settings.
-5. Run platform config and app installers, require Node, then apply the theme.
-   Print the collected result of optional steps.
+4. Require Node, plus Cargo on Unix for the tmux worktree's build hook, then run
+   [`cli/repo.mjs sync`](repo.md) with the entrypoint's edition to prepare app
+   worktrees.
+5. Run platform config and app installers, then apply the theme. Print the
+   collected result of optional steps.
 
-`kit-repo` setup preserves a local development executable in
-`$CARGO_HOME/local/bin`; otherwise it installs the published package into Cargo's
-normal `bin`. Entrypoints prefer the local executable (`kit-repo.exe` on Windows)
-and fall back to the installed one. Worktree preparation and local-settings sync are fatal:
-later stages depend on their output. The sync call remains outside the step
-wrapper because `kit-repo` renders its own output.
+Worktree sync is fatal: later stages depend on its output. The sync call remains
+outside the step wrapper because it renders its own output.
 
 ## Failure and scope rules
 
@@ -64,9 +60,9 @@ Cargo, fnm, and Miniforge paths/hooks. It is sourced, rather than run as a child
 process, when its environment changes are needed by later steps.
 
 Windows persists its base environment before repository setup and then sources
-[env/setting.ps1](../../env/setting.ps1). Local settings are synchronized later
-through the same `kit-repo` stage used on Unix.
+[env/setting.ps1](../../env/setting.ps1). Worktrees are prepared later through
+the same `cli/repo.mjs` stage used on Unix.
 
-Setup behavior is covered by `cli/setup-step*.test.mjs` and
-[cli/setup-kit-repo.test.mjs](../../cli/setup-kit-repo.test.mjs). These tests use
-fixtures; running the actual setup entrypoints exercises machine mutations.
+Setup behavior is covered by `cli/setup-step*.test.mjs`, and worktree sync by
+`cli/repo/*.test.mjs`. These tests use fixtures; running the actual setup
+entrypoints exercises machine mutations.

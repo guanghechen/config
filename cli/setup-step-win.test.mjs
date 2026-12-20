@@ -240,11 +240,11 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     const result = runPowerShellEntrypointScript(String.raw`
       $hostPath = (Get-Process -Id $PID).Path
       & $hostPath -NoProfile -NonInteractive -Command 'exit 5'
-      throw "kit-repo sync failed (exit code: $LASTEXITCODE)"
+      throw "repo sync failed (exit code: $LASTEXITCODE)"
     `)
 
     assert.equal(result.status, 5)
-    assert.equal(result.output, 'kit-repo sync failed (exit code: 5)')
+    assert.equal(result.output, 'repo sync failed (exit code: 5)')
     assert.equal(result.errorOutput, '')
   })
 
@@ -313,22 +313,20 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     assert.match(result.output, /sync failed \(exit code: 42\)\.$/)
   })
 
-  it('keeps local settings outside the step wrapper', () => {
+  it('syncs worktrees outside the step wrapper once Node is available', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    assert.match(content, /^Sync-GhcKitRepo$/m)
+    const node = content.indexOf('"node available" { Assert-GhcCommand node }')
+    const sync = content.indexOf('\nSync-GhcRepo\n')
+    assert.ok(node >= 0)
+    assert.ok(node < sync)
+    assert.match(content, /^  node \(Join-Path \$repomain "cli\\repo\.mjs"\) sync --edition win$/m)
     assert.doesNotMatch(content, /Invoke-GhcStep[^\n]*local settings/)
-  })
-
-  it('prefers the local kit-repo binary', () => {
-    const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    assert.match(content, /Join-Path \$cargoHome "local\\bin\\kit-repo\.exe"/)
-    assert.match(content, /Test-Path -LiteralPath \$kitRepoBin -PathType Leaf/)
-    assert.match(content, /Join-Path \$cargoHome "bin\\kit-repo\.exe"/)
+    assert.doesNotMatch(content, /kit-repo|\.config\\kit\b/)
   })
 
   it('runs shared configuration before the Windows-only Codex installer', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    const sync = content.indexOf('\nSync-GhcKitRepo\n')
+    const sync = content.indexOf('\nSync-GhcRepo\n')
     const config = content.indexOf('Invoke-GhcStep "" config')
     const codex = content.indexOf('Invoke-GhcStep "󰚩" codex')
 
@@ -337,7 +335,7 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     assert.ok(config < codex)
   })
 
-  it('validates PowerShell and the Rust toolchain before persistent mutation', () => {
+  it('validates PowerShell and required commands before persistent mutation', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
     const firstPersistentMutation = content.indexOf(
       'Set-GhcUserEnvironmentVariable APP_HOME_MINIFORGE',
@@ -346,11 +344,13 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     const versionGuard = content.indexOf('$minimumPowerShellVersion')
     assert.ok(versionGuard >= 0)
     assert.ok(versionGuard < firstPersistentMutation)
-    for (const command of ['cargo', 'rustc']) {
+    for (const command of ['git', 'winget']) {
       const guard = content.indexOf('Get-Command ' + command)
       assert.ok(guard > 0)
       assert.ok(guard < firstPersistentMutation)
     }
+    // Setup no longer builds anything with Rust on Windows.
+    assert.doesNotMatch(content, /Get-Command (cargo|rustc)\b/)
     assert.match(content, /^\s*setx \$Name \$Value \*> \$null$/m)
     assert.doesNotMatch(content, /^\s*setx (?!\$Name)/m)
     assert.match(content, /\[setup preparation\] persisting user environment\.\.\./)

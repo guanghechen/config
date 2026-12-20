@@ -26,14 +26,6 @@ if (-not (Get-Command winget -CommandType Application -ErrorAction SilentlyConti
   throw "[setup preparation] required command not found: winget"
 }
 
-if (-not (Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue)) {
-  throw "[setup preparation] required command not found: cargo"
-}
-
-if (-not (Get-Command rustc -CommandType Application -ErrorAction SilentlyContinue)) {
-  throw "[setup preparation] required command not found: rustc"
-}
-
 function Set-GhcUserEnvironmentVariable {
   param(
     [Parameter(Mandatory = $true)]
@@ -184,7 +176,6 @@ if (Test-Path "$env:APP_HOME_GIT\bin\bash.exe") {
 # Define the local path and repositories
 $reporoot = "$env:XDG_CONFIG_HOME"
 $repomain = Join-Path $env:USERPROFILE ".config\guanghechen"
-$repoworktree = Join-Path $env:USERPROFILE ".config\kit"
 $repoGitPath = Join-Path $repomain ".git"
 Write-Host "  [setup preparation] syncing repository..." -ForegroundColor Cyan
 if (Test-Path -LiteralPath $repoGitPath) {
@@ -208,60 +199,10 @@ Write-Host "  [setup preparation] done." -ForegroundColor Green
 $setupWin = Join-Path $repomain "setup\win"
 . (Join-Path $setupWin "bot\step.ps1")
 
-function Ensure-GhcKitWorktree {
-  if (Test-Path -LiteralPath (Join-Path $repoworktree ".git")) {
-    Write-Host "$repoworktree already exists (skipped worktree creation)" -ForegroundColor Yellow
-    $nativeErrorPreference = $PSNativeCommandUseErrorActionPreference
-    try {
-      $PSNativeCommandUseErrorActionPreference = $false
-      git -C "$repoworktree" pull --ff-only origin kit
-      $pullExitCode = $LASTEXITCODE
-    } finally {
-      $PSNativeCommandUseErrorActionPreference = $nativeErrorPreference
-    }
-    if ($pullExitCode -ne 0) {
-      Write-Host "pull failed for $repoworktree (continuing)" -ForegroundColor Yellow
-      $global:LASTEXITCODE = 0
-    }
-    return
-  }
-
-  $nativeErrorPreference = $PSNativeCommandUseErrorActionPreference
-  try {
-    $PSNativeCommandUseErrorActionPreference = $false
-    git -C "$repomain" show-ref --verify --quiet refs/heads/kit
-    $showRefExitCode = $LASTEXITCODE
-  } finally {
-    $PSNativeCommandUseErrorActionPreference = $nativeErrorPreference
-  }
-  if ($showRefExitCode -eq 0) {
-    Write-Host "attaching existing branch kit to $repoworktree..." -ForegroundColor Cyan
-    git -C "$repomain" worktree add "$repoworktree" kit
-    if ($LASTEXITCODE -ne 0) {
-      throw "failed to attach the kit worktree (exit code: $LASTEXITCODE)"
-    }
-    return
-  }
-
-  Write-Host "creating worktree $repoworktree from origin/kit..." -ForegroundColor Cyan
-  git -C "$repomain" fetch origin
+function Sync-GhcRepo {
+  node (Join-Path $repomain "cli\repo.mjs") sync --edition win
   if ($LASTEXITCODE -ne 0) {
-    throw "failed to fetch origin before creating the kit worktree (exit code: $LASTEXITCODE)"
-  }
-  git -C "$repomain" worktree add --track -b kit "$repoworktree" origin/kit
-  if ($LASTEXITCODE -ne 0) {
-    throw "failed to create the kit worktree (exit code: $LASTEXITCODE)"
-  }
-}
-
-function Sync-GhcKitRepo {
-  & $kitRepoBin set config.edition "win"
-  if ($LASTEXITCODE -ne 0) {
-    throw "failed to set config.edition (exit code: $LASTEXITCODE)"
-  }
-  & $kitRepoBin sync
-  if ($LASTEXITCODE -ne 0) {
-    throw "kit-repo sync failed (exit code: $LASTEXITCODE)"
+    throw "repo sync failed (exit code: $LASTEXITCODE)"
   }
 }
 
@@ -280,22 +221,13 @@ Invoke-GhcStep "" node { & (Join-Path $setupWin "env\node.ps1") } -Optional
 
 ## Configuration
 Start-GhcSection "" configuration
-Invoke-GhcStep "" "cargo available" { Assert-GhcCommand cargo }
-Invoke-GhcStep "󰏗" kit-repo { & (Join-Path $setupWin "env\kit-repo.ps1") }
-$cargoHome = if ([string]::IsNullOrWhiteSpace($env:CARGO_HOME)) {
-  Join-Path $env:USERPROFILE ".cargo"
-} else {
-  $env:CARGO_HOME
-}
-$kitRepoBin = Join-Path $cargoHome "local\bin\kit-repo.exe"
-if (-not (Test-Path -LiteralPath $kitRepoBin -PathType Leaf)) {
-  $kitRepoBin = Join-Path $cargoHome "bin\kit-repo.exe"
-}
-Invoke-GhcStep "󰙅" worktree { Ensure-GhcKitWorktree }
+Invoke-GhcStep "" "node available" { Assert-GhcCommand node }
+# Without the synced worktrees there is no app config for any step below, so a sync
+# failure aborts instead of joining the summary.
 Write-Host ""
-Sync-GhcKitRepo
+Sync-GhcRepo
 Invoke-GhcStep "" config { & (Join-Path $setupWin "config.ps1") } -Optional
-# The installer writes under CODEX_HOME, so run it after kit-repo prepares the directory.
+# The installer writes under CODEX_HOME, so run it after the repo sync prepares the directory.
 Invoke-GhcStep "󰚩" codex { & (Join-Path $setupWin "env\codex.ps1") } -Optional
 
 ## Applications
@@ -303,7 +235,6 @@ Start-GhcSection "󱧺" applications
 Invoke-GhcStep "" newsboat { & (Join-Path $setupWin "app\newsboat.ps1") } -Optional
 Invoke-GhcStep "" nvim { & (Join-Path $setupWin "app\nvim.ps1") } -Optional
 Invoke-GhcStep "" font { & (Join-Path $setupWin "bot\font-maple.ps1") } -Optional
-Invoke-GhcStep "" "node available" { Assert-GhcCommand node }
 Invoke-GhcStep "" theme { & (Join-Path $setupWin "theme.ps1") } -Optional
 
 Complete-GhcSetup

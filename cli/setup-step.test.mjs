@@ -131,30 +131,20 @@ describe('bash setup step forest', () => {
     assert.match(result.output, /╰─ ✓ all sections completed$/)
   })
 
-  it('keeps local settings outside the step wrapper', () => {
-    for (const relativePath of [
-      '../setup/nix/setup.bash',
-      '../setup/nix-remote/setup.bash',
-      '../setup/osx/setup.bash',
+  it('syncs worktrees outside the step wrapper once Node is available', () => {
+    for (const [relativePath, edition] of [
+      ['../setup/nix/setup.bash', 'nix'],
+      ['../setup/nix-remote/setup.bash', 'nix-remote'],
+      ['../setup/osx/setup.bash', 'osx'],
     ]) {
       const content = fs.readFileSync(path.join(import.meta.dirname, relativePath), 'utf8')
-      assert.match(content, /^\s*ghc_sync_kit_repo \|\| exit \$\?$/m)
+      const lines = content.split('\n')
+      const sync = lines.indexOf(`node "$repomain/cli/repo.mjs" sync --edition ${edition} || exit $?`)
+      const node = lines.findIndex(line => /^ghc_step "[^"]*" "node available" ghc_require node$/.test(line))
+      assert.ok(sync >= 0, relativePath)
+      assert.ok(node >= 0 && node < sync, relativePath)
       assert.doesNotMatch(content, /ghc_step[^\n]*local settings/)
-    }
-  })
-
-  it('prefers the local kit-repo binary on Unix platforms', () => {
-    for (const relativePath of [
-      '../setup/nix/setup.bash',
-      '../setup/nix-remote/setup.bash',
-      '../setup/osx/setup.bash',
-    ]) {
-      const content = fs.readFileSync(path.join(import.meta.dirname, relativePath), 'utf8')
-      assert.match(content, /kit_repo_bin="\$cargo_home\/local\/bin\/kit-repo"/)
-      assert.match(
-        content,
-        /\[ -x "\$kit_repo_bin" \] \|\| kit_repo_bin="\$cargo_home\/bin\/kit-repo"/,
-      )
+      assert.doesNotMatch(content, /kit-repo|\.config\/kit\b/)
     }
   })
 })

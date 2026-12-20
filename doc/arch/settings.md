@@ -28,8 +28,8 @@ back as numbers or booleans are quoted, so `3.11` stays a string. The two writes
 are not a transaction, so a write failure can leave the mirrors out of sync.
 Export keys are validated against `[A-Z][A-Z0-9_]*` before serialization.
 
-During setup, `kit-repo sync` also publishes local settings. Shell consumers
-source the static loaders; reading settings does not require a Node process.
+Shell consumers source the static loaders; reading settings does not require a
+Node process.
 
 ## Stored values
 
