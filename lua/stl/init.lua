@@ -4,7 +4,6 @@ local c__mods = {
   BatchHandler = "stl.c.batch_handler",
   CancellationToken = "stl.c.cancellation_token",
   CircularQueue = "stl.c.circular_queue",
-  CircularStack = "stl.c.circular_stack",
   Dirtier = "stl.c.dirtier",
   Disposable = "stl.c.disposable",
   Frecency = "stl.c.frecency",
@@ -26,7 +25,6 @@ local c__mods = {
 ---@field public BatchHandler           stl.c.BatchHandler
 ---@field public CancellationToken      stl.c.CancellationToken
 ---@field public CircularQueue          stl.c.CircularQueue
----@field public CircularStack          stl.c.CircularStack
 ---@field public Dirtier                stl.c.Dirtier
 ---@field public Disposable             stl.c.Disposable
 ---@field public Frecency               stl.c.Frecency
