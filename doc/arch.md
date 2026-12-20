@@ -9,6 +9,7 @@ application configs usually live in sibling worktrees under `~/.config`.
 - [Settings](arch/settings.md): stored preferences, shell loaders, and CLI writes.
 - [Themes](arch/theme.md): schemes, templates, app definitions, and lifecycle.
 - [Setup](arch/setup.md): platform entrypoints, execution order, and failure rules.
+- [Worktree sync](arch/repo.md): the worktree manifest, sync rules, and hooks.
 - [Ghostty](arch/ghostty.md): permanent display settings, background selection,
   and state recovery.
 - [Zed](arch/zed.md): theme publishing and ownership of its generated settings layer.
@@ -22,6 +23,7 @@ application configs usually live in sibling worktrees under `~/.config`.
 | [src/setting.mjs](../src/setting.mjs)  | Settings normalization and persistence                          |
 | [src/stl/src/](../src/stl/src)         | Shared CLI, serialization, and reporting primitives             |
 | [asset/app/](../asset/app)             | App-specific configuration sources and assets                   |
+| [asset/repo.json](../asset/repo.json)  | Application worktree manifest for `cli/repo.mjs`                |
 | [asset/theme/](../asset/theme)         | Scheme JSON, app definitions, and templates                     |
 | [asset/wallpaper/](../asset/wallpaper) | Image assets                                                    |
 | [env/](../env)                         | Checked-in shell defaults/loaders and generated local overrides |

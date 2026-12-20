@@ -43,8 +43,14 @@ import { Reporter } from '#stl/reporter'
  * @property {string} [ps1Path] - Local overrides dot-sourced by PowerShell; defaults to env/setting.local.ps1
  */
 
+/**
+ * Every edition, in the order CLIs present them.
+ * @type {readonly IEdition[]}
+ */
+export const EDITIONS = ['nix', 'nix-remote', 'osx', 'win']
+
 /** @type {Set<IEdition>} */
-const VALID_EDITIONS = new Set(['nix', 'nix-remote', 'osx', 'win'])
+const VALID_EDITIONS = new Set(EDITIONS)
 
 /** @type {Set<IAppEdition>} */
 const VALID_APP_EDITIONS = new Set(['latest', 'nightly', 'manual'])
