@@ -49,7 +49,7 @@ local function present(_, item)
   local highlights = {}
   for index, color in ipairs(COLORS_TO_DISPLAY) do
     local group = group_prefix .. color
-    vim.api.nvim_set_hl(0, group, { bg = scheme.palette[color], default = true })
+    vim.api.nvim_set_hl(0, group, { bg = scheme.palette.unified[color], default = true })
     highlights[#highlights + 1] = { coll = #prefix + index - 1, colr = #prefix + index, hlname = group }
   end
   return {
