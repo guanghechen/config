@@ -33,7 +33,13 @@ export async function handleRepoSync(reporter, edition) {
   const manifest = parseRepoManifest(await fs.readFile(REPO_MANIFEST_PATH, 'utf8'))
   const worktrees = selectRepoWorktrees(manifest, edition, { HOME, XDG_CONFIG_HOME })
   await clearLocalGitEnv(reporter)
-  const results = await syncRepoWorktrees({ reporter, checkout: XDG_CONFIG_HOME_NODE, worktrees })
+  const results = await syncRepoWorktrees({
+    reporter,
+    checkout: XDG_CONFIG_HOME_NODE,
+    remote: manifest.remote,
+    main: manifest.main,
+    worktrees,
+  })
 
   const summary = SUMMARY_ORDER.flatMap(status => {
     const count = results.filter(result => result.status === status).length

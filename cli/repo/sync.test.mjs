@@ -82,8 +82,12 @@ function fixture(branches) {
     path: path.join(root, 'config', branch),
     on: { changed: [], synced: [], ...on },
   })
-  /** @param {readonly IRepoWorktree[]} worktrees */
-  const sync = worktrees => syncRepoWorktrees({ reporter, checkout, worktrees })
+  /**
+   * @param {readonly IRepoWorktree[]} worktrees
+   * @param {{ remote?: string, main?: string }} [manifest]
+   */
+  const sync = (worktrees, manifest = {}) =>
+    syncRepoWorktrees({ reporter, checkout, remote: origin, main: 'main', worktrees, ...manifest })
   /**
    * @param {string} branch
    * @param {string} [file]
@@ -93,7 +97,7 @@ function fixture(branches) {
     commit(seed, file, `${branch} ${Math.random()}\n`)
     git(seed, 'push', 'origin', branch)
   }
-  return { root, checkout, worktree, sync, publish }
+  return { root, origin, checkout, worktree, sync, publish }
 }
 
 /**
@@ -242,10 +246,44 @@ describe('syncRepoWorktrees', () => {
 
   it('stops before touching any worktree when origin cannot be fetched', async () => {
     const { root, checkout, worktree, sync } = fixture(['alpha'])
-    git(checkout, 'remote', 'set-url', 'origin', path.join(root, 'missing.git'))
+    const missing = path.join(root, 'missing.git')
+    git(checkout, 'remote', 'set-url', 'origin', missing)
     const alpha = worktree('alpha')
 
-    await assert.rejects(sync([alpha]), /^Error: Cannot fetch origin in /)
+    await assert.rejects(sync([alpha], { remote: missing }), /^Error: Cannot fetch origin in /)
+    assert.equal(fs.existsSync(alpha.path), false)
+  })
+
+  it('refuses a checkout whose origin is not the manifest remote, hiding credentials', async () => {
+    const { worktree, sync } = fixture(['alpha'])
+    const alpha = worktree('alpha')
+
+    await assert.rejects(
+      sync([alpha], { remote: 'https://user:secret@example.invalid/other.git' }),
+      error => {
+        const { message } = /** @type {Error} */ (error)
+        assert.match(message, /tracks .* but the manifest describes https:\/\/\*\*\*@example\.invalid\/other\.git$/)
+        assert.doesNotMatch(message, /secret/)
+        return true
+      },
+    )
+    assert.equal(fs.existsSync(alpha.path), false)
+  })
+
+  it('treats the manifest remote with or without a trailing .git as the same origin', async () => {
+    const { origin, worktree, sync } = fixture(['alpha'])
+
+    assert.deepEqual(await sync([worktree('alpha')], { remote: origin.replace(/\.git$/, '') }), [
+      { branch: 'alpha', status: 'created' },
+    ])
+  })
+
+  it('refuses a checkout that is not on its main branch', async () => {
+    const { checkout, worktree, sync } = fixture(['alpha'])
+    git(checkout, 'switch', '-c', 'elsewhere')
+    const alpha = worktree('alpha')
+
+    await assert.rejects(sync([alpha]), /is not on its main branch main$/)
     assert.equal(fs.existsSync(alpha.path), false)
   })
 })

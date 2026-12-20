@@ -15,21 +15,39 @@ of scope.
 
 ## Manifest
 
+The manifest uses the kit-repo config format, so its `$schema` can point, by a
+relative path, at the kit-repo schema in the private kit checkout. That schema
+only serves editors; the sync reads nothing from kit, and without the kit
+checkout an editor simply finds no schema.
+
 ```json
 {
-  "template": "${XDG_CONFIG_HOME}/${BRANCH}",
-  "branches": [
-    { "branch": "bat", "editions": ["nix", "nix-remote", "osx", "win"] },
-    { "branch": "gemini", "editions": ["nix", "osx", "win"], "location": "${HOME}/.gemini" },
+  "$schema": "../../kit/repo/schema/config.schema.json",
+  "repos": [
     {
-      "branch": "tmux",
-      "editions": ["nix", "nix-remote", "osx"],
-      "on": { "changed": [{ "cwd": "rust/ghc-tmux-status", "run": "cargo build --release" }] }
+      "name": "config",
+      "worktree": {
+        "remote": "https://github.com/guanghechen/config.git",
+        "template": "${XDG_CONFIG_HOME}/${BRANCH}",
+        "main": "guanghechen"
+      },
+      "branches": [
+        { "branch": "guanghechen", "editions": ["nix", "nix-remote", "osx", "win"] },
+        { "branch": "gemini", "editions": ["nix", "osx", "win"], "location": "${HOME}/.gemini" },
+        {
+          "branch": "tmux",
+          "editions": ["nix", "nix-remote", "osx"],
+          "on": { "changed": { "steps": [{ "cwd": "rust/ghc-tmux-status", "run": "cargo build --release" }] } }
+        }
+      ]
     }
   ]
 }
 ```
 
+- `repos` holds exactly one repository: this checkout. `worktree.remote` is the
+  URL its `origin` must have, `worktree.main` the branch it must be on, and
+  `main` must also be listed among the branches.
 - `template` gives every branch its path; `location` replaces it for one branch.
   Both expand `${HOME}`, `${XDG_CONFIG_HOME}`, and `${BRANCH}` and must yield an
   absolute path. `HOME` and `XDG_CONFIG_HOME` derive from this checkout's
@@ -37,16 +55,21 @@ of scope.
 - `editions` is the non-empty set of editions that include the branch. A run
   selects the branches of one edition and ignores the rest, even when their
   worktrees exist.
-- `on.changed` and `on.synced` list steps. A step is a command string, or
-  `{ "cwd", "run" }` with `cwd` relative to the worktree and inside it.
-- The whole manifest is validated before any Git command: unknown fields,
-  invalid editions, duplicate branches, unknown variables, and selected paths
-  that are equal or nested are errors.
+- `on.changed.steps` and `on.synced.steps` hold one step or a list of steps. A
+  step is a command string, or `{ "cwd", "run" }` with `cwd` relative to the
+  worktree and inside it.
+- The whole manifest is validated before any Git command. Invalid editions,
+  duplicate branches, unknown variables, and selected paths that are equal or
+  nested are errors, and so are kit-repo features this tool does not implement:
+  other repositories, plain clones, repository-level hooks or editions, links,
+  and the `failed` event.
 
 ## Sync
 
-1. Fetch `origin` once in this checkout, then prune worktree registrations whose
-   directories are gone. A failed fetch stops the run.
+1. Check that this checkout's `origin` is `worktree.remote`, ignoring a trailing
+   `.git`, and that the checkout is on `worktree.main`. Then fetch `origin` once
+   and prune worktree registrations whose directories are gone. A mismatch or
+   a failed fetch stops the run before any worktree changes.
 2. Process the selected branches in manifest order. A branch failure is reported
    and does not stop later branches.
    - A missing path gets a worktree: an existing local branch is checked out by
@@ -72,8 +95,8 @@ variables listed by `git rev-parse --local-env-vars` (`GIT_DIR`,
 these worktrees.
 
 The exit status is `0` when every selected branch synced or only warned, `1`
-when the manifest is invalid, the fetch fails, or a branch fails, and `2` for
-usage errors such as a missing `--edition`.
+when the manifest is invalid, the checkout does not match it, the fetch fails,
+or a branch fails, and `2` for usage errors such as a missing `--edition`.
 
 ## Not covered
 

@@ -1,6 +1,8 @@
 /**
- * Worktree manifest parsing and edition selection. Pure: callers pass the manifest text and the
- * path variables, so every validation error surfaces before any Git command runs.
+ * Worktree manifest parsing and edition selection. The manifest uses the kit-repo config format, so
+ * the kit-repo schema can validate it in editors; this tool accepts the subset it implements: one
+ * worktree repository whose branches carry editions, locations, and step hooks. Pure: callers pass
+ * the manifest text and the path variables, so every error surfaces before any Git command runs.
  */
 
 /** @import { IEdition } from '#setting' */
@@ -21,12 +23,14 @@ import { EDITIONS } from '#setting'
  * @typedef {Object} IRepoBranch
  * @property {string} branch
  * @property {readonly IEdition[]} editions
- * @property {string | undefined} location - Path pattern replacing the manifest template
+ * @property {string | undefined} location - Path pattern replacing the repository template
  * @property {IRepoHooks} on
  */
 
 /**
  * @typedef {Object} IRepoManifest
+ * @property {string} remote - URL the checkout's `origin` must have
+ * @property {string} main - Branch the checkout itself must be on
  * @property {string} template - Path pattern shared by every branch without a location
  * @property {readonly IRepoBranch[]} branches
  */
@@ -68,13 +72,23 @@ export function parseRepoManifest(text) {
     throw invalid('manifest', `is not JSON: ${/** @type {Error} */ (error).message}`)
   }
 
-  const manifest = readRecord(data, 'manifest', ['template', 'branches'])
-  const template = readPattern(manifest.template, 'template')
-  if (!Array.isArray(manifest.branches)) throw invalid('branches', 'must be an array')
+  const manifest = readRecord(data, 'manifest', ['$schema', 'repos'])
+  if (manifest.$schema !== undefined) readText(manifest.$schema, '$schema')
+  if (!Array.isArray(manifest.repos) || manifest.repos.length !== 1) {
+    throw invalid('repos', "must hold exactly one repository, this checkout's")
+  }
+
+  const repo = readRecord(manifest.repos[0], 'repos[0]', ['name', 'worktree', 'branches'])
+  readText(repo.name, 'repos[0].name')
+  const worktree = readRecord(repo.worktree, 'repos[0].worktree', ['remote', 'template', 'main'])
+  const remote = readText(worktree.remote, 'repos[0].worktree.remote')
+  const template = readPattern(worktree.template, 'repos[0].worktree.template')
+  const main = readBranchName(worktree.main, 'repos[0].worktree.main')
+  if (!Array.isArray(repo.branches)) throw invalid('repos[0].branches', 'must be an array')
 
   const seen = new Set()
-  const branches = manifest.branches.map((value, index) => {
-    const at = `branches[${index}]`
+  const branches = repo.branches.map((value, index) => {
+    const at = `repos[0].branches[${index}]`
     const entry = readRecord(value, at, ['branch', 'editions', 'location', 'on'])
     const branch = readBranchName(entry.branch, `${at}.branch`)
     if (seen.has(branch)) throw invalid(`${at}.branch`, `repeats ${branch}`)
@@ -86,7 +100,8 @@ export function parseRepoManifest(text) {
       on: readHooks(entry.on, `${at}.on`),
     }
   })
-  return { template, branches }
+  if (!seen.has(main)) throw invalid('repos[0].worktree.main', `must be one of the branches: ${main}`)
+  return { remote, main, template, branches }
 }
 
 /**
@@ -129,16 +144,19 @@ function invalid(at, message) {
 }
 
 /**
+ * Read an object whose fields are limited to `keys`. kit-repo features outside this subset, such as
+ * links, plain clones, or repository-level hooks, are fields this tool does not support.
+ *
  * @param {unknown} value
  * @param {string} at
- * @param {readonly string[]} keys - Every allowed field
+ * @param {readonly string[]} keys
  * @returns {Record<string, unknown>}
  */
 function readRecord(value, at, keys) {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw invalid(at, 'must be an object')
   const record = /** @type {Record<string, unknown>} */ (value)
-  const unknown = Object.keys(record).find(key => !keys.includes(key))
-  if (unknown !== undefined) throw invalid(at, `has unknown field ${unknown}`)
+  const unsupported = Object.keys(record).find(key => !keys.includes(key))
+  if (unsupported !== undefined) throw invalid(at, `has unsupported field ${unsupported}`)
   return record
 }
 
@@ -197,6 +215,8 @@ function readEditions(value, at) {
 }
 
 /**
+ * Read `on.<event>.steps`, where steps is one step or a non-empty list of them.
+ *
  * @param {unknown} value
  * @param {string} at
  * @returns {IRepoHooks}
@@ -208,10 +228,11 @@ function readHooks(value, at) {
 
   const record = readRecord(value, at, EVENTS)
   for (const event of EVENTS) {
-    const steps = record[event]
-    if (steps === undefined) continue
-    if (!Array.isArray(steps) || steps.length === 0) throw invalid(`${at}.${event}`, 'must be a non-empty array')
-    hooks[event] = steps.map((step, index) => readStep(step, `${at}.${event}[${index}]`))
+    if (record[event] === undefined) continue
+    const { steps } = readRecord(record[event], `${at}.${event}`, ['steps'])
+    const list = Array.isArray(steps) ? steps : [steps]
+    if (steps === undefined || list.length === 0) throw invalid(`${at}.${event}.steps`, 'must be a step or a non-empty list')
+    hooks[event] = list.map((step, index) => readStep(step, `${at}.${event}.steps[${index}]`))
   }
   return hooks
 }

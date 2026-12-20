@@ -60,16 +60,34 @@ export async function clearLocalGitEnv(reporter, env = process.env) {
 }
 
 /**
- * Bring each worktree up to date with `origin` and run its hooks, one branch at a time. A branch
- * failure is recorded and later branches still sync; only a failed fetch stops the run.
+ * Bring each worktree up to date with `origin` and run its hooks, one branch at a time. The
+ * checkout must be the repository the manifest describes, on its main branch. A branch failure is
+ * recorded and later branches still sync; only a mismatched checkout or a failed fetch stops the run.
  *
  * @param {Object} params
  * @param {IReporter} params.reporter
  * @param {string} params.checkout - Main worktree whose `origin` every branch tracks
+ * @param {string} params.remote - URL the checkout's `origin` must have, apart from a trailing `.git`
+ * @param {string} params.main - Branch the checkout must be on
  * @param {readonly IRepoWorktree[]} params.worktrees
  * @returns {Promise<IRepoSyncResult[]>}
  */
-export async function syncRepoWorktrees({ reporter, checkout, worktrees }) {
+export async function syncRepoWorktrees({ reporter, checkout, remote, main, worktrees }) {
+  /** @type {string} */
+  let origin
+  try {
+    origin = await git(reporter, checkout, ['remote', 'get-url', 'origin'])
+  } catch (error) {
+    throw new Error(`Cannot read the origin of ${checkout}: ${describe(error)}`)
+  }
+  if (origin.replace(/\.git$/, '') !== remote.replace(/\.git$/, '')) {
+    throw new Error(`${checkout} tracks ${redact(origin)}, but the manifest describes ${redact(remote)}`)
+  }
+  const head = await query(reporter, checkout, ['symbolic-ref', '--quiet', 'HEAD'])
+  if (head !== `refs/heads/${main}`) {
+    throw new Error(`${checkout} is not on its main branch ${main}`)
+  }
+
   try {
     await git(reporter, checkout, ['fetch', 'origin'])
   } catch (error) {
@@ -279,6 +297,16 @@ function report(reporter, { branch, status, detail }) {
   if (status === 'failed') reporter.error(message)
   else if (status === 'skipped') reporter.warn(message)
   else reporter.info(message)
+}
+
+/**
+ * Hide the user information of a `scheme://` URL, which may carry a token.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+function redact(url) {
+  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@]*@/i, '$1***@')
 }
 
 /**
