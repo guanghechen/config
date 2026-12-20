@@ -112,7 +112,7 @@ local function install(subject, callback)
     stl.reporter.error({
       from = __module_name__,
       subject = subject,
-      message = "Mason is enabled",
+      message = "The `tree-sitter` executable is missing, and `mason.nvim` is not available to install it.",
     })
     return
   end

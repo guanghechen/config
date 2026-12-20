@@ -431,4 +431,20 @@ t:test("repeated configuration does not rewrite the Tree-sitter expression", fun
   t.assert_eq(0, writes, "no redundant foldexpr writes")
 end)
 
+t:test("a build without the tree-sitter executable or Mason reports both as missing", function()
+  local reports = bootstrap.with_reporter(t)
+  t:patch_table(vim.fn, "executable", function()
+    return 0
+  end)
+  t:patch_table(package.loaded, "mason", nil)
+  t:patch_table(package.preload, "mason", function()
+    error("module 'mason' not found")
+  end)
+
+  Treesitter.spec.build()
+  t.assert_same({
+    "The `tree-sitter` executable is missing, and `mason.nvim` is not available to install it.",
+  }, bootstrap.messages(reports.error))
+end)
+
 t:run()
