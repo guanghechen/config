@@ -367,4 +367,19 @@ t:test("definitions: collapses a field/function pair reported in UTF-16", functi
   t.assert_eq(12, jumps[1].col, "field name byte column")
 end)
 
+t:test("closing the picker clears its search pattern", function()
+  local props = nil ---@type era.m.picker.IFiletreeComposerProps|nil
+  t:patch_table(era.m.picker.FiletreeComposer, "new", function(value)
+    props = value
+    return {}
+  end)
+  t:patch_table(package.loaded, "era.m.lsp.reference", nil)
+  require("era.m.lsp.reference")
+
+  props = assert(props)
+  props.search_pattern:next("needle")
+  assert(props.on_closed, "close callback")({})
+  t.assert_eq("", props.search_pattern:snapshot(), "search pattern after close")
+end)
+
 t:run()

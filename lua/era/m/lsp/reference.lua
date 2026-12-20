@@ -33,7 +33,7 @@ local picker = era.m.picker.FiletreeComposer.new({
   flag_selected = flag_selected,
   flag_viewtype = flag_viewtype,
 
-  on_close = function()
+  on_closed = function()
     search_pattern:next("")
   end,
 })
