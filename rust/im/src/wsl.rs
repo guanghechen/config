@@ -231,10 +231,8 @@ mod tests {
     use super::{Backend, is_available, parse_source_id, release_is_wsl};
     use crate::CaptureAndSelectError;
 
-    #[cfg(unix)]
     static PROCESS_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-    #[cfg(unix)]
     fn lock_process_test() -> std::sync::MutexGuard<'static, ()> {
         PROCESS_TEST_LOCK
             .lock()
@@ -279,7 +277,6 @@ mod tests {
         );
     }
 
-    #[cfg(unix)]
     #[test]
     fn t_times_out_and_reaps_a_hung_helper() {
         use std::os::unix::fs::PermissionsExt;
@@ -313,7 +310,6 @@ mod tests {
         std::fs::remove_file(executable).expect("remove helper");
     }
 
-    #[cfg(unix)]
     #[test]
     fn t_preserves_a_snapshot_when_english_selection_times_out() {
         use std::os::unix::fs::PermissionsExt;
@@ -361,7 +357,6 @@ mod tests {
         std::fs::remove_file(executable).expect("remove helper");
     }
 
-    #[cfg(unix)]
     #[test]
     fn t_captures_selects_and_restores_through_one_helper_call_each() {
         use std::os::unix::fs::PermissionsExt;
@@ -414,7 +409,6 @@ mod tests {
         std::fs::remove_file(calls).expect("remove helper calls");
     }
 
-    #[cfg(unix)]
     #[test]
     fn t_preserves_a_snapshot_when_english_selection_fails() {
         use std::os::unix::fs::PermissionsExt;
@@ -458,7 +452,6 @@ mod tests {
         std::fs::remove_file(executable).expect("remove helper");
     }
 
-    #[cfg(unix)]
     #[test]
     fn t_rejects_unexpected_restore_output() {
         use std::os::unix::fs::PermissionsExt;

@@ -382,13 +382,10 @@ impl Backend {
                 self.cache.insert(source_id.to_owned(), resolve(source_id)?);
             }
         }
-        let im = self.cache.get(source_id).ok_or_else(|| {
-            format!("[im.select] Resolved input source was not cached: {source_id}")
-        })?;
-        Ok(im)
+        Ok(&self.cache[source_id])
     }
 
-    fn select(&mut self, source_id: &str) -> Result<(), String> {
+    pub fn restore(&mut self, source_id: &str) -> Result<(), String> {
         validate_source_id(source_id)?;
         // A failed fresh read disables the shortcut, but still permits exact restoration.
         if let Ok(current) = self.capture()
@@ -433,10 +430,6 @@ impl Backend {
         self.selection.record_request(&english_source_id);
         self.cache.insert(english_source_id, english_source);
         Ok(snapshot)
-    }
-
-    pub fn restore(&mut self, source_id: &str) -> Result<(), String> {
-        self.select(source_id)
     }
 
     pub fn is_english(&mut self, source_id: &str) -> bool {

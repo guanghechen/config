@@ -280,10 +280,6 @@ fn is_english(input_locale: usize) -> bool {
     language_id & 0x03ff == ENGLISH_PRIMARY_LANGUAGE_ID
 }
 
-fn input_locale_matches(current: usize, requested: usize) -> bool {
-    current == requested
-}
-
 fn english_input_locale_or_exit() -> usize {
     unsafe { SetLastError(0) };
     let count = unsafe { GetKeyboardLayoutList(0, ptr::null_mut()) };
@@ -321,16 +317,6 @@ fn english_input_locale_or_exit() -> usize {
 }
 
 fn select_input_locale(foreground: Foreground, requested: usize, english: bool) -> ! {
-    let current = foreground.input_locale;
-    let matches = if english {
-        is_english(current)
-    } else {
-        input_locale_matches(current, requested)
-    };
-    if matches {
-        unsafe { ExitProcess(0) }
-    }
-
     let mut message_result = 0;
     unsafe { SetLastError(0) };
     let sent = unsafe {
@@ -359,7 +345,7 @@ fn select_input_locale(foreground: Foreground, requested: usize, english: bool) 
             let matches = if english {
                 is_english(selected)
             } else {
-                input_locale_matches(selected, requested)
+                selected == requested
             };
             if matches {
                 unsafe { ExitProcess(0) }
@@ -390,6 +376,9 @@ pub extern "C" fn mainCRTStartup() -> ! {
         }
         Ok(Request::Restore(requested)) => {
             let foreground = current_or_exit();
+            if foreground.input_locale == requested {
+                unsafe { ExitProcess(0) }
+            }
             select_input_locale(foreground, requested, false)
         }
         Err(()) => exit_error(b"Expected no argument, --english, or one decimal HKL", None),
