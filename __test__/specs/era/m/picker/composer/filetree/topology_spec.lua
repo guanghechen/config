@@ -73,9 +73,6 @@ t:test("directory moves preserve only producer membership without rescanning dis
   treeview.publish(composer._treeview)
   composer._treeview:set_selected(require("era.view.result_paths").key(source .. "/old.lua"), true)
   treeview.publish(composer._treeview)
-  t:patch_table(yoz.fs, "collect_files", function()
-    error("result moves must not scan disk")
-  end)
   composer:__update_tree_after_rename__(source, target .. "/")
   treeview.publish(composer._treeview)
   for _, path in ipairs({ target .. "/old.lua", target .. "/nested/child.lua" }) do
@@ -123,9 +120,6 @@ t:test("root directory refresh remaps composer indexes", function()
   local source = "/workspace/root"
   local target = "/archive/root"
   t:patch_table(composer._scheduler_match, "schedule", function() end)
-  t:patch_table(yoz.fs, "collect_files", function()
-    return { files = { "file.lua" } }, nil
-  end)
   composer:reset_filepaths(source, { source .. "/file.lua" }, false)
   composer._uuid_current = require("era.view.result_paths").key(source .. "/file.lua")
 
@@ -146,9 +140,6 @@ t:test("directory refresh preserves an empty destination", function()
   local source = "/workspace/empty"
   local target = "/archive/empty"
   t:patch_table(composer._scheduler_match, "schedule", function() end)
-  t:patch_table(yoz.fs, "collect_files", function()
-    return { files = {} }, nil
-  end)
   composer._treeview:insert_dirpath(source)
 
   composer:__update_tree_after_rename__(source, target .. "/")
@@ -170,9 +161,6 @@ t:test("directory overwrite removes the replaced target subtree", function()
   local target_file = target .. "/moved.lua"
   local stale_file = target .. "/stale.lua"
   t:patch_table(composer._scheduler_match, "schedule", function() end)
-  t:patch_table(yoz.fs, "collect_files", function()
-    return { files = { "moved.lua" } }, nil
-  end)
   composer:reset_filepaths("/workspace", { source_file, stale_file }, false)
   treeview.publish(composer._treeview)
   composer._treeview:set_selected(require("era.view.result_paths").key(source_file), true)
@@ -203,9 +191,6 @@ t:test("directory moves retain location metadata and native selection without di
   local key = require("era.view.result_paths").key(source .. "/known.lua")
   local next_key = require("era.view.result_paths").key(target .. "/known.lua")
   t:patch_table(composer._scheduler_match, "schedule", function() end)
-  t:patch_table(yoz.fs, "collect_files", function()
-    error("unexpected directory scan")
-  end)
   composer:reset_filepaths("/workspace", { source .. "/known.lua" }, false)
   composer._treeview:add_location(key, { locationuuid = "location", lnum = 7, col = 3, col_end = 5, text = "match" })
   treeview.publish(composer._treeview)

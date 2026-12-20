@@ -91,16 +91,8 @@ impl Candidate {
         false
     }
 
-    fn score<const TRACE: bool>(
-        &self,
-        needle: &[char],
-        casing: &[u8],
-        scratch: &mut Scratch,
-    ) -> Option<i32> {
+    fn score(&self, needle: &[char], casing: &[u8], scratch: &mut Scratch) -> Option<i32> {
         let size = self.chars.len();
-        if TRACE {
-            scratch.trace.clear();
-        }
         scratch.previous.resize(size, UNREACHABLE);
         scratch.current.resize(size, UNREACHABLE);
         scratch.previous.fill(UNREACHABLE);
@@ -124,9 +116,6 @@ impl Candidate {
                 scratch.current[j] = previous + 16 + i32::from(self.bonus(j, casing[i]));
             }
             std::mem::swap(&mut scratch.previous, &mut scratch.current);
-            if TRACE {
-                scratch.trace.extend_from_slice(&scratch.previous);
-            }
         }
         let score = *scratch.previous.iter().max()?;
         (score > UNREACHABLE / 2).then_some(score)
@@ -152,10 +141,10 @@ impl Candidate {
             // CPU detection guards the target-feature function; it checks all vector load bounds.
             return unsafe { simd::typo_score(self, needle, casing, errors, scratch) };
         }
-        self.typo_score_scalar::<false>(needle, casing, errors, scratch)
+        self.typo_score_scalar(needle, casing, errors, scratch)
     }
 
-    fn typo_score_scalar<const TRACE: bool>(
+    fn typo_score_scalar(
         &self,
         needle: &[char],
         casing: &[u8],
@@ -176,10 +165,6 @@ impl Candidate {
         before_previous.fill(UNREACHABLE);
         for value in &mut previous[..width] {
             *value = 0;
-        }
-        if TRACE {
-            scratch.trace.clear();
-            scratch.trace.extend_from_slice(previous);
         }
 
         for i in 1..=needle.len() {
@@ -212,9 +197,6 @@ impl Candidate {
             }
             std::mem::swap(before_previous, previous);
             std::mem::swap(previous, current);
-            if TRACE {
-                scratch.trace.extend_from_slice(previous);
-            }
         }
         let score = *previous.iter().max()?;
         (score > UNREACHABLE / 2).then_some(score)
@@ -223,7 +205,6 @@ impl Candidate {
 
 #[derive(Default)]
 pub(super) struct Scratch {
-    trace: Vec<i32>,
     previous: Vec<i32>,
     current: Vec<i32>,
     typo_previous: Vec<i32>,
@@ -348,17 +329,15 @@ impl Query {
         } else if needle.is_empty() {
             Some(0)
         } else if candidate.is_subsequence(needle) {
-            candidate
-                .score::<false>(needle, casing, scratch)
-                .map(|score| {
-                    score
-                        + if candidate.chars == *needle { 100 } else { 0 }
-                        + if candidate.chars.starts_with(needle) {
-                            64
-                        } else {
-                            0
-                        }
-                })
+            candidate.score(needle, casing, scratch).map(|score| {
+                score
+                    + if candidate.chars == *needle { 100 } else { 0 }
+                    + if candidate.chars.starts_with(needle) {
+                        64
+                    } else {
+                        0
+                    }
+            })
         } else if errors > 0 && candidate.chars.len() + errors >= needle.len() {
             /* A missing character needs a deletion or substitution. Reject impossible
              * candidates before running the edit-distance pass. */
@@ -379,138 +358,6 @@ impl Query {
             None
         }
     }
-
-    fn matched_indices(&self, candidate: &Candidate) -> Option<Vec<usize>> {
-        let size = candidate.chars.len();
-        if self.needle.is_empty() || size == 0 {
-            return None;
-        }
-        if self.needle.len() > MAX_FUZZY_QUERY {
-            return candidate
-                .chars
-                .starts_with(&self.needle)
-                .then(|| (0..self.needle.len()).collect());
-        }
-        /* Trace only visible labels, with a 4 MiB score-table budget. Very long labels
-         * remain matchable but do not allocate an unbounded table for highlighting. */
-        if (self.needle.len() + 1)
-            .checked_mul(size + 1)?
-            .checked_mul(self.errors + 1)?
-            > 1_048_576
-        {
-            return None;
-        }
-        let mut scratch = Scratch::default();
-        let mut indices = Vec::new();
-        if candidate.is_subsequence(&self.needle) {
-            let score = candidate.score::<true>(&self.needle, &self.casing, &mut scratch)?;
-            let mut col = scratch.previous.iter().position(|value| *value == score)?;
-            for row in (0..self.needle.len()).rev() {
-                indices.push(col);
-                if row == 0 {
-                    break;
-                }
-                let previous = &scratch.trace[(row - 1) * size..row * size];
-                let target = scratch.trace[row * size + col]
-                    - 16
-                    - i32::from(candidate.bonus(col, self.casing[row]));
-                col = if col > 0 && previous[col - 1] + 12 == target {
-                    col - 1
-                } else {
-                    (0..col.saturating_sub(1))
-                        .rev()
-                        .find(|index| previous[*index] - col as i32 + *index as i32 + 1 == target)?
-                };
-            }
-        } else {
-            if self.errors == 0 || size + self.errors < self.needle.len() {
-                return None;
-            }
-            let score = candidate.typo_score_scalar::<true>(
-                &self.needle,
-                &self.casing,
-                self.errors,
-                &mut scratch,
-            )?;
-            let last = scratch
-                .typo_previous
-                .iter()
-                .position(|value| *value == score)?;
-            let width = size + 1;
-            let stride = width * (self.errors + 1);
-            let at = |row: usize, errors: usize, col: usize| {
-                scratch.trace[row * stride + errors * width + col]
-            };
-            let (mut row, mut errors, mut col) = (self.needle.len(), last / width, last % width);
-            while row > 0 {
-                let current = at(row, errors, col);
-                if col > 0 && current == at(row, errors, col - 1) - 1 {
-                    col -= 1;
-                } else if col > 0
-                    && self.needle[row - 1] == candidate.chars[col - 1]
-                    && current
-                        == at(row - 1, errors, col - 1)
-                            + 16
-                            + i32::from(candidate.bonus(col - 1, self.casing[row - 1]))
-                {
-                    indices.push(col - 1);
-                    row -= 1;
-                    col -= 1;
-                } else if errors > 0 && current == at(row - 1, errors - 1, col) - TYPO_COST {
-                    row -= 1;
-                    errors -= 1;
-                } else if errors > 0
-                    && col > 0
-                    && current == at(row - 1, errors - 1, col - 1) + 16 - TYPO_COST
-                {
-                    indices.push(col - 1);
-                    row -= 1;
-                    col -= 1;
-                    errors -= 1;
-                } else if errors > 0
-                    && row >= 2
-                    && col >= 2
-                    && self.needle[row - 1] == candidate.chars[col - 2]
-                    && self.needle[row - 2] == candidate.chars[col - 1]
-                    && current == at(row - 2, errors - 1, col - 2) + 32 - TYPO_COST
-                {
-                    indices.extend([col - 1, col - 2]);
-                    row -= 2;
-                    col -= 2;
-                    errors -= 1;
-                } else {
-                    return None;
-                }
-            }
-        }
-        indices.reverse();
-        Some(indices)
-    }
-}
-
-pub(super) fn match_ranges(query: &str, text: &str) -> Vec<[usize; 2]> {
-    let query = Query::new(query);
-    let candidate = Candidate::new(text);
-    let Some(indices) = query.matched_indices(&candidate) else {
-        return Vec::new();
-    };
-    let bytes: Vec<_> = text
-        .char_indices()
-        .flat_map(|(start, ch)| {
-            ch.to_lowercase()
-                .map(move |_| [start, start + ch.len_utf8()])
-        })
-        .collect();
-    let mut ranges: Vec<[usize; 2]> = Vec::new();
-    for index in indices {
-        let [start, end] = bytes[index];
-        if let Some(last) = ranges.last_mut().filter(|last| start <= last[1]) {
-            last[1] = end;
-        } else {
-            ranges.push([start, end]);
-        }
-    }
-    ranges
 }
 
 #[cfg(test)]
@@ -559,56 +406,6 @@ mod tests {
             "aİB",
         ] {
             check(text);
-        }
-    }
-
-    #[test]
-    fn t_match_ranges_trace_subsequences_and_typos_with_original_utf8_boundaries() {
-        assert_eq!(
-            match_ranges("gcu", "get_current_user"),
-            [[0, 1], [4, 5], [12, 13]]
-        );
-        for query in ["compleiton", "complextion", "completiom"] {
-            assert_eq!(match_ranges(query, "completion"), [[0, 10]], "{query}");
-        }
-        assert_eq!(match_ranges("中变", "中文变量"), [[0, 3], [6, 9]]);
-        assert_eq!(match_ranges("i\u{307}", "İstanbul"), [[0, 2]]);
-        assert!(match_ranges("zzzz", "completion").is_empty());
-        assert!(match_ranges("", "completion").is_empty());
-        assert_eq!(match_ranges(&"a".repeat(129), &"a".repeat(130)), [[0, 129]]);
-        assert!(match_ranges(&"a".repeat(128), &"a".repeat(10000)).is_empty());
-    }
-
-    #[test]
-    fn t_traces_agree_with_matching_across_case_unicode_and_edit_paths() {
-        let alphabet = ['a', 'B', 'c', '_', '中', 'é', 'İ'];
-        let mut seed = 73_u32;
-        let mut next = || {
-            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-            seed as usize
-        };
-        for case in 0..500 {
-            let size = 4 + next() % 60;
-            let text: String = (0..size)
-                .map(|_| alphabet[next() % alphabet.len()])
-                .collect();
-            let mut query: Vec<char> = text.chars().step_by(2).take(12).collect();
-            if case % 2 == 0 && query.len() >= 4 {
-                query.swap(1, 2);
-                if case % 3 == 0 {
-                    query[1] = 'x';
-                }
-            }
-            let query = Query::new(&query.into_iter().collect::<String>());
-            let candidate = Candidate::new(&text);
-            let expected = query.score(&candidate, &mut Scratch::default());
-            let traced = query.matched_indices(&candidate);
-            assert_eq!(traced.is_some(), expected.is_some(), "{case}: {text:?}");
-            if let Some(indices) = traced {
-                assert!(!indices.is_empty());
-                assert!(indices.iter().all(|index| *index < candidate.chars.len()));
-                assert!(indices.windows(2).all(|pair| pair[0] < pair[1]));
-            }
         }
     }
 
@@ -688,8 +485,6 @@ mod tests {
             let (indexes, scores) = value.query(&query);
             assert_eq!(indexes, [1, 2]);
             assert!(scores[1] > scores[0], "exact match outranks its extension");
-            assert_eq!(match_ranges(&query, &prefix), [[0, query.len()]]);
-            assert!(match_ranges(&query, &unrelated).is_empty());
             assert!(value.query(&format!("{query}missing")).0.is_empty());
         }
         let query = "Aa".repeat(65);
@@ -832,8 +627,7 @@ mod tests {
             }
             let casing: Vec<_> = needle.iter().copied().map(case_flag).collect();
             for errors in 0..=2 {
-                let expected =
-                    candidate.typo_score_scalar::<false>(&needle, &casing, errors, &mut scalar);
+                let expected = candidate.typo_score_scalar(&needle, &casing, errors, &mut scalar);
                 let actual =
                     unsafe { simd::typo_score(&candidate, &needle, &casing, errors, &mut vector) };
                 assert_eq!(
@@ -854,19 +648,19 @@ mod tests {
         let casing: Vec<_> = needle.iter().copied().map(case_flag).collect();
         assert_eq!(
             unsafe { simd::typo_score(&candidate, &needle, &casing, 2, &mut vector) },
-            candidate.typo_score_scalar::<false>(&needle, &casing, 2, &mut scalar)
+            candidate.typo_score_scalar(&needle, &casing, 2, &mut scalar)
         );
         let candidate = Candidate::new(&format!("a{}b", "_".repeat(4094)));
         let needle: Vec<char> = "abx".chars().collect();
         let casing: Vec<_> = needle.iter().copied().map(case_flag).collect();
         assert_eq!(
             unsafe { simd16::typo_score(&candidate, &needle, &casing, 2, &mut vector) },
-            candidate.typo_score_scalar::<false>(&needle, &casing, 2, &mut scalar)
+            candidate.typo_score_scalar(&needle, &casing, 2, &mut scalar)
         );
         let candidate = Candidate::new(&format!("abcd{}efgh", "_".repeat(40000)));
         let needle: Vec<char> = "abdcfegh".chars().collect();
         let casing: Vec<_> = needle.iter().copied().map(case_flag).collect();
-        let expected = candidate.typo_score_scalar::<false>(&needle, &casing, 2, &mut scalar);
+        let expected = candidate.typo_score_scalar(&needle, &casing, 2, &mut scalar);
         assert!(expected.is_some_and(|score| score < -8192));
         assert_eq!(
             candidate.typo_score(&needle, &casing, 2, &mut vector),

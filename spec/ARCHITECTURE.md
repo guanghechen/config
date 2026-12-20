@@ -55,14 +55,14 @@ Submodules:
 - `yoz.find`: file finding (fd-like) on a cancellable parallel worker job
 - `yoz.fuzzy`: fzf-style matching over native corpora: extended syntax, scoring, weighted ranking and Treeview id handles
 - `yoz.fn`: utility functions (uuid, md5)
-- `yoz.fs`: filesystem queries (collect_files, readdir, get_filesize, resource path helpers)
+- `yoz.fs`: filesystem queries (readdir, get_filesize, resource path helpers)
 - `yoz.git`: asynchronous status/ignore/blame jobs, immutable snapshots, ignore cache and pure staging helpers
 - `yoz.im`: Lua adapter for the `rust/im` source-oriented capture/restore contract
 - `yoz.path`: path handling (normalize, join, relative, resolve, split, basename)
 - `yoz.replace`: text replacement with regex support and preview
 - `yoz.search`: content search (ripgrep-like, search_in_files, search_in_lines)
 - `yoz.string`: string utilities
-- `yoz.uri`: URI handling (encode/decode, filepath conversion)
+- `yoz.uri`: URI handling (encode/decode, data URI detection)
 - `yoz.ux`: native Treeview, Filetree, and Explorer interaction policy
 
 Type definitions: `lua/__types__/yoz/`

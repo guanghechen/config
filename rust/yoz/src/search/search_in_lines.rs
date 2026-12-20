@@ -4,13 +4,11 @@ use super::search_in_lines_regex::search_in_lines_regex;
 use super::text_utils::build_preview_string;
 use super::text_utils::locate_line;
 use crate::types::ISearchInLinesLineMatch;
-use crate::types::ISearchInLinesMatchPoint;
 use crate::types::ISearchTextResult;
 use crate::types::ITextMatch;
 use std::time::Instant;
 
 /// Unified search function that combines literal and regex search
-/// Converts from specific types to unified ISearchInLines types
 pub fn search_in_lines(
     pattern: &str,
     lines: &[String],
@@ -45,27 +43,11 @@ pub(crate) fn search_in_lines_buffer(
         });
     }
 
-    let raw_line_matches = if flag_regex {
+    let line_matches = if flag_regex {
         search_in_lines_regex(pattern, buffer, flag_case_sensitive)?
     } else {
         search_in_lines_literal(pattern, buffer, flag_fuzzy, flag_case_sensitive)?
     };
-
-    let line_matches: Vec<ISearchInLinesLineMatch> = raw_line_matches
-        .into_iter()
-        .map(|matched_line| ISearchInLinesLineMatch {
-            lnum: matched_line.lnum,
-            score: matched_line.score,
-            matches: matched_line
-                .matches
-                .into_iter()
-                .map(|point| ISearchInLinesMatchPoint {
-                    start: point.start,
-                    end: point.end,
-                })
-                .collect(),
-        })
-        .collect();
 
     let matches = convert_line_matches(buffer, &line_matches);
 

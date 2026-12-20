@@ -120,10 +120,6 @@ t:test("composer guards the pre-observer stale window and coalesces input bursts
   assert(stale_request ~= nil, snapshot_err)
   generation = composer._file_search._generation
   local replace_calls = 0
-  t:patch_table(yoz.replace, "replace_file", function()
-    replace_calls = replace_calls + 1
-    return false, nil
-  end)
   t:patch_table(yoz.replace, "replace_file_by_matches", function()
     replace_calls = replace_calls + 1
     return false, nil
@@ -226,13 +222,8 @@ t:test("match limit status follows the published projection and blocks replace a
   end, 5000, "limited search did not publish")
   t.assert_true(composer._published_search_limit_reached, "500-result projection should be marked limited")
 
-  local replace_file_calls = 0
   local replace_match_calls = 0
   local replace_match_filepath = nil ---@type string|nil
-  t:patch_table(yoz.replace, "replace_file", function()
-    replace_file_calls = replace_file_calls + 1
-    return false, nil
-  end)
   t:patch_table(yoz.replace, "replace_file_by_matches", function(params)
     replace_match_calls = replace_match_calls + 1
     replace_match_filepath = params.filepath
@@ -241,7 +232,6 @@ t:test("match limit status follows the published projection and blocks replace a
   local reports = bootstrap.with_reporter(t)
 
   picker.action(composer, "searcher: replace all files")()
-  t.assert_eq(0, replace_file_calls, "limited projection must not reach native whole-file replacement")
   t.assert_eq(0, replace_match_calls, "limited projection must not reach native bulk replacement")
   t.assert_eq(1, #reports.warn, "limited bulk replacement should explain why it was rejected")
 
@@ -252,7 +242,6 @@ t:test("match limit status follows the published projection and blocks replace a
   local leafstate = composer._treeview:retrieve(leafuuid) ---@type era.view.result_tree.IEntry
   assert(leafdata ~= nil and leafstate ~= nil, "limited result leaf should exist")
   composer:__replace_file__(leafdata, leafstate)
-  t.assert_eq(0, replace_file_calls, "limited node replacement must not replace undiscovered matches")
   t.assert_eq(1, replace_match_calls, "limited node replacement should use explicit visible match offsets")
   t.assert_eq(
     yoz.canonical_path.to_os_path(leafdata.filepath),

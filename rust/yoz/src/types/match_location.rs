@@ -1,8 +1,6 @@
 use mlua::prelude::*;
-use serde::Deserialize;
-use serde::Serialize;
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct IMatchLocation {
     pub offset: usize,
     pub lnum: usize,
@@ -18,23 +16,5 @@ impl IntoLua for IMatchLocation {
         table.set("col", self.col)?;
         table.set("line", self.line)?;
         Ok(LuaValue::Table(table))
-    }
-}
-
-impl FromLua for IMatchLocation {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        match value {
-            LuaValue::Table(table) => Ok(IMatchLocation {
-                offset: table.get("offset")?,
-                lnum: table.get("lnum")?,
-                col: table.get("col")?,
-                line: table.get("line")?,
-            }),
-            value => Err(LuaError::FromLuaConversionError {
-                from: value.type_name(),
-                to: "IMatchLocation".into(),
-                message: Some("expected table".into()),
-            }),
-        }
     }
 }

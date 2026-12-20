@@ -1,12 +1,8 @@
 use mlua::prelude::*;
-use serde::Deserialize;
-use serde::Serialize;
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ISearchInLinesMatchPoint {
-    #[serde(rename = "l")]
     pub start: usize,
-    #[serde(rename = "r")]
     pub end: usize,
 }
 
@@ -19,27 +15,7 @@ impl IntoLua for ISearchInLinesMatchPoint {
     }
 }
 
-impl FromLua for ISearchInLinesMatchPoint {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = match value {
-            LuaValue::Table(t) => t,
-            _ => {
-                return Err(LuaError::FromLuaConversionError {
-                    from: value.type_name(),
-                    to: "ISearchInLinesMatchPoint".into(),
-                    message: Some("expected table".to_string()),
-                });
-            }
-        };
-
-        Ok(Self {
-            start: table.get("l")?,
-            end: table.get("r")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct ISearchInLinesLineMatch {
     pub lnum: usize,
     pub score: u32,
@@ -56,28 +32,7 @@ impl IntoLua for ISearchInLinesLineMatch {
     }
 }
 
-impl FromLua for ISearchInLinesLineMatch {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = match value {
-            LuaValue::Table(t) => t,
-            _ => {
-                return Err(LuaError::FromLuaConversionError {
-                    from: value.type_name(),
-                    to: "ISearchInLinesLineMatch".into(),
-                    message: Some("expected table".to_string()),
-                });
-            }
-        };
-
-        Ok(Self {
-            lnum: table.get("lnum")?,
-            score: table.get("score")?,
-            matches: table.get("matches")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct ISearchInLinesOptions {
     pub pattern: String,
     pub lines: Vec<String>,

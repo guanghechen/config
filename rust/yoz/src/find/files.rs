@@ -121,12 +121,9 @@ impl ParallelVisitor for Visitor<'_> {
         let path = entry.path();
         let relative = path.strip_prefix(self.scope.cwd).unwrap_or(path);
 
-        #[allow(unused_mut)]
-        let mut display = relative.to_string_lossy().to_string();
+        let display = relative.to_string_lossy().to_string();
         #[cfg(windows)]
-        {
-            display = display.replace('\\', "/");
-        }
+        let display = display.replace('\\', "/");
 
         if self
             .scope

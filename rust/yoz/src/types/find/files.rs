@@ -3,15 +3,13 @@ use mlua::FromLua;
 use mlua::Lua;
 use mlua::Result as LuaResult;
 use mlua::Value as LuaValue;
-use serde::Deserialize;
-use serde::Serialize;
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IFindFilesSucceedResult {
     pub filepaths: Vec<String>,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IFindFilesOptions {
     pub cwd: String,
     pub flag_case_sensitive: bool,

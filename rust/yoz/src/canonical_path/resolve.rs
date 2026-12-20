@@ -1,4 +1,4 @@
-use super::is_absolute::is_absolute;
+use super::is_absolute;
 use super::normalize::{normalize, normalize_borrowed, normalize_joined};
 use std::borrow::Cow;
 

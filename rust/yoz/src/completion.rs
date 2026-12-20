@@ -221,12 +221,6 @@ fn rank_snapshots(
 pub fn module(lua: &Lua) -> LuaResult<LuaTable> {
     let module = lua.create_table()?;
     module.set(
-        "match_ranges",
-        lua.create_function(|_, (query, text): (String, String)| {
-            Ok(fuzzy::match_ranges(&query, &text))
-        })?,
-    )?;
-    module.set(
         "new",
         lua.create_function(|_, labels: Vec<String>| Ok(Matcher::new(&labels)))?,
     )?;

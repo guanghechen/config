@@ -1094,8 +1094,7 @@ mod tests {
             false,
             true,
             true,
-        )
-        .unwrap();
+        );
         assert_eq!(expected, "#\nbar\n#\nbaz\n");
     }
 

@@ -1,4 +1,3 @@
-pub mod algorithm;
 pub mod canonical_path;
 pub mod completion;
 pub mod dict;
@@ -203,20 +202,6 @@ fn string_module(lua: &Lua) -> LuaResult<LuaTable> {
             f(lua, |_, text: String| Ok(string::calc_linewidths(&text)))?,
         ),
         (
-            "count_lines",
-            f(lua, |_, text: String| Ok(string::count_lines(&text)))?,
-        ),
-        (
-            "parse_comma_list",
-            f(lua, |_, text: String| Ok(string::parse_comma_list(&text)))?,
-        ),
-        (
-            "get_locations",
-            f(lua, |_, (text, offsets): (String, Vec<usize>)| {
-                Ok(string::get_locations(&text, &offsets))
-            })?,
-        ),
-        (
             "parse_lines",
             f(lua, |lua, (text, widths): (String, Option<Vec<u32>>)| {
                 let lines = string::parse_lines(&text, widths.as_deref());
@@ -267,7 +252,7 @@ fn canonical_from_os_path(
 }
 
 fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
-    let table = lua.create_table_from([
+    lua.create_table_from([
         (
             "basename",
             f(lua, |_, filepath: String| {
@@ -278,12 +263,6 @@ fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
             "dirname",
             f(lua, |_, (filepath, keep_tailing_slash): (String, bool)| {
                 Ok(canonical_path::dirname(&filepath, keep_tailing_slash))
-            })?,
-        ),
-        (
-            "extname",
-            f(lua, |_, filepath: String| {
-                Ok(canonical_path::extname(&filepath))
             })?,
         ),
         ("from_os_path", f(lua, canonical_from_os_path)?),
@@ -359,20 +338,8 @@ fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
                 Ok(canonical_path::normalize(&filepath, keep_trailing_slash))
             })?,
         ),
-        (
-            "split",
-            f(
-                lua,
-                |lua, (filepath, keep_trailing_slash): (String, bool)| {
-                    let segments = canonical_path::split(&filepath, keep_trailing_slash);
-                    segments.into_lua(lua)
-                },
-            )?,
-        ),
         ("to_os_path", f(lua, canonical_to_os_path)?),
-    ])?;
-    table.set("SEP", canonical_path::SEP.to_string())?;
-    Ok(table)
+    ])
 }
 
 fn path_module(lua: &Lua) -> LuaResult<LuaTable> {
@@ -404,10 +371,6 @@ fn path_module(lua: &Lua) -> LuaResult<LuaTable> {
             f(lua, |_, (from, to): (String, String)| {
                 Ok(path::is_descendant(&from, &to))
             })?,
-        ),
-        (
-            "is_dirpath",
-            f(lua, |_, filepath: String| Ok(path::is_dirpath(&filepath)))?,
         ),
         (
             "join",
@@ -535,60 +498,6 @@ fn fs_module(lua: &Lua) -> LuaResult<LuaTable> {
                             LuaValue::Nil,
                             LuaValue::String(lua.create_string(error)?),
                         ])),
-                    }
-                },
-            )?,
-        ),
-        (
-            "is_same_file",
-            f(
-                lua,
-                |lua, (left, right): (String, String)| -> LuaResult<LuaMultiValue> {
-                    match fs::is_same_file(&left, &right) {
-                        Ok(result) => Ok(LuaMultiValue::from_vec(vec![
-                            result.into_lua(lua)?,
-                            LuaValue::Nil,
-                        ])),
-                        Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                            LuaValue::Nil,
-                            LuaValue::String(lua.create_string(error)?),
-                        ])),
-                    }
-                },
-            )?,
-        ),
-        (
-            "is_descendant",
-            f(
-                lua,
-                |lua, (source, target): (String, String)| -> LuaResult<LuaMultiValue> {
-                    match fs::is_descendant(&source, &target) {
-                        Ok(result) => Ok(LuaMultiValue::from_vec(vec![
-                            result.into_lua(lua)?,
-                            LuaValue::Nil,
-                        ])),
-                        Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                            LuaValue::Nil,
-                            LuaValue::String(lua.create_string(error)?),
-                        ])),
-                    }
-                },
-            )?,
-        ),
-        (
-            "collect_files",
-            f(
-                lua,
-                |lua, (dirpath, recursive): (String, bool)| -> LuaResult<LuaMultiValue> {
-                    match fs::collect_files(&dirpath, recursive) {
-                        Ok(result) => {
-                            let data = result.into_lua(lua)?;
-                            Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                        }
-                        Err(error) => {
-                            let err = error.into_lua(lua)?;
-                            Ok(LuaMultiValue::from_vec(vec![LuaValue::Nil, err]))
-                        }
                     }
                 },
             )?,
@@ -748,28 +657,6 @@ fn replace_module(lua: &Lua) -> LuaResult<LuaTable> {
             })?,
         ),
         (
-            "replace_file",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
-                let params = crate::types::replace::IReplaceFileParams::from_lua(params, lua)?;
-                match crate::replace::replace_file(
-                    &params.filepath,
-                    &params.search_pattern,
-                    &params.replace_pattern,
-                    params.flag_regex,
-                    params.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
-            })?,
-        ),
-        (
             "replace_file_by_matches",
             f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
                 let params =
@@ -820,54 +707,6 @@ fn replace_module(lua: &Lua) -> LuaResult<LuaTable> {
             })?,
         ),
         (
-            "replace_file_preview",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
-                let params =
-                    crate::types::replace::IReplaceFilePreviewParams::from_lua(params, lua)?;
-                match crate::replace::replace_file_preview(
-                    &params.filepath,
-                    &params.search_pattern,
-                    &params.replace_pattern,
-                    params.keep_search_pieces,
-                    params.flag_regex,
-                    params.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
-            })?,
-        ),
-        (
-            "replace_file_preview_advance",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
-                let params =
-                    crate::types::replace::IReplaceFilePreviewParams::from_lua(params, lua)?;
-                match crate::replace::replace_file_preview_advance(
-                    &params.filepath,
-                    &params.search_pattern,
-                    &params.replace_pattern,
-                    params.keep_search_pieces,
-                    params.flag_regex,
-                    params.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
-            })?,
-        ),
-        (
             "replace_file_preview_by_matches_advance",
             f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
                 let params =
@@ -896,103 +735,17 @@ fn replace_module(lua: &Lua) -> LuaResult<LuaTable> {
         ),
         (
             "replace_text_preview",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
+            f(lua, |lua, params: LuaValue| {
                 let params =
                     crate::types::replace::IReplaceTextPreviewParams::from_lua(params, lua)?;
-                match crate::replace::replace_text_preview(
+                Ok(crate::replace::replace_text_preview(
                     &params.text,
                     &params.search_pattern,
                     &params.replace_pattern,
                     params.keep_search_pieces,
                     params.flag_regex,
                     params.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
-            })?,
-        ),
-        (
-            "replace_text_preview_by_matches",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
-                let params = crate::types::replace::IReplaceTextPreviewByMatchesParams::from_lua(
-                    params, lua,
-                )?;
-                match crate::replace::replace_text_preview_by_matches(
-                    &params.text,
-                    &params.search_pattern,
-                    &params.replace_pattern,
-                    params.keep_search_pieces,
-                    params.flag_regex,
-                    params.flag_case_sensitive,
-                    &params.match_offsets,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
-            })?,
-        ),
-        (
-            "replace_text_preview_advance",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
-                let params =
-                    crate::types::replace::IReplaceTextPreviewAdvanceParams::from_lua(params, lua)?;
-                match crate::replace::replace_text_preview_advance(
-                    &params.text,
-                    &params.search_pattern,
-                    &params.replace_pattern,
-                    params.keep_search_pieces,
-                    params.flag_regex,
-                    params.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
-            })?,
-        ),
-        (
-            "replace_text_preview_by_matches_advance",
-            f(lua, |lua, params: LuaValue| -> LuaResult<LuaMultiValue> {
-                let params =
-                    crate::types::replace::IReplaceTextPreviewByMatchesAdvanceParams::from_lua(
-                        params, lua,
-                    )?;
-                match crate::replace::replace_text_preview_by_matches_advance(
-                    &params.text,
-                    &params.search_pattern,
-                    &params.replace_pattern,
-                    params.keep_search_pieces,
-                    params.flag_regex,
-                    params.flag_case_sensitive,
-                    &params.match_offsets,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => Ok(LuaMultiValue::from_vec(vec![
-                        LuaValue::Nil,
-                        LuaValue::String(lua.create_string(error)?),
-                    ])),
-                }
+                ))
             })?,
         ),
     ])
@@ -1072,161 +825,16 @@ fn search_module(lua: &Lua) -> LuaResult<LuaTable> {
                 }
             })?,
         ),
-        (
-            "search_in_text",
-            f(lua, |lua, options: LuaValue| -> LuaResult<LuaMultiValue> {
-                let options = search::ISearchInTextOptions::from_lua(options, lua)?;
-                match search::search_in_text(
-                    &options.pattern,
-                    &options.text,
-                    options.flag_fuzzy,
-                    options.flag_regex,
-                    options.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => {
-                        let err = error.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![LuaValue::Nil, err]))
-                    }
-                }
-            })?,
-        ),
-        (
-            "search_in_lines_literal",
-            f(lua, |lua, options: LuaValue| -> LuaResult<LuaMultiValue> {
-                let options = search::ISearchInLinesLiteralOptions::from_lua(options, lua)?;
-                match search::search_in_lines(
-                    &options.pattern,
-                    &options.lines,
-                    options.flag_fuzzy,
-                    false,
-                    options.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => {
-                        let err = LuaValue::String(lua.create_string(&error)?);
-                        Ok(LuaMultiValue::from_vec(vec![LuaValue::Nil, err]))
-                    }
-                }
-            })?,
-        ),
-        (
-            "search_in_lines_regex",
-            f(lua, |lua, options: LuaValue| -> LuaResult<LuaMultiValue> {
-                let options = search::ISearchInLinesRegexOptions::from_lua(options, lua)?;
-                match search::search_in_lines(
-                    &options.pattern,
-                    &options.lines,
-                    false,
-                    true,
-                    options.flag_case_sensitive,
-                ) {
-                    Ok(result) => {
-                        let data = result.into_lua(lua)?;
-                        Ok(LuaMultiValue::from_vec(vec![data, LuaValue::Nil]))
-                    }
-                    Err(error) => {
-                        let err = LuaValue::String(lua.create_string(&error)?);
-                        Ok(LuaMultiValue::from_vec(vec![LuaValue::Nil, err]))
-                    }
-                }
-            })?,
-        ),
     ])
 }
 
 fn uri_module(lua: &Lua) -> LuaResult<LuaTable> {
     lua.create_table_from([
-        (
-            "basename",
-            f(lua, |_, uri: String| Ok(uri::basename(&uri)))?,
-        ),
-        (
-            "build",
-            f(
-                lua,
-                |_, (protocol, path, hash): (String, String, Option<String>)| {
-                    Ok(uri::build(&protocol, &path, hash.as_deref()))
-                },
-            )?,
-        ),
         ("decode", f(lua, |_, src: String| Ok(uri::decode(&src)))?),
         ("encode", f(lua, |_, src: String| Ok(uri::encode(&src)))?),
-        ("extname", f(lua, |_, uri: String| Ok(uri::extname(&uri)))?),
-        (
-            "from_filepath",
-            f(lua, |_, filepath: String| Ok(uri::from_filepath(&filepath)))?,
-        ),
-        ("hash", f(lua, |_, uri: String| Ok(uri::hash(&uri)))?),
         (
             "is_data_uri",
             f(lua, |_, src: String| Ok(uri::is_data_uri(&src)))?,
-        ),
-        (
-            "join",
-            f(lua, |_, (from_uri, to_path): (String, String)| {
-                Ok(uri::join(&from_uri, &to_path))
-            })?,
-        ),
-        (
-            "normalize",
-            f(lua, |_, uri: String| Ok(uri::normalize(&uri)))?,
-        ),
-        ("parent", f(lua, |_, uri: String| Ok(uri::parent(&uri)))?),
-        (
-            "parse",
-            f(lua, |lua, uri: String| match uri::parse(&uri) {
-                Some(parts) => {
-                    let table = lua.create_table()?;
-                    table.set("protocol", parts.protocol)?;
-                    table.set("path", parts.path)?;
-                    if let Some(hash) = parts.hash {
-                        table.set("hash", hash)?;
-                    }
-                    Ok(LuaValue::Table(table))
-                }
-                None => Ok(LuaValue::Nil),
-            })?,
-        ),
-        (
-            "pathname",
-            f(lua, |_, uri: String| Ok(uri::pathname(&uri)))?,
-        ),
-        (
-            "protocol",
-            f(lua, |_, uri: String| Ok(uri::protocol(&uri)))?,
-        ),
-        (
-            "relative",
-            f(lua, |_, (from_uri, to_uri): (String, String)| {
-                Ok(uri::relative(&from_uri, &to_uri))
-            })?,
-        ),
-        (
-            "split",
-            f(lua, |lua, path: String| {
-                let segments = uri::split(&path);
-                segments.into_lua(lua)
-            })?,
-        ),
-        (
-            "to_filepath",
-            f(
-                lua,
-                |_, (uri, keep_trailing_slash): (String, Option<bool>)| {
-                    Ok(uri::to_filepath(&uri, keep_trailing_slash.unwrap_or(false)))
-                },
-            )?,
-        ),
-        (
-            "validate",
-            f(lua, |_, uri: String| Ok(uri::validate(&uri)))?,
         ),
     ])
 }

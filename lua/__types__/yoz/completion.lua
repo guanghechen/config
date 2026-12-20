@@ -71,12 +71,6 @@ function M.new_snapshot(data) end
 ---@return yoz.completion.History
 function M.new_history(data) end
 
---- Zero-based, end-exclusive UTF-8 byte ranges for matched label characters.
----@param query                         string
----@param text                          string
----@return integer[][]
-function M.match_ranges(query, text) end
-
 ---@param requests                      yoz.completion.IRankRequest[]
 ---@param nearby                        string
 ---@param history                       ?yoz.completion.History

@@ -1,28 +1,18 @@
 mod check_pattern;
 mod expand_lines_by_matches;
 mod expand_text_by_matches;
-mod replace_file;
 mod replace_file_by_matches;
 mod replace_file_by_matches_advance;
-mod replace_file_preview;
-mod replace_file_preview_advance;
 mod replace_file_preview_by_matches_advance;
 mod replace_text_preview;
-mod replace_text_preview_advance;
-mod replace_text_preview_by_matches;
 mod replace_text_preview_by_matches_advance;
 pub use check_pattern::*;
 pub use expand_lines_by_matches::*;
 pub use expand_text_by_matches::*;
-pub use replace_file::*;
 pub use replace_file_by_matches::*;
 pub use replace_file_by_matches_advance::*;
-pub use replace_file_preview::*;
-pub use replace_file_preview_advance::*;
 pub use replace_file_preview_by_matches_advance::*;
 pub use replace_text_preview::*;
-pub use replace_text_preview_advance::*;
-pub use replace_text_preview_by_matches::*;
 pub use replace_text_preview_by_matches_advance::*;
 
 use regex::Captures;
@@ -126,19 +116,22 @@ mod tests {
     #[test]
     fn t_replacements_leave_the_empty_matches_search_never_lists() {
         let replaced = |text: &str, pattern: &str, replacement: &str| {
-            replace_text_preview(text, pattern, replacement, false, true, true).unwrap()
+            replace_text_preview(text, pattern, replacement, false, true, true)
         };
         assert_eq!(replaced("a;\nb\nc;\n", ";?$", "!"), "a!\nb\nc!\n");
         assert_eq!(replaced("foo\n\nfoo\n\n", "^$|foo", "#"), "#\n\n#\n\n");
         /* Nor do they take part in the preview ranges. */
+        let text = "a;\nb\nc;\n";
+        let offsets: Vec<usize> = (0..=text.len()).collect();
         let ranges = |keep_search_pieces: bool| {
-            let preview = replace_text_preview_advance(
-                "a;\nb\nc;\n",
+            let preview = replace_text_preview_by_matches_advance(
+                text,
                 ";?$",
                 "!",
                 keep_search_pieces,
                 true,
                 true,
+                &offsets,
             )
             .unwrap();
             let ranges: Vec<_> = preview.matches.iter().map(|m| (m.start, m.end)).collect();
@@ -155,6 +148,24 @@ mod tests {
                 vec![(1, 2), (2, 3), (7, 8), (8, 9)]
             )
         );
+    }
+
+    #[test]
+    fn t_replacements_expand_each_group_reference_once() {
+        let replaced = |text: &str, pattern: &str, replacement: &str| {
+            replace_text_preview(text, pattern, replacement, false, true, true)
+        };
+        /* A group that took no part expands to nothing. */
+        assert_eq!(replaced("a b", "(a)|(b)", "<$1$2>"), "<a> <b>");
+        /* Captured text is never expanded again. */
+        assert_eq!(replaced("$2 x", r"(\S+) (\S+)", "$1-$2"), "$2-x");
+        /* Two digits name a group that exists, and `$$` is a dollar. */
+        assert_eq!(
+            replaced("abcdefghij", "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)", "$10$01$$1"),
+            "ja$1"
+        );
+        /* Without a tenth group `$10` is `$1` then 0; references to missing groups stay literal. */
+        assert_eq!(replaced("a", "(a)", "$10 $5 $0"), "a0 $5 $0");
     }
 
     /** The match offsets file search reports for `pattern` in the only file under `dir`. */
@@ -203,22 +214,10 @@ mod tests {
         assert_eq!(search_offsets(&dir, "^abc", true), vec![0, 8]);
         replace_file_by_matches(file, "^abc", "Y", true, true, &[0]).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), "\u{feff}YXabc\nabc\n");
-        replace_file(file, "^abc", "Y", true, true).unwrap();
-        assert_eq!(fs::read_to_string(&path).unwrap(), "\u{feff}YXabc\nY\n");
-
-        /* Previews show the text search lists, without the mark. */
-        assert_eq!(
-            replace_file_preview(file, "X", "Z", false, false, true).unwrap(),
-            "YZabc\nY\n"
-        );
-        let preview = replace_file_preview_advance(file, "Y", "W", false, true, true).unwrap();
-        assert_eq!(preview.text, "WXabc\nW\n");
-        let ranges: Vec<_> = preview.matches.iter().map(|m| (m.start, m.end)).collect();
-        assert_eq!(ranges, vec![(0, 1), (6, 7)]);
 
         /* A file that is only the mark has no text to change. */
         fs::write(&path, "\u{feff}").unwrap();
-        replace_file(file, "^", "X", true, true).unwrap();
+        replace_file_by_matches(file, "^", "X", true, true, &[0]).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), "\u{feff}");
     }
 
@@ -233,16 +232,13 @@ mod tests {
         assert_eq!(search_offsets(&dir, "abc", false), vec![5]);
         let not_text = "not UTF-8 text".to_string();
         assert_eq!(
-            replace_file(file, "abc", "X", false, true),
-            Err(not_text.clone())
-        );
-        assert_eq!(
             replace_file_by_matches(file, "abc", "X", false, true, &[5]),
             Err(not_text.clone())
         );
         assert_eq!(
-            replace_file_preview(file, "abc", "X", false, false, true),
-            Err(not_text)
+            replace_file_preview_by_matches_advance(file, "abc", "X", false, false, true, &[5])
+                .err(),
+            Some(not_text)
         );
         assert_eq!(fs::read(&path).unwrap(), bytes);
     }

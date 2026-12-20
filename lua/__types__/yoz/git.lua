@@ -65,9 +65,6 @@ function Snapshot:entries() end
 ---@return yoz.git.StatusData
 function Snapshot:export() end
 
----@return table<string, string>
-function Snapshot:display() end
-
 ---@return string[]                     staged files
 ---@return string[]                     unstaged files, including untracked
 function Snapshot:changed_files() end

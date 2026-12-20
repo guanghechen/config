@@ -75,35 +75,6 @@ function M.search_in_files(options) end
 ---@return yoz.search.SearchInFilesJob
 function M.start_search_in_files(options) end
 
----@alias yoz.search.ISearchInLinesLiteralMatchPoint yoz.search.ISearchInLinesMatchPoint
-
----@alias yoz.search.ISearchInLinesLiteralLineMatch yoz.search.ISearchInLinesLineMatch
-
----@class yoz.search.ISearchInLinesLiteralOptions
----@field public pattern                string
----@field public lines                  string[]
----@field public flag_fuzzy             boolean
----@field public flag_case_sensitive    boolean
-
----@param options                       yoz.search.ISearchInLinesLiteralOptions
----@return yoz.search.ISearchTextResult|nil
----@return string|nil
-function M.search_in_lines_literal(options) end
-
----@alias yoz.search.ISearchInLinesRegexMatchPoint yoz.search.ISearchInLinesMatchPoint
-
----@alias yoz.search.ISearchInLinesRegexLineMatch yoz.search.ISearchInLinesLineMatch
-
----@class yoz.search.ISearchInLinesRegexOptions
----@field public pattern                string
----@field public lines                  string[]
----@field public flag_case_sensitive    boolean
-
----@param options                       yoz.search.ISearchInLinesRegexOptions
----@return yoz.search.ISearchTextResult|nil
----@return string|nil
-function M.search_in_lines_regex(options) end
-
 ---@class yoz.search.ISearchInLinesMatchPoint
 ---@field public l                      integer
 ---@field public r                      integer
@@ -134,17 +105,5 @@ function M.search_in_lines(options) end
 ---@return yoz.search.ITextRangesResult|nil
 ---@return string|nil
 function M.locate_in_lines(options) end
-
----@class yoz.search.ISearchInTextOptions
----@field public pattern                string
----@field public text                   string
----@field public flag_fuzzy             boolean
----@field public flag_regex             boolean
----@field public flag_case_sensitive    boolean
-
----@param options                       yoz.search.ISearchInTextOptions
----@return yoz.search.ISearchTextResult|nil
----@return string|nil
-function M.search_in_text(options) end
 
 return M

@@ -64,9 +64,6 @@ local M = {}
 ---@field public flag_regex             boolean
 ---@field public flag_case_sensitive    boolean
 
----@class yoz.replace.IReplaceTextPreviewByMatchesParams : yoz.replace.IReplaceTextPreviewParams
----@field public match_offsets          integer[]
-
 ---@class yoz.replace.IReplacePreviewResult
 ---@field public text                   string
 ---@field public matches                yoz.t.IMatchPoint[]
@@ -91,11 +88,6 @@ function M.expand_lines_by_matches(params) end
 ---@return string|nil
 function M.expand_text_by_matches(params) end
 
----@param params                        yoz.replace.IReplaceFileParams
----@return boolean|nil
----@return string|nil
-function M.replace_file(params) end
-
 ---@param params                        yoz.replace.IReplaceFileByMatchesParams
 ---@return boolean|nil
 ---@return string|nil
@@ -106,39 +98,14 @@ function M.replace_file_by_matches(params) end
 ---@return string|nil
 function M.replace_file_by_matches_advance(params) end
 
----@param params                        yoz.replace.IReplaceFilePreviewParams
----@return string|nil
----@return string|nil
-function M.replace_file_preview(params) end
-
----@param params                        yoz.replace.IReplaceFilePreviewParams
----@return yoz.replace.IReplacePreviewResult|nil
----@return string|nil
-function M.replace_file_preview_advance(params) end
-
 ---@param params                        yoz.replace.IReplaceFilePreviewByMatchesAdvanceParams
 ---@return yoz.replace.IReplacePreviewResult|nil
 ---@return string|nil
 function M.replace_file_preview_by_matches_advance(params) end
 
+---An invalid pattern leaves the text unchanged.
 ---@param params                        yoz.replace.IReplaceTextPreviewParams
----@return string|nil
----@return string|nil
+---@return string
 function M.replace_text_preview(params) end
-
----@param params                        yoz.replace.IReplaceTextPreviewByMatchesParams
----@return string|nil
----@return string|nil
-function M.replace_text_preview_by_matches(params) end
-
----@param params                        yoz.replace.IReplaceTextPreviewParams
----@return yoz.replace.IReplacePreviewResult|nil
----@return string|nil
-function M.replace_text_preview_advance(params) end
-
----@param params                        yoz.replace.IReplaceTextPreviewByMatchesParams
----@return yoz.replace.IReplacePreviewResult|nil
----@return string|nil
-function M.replace_text_preview_by_matches_advance(params) end
 
 return M

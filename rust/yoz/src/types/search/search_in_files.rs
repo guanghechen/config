@@ -1,9 +1,7 @@
 use super::search_in_lines::ISearchInLinesLineMatch;
 use mlua::prelude::*;
-use serde::Deserialize;
-use serde::Serialize;
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ITextMatch {
     pub lx: u32,
     pub ly: u32,
@@ -38,7 +36,7 @@ impl IntoLua for &ITextMatch {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IFileMatch {
     pub p: String,
     /// Whether the file is UTF-8 text, a leading byte order mark aside: the only text replacement takes.
@@ -69,7 +67,7 @@ impl IntoLua for &IFileMatch {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ISearchFileResult {
     pub elapsed_time: u64,
     pub items: Vec<IFileMatch>,
@@ -92,7 +90,7 @@ impl IntoLua for &ISearchFileResult {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct ISearchTextResult {
     pub elapsed_time: u64,
     pub matches: Vec<ITextMatch>,
@@ -133,7 +131,7 @@ pub fn text_ranges_into_lua(lua: &Lua, result: &ISearchTextResult) -> LuaResult<
     Ok(LuaValue::Table(table))
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ISearchFailedResult {
     pub elapsed_time: u64,
     pub error: String,
@@ -148,7 +146,7 @@ impl IntoLua for ISearchFailedResult {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct ISearchInFilesOptions {
     pub cwd: Option<String>,
     pub flag_case_sensitive: bool,

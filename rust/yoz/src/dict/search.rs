@@ -1,6 +1,6 @@
 use super::en;
 use crate::search::{ISearchBuffer, search_in_lines_literal};
-use crate::types::{DictMatchMode, IDictSearchOptions};
+use crate::types::IDictSearchOptions;
 use std::cmp::Ordering;
 
 const DEFAULT_LANGUAGE: &str = "en";
@@ -58,7 +58,7 @@ fn search_en(keyword: &str, options: &IDictSearchOptions) -> Vec<SearchResult> {
             Some(value) => value,
             None => return Vec::new(),
         };
-        let segments = collect_group_segments(group, options.include_compounds);
+        let segments = collect_group_segments(group);
         if let Some(result) = SearchResult::segment(segments) {
             return vec![result];
         }
@@ -75,15 +75,10 @@ fn search_en(keyword: &str, options: &IDictSearchOptions) -> Vec<SearchResult> {
         None => return Vec::new(),
     };
 
-    let candidates = match options.match_mode {
-        DictMatchMode::Substring => {
-            collect_substring_candidates(group, tail, options.include_compounds)
-        }
-        DictMatchMode::Prefix => collect_fuzzy_candidates(group, tail, options),
-    };
+    let candidates = collect_fuzzy_candidates(group, tail);
 
-    let results = if candidates.is_empty() && matches!(options.match_mode, DictMatchMode::Prefix) {
-        collect_prefix_candidates(group, options.include_compounds)
+    let results = if candidates.is_empty() {
+        collect_prefix_candidates(group)
     } else {
         candidates
     };
@@ -93,10 +88,10 @@ fn search_en(keyword: &str, options: &IDictSearchOptions) -> Vec<SearchResult> {
         .collect()
 }
 
-fn collect_prefix_candidates(group: &en::Group, include_compounds: bool) -> Vec<(u32, usize)> {
+fn collect_prefix_candidates(group: &en::Group) -> Vec<(u32, usize)> {
     let mut results = Vec::new();
     for (idx, tail) in group.tails.iter().enumerate() {
-        if !include_compounds && tail.contains(' ') {
+        if tail.contains(' ') {
             continue;
         }
         let word_index = group.offset + idx;
@@ -108,11 +103,7 @@ fn collect_prefix_candidates(group: &en::Group, include_compounds: bool) -> Vec<
     results
 }
 
-fn collect_fuzzy_candidates(
-    group: &en::Group,
-    tail: &str,
-    options: &IDictSearchOptions,
-) -> Vec<(u32, usize)> {
+fn collect_fuzzy_candidates(group: &en::Group, tail: &str) -> Vec<(u32, usize)> {
     if group.tails.is_empty() || tail.is_empty() {
         return Vec::new();
     }
@@ -139,7 +130,7 @@ fn collect_fuzzy_candidates(
             if index >= group.tails.len() {
                 return None;
             }
-            if !options.include_compounds && group.tails[index].contains(' ') {
+            if group.tails[index].contains(' ') {
                 return None;
             }
             Some((line_match.score, index))
@@ -148,34 +139,7 @@ fn collect_fuzzy_candidates(
         .collect()
 }
 
-fn collect_substring_candidates(
-    group: &en::Group,
-    tail: &str,
-    include_compounds: bool,
-) -> Vec<(u32, usize)> {
-    if group.tails.is_empty() || tail.is_empty() {
-        return Vec::new();
-    }
-
-    let mut results = Vec::new();
-    for (idx, candidate) in group.tails.iter().enumerate() {
-        if !include_compounds && candidate.contains(' ') {
-            continue;
-        }
-        if let Some(pos) = candidate.find(tail) {
-            let word_index = group.offset + idx;
-            let word_length = en::ANCHOR_LENGTH + candidate.len();
-            let base = 500_000u32.saturating_sub((pos as u32) * 256);
-            let score = base.saturating_sub(word_length as u32);
-            if score > 0 {
-                results.push((score, word_index));
-            }
-        }
-    }
-    results
-}
-
-fn collect_group_segments(group: &en::Group, include_compounds: bool) -> Vec<usize> {
+fn collect_group_segments(group: &en::Group) -> Vec<usize> {
     if group.tails.is_empty() {
         return Vec::new();
     }
@@ -185,7 +149,7 @@ fn collect_group_segments(group: &en::Group, include_compounds: bool) -> Vec<usi
     let mut last_index: usize = 0;
 
     for (idx, tail) in group.tails.iter().enumerate() {
-        if !include_compounds && tail.contains(' ') {
+        if tail.contains(' ') {
             if let Some(start) = current_start.take() {
                 segments.push(start);
                 segments.push(last_index + 1);
@@ -248,14 +212,11 @@ fn finalize_candidates(mut entries: Vec<(u32, usize)>, max_items: usize) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::{DictMatchMode, IDictSearchOptions};
 
-    fn options(keyword: &str, match_mode: DictMatchMode, max_items: usize) -> IDictSearchOptions {
+    fn options(keyword: &str, max_items: usize) -> IDictSearchOptions {
         IDictSearchOptions {
             keyword: keyword.to_string(),
             language: "en".to_string(),
-            match_mode,
-            include_compounds: false,
             max_items,
         }
     }
@@ -301,7 +262,7 @@ mod tests {
 
     #[test]
     fn t_prefix_prefers_exact_match() {
-        let results = search(&options("wall", DictMatchMode::Prefix, 5));
+        let results = search(&options("wall", 5));
         assert!(!results.is_empty());
         assert!(
             results
@@ -320,23 +281,20 @@ mod tests {
 
     #[test]
     fn t_shorter_than_anchor_returns_empty() {
-        let results = search(&options("wa", DictMatchMode::Prefix, 5));
+        let results = search(&options("wa", 5));
         assert!(results.is_empty());
     }
 
     #[test]
     fn t_a_character_across_the_anchor_returns_empty() {
         for keyword in ["señor", "ab中"] {
-            assert!(
-                search(&options(keyword, DictMatchMode::Prefix, 5)).is_empty(),
-                "{keyword}"
-            );
+            assert!(search(&options(keyword, 5)).is_empty(), "{keyword}");
         }
     }
 
     #[test]
     fn t_anchor_length_produces_segment() {
-        let results = search(&options("wal", DictMatchMode::Prefix, 5));
+        let results = search(&options("wal", 5));
         assert_eq!(results.len(), 1);
         let result = &results[0];
         assert_eq!(result.kind, SearchResultKind::Segment);
@@ -348,7 +306,7 @@ mod tests {
 
     #[test]
     fn t_prefix_returns_results_for_longer_keywords() {
-        let results = search(&options("compu", DictMatchMode::Prefix, 5));
+        let results = search(&options("compu", 5));
         assert!(!results.is_empty());
         let indices = expand_indices(&results);
         assert!(!indices.is_empty());
@@ -362,7 +320,7 @@ mod tests {
 
     #[test]
     fn t_prefix_handles_short_tail() {
-        let results = search(&options("comp", DictMatchMode::Prefix, 5));
+        let results = search(&options("comp", 5));
         assert!(!results.is_empty());
         let indices = expand_indices(&results);
         assert!(!indices.is_empty());
@@ -376,7 +334,7 @@ mod tests {
 
     #[test]
     fn t_fuzzy_favors_closest_tail() {
-        let results = search(&options("walnu", DictMatchMode::Prefix, 3));
+        let results = search(&options("walnu", 3));
         assert!(!results.is_empty());
         let indices = expand_indices(&results);
         assert!(!indices.is_empty());
@@ -384,8 +342,8 @@ mod tests {
     }
 
     #[test]
-    fn t_substring_ordering_respects_limit() {
-        let mut opts = options("zoom", DictMatchMode::Substring, 2);
+    fn t_ordering_respects_limit() {
+        let mut opts = options("zoom", 2);
         let results = search(&opts);
         assert!(!results.is_empty());
         let indices = expand_indices(&results);

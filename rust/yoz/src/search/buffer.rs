@@ -9,10 +9,6 @@ pub struct ISearchBuffer<'a> {
 }
 
 impl<'a> ISearchBuffer<'a> {
-    pub fn from_text(text: &'a str) -> Self {
-        Self::new(Cow::Borrowed(text))
-    }
-
     pub fn as_str(&self) -> &str {
         self.text.as_ref()
     }

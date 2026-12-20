@@ -228,29 +228,14 @@ function M:normalize_search_result(params, results)
         local match_real = decode_preview_text(match_chunk, match.oy - match.ox + 1) ---@type string
         local replace_pattern_text = replace_pattern or "" ---@type string
 
-        local replacement_real, preview_err = yoz.replace.replace_text_preview({
+        local replacement_real = yoz.replace.replace_text_preview({
           text = match_real,
           search_pattern = search_pattern,
           replace_pattern = replace_pattern_text,
           keep_search_pieces = false,
           flag_regex = flag_regex,
           flag_case_sensitive = flag_case_sensitive,
-        })
-
-        if type(replacement_real) ~= "string" then
-          if preview_err ~= nil then
-            stl.reporter.error({
-              from = __module_name__,
-              subject = "replace_text_preview",
-              message = preview_err,
-              details = {
-                filepath = filepath,
-                offset = match.ox,
-              },
-            })
-          end
-          replacement_real = match_real
-        end
+        }) ---@type string
 
         local replacement_display = encode_preview_text(replacement_real) ---@type string
         text = prefix .. replacement_display .. suffix

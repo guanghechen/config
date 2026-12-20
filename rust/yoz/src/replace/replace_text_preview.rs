@@ -8,12 +8,12 @@ pub fn replace_text_preview(
     keep_search_pieces: bool,
     flag_regex: bool,
     flag_case_sensitive: bool,
-) -> Result<String, String> {
+) -> String {
     let regex = match matcher(search_pattern, flag_regex, flag_case_sensitive) {
         Ok(r) => r,
-        Err(_) => return Ok(text.to_string()),
+        Err(_) => return text.to_string(),
     };
-    let next_text: String = super::replace_all(&regex, text, |caps: &Captures| {
+    super::replace_all(&regex, text, |caps: &Captures| {
         let replacement = super::expand(caps, replace_pattern);
 
         let m = caps.get(0).unwrap();
@@ -22,8 +22,7 @@ pub fn replace_text_preview(
         } else {
             replacement
         }
-    });
-    Ok(next_text)
+    })
 }
 
 #[cfg(test)]
@@ -33,21 +32,21 @@ mod tests {
     #[test]
     fn t_replace_literal() {
         let text = "hello world, hello rust";
-        let result = replace_text_preview(text, "hello", "hi", false, false, true).unwrap();
+        let result = replace_text_preview(text, "hello", "hi", false, false, true);
         assert_eq!(result, "hi world, hi rust");
     }
 
     #[test]
     fn t_replace_literal_keep_search() {
         let text = "hello world";
-        let result = replace_text_preview(text, "hello", " hi", true, false, true).unwrap();
+        let result = replace_text_preview(text, "hello", " hi", true, false, true);
         assert_eq!(result, "hello hi world");
     }
 
     #[test]
     fn t_replace_regex_valid() {
         let text = "foo123 bar456";
-        let result = replace_text_preview(text, r"\d+", "XXX", false, true, true).unwrap();
+        let result = replace_text_preview(text, r"\d+", "XXX", false, true, true);
         assert_eq!(result, "fooXXX barXXX");
     }
 
@@ -61,8 +60,7 @@ mod tests {
             false,
             true,
             true,
-        )
-        .unwrap();
+        );
         assert_eq!(result, "import foo");
     }
 
@@ -70,57 +68,56 @@ mod tests {
     fn t_replace_regex_invalid_pattern() {
         let text = "test";
         let result = replace_text_preview(text, r"(unclosed", "replacement", false, true, true);
-        // Invalid regex should return original text, not error
-        assert!(result.is_ok());
-        assert_eq!(result.unwrap(), "test");
+        // Invalid regex should return original text
+        assert_eq!(result, "test");
     }
 
     #[test]
     fn t_replace_case_insensitive() {
         let text = "Hello HELLO hello";
-        let result = replace_text_preview(text, "hello", "hi", false, false, false).unwrap();
+        let result = replace_text_preview(text, "hello", "hi", false, false, false);
         assert_eq!(result, "hi hi hi");
     }
 
     #[test]
     fn t_replace_case_sensitive() {
         let text = "Hello hello HELLO";
-        let result = replace_text_preview(text, "hello", "hi", false, false, true).unwrap();
+        let result = replace_text_preview(text, "hello", "hi", false, false, true);
         assert_eq!(result, "Hello hi HELLO");
     }
 
     #[test]
     fn t_replace_case_insensitive_literal_keeps_the_text_around_matches() {
         /* "İ" lowercases to three bytes; lowercased offsets would replace the wrong byte. */
-        let result = replace_text_preview("İab", "a", "X", false, false, false).unwrap();
+        let result = replace_text_preview("İab", "a", "X", false, false, false);
         assert_eq!(result, "İXb");
     }
 
     #[test]
     fn t_replace_regex_honors_case_sensitivity() {
-        let insensitive = replace_text_preview("Foo foo", "foo", "X", false, true, false).unwrap();
+        let insensitive = replace_text_preview("Foo foo", "foo", "X", false, true, false);
         assert_eq!(insensitive, "X X");
-        let sensitive = replace_text_preview("Foo foo", "foo", "X", false, true, true).unwrap();
+        let sensitive = replace_text_preview("Foo foo", "foo", "X", false, true, true);
         assert_eq!(sensitive, "Foo X");
     }
 
     #[test]
     fn t_replace_literal_metacharacters_match_themselves() {
-        let result = replace_text_preview("a.b axb", "a.b", "$1", false, false, true).unwrap();
+        let result = replace_text_preview("a.b axb", "a.b", "$1", false, false, true);
         assert_eq!(result, "$1 axb");
     }
 
     #[test]
     fn t_replace_no_match() {
         let text = "foo bar";
-        let result = replace_text_preview(text, "baz", "qux", false, false, true).unwrap();
+        let result = replace_text_preview(text, "baz", "qux", false, false, true);
         assert_eq!(result, "foo bar");
     }
 
     #[test]
     fn t_replace_empty_pattern() {
         let text = "test";
-        let result = replace_text_preview(text, "", "X", false, false, true).unwrap();
+        let result = replace_text_preview(text, "", "X", false, false, true);
         // Empty pattern should not match anything
         assert_eq!(result, "test");
     }
@@ -135,8 +132,7 @@ mod tests {
             false,
             true,
             true,
-        )
-        .unwrap();
+        );
         assert_eq!(result, "01/15/2024");
     }
 }

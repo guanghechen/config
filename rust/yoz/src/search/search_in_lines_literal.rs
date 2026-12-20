@@ -1,8 +1,8 @@
 use super::ISearchBuffer;
 use super::matcher;
 use super::text_utils::locate_line;
-use crate::types::ISearchInLinesLiteralLineMatch;
-use crate::types::ISearchInLinesLiteralMatchPoint;
+use crate::types::ISearchInLinesLineMatch;
+use crate::types::ISearchInLinesMatchPoint;
 use regex::Regex;
 use std::borrow::Cow;
 
@@ -16,7 +16,7 @@ pub fn search_in_lines_literal(
     buffer: &ISearchBuffer,
     flag_fuzzy: bool,
     flag_case_sensitive: bool,
-) -> Result<Vec<ISearchInLinesLiteralLineMatch>, String> {
+) -> Result<Vec<ISearchInLinesLineMatch>, String> {
     if pattern.is_empty() {
         return Ok(Vec::new());
     }
@@ -42,16 +42,16 @@ pub fn search_in_lines_literal(
     ))
 }
 
-fn search_multiline(
+pub(super) fn search_multiline(
     buffer: &ISearchBuffer,
     literal: &Regex,
-) -> Vec<ISearchInLinesLiteralLineMatch> {
+) -> Vec<ISearchInLinesLineMatch> {
     let line_offsets = buffer.line_offsets();
     if line_offsets.len() < 2 {
         return Vec::new();
     }
 
-    let mut matches: Vec<ISearchInLinesLiteralLineMatch> = Vec::new();
+    let mut matches: Vec<ISearchInLinesLineMatch> = Vec::new();
     for found in literal.find_iter(buffer.as_str()) {
         let (start_pos, end_pos) = (found.start(), found.end());
         let line_num = locate_line(line_offsets, start_pos);
@@ -64,10 +64,10 @@ fn search_multiline(
         let relative_start = start_pos.saturating_sub(line_start_pos);
         let relative_end = end_pos.saturating_sub(line_start_pos);
 
-        matches.push(ISearchInLinesLiteralLineMatch {
+        matches.push(ISearchInLinesLineMatch {
             lnum: line_num,
             score: SCORE_EXACT,
-            matches: vec![ISearchInLinesLiteralMatchPoint {
+            matches: vec![ISearchInLinesMatchPoint {
                 start: relative_start,
                 end: relative_end,
             }],
@@ -83,8 +83,8 @@ fn search_single_line(
     pattern_chars: &[char],
     flag_fuzzy: bool,
     flag_case_sensitive: bool,
-) -> Vec<ISearchInLinesLiteralLineMatch> {
-    let mut matches: Vec<ISearchInLinesLiteralLineMatch> = Vec::new();
+) -> Vec<ISearchInLinesLineMatch> {
+    let mut matches: Vec<ISearchInLinesLineMatch> = Vec::new();
 
     for (line_idx, line) in buffer.iter_lines().enumerate() {
         let base: f64 = line.len() as f64;
@@ -101,10 +101,10 @@ fn search_single_line(
                 };
                 let score = SCORE_EXACT + bonus;
 
-                matches.push(ISearchInLinesLiteralLineMatch {
+                matches.push(ISearchInLinesLineMatch {
                     lnum: line_idx + 1,
                     score,
-                    matches: vec![ISearchInLinesLiteralMatchPoint {
+                    matches: vec![ISearchInLinesMatchPoint {
                         start: start_pos,
                         end: end_pos,
                     }],
@@ -124,7 +124,7 @@ fn search_single_line(
         };
         if let Some(fuzzy_match) = fuzzy_match_line(&line_view, pattern_chars, flag_case_sensitive)
         {
-            matches.push(ISearchInLinesLiteralLineMatch {
+            matches.push(ISearchInLinesLineMatch {
                 lnum: line_idx + 1,
                 score: fuzzy_match.0,
                 matches: fuzzy_match.1,
@@ -139,7 +139,7 @@ fn fuzzy_match_line(
     line_view: &str,
     pattern_chars: &[char],
     case_sensitive: bool,
-) -> Option<(u32, Vec<ISearchInLinesLiteralMatchPoint>)> {
+) -> Option<(u32, Vec<ISearchInLinesMatchPoint>)> {
     let n_pattern_chars = pattern_chars.len();
     if line_view.is_empty() || n_pattern_chars == 0 {
         return None;
@@ -152,7 +152,7 @@ fn fuzzy_match_line(
     }
 
     let mut score: u32 = 0;
-    let mut all_pattern_matches: Vec<ISearchInLinesLiteralMatchPoint> = Vec::new();
+    let mut all_pattern_matches: Vec<ISearchInLinesMatchPoint> = Vec::new();
     let mut last_ti: usize = 0;
     let mut len: usize = 0;
     let mut pi: usize = 0;
@@ -169,13 +169,13 @@ fn fuzzy_match_line(
         }
 
         pi = 0;
-        let mut pattern_matches: Vec<ISearchInLinesLiteralMatchPoint> = {
+        let mut pattern_matches: Vec<ISearchInLinesMatchPoint> = {
             let mut i: usize = ti;
-            let mut last_piece = ISearchInLinesLiteralMatchPoint {
+            let mut last_piece = ISearchInLinesMatchPoint {
                 start: ti,
                 end: ti + 1,
             };
-            let mut pieces: Vec<ISearchInLinesLiteralMatchPoint> = Vec::new();
+            let mut pieces: Vec<ISearchInLinesMatchPoint> = Vec::new();
             for j in (0..n_pattern_chars).rev() {
                 while i > 0 && line_chars[i] != pattern_chars[j] {
                     i -= 1;
@@ -185,7 +185,7 @@ fn fuzzy_match_line(
                     last_piece.start = i;
                 } else {
                     pieces.push(last_piece);
-                    last_piece = ISearchInLinesLiteralMatchPoint {
+                    last_piece = ISearchInLinesMatchPoint {
                         start: i,
                         end: i + 1,
                     };

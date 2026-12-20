@@ -8,17 +8,13 @@ local HOME_CONTEXT = stl.env.HOME_CONTEXT ---@type string
 local HOME_SHARED = stl.env.HOME_SHARED ---@type string
 
 local CWD ---@type string
-local CWD_URI ---@type string
 local WORKSPACE ---@type string
-local WORKSPACE_URI ---@type string
 local IS_GIT_REPO ---@type boolean
 do
   local cwd = vim.fn.getcwd() ---@type string
   local gitrepo = stl.env.locate_gitroot(cwd) ---@type string|nil
   CWD = cwd ---@type string
-  CWD_URI = yoz.uri.from_filepath(cwd .. "/") ---@type string
   WORKSPACE = gitrepo or cwd ---@type string
-  WORKSPACE_URI = yoz.uri.from_filepath((gitrepo or cwd) .. "/") ---@type string
   IS_GIT_REPO = gitrepo ~= nil ---@type boolean
 end
 
@@ -174,46 +170,14 @@ function M.is_repo_personal_public()
   return reponames ~= nil and vim.list_contains(reponames, reponame) or reposcope == "lazy" ---@type boolean
 end
 
----@return boolean
-function M.is_repo_playground()
-  if not IS_GIT_REPO then
-    return false
-  end
-
-  local workspace = M.workspace() ---@type string
-  local pieces = yoz.path.split(workspace, false) ---@type string[]
-  return vim.list_contains(pieces, "playground")
-end
-
----@return boolean
-function M.is_repo_thirdparty()
-  if not IS_GIT_REPO then
-    return false
-  end
-
-  local workspace = M.workspace() ---@type string
-  local pieces = yoz.path.split(workspace, false) ---@type string[]
-  return vim.list_contains(pieces, "sourcecode") or vim.list_contains(pieces, "sourcecodes")
-end
-
 ---@return string
 function M.workspace()
   return WORKSPACE ---@type string
 end
 
 ---@return string
-function M.workspace_uri()
-  return WORKSPACE_URI ---@type string
-end
-
----@return string
 function M.cwd()
   return CWD ---@type string
-end
-
----@return string
-function M.cwd_uri()
-  return CWD_URI ---@type string
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -260,18 +224,6 @@ end
 ---@return string
 function M.locate_data_filepath(filename)
   return M.join(HOME_NVIM_DATA, filename)
-end
-
----@param filename                      string
----@return string
-function M.locate_log_filepath(filename)
-  return M.locate_workspace_filepath("log/" .. filename)
-end
-
----@param filename                      string
----@return string
-function M.locate_script_filepath(filename)
-  return M.join(HOME_NVIM_CONFIG, "script/" .. filename)
 end
 
 ---@param filename                      string

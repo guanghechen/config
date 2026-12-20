@@ -1,8 +1,6 @@
 use crate::search::ISearchInLinesMatchPoint;
 use crate::types::IMatchLocation;
 use mlua::prelude::*;
-use serde::Deserialize;
-use serde::Serialize;
 
 fn expect_table(value: LuaValue, to: &'static str) -> LuaResult<LuaTable> {
     match value {
@@ -15,7 +13,7 @@ fn expect_table(value: LuaValue, to: &'static str) -> LuaResult<LuaTable> {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplaceCheckPatternParams {
     pub search_pattern: String,
     pub flag_regex: bool,
@@ -33,7 +31,7 @@ impl FromLua for IReplaceCheckPatternParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IExpandLinesByMatchesParams {
     pub lines: Vec<String>,
     pub search_pattern: String,
@@ -57,7 +55,7 @@ impl FromLua for IExpandLinesByMatchesParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IExpandTextByMatchesParams {
     pub text: String,
     pub search_pattern: String,
@@ -82,7 +80,7 @@ impl FromLua for IExpandTextByMatchesParams {
 }
 
 /// A match and what replaces it: the match starts at the offset asked for and ends at `oy`, its last byte.
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IExpandedMatch {
     pub oy: usize,
     pub replacement: String,
@@ -97,29 +95,7 @@ impl IntoLua for IExpandedMatch {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct IReplaceFileParams {
-    pub filepath: String,
-    pub search_pattern: String,
-    pub replace_pattern: String,
-    pub flag_regex: bool,
-    pub flag_case_sensitive: bool,
-}
-
-impl FromLua for IReplaceFileParams {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = expect_table(value, "yoz.replace.IReplaceFileParams")?;
-        Ok(Self {
-            filepath: table.get("filepath")?,
-            search_pattern: table.get("search_pattern")?,
-            replace_pattern: table.get("replace_pattern")?,
-            flag_regex: table.get("flag_regex")?,
-            flag_case_sensitive: table.get("flag_case_sensitive")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplaceFileByMatchesParams {
     pub filepath: String,
     pub search_pattern: String,
@@ -143,7 +119,7 @@ impl FromLua for IReplaceFileByMatchesParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplaceFileByMatchesAdvanceParams {
     pub filepath: String,
     pub search_pattern: String,
@@ -169,31 +145,7 @@ impl FromLua for IReplaceFileByMatchesAdvanceParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct IReplaceFilePreviewParams {
-    pub filepath: String,
-    pub search_pattern: String,
-    pub replace_pattern: String,
-    pub keep_search_pieces: bool,
-    pub flag_regex: bool,
-    pub flag_case_sensitive: bool,
-}
-
-impl FromLua for IReplaceFilePreviewParams {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = expect_table(value, "yoz.replace.IReplaceFilePreviewParams")?;
-        Ok(Self {
-            filepath: table.get("filepath")?,
-            search_pattern: table.get("search_pattern")?,
-            replace_pattern: table.get("replace_pattern")?,
-            keep_search_pieces: table.get("keep_search_pieces")?,
-            flag_regex: table.get("flag_regex")?,
-            flag_case_sensitive: table.get("flag_case_sensitive")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplaceFilePreviewByMatchesAdvanceParams {
     pub filepath: String,
     pub search_pattern: String,
@@ -222,7 +174,7 @@ impl FromLua for IReplaceFilePreviewByMatchesAdvanceParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplaceTextPreviewParams {
     pub text: String,
     pub search_pattern: String,
@@ -246,86 +198,7 @@ impl FromLua for IReplaceTextPreviewParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct IReplaceTextPreviewByMatchesParams {
-    pub text: String,
-    pub search_pattern: String,
-    pub replace_pattern: String,
-    pub keep_search_pieces: bool,
-    pub flag_regex: bool,
-    pub flag_case_sensitive: bool,
-    pub match_offsets: Vec<usize>,
-}
-
-impl FromLua for IReplaceTextPreviewByMatchesParams {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = expect_table(value, "yoz.replace.IReplaceTextPreviewByMatchesParams")?;
-        Ok(Self {
-            text: table.get("text")?,
-            search_pattern: table.get("search_pattern")?,
-            replace_pattern: table.get("replace_pattern")?,
-            keep_search_pieces: table.get("keep_search_pieces")?,
-            flag_regex: table.get("flag_regex")?,
-            flag_case_sensitive: table.get("flag_case_sensitive")?,
-            match_offsets: table.get("match_offsets")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct IReplaceTextPreviewAdvanceParams {
-    pub text: String,
-    pub search_pattern: String,
-    pub replace_pattern: String,
-    pub keep_search_pieces: bool,
-    pub flag_regex: bool,
-    pub flag_case_sensitive: bool,
-}
-
-impl FromLua for IReplaceTextPreviewAdvanceParams {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = expect_table(value, "yoz.replace.IReplaceTextPreviewAdvanceParams")?;
-        Ok(Self {
-            text: table.get("text")?,
-            search_pattern: table.get("search_pattern")?,
-            replace_pattern: table.get("replace_pattern")?,
-            keep_search_pieces: table.get("keep_search_pieces")?,
-            flag_regex: table.get("flag_regex")?,
-            flag_case_sensitive: table.get("flag_case_sensitive")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct IReplaceTextPreviewByMatchesAdvanceParams {
-    pub text: String,
-    pub search_pattern: String,
-    pub replace_pattern: String,
-    pub keep_search_pieces: bool,
-    pub flag_regex: bool,
-    pub flag_case_sensitive: bool,
-    pub match_offsets: Vec<usize>,
-}
-
-impl FromLua for IReplaceTextPreviewByMatchesAdvanceParams {
-    fn from_lua(value: LuaValue, _lua: &Lua) -> LuaResult<Self> {
-        let table = expect_table(
-            value,
-            "yoz.replace.IReplaceTextPreviewByMatchesAdvanceParams",
-        )?;
-        Ok(Self {
-            text: table.get("text")?,
-            search_pattern: table.get("search_pattern")?,
-            replace_pattern: table.get("replace_pattern")?,
-            keep_search_pieces: table.get("keep_search_pieces")?,
-            flag_regex: table.get("flag_regex")?,
-            flag_case_sensitive: table.get("flag_case_sensitive")?,
-            match_offsets: table.get("match_offsets")?,
-        })
-    }
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplaceFileResult {
     pub locations: Vec<IMatchLocation>,
 }
@@ -338,7 +211,7 @@ impl IntoLua for IReplaceFileResult {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IReplacePreviewResult {
     pub text: String,
     pub matches: Vec<ISearchInLinesMatchPoint>,

@@ -1,7 +1,5 @@
 use md5::Digest;
 use md5::Md5;
-use std::time::SystemTime;
-use std::time::UNIX_EPOCH;
 use uuid::Uuid;
 
 pub fn uuid() -> String {
@@ -13,12 +11,6 @@ pub fn md5(input: &[u8]) -> String {
     hasher.update(input);
     let hash = hasher.finalize();
     format!("{:x}", hash)
-}
-
-pub fn now((): ()) -> u64 {
-    let now = SystemTime::now();
-    let duration = now.duration_since(UNIX_EPOCH).expect("Time went backwards");
-    duration.as_millis() as u64
 }
 
 #[cfg(test)]

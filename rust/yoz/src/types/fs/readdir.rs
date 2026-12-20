@@ -2,11 +2,8 @@ use mlua::IntoLua;
 use mlua::Lua;
 use mlua::Result as LuaResult;
 use mlua::Value as LuaValue;
-use serde::Deserialize;
-use serde::Serialize;
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-#[serde(rename_all = "lowercase")]
+#[derive(Debug, Clone)]
 pub enum IFsFileType {
     Directory,
     File,
@@ -37,19 +34,14 @@ impl IntoLua for IFsFileType {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IFsFileItemWithStatus {
-    #[serde(rename = "type")]
     pub filetype: IFsFileType,
-    #[serde(rename = "name")]
     pub filename: String,
-    #[serde(rename = "perm")]
     pub permission: String,
-    #[serde(rename = "size")]
     pub filesize: String,
     pub owner: String,
     pub group: String,
-    #[serde(rename = "date")]
     pub modify_time: String,
 }
 
@@ -67,7 +59,7 @@ impl IntoLua for IFsFileItemWithStatus {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IFsReaddirResult {
     pub itself: IFsFileItemWithStatus,
     pub items: Vec<IFsFileItemWithStatus>,
@@ -82,7 +74,7 @@ impl IntoLua for IFsReaddirResult {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct IFsReaddirError {
     pub error: String,
 }
