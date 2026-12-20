@@ -31,8 +31,10 @@ export async function exec(params) {
   const { reporter, cmd, args = [], cwd, env, timeout, silent = false } = params
 
   return new Promise((resolve, reject) => {
-    let stdout = ''
-    let stderr = ''
+    /** @type {Buffer[]} */
+    const stdout = []
+    /** @type {Buffer[]} */
+    const stderr = []
     let terminated = false
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     let timer
@@ -45,7 +47,12 @@ export async function exec(params) {
       terminated = true
       if (timer) clearTimeout(timer)
 
-      const result = { stdout: stdout.trimEnd(), stderr: stderr.trimEnd(), code }
+      // Decode once at the end: a multi-byte character may straddle two chunks.
+      const result = {
+        stdout: Buffer.concat(stdout).toString('utf8').trimEnd(),
+        stderr: Buffer.concat(stderr).toString('utf8').trimEnd(),
+        code,
+      }
       if (code === 0) {
         resolve(result)
       } else {
@@ -83,10 +90,10 @@ export async function exec(params) {
       })
 
       child.stdout?.on('data', (/** @type {Buffer} */ data) => {
-        stdout += data.toString('utf8')
+        stdout.push(data)
       })
       child.stderr?.on('data', (/** @type {Buffer} */ data) => {
-        stderr += data.toString('utf8')
+        stderr.push(data)
       })
       child.on('error', onError)
       child.on('close', code => onExit(code ?? 1))

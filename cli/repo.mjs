@@ -32,7 +32,7 @@ const SUMMARY_ORDER = ['created', 'updated', 'synced', 'skipped', 'failed']
 export async function handleRepoSync(reporter, edition) {
   const manifest = parseRepoManifest(await fs.readFile(REPO_MANIFEST_PATH, 'utf8'))
   const worktrees = selectRepoWorktrees(manifest, edition, { HOME, XDG_CONFIG_HOME })
-  await clearLocalGitEnv(reporter)
+  await clearLocalGitEnv(reporter, XDG_CONFIG_HOME_NODE)
   const results = await syncRepoWorktrees({
     reporter,
     checkout: XDG_CONFIG_HOME_NODE,

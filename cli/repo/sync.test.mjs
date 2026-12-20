@@ -236,6 +236,33 @@ describe('syncRepoWorktrees', () => {
     assert.deepEqual(await sync([alpha]), [{ branch: 'alpha', status: 'created' }])
   })
 
+  it('keeps the registrations of other worktrees whose directories are away', async () => {
+    const { worktree, sync } = fixture(['alpha', 'beta'])
+    const alpha = worktree('alpha')
+    const beta = worktree('beta')
+    await sync([alpha, beta])
+    const parked = `${beta.path}-parked`
+    fs.renameSync(beta.path, parked)
+    fs.rmSync(alpha.path, { recursive: true, force: true })
+
+    assert.deepEqual(await sync([alpha]), [{ branch: 'alpha', status: 'created' }])
+    fs.renameSync(parked, beta.path)
+    assert.equal(git(beta.path, 'symbolic-ref', 'HEAD'), 'refs/heads/beta')
+  })
+
+  it('fails a missing worktree whose registration is locked', async () => {
+    const { checkout, worktree, sync } = fixture(['alpha'])
+    const alpha = worktree('alpha')
+    await sync([alpha])
+    git(checkout, 'worktree', 'lock', alpha.path)
+    fs.rmSync(alpha.path, { recursive: true, force: true })
+
+    const [result] = await sync([alpha])
+    assert.equal(result.status, 'failed')
+    assert.match(result.detail ?? '', /locked/)
+    assert.equal(fs.existsSync(alpha.path), false)
+  })
+
   it('fails a branch that origin does not have', async () => {
     const { worktree, sync } = fixture([])
     const ghost = worktree('ghost')
@@ -259,11 +286,11 @@ describe('syncRepoWorktrees', () => {
     const alpha = worktree('alpha')
 
     await assert.rejects(
-      sync([alpha], { remote: 'https://user:secret@example.invalid/other.git' }),
+      sync([alpha], { remote: 'https://user:p@ss@example.invalid/other.git' }),
       error => {
         const { message } = /** @type {Error} */ (error)
         assert.match(message, /tracks .* but the manifest describes https:\/\/\*\*\*@example\.invalid\/other\.git$/)
-        assert.doesNotMatch(message, /secret/)
+        assert.doesNotMatch(message, /p@ss|ss@/)
         return true
       },
     )
@@ -286,6 +313,115 @@ describe('syncRepoWorktrees', () => {
     await assert.rejects(sync([alpha]), /is not on its main branch main$/)
     assert.equal(fs.existsSync(alpha.path), false)
   })
+
+  it('hides the user information of each URL up to the end of its authority', async () => {
+    const { worktree, sync } = fixture(['alpha'])
+    /** @type {Array<[string, string]>} */
+    const cases = [
+      ['https://tok@example.invalid?q=a@b', 'https://***@example.invalid?q=a@b'],
+      ['https://tok@example.invalid#f@x', 'https://***@example.invalid#f@x'],
+      ['https://example.invalid/u@v.git', 'https://example.invalid/u@v.git'],
+      ['1https://tok@example.invalid/x', '1https://***@example.invalid/x'],
+      ['.https://tok@example.invalid/x', '.https://***@example.invalid/x'],
+    ]
+    for (const [remote, shown] of cases) {
+      await assert.rejects(sync([worktree('alpha')], { remote }), error => {
+        const { message } = /** @type {Error} */ (error)
+        assert.ok(message.endsWith(`the manifest describes ${shown}`), message)
+        assert.doesNotMatch(message, /tok/)
+        return true
+      })
+    }
+  })
+
+  it('scans for credentials in linear time, even on a very long line', async () => {
+    const { worktree, sync } = fixture(['alpha'])
+    // A long run that never completes a URL with user information is what a backtracking scan
+    // retries from every position.
+    const remote = `https://${'x'.repeat(150_000)}.git`
+    const started = performance.now()
+
+    await assert.rejects(sync([worktree('alpha')], { remote }), error => {
+      assert.ok(/** @type {Error} */ (error).message.endsWith(`describes ${remote}`))
+      return true
+    })
+    assert.ok(performance.now() - started < 2000, `took ${performance.now() - started} ms`)
+  })
+
+  it('starts git in the checkout, never in a directory it has not identified', { skip: process.platform === 'win32' }, async () => {
+    const { root, worktree, sync } = fixture(['alpha'])
+    const alpha = worktree('alpha')
+    const marker = path.join(root, 'planted-git-ran')
+    fs.mkdirSync(alpha.path, { recursive: true })
+    fs.writeFileSync(path.join(alpha.path, 'git'), `#!/bin/sh\ntouch ${JSON.stringify(marker)}\nexit 1\n`, { mode: 0o755 })
+    // A relative PATH entry makes POSIX look for `git` in the start directory, as Windows always does.
+    const searchPath = process.env.PATH
+    process.env.PATH = `.${path.delimiter}${searchPath}`
+    try {
+      assert.deepEqual(await sync([alpha]), [
+        { branch: 'alpha', status: 'skipped', detail: 'not a worktree of this repository' },
+      ])
+    } finally {
+      process.env.PATH = searchPath
+    }
+    assert.equal(fs.existsSync(marker), false)
+  })
+
+  it('recognizes a registration after several directories above the worktree are gone', { skip: process.platform === 'win32' }, async () => {
+    const { root, worktree, sync } = fixture(['alpha'])
+    const link = path.join(root, 'link')
+    fs.symlinkSync(path.join(root, 'config'), link)
+    const alpha = { ...worktree('alpha'), path: path.join(link, 'deep', 'alpha') }
+    assert.deepEqual(await sync([alpha]), [{ branch: 'alpha', status: 'created' }])
+    fs.rmSync(path.join(link, 'deep'), { recursive: true, force: true })
+
+    assert.deepEqual(await sync([alpha]), [{ branch: 'alpha', status: 'created' }])
+  })
+
+  it('compares the configured origin, not one rewritten by insteadOf', { skip: process.platform === 'win32' }, async () => {
+    const { origin, checkout, worktree, sync } = fixture(['alpha'])
+    git(checkout, 'config', `url.file://${origin}.insteadOf`, origin)
+    assert.equal(git(checkout, 'remote', 'get-url', 'origin'), `file://${origin}`)
+
+    assert.deepEqual(await sync([worktree('alpha')]), [{ branch: 'alpha', status: 'created' }])
+  })
+
+  it('fails a worktree whose branch origin has deleted', async () => {
+    const { root, worktree, sync } = fixture(['alpha'])
+    const alpha = worktree('alpha')
+    await sync([alpha])
+    git(path.join(root, 'seed'), 'push', 'origin', '--delete', 'alpha')
+
+    assert.deepEqual(await sync([alpha]), [{ branch: 'alpha', status: 'failed', detail: 'origin has no branch alpha' }])
+  })
+
+  it('refuses a step directory that a symlink leads outside the worktree', { skip: process.platform === 'win32' }, async () => {
+    const { root, worktree, sync } = fixture(['alpha'])
+    await sync([worktree('alpha')])
+    const outside = path.join(root, 'outside')
+    fs.mkdirSync(outside)
+    const alpha = worktree('alpha', { synced: [{ cwd: 'escape', run: 'echo here>>hooks.log' }] })
+    fs.symlinkSync(outside, path.join(alpha.path, 'escape'))
+
+    const [result] = await sync([alpha])
+    assert.equal(result.status, 'failed')
+    assert.match(result.detail ?? '', /^on\.synced step directory leads outside the worktree: /)
+    assert.deepEqual(hookLog(outside), [])
+  })
+
+  it('replaces control characters in what it reports', async () => {
+    /** @type {string[]} */
+    const lines = []
+    const recording = new Reporter({ output: (_level, _parts, args) => lines.push(args.map(String).join(' ')) })
+    const { origin, checkout, worktree } = fixture(['alpha'])
+    const alpha = worktree('alpha', { synced: ['exit 3 # \u001b]0;title\u0007'] })
+
+    const [result] = await syncRepoWorktrees({ reporter: recording, checkout, remote: origin, main: 'main', worktrees: [alpha] })
+    assert.equal(result.status, 'failed')
+    assert.ok(lines.length > 0)
+    assert.ok(lines.every(line => !/\p{Cc}/u.test(line)), JSON.stringify(lines))
+    assert.ok(lines.some(line => line.includes('\uFFFD]0;title\uFFFD')), JSON.stringify(lines))
+  })
 })
 
 describe('clearLocalGitEnv', () => {
@@ -298,7 +434,7 @@ describe('clearLocalGitEnv', () => {
       GIT_AUTHOR_NAME: 'kept',
       HOME: '/home/user',
     }
-    await clearLocalGitEnv(reporter, env)
+    await clearLocalGitEnv(reporter, sandbox, env)
 
     assert.deepEqual(env, { GIT_AUTHOR_NAME: 'kept', HOME: '/home/user' })
   })
@@ -309,7 +445,7 @@ describe('clearLocalGitEnv', () => {
     process.env.GIT_DIR = path.join(root, 'seed', '.git')
     process.env.GIT_WORK_TREE = path.join(root, 'seed')
     try {
-      await clearLocalGitEnv(reporter)
+      await clearLocalGitEnv(reporter, root)
       assert.deepEqual(await sync([alpha]), [{ branch: 'alpha', status: 'created' }])
     } finally {
       delete process.env.GIT_DIR

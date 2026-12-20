@@ -9,6 +9,7 @@
 
 import path from 'node:path'
 import { EDITIONS } from '#setting'
+import { is_within } from '#util/path'
 
 /**
  * A hook step: a command run at the worktree root, or one run in a directory inside it.
@@ -124,7 +125,7 @@ export function selectRepoWorktrees(manifest, edition, vars) {
   // Equal or nested paths would place one worktree inside another.
   for (const [index, worktree] of worktrees.entries()) {
     for (const other of worktrees.slice(index + 1)) {
-      if (contains(worktree.path, other.path) || contains(other.path, worktree.path)) {
+      if (is_within(worktree.path, other.path) || is_within(other.path, worktree.path)) {
         throw new Error(
           `Invalid repo manifest: ${worktree.branch} (${worktree.path}) and ${other.branch} (${other.path}) overlap`,
         )
@@ -247,8 +248,9 @@ function readStep(value, at) {
 
   const step = readRecord(value, at, ['cwd', 'run'])
   const cwd = readText(step.cwd, `${at}.cwd`)
-  const normalized = path.normalize(cwd)
-  if (path.isAbsolute(cwd) || normalized === '..' || normalized.startsWith(`..${path.sep}`)) {
+  // One manifest serves every edition, so both separators count, and Windows drive prefixes such
+  // as `C:..` are refused even where they would read as plain names.
+  if (/^([\\/]|[A-Za-z]:)/.test(cwd) || cwd.split(/[\\/]/).includes('..')) {
     throw invalid(`${at}.cwd`, `must stay inside the worktree: ${cwd}`)
   }
   return { cwd, run: readText(step.run, `${at}.run`) }
@@ -266,16 +268,4 @@ function resolvePattern(pattern, vars, branch) {
     throw new Error(`Invalid repo manifest: ${branch} resolves to a relative path: ${resolved}`)
   }
   return path.normalize(resolved)
-}
-
-/**
- * Whether `child` is `parent` itself or lies inside it.
- *
- * @param {string} parent
- * @param {string} child
- * @returns {boolean}
- */
-function contains(parent, child) {
-  const relative = path.relative(parent, child)
-  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
 }

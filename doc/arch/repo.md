@@ -57,7 +57,9 @@ checkout an editor simply finds no schema.
   worktrees exist.
 - `on.changed.steps` and `on.synced.steps` hold one step or a list of steps. A
   step is a command string, or `{ "cwd", "run" }` with `cwd` relative to the
-  worktree and inside it.
+  worktree and inside it. Since one manifest serves every edition, `cwd` may not
+  start with `/`, `\`, or a drive prefix such as `C:`, nor contain a `..`
+  segment in either path style.
 - The whole manifest is validated before any Git command. Invalid editions,
   duplicate branches, unknown variables, and selected paths that are equal or
   nested are errors, and so are kit-repo features this tool does not implement:
@@ -66,16 +68,22 @@ checkout an editor simply finds no schema.
 
 ## Sync
 
-1. Check that this checkout's `origin` is `worktree.remote`, ignoring a trailing
+1. Check that this checkout's `origin`, as configured rather than as
+   `url.<base>.insteadOf` rewrites it, is `worktree.remote` apart from a trailing
    `.git`, and that the checkout is on `worktree.main`. Then fetch `origin` once
-   and prune worktree registrations whose directories are gone. A mismatch or
-   a failed fetch stops the run before any worktree changes.
+   with `--prune`, so branches deleted there stop reading as synced. A mismatch
+   or a failed fetch stops the run before any worktree changes.
 2. Process the selected branches in manifest order. A branch failure is reported
    and does not stop later branches.
    - A missing path gets a worktree: an existing local branch is checked out by
      name, otherwise a tracking branch is created from
      `refs/remotes/origin/<branch>`, so a tag with the same name never yields a
-     detached HEAD. The checked-out branch is verified afterwards.
+     detached HEAD. The checked-out branch is verified afterwards. If the path
+     is still registered because its directory was deleted by hand, that one
+     registration is removed first: a locked one fails the branch, and a
+     directory that came back meanwhile skips it. Other registrations are never
+     pruned, so a worktree on a disk that is unmounted for now keeps its
+     administrative data.
    - An existing path must be the top level of a worktree of this repository on
      the expected branch. Anything else is skipped with a warning and left
      untouched.
@@ -86,13 +94,19 @@ checkout an editor simply finds no schema.
 3. A created or fast-forwarded worktree runs `on.changed`, then `on.synced`; an
    up-to-date one runs `on.synced`; others run nothing. Steps run in order
    through the platform shell (`/bin/sh -c`, `cmd.exe /d /s /c`) without stdin,
-   their output going straight to the terminal. The first failing step fails the
-   branch and skips the remaining steps.
+   their output going straight to the terminal. A step directory whose real path
+   leaves the worktree, such as through a symlink, fails the step. The first
+   failing step fails the branch and skips the remaining steps.
 
 Before starting any Git command, the CLI removes the repository-local Git
 variables listed by `git rev-parse --local-env-vars` (`GIT_DIR`,
 `GIT_WORK_TREE`, and so on), so a run started from a Git hook still targets
-these worktrees.
+these worktrees. Every git process starts in this checkout and names its target
+with `-C`: Windows looks for a bare `git` in the start directory before `PATH`,
+and a target not yet confirmed as a worktree of this repository may contain
+anything. Report lines and error messages show control characters as U+FFFD.
+The URLs and git messages they quote hide their user information, and a quoted
+git message stops after 4096 characters.
 
 The exit status is `0` when every selected branch synced or only warned, `1`
 when the manifest is invalid, the checkout does not match it, the fetch fails,
@@ -103,3 +117,9 @@ or a branch fails, and `2` for usage errors such as a missing `--edition`.
 Links, platform overlays, other repositories, branch selectors, dry runs, and
 maintenance of worktrees outside the selected edition are not supported.
 Private repositories are synchronized outside this checkout.
+
+Known limits, each involving only this user's own processes or trusted content:
+the fetch uses the refspec configured for `origin`; the fast-forward merges
+`origin/<branch>` by name, without pinning the commit it compared or checking
+the branch again; and step output reaches the terminal unfiltered, like any
+program a step runs.

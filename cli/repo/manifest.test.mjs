@@ -94,6 +94,17 @@ describe('parseRepoManifest', () => {
     }
   })
 
+  it('refuses step directories that could leave the worktree in either path style', () => {
+    /** @param {string} cwd */
+    const withCwd = cwd => manifestText([{ branch: 'a', editions: ['nix'], on: { synced: { steps: [{ cwd, run: 'make' }] } } }])
+    for (const cwd of ['C:..\\..\\Windows', 'C:tools', 'c:/tools', '\\tools', '/tools', 'a/../../x', 'a\\..\\b', '..']) {
+      assert.throws(() => parseRepoManifest(withCwd(cwd)), /cwd must stay inside the worktree/, cwd)
+    }
+    for (const cwd of ['tools', 'rust/ghc-tmux-status', 'rust\\ghc-tmux-status', '.', 'a..b']) {
+      assert.doesNotThrow(() => parseRepoManifest(withCwd(cwd)), cwd)
+    }
+  })
+
   it('accepts only plain branch names, since they become path components', () => {
     for (const name of ['nvim', 'git-delta', 'alacritty-windows', 'team/tools', 'v1.2']) {
       assert.doesNotThrow(() => parseRepoManifest(manifestText([{ branch: name, editions: ['nix'] }])), name)
