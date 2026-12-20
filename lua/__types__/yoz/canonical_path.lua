@@ -4,6 +4,9 @@
 ---@class yoz.canonical_path
 local M = {}
 
+---@type '/'
+M.SEP = "/"
+
 ---@param filepath                      string
 ---@return string
 function M.basename(filepath) end
@@ -12,6 +15,10 @@ function M.basename(filepath) end
 ---@param keep_tailing_slash            boolean
 ---@return string
 function M.dirname(filepath, keep_tailing_slash) end
+
+---@param filepath                      string
+---@return string
+function M.extname(filepath) end
 
 ---@param os_path                       string OS path
 ---@param keep_trailing_slash           boolean
@@ -63,6 +70,11 @@ function M.set_cwd(cwd) end
 ---@param keep_trailing_slash           boolean
 ---@return string
 function M.normalize(filepath, keep_trailing_slash) end
+
+---@param filepath                      string
+---@param keep_trailing_slash           boolean
+---@return string[]
+function M.split(filepath, keep_trailing_slash) end
 
 ---@param filepath                      string canonical path
 ---@return string                       OS path

@@ -217,6 +217,13 @@ impl LuaUserData for StatusSnapshot {
         );
         methods.add_method("entries", |lua, snapshot, ()| snapshot.entries(lua));
         methods.add_method("export", |lua, snapshot, ()| snapshot.export(lua));
+        methods.add_method("display", |lua, snapshot, ()| {
+            let result = lua.create_table_with_capacity(0, snapshot.0.entries().len())?;
+            for (path, entry) in snapshot.0.entries() {
+                result.set(lua.create_string(path)?, entry.info().display)?;
+            }
+            Ok(result)
+        });
         methods.add_method("changed_files", |lua, snapshot, ()| {
             let (staged, unstaged) = (lua.create_table()?, lua.create_table()?);
             for (path, entry) in snapshot.0.entries() {

@@ -1,5 +1,6 @@
 mod cwd;
 mod dirname;
+mod extname;
 mod from_os_path;
 mod is_descendant;
 mod is_dirpath;
@@ -8,11 +9,13 @@ mod normalize;
 mod relative;
 mod resolve;
 mod sep;
+mod split;
 mod to_os_path;
 
 pub use crate::path::{basename, is_absolute};
 pub use cwd::*;
 pub use dirname::*;
+pub use extname::*;
 pub use from_os_path::*;
 pub use is_descendant::*;
 pub use is_dirpath::*;
@@ -21,6 +24,7 @@ pub use normalize::*;
 pub use relative::*;
 pub use resolve::*;
 pub use sep::*;
+pub use split::*;
 pub use to_os_path::*;
 
 #[cfg(test)]
@@ -125,6 +129,8 @@ mod differential_tests {
                 canonical::dirname(filepath, true),
                 path::dirname(filepath, true, '/')
             );
+            assert_eq!(canonical::extname(filepath), path::extname(filepath));
+            assert_eq!(canonical::is_dirpath(filepath), path::is_dirpath(filepath));
             assert_eq!(
                 canonical::normalize(filepath, false),
                 path::normalize(filepath, false, '/')
@@ -132,6 +138,14 @@ mod differential_tests {
             assert_eq!(
                 canonical::normalize(filepath, true),
                 path::normalize(filepath, true, '/')
+            );
+            assert_eq!(
+                canonical::split(filepath, false),
+                path::split(filepath, false)
+            );
+            assert_eq!(
+                canonical::split(filepath, true),
+                path::split(filepath, true)
             );
         }
     }

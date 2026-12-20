@@ -16,6 +16,8 @@ function M.complete(context, callback)
   local results = yoz.dict.search({
     keyword = keyword,
     language = "en",
+    match_mode = "prefix",
+    include_compounds = false,
     max_items = 20,
   })
   local entries = stl.dict.en

@@ -342,7 +342,7 @@ Snapshot API：
 
 - `lookup(path, is_directory?)`：单路径状态，`codes` 为 bitmask；目录返回 code union，文件保留 staged / unstaged 顺序。
 - `equals(other)`：比较 status entries（含 object identity），忽略 numstats 和查询 timing。
-- `changed_files()`：按需导出导航列表；untracked 属于 unstaged 导航列表。
+- `changed_files()` / `display()`：按需导出导航列表 / display map；untracked 属于 unstaged 导航列表。
 - `entries()` / `export()`：显式复制为 Lua tables；后者额外包含 status groups 和可选 numstats，供 Diffview 使用。
 - `stats()`：Git process count 与 native elapsed ms，仅用于诊断。`yoz.git.empty_status()` 创建空 snapshot。
 

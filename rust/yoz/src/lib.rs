@@ -1,3 +1,4 @@
+pub mod algorithm;
 pub mod canonical_path;
 pub mod completion;
 pub mod dict;
@@ -202,6 +203,20 @@ fn string_module(lua: &Lua) -> LuaResult<LuaTable> {
             f(lua, |_, text: String| Ok(string::calc_linewidths(&text)))?,
         ),
         (
+            "count_lines",
+            f(lua, |_, text: String| Ok(string::count_lines(&text)))?,
+        ),
+        (
+            "parse_comma_list",
+            f(lua, |_, text: String| Ok(string::parse_comma_list(&text)))?,
+        ),
+        (
+            "get_locations",
+            f(lua, |_, (text, offsets): (String, Vec<usize>)| {
+                Ok(string::get_locations(&text, &offsets))
+            })?,
+        ),
+        (
             "parse_lines",
             f(lua, |lua, (text, widths): (String, Option<Vec<u32>>)| {
                 let lines = string::parse_lines(&text, widths.as_deref());
@@ -252,7 +267,7 @@ fn canonical_from_os_path(
 }
 
 fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
-    lua.create_table_from([
+    let table = lua.create_table_from([
         (
             "basename",
             f(lua, |_, filepath: String| {
@@ -263,6 +278,12 @@ fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
             "dirname",
             f(lua, |_, (filepath, keep_tailing_slash): (String, bool)| {
                 Ok(canonical_path::dirname(&filepath, keep_tailing_slash))
+            })?,
+        ),
+        (
+            "extname",
+            f(lua, |_, filepath: String| {
+                Ok(canonical_path::extname(&filepath))
             })?,
         ),
         ("from_os_path", f(lua, canonical_from_os_path)?),
@@ -338,8 +359,20 @@ fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
                 Ok(canonical_path::normalize(&filepath, keep_trailing_slash))
             })?,
         ),
+        (
+            "split",
+            f(
+                lua,
+                |lua, (filepath, keep_trailing_slash): (String, bool)| {
+                    let segments = canonical_path::split(&filepath, keep_trailing_slash);
+                    segments.into_lua(lua)
+                },
+            )?,
+        ),
         ("to_os_path", f(lua, canonical_to_os_path)?),
-    ])
+    ])?;
+    table.set("SEP", canonical_path::SEP.to_string())?;
+    Ok(table)
 }
 
 fn path_module(lua: &Lua) -> LuaResult<LuaTable> {
@@ -371,6 +404,10 @@ fn path_module(lua: &Lua) -> LuaResult<LuaTable> {
             f(lua, |_, (from, to): (String, String)| {
                 Ok(path::is_descendant(&from, &to))
             })?,
+        ),
+        (
+            "is_dirpath",
+            f(lua, |_, filepath: String| Ok(path::is_dirpath(&filepath)))?,
         ),
         (
             "join",
