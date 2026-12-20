@@ -50,7 +50,7 @@ local function _ffi()
   if not C then
     local ffi = require("ffi")
     ffi.cdef([[
-      typedef struct {} Error;
+      typedef struct { int type; char *msg; } Error; // Neovim's layout: an invalid handle writes both fields
       typedef struct {} win_T;
       typedef struct {
         int start;  // line number where deepest fold starts
