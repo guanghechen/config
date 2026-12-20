@@ -137,7 +137,7 @@ M.toggler = {
   "render_markdown_plugin",
   "treesitter_context_plugin",
 
-  "maximize",
+  "maximize_local",
 }
 
 ----------------------------------------------------------------------------------------------------
