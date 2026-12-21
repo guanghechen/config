@@ -336,4 +336,20 @@ t:test("snippets come up for the start of their trigger, not for an empty or fuz
   ui:wait_lua([[return cmp_menu_labels():find('zzcmpfixture', 1, true) ~= nil]], 5000, "the start of a trigger")
 end)
 
+t:test("a snippet trigger that starts with a word character does not answer the end of a word", function()
+  local ui = snippet_editor()
+  -- The language server keeps a candidate in the menu, so a missing snippet is not a menu that has yet to open.
+  lsp_client(ui, [[return function(_, callback) callback(nil, { { label = 'xzzcmfield', kind = 5 } }) end]])
+  ui:lua([[
+    _G.cmp_menu_labels = function()
+      local labels = {}
+      for _, item in ipairs(vim.fn.complete_info({ 'items' }).items) do labels[#labels + 1] = item.abbr end
+      return table.concat(labels, ' ')
+    end
+  ]])
+  ui:rpc("nvim_input", "Sxzzcm")
+  ui:wait_lua([[return cmp_menu_labels():find('xzzcmfield', 1, true) ~= nil]], 5000, "menu")
+  t.assert_eq(nil, ui:lua([[return cmp_menu_labels():find('zzcmp', 1, true)]]), "no snippet for the end of xzzcm")
+end)
+
 t:run()

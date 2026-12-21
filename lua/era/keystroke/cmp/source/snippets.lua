@@ -4,6 +4,8 @@ local __module_name__ = "era.keystroke.cmp.source.snippets" ---@type string
 local Item = require("era.keystroke.cmp.item")
 local registry ---@type table<string, string[]>|nil
 local loaded = {} ---@type table<string, table[]>
+local word_start = vim.regex([[^\k]])
+local word_end = vim.regex([[\k$]])
 local M = {}
 
 ---@param path                          string
@@ -101,9 +103,16 @@ function M.complete(context, callback)
   for _, filetype in ipairs(filetypes) do
     for _, snippet in ipairs(snippets_for(filetype)) do
       local start_col = context.start_col
+      -- A trigger may follow punctuation, as li in div>ul>li, but one that starts with a word character also starts
+      -- a word: the l of the link trigger does not answer the end of abil.
+      local starts_word = word_start:match_str(snippet.prefix) ~= nil ---@type boolean
       for length = math.min(#snippet.prefix, context.col), 1, -1 do
-        if context.line:sub(context.col - length + 1, context.col) == snippet.prefix:sub(1, length) then
-          start_col = context.col - length
+        local start = context.col - length ---@type integer
+        if
+          context.line:sub(start + 1, context.col) == snippet.prefix:sub(1, length)
+          and not (starts_word and word_end:match_str(context.line:sub(math.max(start - 3, 1), start)))
+        then
+          start_col = start
           break
         end
       end
