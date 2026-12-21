@@ -36,6 +36,11 @@ if (Test-Path $localEnvPath) {
 . "$env:XDG_CONFIG_HOME\pwsh\env.ps1"
 . "$env:XDG_CONFIG_HOME\pwsh\app.ps1"
 
+# Load the installed kit function when present.
+if (Test-Path -LiteralPath "$env:XDG_CONFIG_HOME\pwsh\functions\kit.ps1" -PathType Leaf) {
+  . "$env:XDG_CONFIG_HOME\pwsh\functions\kit.ps1"
+}
+
 # Completions
 Get-ChildItem "$env:XDG_CONFIG_HOME\pwsh\completions\*.ps1" | ForEach-Object { . $_.FullName }
 
