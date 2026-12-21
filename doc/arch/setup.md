@@ -27,10 +27,10 @@ theme changes.
 
 ## Worktree prerequisites
 
-Setup neither creates nor updates the app worktrees listed in
-[asset/repo.json](../../asset/repo.json), except for two on Windows. Each of
-these steps adds its worktree from this checkout when it is missing, then
-fast-forwards it from `origin`:
+Setup neither creates nor updates the app worktrees listed in the
+[worktree manifest](repo.md), except for two on Windows. Each of these steps
+adds its worktree from this checkout when it is missing, then fast-forwards it
+from `origin`:
 
 - `config` prepares the `pwsh` worktree before copying its `profile.ps1` to
   `$PROFILE`.
@@ -38,12 +38,11 @@ fast-forwards it from `origin`:
   `config.toml` with `script/cli/sync.mjs` before the Codex installer writes
   under it.
 
-Prepare the others before running setup. On Unix, the optional `bash` step
-fails without its worktree, since it runs `~/.config/bash/setup.bash`.
-
-Other steps skip what is absent: the newsboat step skips `newsboat`, and theme
-apply skips each app whose location is missing. Setup does not touch the Neovim
-worktrees; their manifest hooks build them and install their plugins.
+Prepare the others before running setup; no step fails without them. The
+newsboat step skips `newsboat`, and theme apply skips each app whose location is
+missing. Setup does not touch the Neovim and bash worktrees: their manifest
+hooks build Neovim and install its plugins, and run the bash `setup.bash` that
+hooks `~/.bash_profile` and `~/.bashrc` up to the bash worktree.
 
 ## Failure and scope rules
 

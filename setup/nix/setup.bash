@@ -76,9 +76,8 @@ ghc_step_in_place "" "runtime environment" source "$setup_nix/bot/env.bash"
 
 ## Configuration
 ghc_section "" configuration
-## Setup does not create app worktrees; steps that need a missing one fail or skip.
+## Setup does not create app worktrees; steps skip the ones that are missing.
 ghc_step_optional "" config ghc_run_script "$setup_nix/bot/config.bash"
-ghc_step_optional "" bash ghc_run_script "$HOME/.config/bash/setup.bash"
 
 ## Applications
 ghc_section "󱧺" applications

@@ -214,7 +214,7 @@ Invoke-GhcStep "" node { & (Join-Path $setupWin "env\node.ps1") } -Optional
 
 ## Configuration
 Start-GhcSection "" configuration
-# Setup creates no app worktree except pwsh and codex; steps that need a missing one fail or skip.
+# Setup creates no app worktree except pwsh and codex; steps skip the others when missing.
 # Prepares the pwsh worktree before copying its profile.
 Invoke-GhcStep "" config { & (Join-Path $setupWin "config.ps1") } -Optional
 # Prepares the codex worktree at CODEX_HOME and its config.toml, then installs Codex under it.

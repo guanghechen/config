@@ -26,7 +26,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # config.toml is ignored by the worktree and generated from config.shared.toml by
-# its on.synced hook in asset/repo.json; Codex must not start without it.
+# its on.synced hook in the worktree manifest; Codex must not start without it.
 Write-Host "syncing the codex config..." -ForegroundColor Cyan
 node (Join-Path $codexHome "script\cli\sync.mjs")
 if ($LASTEXITCODE -ne 0) {
