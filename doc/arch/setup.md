@@ -38,9 +38,7 @@ optional steps fail without their worktree:
 
 Other steps skip what is absent: `nvim` skips `nvim-nvchad` and `nvim-stable`,
 the newsboat step skips `newsboat`, and theme apply skips each app whose
-location is missing. The tmux step is the exception: it clones TPM into
-`~/.config/tmux/plugins/` regardless, leaving a plain directory where the
-`tmux` worktree belongs, so create that worktree first.
+location is missing.
 
 ## Failure and scope rules
 

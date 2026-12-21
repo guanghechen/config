@@ -48,17 +48,3 @@ case "$prefer_tmux_version" in
     return 1
     ;;
 esac
-
-TPM_DIR="$HOME/.config/tmux/plugins/tpm"
-if [ -d "$TPM_DIR" ]; then
-  printf "\e[96mupdating tmux plugin manager...\e[0m\n"
-  git -C "$TPM_DIR" pull
-else
-  printf "\e[96minstalling tmux plugin manager...\e[0m\n"
-  mkdir -p "$HOME/.config/tmux/plugins/"
-  git clone https://github.com/tmux-plugins/tpm "$TPM_DIR"
-fi
-
-# Install plugins need start a tmux server first.
-# printf "\n\e[94minstalling tmux plugins...\e[0m\n"
-# tmux run-shell ~/.config/tmux/plugins/tpm/bin/install_plugins
