@@ -38,15 +38,12 @@ fast-forwards it from `origin`:
   `config.toml` with `script/cli/sync.mjs` before the Codex installer writes
   under it.
 
-Prepare the others before running setup. These optional steps fail without
-their worktree:
+Prepare the others before running setup. On Unix, the optional `bash` step
+fails without its worktree, since it runs `~/.config/bash/setup.bash`.
 
-- `bash` (Unix) runs `~/.config/bash/setup.bash`.
-- `nvim` builds and updates the `nvim` worktree.
-
-Other steps skip what is absent: `nvim` skips `nvim-nvchad` and `nvim-stable`,
-the newsboat step skips `newsboat`, and theme apply skips each app whose
-location is missing.
+Other steps skip what is absent: the newsboat step skips `newsboat`, and theme
+apply skips each app whose location is missing. Setup does not touch the Neovim
+worktrees; their manifest hooks build them and install their plugins.
 
 ## Failure and scope rules
 

@@ -79,7 +79,6 @@ ghc_step_optional "" bash ghc_run_script "$HOME/.config/bash/setup.bash"
 
 ## Applications
 ghc_section "󱧺" applications
-ghc_step_optional "" nvim ghc_run_script "$setup_nix/app/nvim.bash"
 ghc_step_optional "" tmux ghc_run_script "$setup_nix/app/tmux.bash"
 ghc_step_optional "" theme node "$repomain/cli/theme.mjs" apply
 

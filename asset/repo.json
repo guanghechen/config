@@ -134,7 +134,15 @@
           "editions": ["nix", "nix-remote", "osx", "win"],
           "on": {
             "changed": {
-              "steps": "node script/build.mjs --force"
+              "steps": [
+                "node script/build.mjs --force",
+                {
+                  "run": "nvim --headless -u ./init-update.lua",
+                  "env": {
+                    "NVIM_APPNAME": "nvim"
+                  }
+                }
+              ]
             },
             "synced": {
               "steps": "node script/build.mjs"
@@ -146,7 +154,15 @@
           "editions": ["nix", "osx"],
           "on": {
             "changed": {
-              "steps": "node script/build.mjs --force"
+              "steps": [
+                "node script/build.mjs --force",
+                {
+                  "run": "nvim --headless -u ./init-update.lua",
+                  "env": {
+                    "NVIM_APPNAME": "nvim-nvchad"
+                  }
+                }
+              ]
             },
             "synced": {
               "steps": "node script/build.mjs"
@@ -158,7 +174,15 @@
           "editions": ["nix", "osx", "win"],
           "on": {
             "changed": {
-              "steps": "node script/build.mjs --force"
+              "steps": [
+                "node script/build.mjs --force",
+                {
+                  "run": "nvim --headless -u ./init-update.lua",
+                  "env": {
+                    "NVIM_APPNAME": "nvim-stable"
+                  }
+                }
+              ]
             },
             "synced": {
               "steps": "node script/build.mjs"
