@@ -44,8 +44,8 @@ including `#env`, `#setting`, `#stl/*`, and `#util/*`.
 - Generated app configs are outputs. Edit their source scheme, template, or
   definition and regenerate rather than changing the output by hand.
 - Setup coordinates installation and configures existing app worktrees; apart
-  from the Windows codex worktree, it does not create them. Shell loaders
-  consume static settings without starting Node just to read them.
+  from the Windows pwsh and codex worktrees, it does not create them. Shell
+  loaders consume static settings without starting Node just to read them.
 
 ## Validation and side effects
 

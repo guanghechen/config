@@ -2,6 +2,27 @@ Write-Host "preparing Windows configuration..." -ForegroundColor Cyan
 
 $repomain = Join-Path $env:USERPROFILE ".config\guanghechen"
 
+# The profile comes from the pwsh worktree, so it must be in place first.
+$pwshHome = Join-Path $env:XDG_CONFIG_HOME "pwsh"
+if (-not (Test-Path -LiteralPath (Join-Path $pwshHome ".git"))) {
+  if (Test-Path -LiteralPath $pwshHome) {
+    throw "[setup config] path exists but is not a Git worktree: $pwshHome"
+  }
+  Write-Host "adding the pwsh worktree..." -ForegroundColor Cyan
+  git -C $repomain worktree add $pwshHome pwsh
+  if ($LASTEXITCODE -ne 0) {
+    throw "[setup config] failed to add the pwsh worktree at $pwshHome (exit code: $LASTEXITCODE)."
+  }
+}
+
+# Fast-forward after an add too: a local pwsh branch that outlived its worktree
+# may lag behind origin.
+Write-Host "fast-forwarding the pwsh worktree..." -ForegroundColor Cyan
+git -C $pwshHome pull --ff-only origin pwsh
+if ($LASTEXITCODE -ne 0) {
+  throw "[setup config] failed to fast-forward $pwshHome (exit code: $LASTEXITCODE)."
+}
+
 # Define the source and destination paths
 Write-Host "copying pwsh profile.ps1..." -ForegroundColor Cyan
 $source = "$env:XDG_CONFIG_HOME\pwsh\profile.ps1"

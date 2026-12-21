@@ -371,3 +371,17 @@ describe('windows codex step', () => {
     assert.deepEqual(steps, [...steps].sort((a, b) => a - b))
   })
 })
+
+describe('windows config step', () => {
+  it('adds and fast-forwards the pwsh worktree before copying its profile', () => {
+    const content = fs.readFileSync(path.join(import.meta.dirname, '../setup/win/config.ps1'), 'utf8')
+    const steps = [
+      'git -C $repomain worktree add $pwshHome pwsh',
+      'git -C $pwshHome pull --ff-only origin pwsh',
+      'Copy-Item -Path $source -Destination $PROFILE',
+    ].map(step => content.indexOf(step))
+
+    assert.ok(steps.every(index => index >= 0), JSON.stringify(steps))
+    assert.deepEqual(steps, [...steps].sort((a, b) => a - b))
+  })
+})

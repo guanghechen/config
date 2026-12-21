@@ -28,15 +28,21 @@ theme changes.
 ## Worktree prerequisites
 
 Setup neither creates nor updates the app worktrees listed in
-[asset/repo.json](../../asset/repo.json), with one exception: the Windows
-`codex` step adds the `codex` worktree at `CODEX_HOME` when it is missing,
-fast-forwards it from `origin/codex`, and generates its `config.toml` with
-`script/cli/sync.mjs` before the Codex installer writes under it. Prepare the
-others before running setup. These optional steps fail without their worktree:
+[asset/repo.json](../../asset/repo.json), except for two on Windows. Each of
+these steps adds its worktree from this checkout when it is missing, then
+fast-forwards it from `origin`:
+
+- `config` prepares the `pwsh` worktree before copying its `profile.ps1` to
+  `$PROFILE`.
+- `codex` prepares the `codex` worktree at `CODEX_HOME` and generates its
+  `config.toml` with `script/cli/sync.mjs` before the Codex installer writes
+  under it.
+
+Prepare the others before running setup. These optional steps fail without
+their worktree:
 
 - `bash` (Unix) runs `~/.config/bash/setup.bash`.
 - `nvim` builds and updates the `nvim` worktree.
-- `config` (Windows) first copies `pwsh\profile.ps1` to `$PROFILE`.
 
 Other steps skip what is absent: `nvim` skips `nvim-nvchad` and `nvim-stable`,
 the newsboat step skips `newsboat`, and theme apply skips each app whose
