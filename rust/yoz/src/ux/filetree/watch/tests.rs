@@ -376,6 +376,35 @@ fn t_native_watch_reports_empty_root_removal() {
     eventually(|| data.watch_status().directories == 0);
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux", windows))]
+#[test]
+fn t_native_watch_keeps_watching_after_a_watched_directory_is_removed() {
+    let dir = TempDir::new();
+    fs::create_dir(dir.path().join("dir")).unwrap();
+    let data = request(Filetree::open(dir.path().to_path_buf()));
+    let Outcome::State(state) = ticket(data.create_state(
+        None,
+        DisplayOptions {
+            mode: Mode::Tree,
+            compress: false,
+            list_from_depth: Some(0),
+            ..DisplayOptions::default()
+        },
+    )) else {
+        panic!("expected state")
+    };
+    let _view = state.attach().unwrap();
+    loaded(&data, data.root());
+    let folder = child(&data, data.root(), "dir");
+    watching(&data, folder);
+    fs::remove_dir(dir.path().join("dir")).unwrap();
+    eventually(|| !data.source().contains(folder));
+    fs::write(dir.path().join("after"), b"x").unwrap();
+    eventually(|| data.source().node(data.root()).unwrap().child_count() == 1);
+    child(&data, data.root(), "after");
+    assert!(data.watch_status().error.is_none());
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn t_native_watch_parent_detects_pinned_root_removal_without_sibling_refresh() {

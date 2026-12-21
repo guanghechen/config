@@ -204,6 +204,8 @@ Treeview owner 分配 NodeId。一个物理资源经 hardlink/symlink 出现在�
   Linux 的 display root 同时监听父目录中的入口名称，处理 cwd/外部句柄仍持有根目录而推迟 self-delete 通知的情况；
   该辅助监听只匹配根名称与父目录自身事件，其他 sibling 活动不刷新根目录，占用同一份 OS 监听根预算。
   Windows 每个 watch 的读取 buffer 计入预算；注册时核对打开目录的 identity，取消后等 pending IO 完成再释放平台资源。
+  Windows watch 持有允许删除的目录句柄，被监听目录删除后直到句柄关闭才完成删除；该 watch 交付变化并关闭句柄，
+  不报告错误，其余 watch 继续监听。
 - Tree 的刷新兴趣来自可见 views 的展开目录及其入口；List 请求当前浏览范围内的目录。
   同一资源共享内部兴趣，逻辑 occurrence 的刷新结果仍分别对齐。
   每个目录链接入口分别请求其自身父目录与 link text 对应目标父目录的监听，后者由 watch 线程解析；

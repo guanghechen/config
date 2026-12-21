@@ -10,6 +10,7 @@ const BUFFER_WORDS: usize = 4096;
 const IO_INCOMPLETE: i32 = 996;
 const IO_PENDING: i32 = 997;
 const NOTIFY_ENUM_DIR: i32 = 1022;
+const STANDARD_INFO: i32 = 1;
 
 #[repr(C)]
 struct Overlapped {
@@ -20,11 +21,21 @@ struct Overlapped {
     event: Handle,
 }
 
+#[repr(C)]
+struct StandardInfo {
+    allocation_size: i64,
+    end_of_file: i64,
+    links: u32,
+    delete_pending: u8,
+    directory: u8,
+}
+
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn CreateEventW(attributes: Handle, manual: i32, initial: i32, name: *const u16) -> Handle;
     fn ResetEvent(event: Handle) -> i32;
     fn CloseHandle(handle: Handle) -> i32;
+    fn GetFileInformationByHandleEx(file: Handle, class: i32, info: Handle, size: u32) -> i32;
     fn ReadDirectoryChangesW(
         file: Handle,
         buffer: Handle,
@@ -83,6 +94,27 @@ impl Watch {
         }
         self.pending = true;
         Ok(())
+    }
+
+    /** Whether the directory was deleted under the watch. The handle shares delete access, so the deletion stays
+    pending until it closes, and notification reads fail meanwhile. */
+    fn deleted(&self) -> bool {
+        let mut info = StandardInfo {
+            allocation_size: 0,
+            end_of_file: 0,
+            links: 0,
+            delete_pending: 0,
+            directory: 0,
+        };
+        let result = unsafe {
+            GetFileInformationByHandleEx(
+                self.file.as_raw_handle(),
+                STANDARD_INFO,
+                (&mut info as *mut StandardInfo).cast(),
+                std::mem::size_of::<StandardInfo>() as u32,
+            )
+        };
+        result != 0 && info.delete_pending != 0
     }
 }
 
@@ -173,6 +205,7 @@ impl Backend {
 
     pub fn poll(&mut self) -> Result<HashSet<u64>> {
         let mut changed = HashSet::new();
+        let mut removed = Vec::new();
         for (id, watch) in &mut self.watches {
             let mut transferred = 0;
             let result = unsafe {
@@ -183,17 +216,28 @@ impl Backend {
                     0,
                 )
             };
-            if result == 0 {
+            let completed = if result == 0 {
                 let error = std::io::Error::last_os_error();
                 match error.raw_os_error() {
                     Some(IO_INCOMPLETE) => continue,
-                    Some(NOTIFY_ENUM_DIR) => {}
-                    _ => return Err(resource::io_error("poll directory notification", error)),
+                    Some(NOTIFY_ENUM_DIR) => Ok(()),
+                    _ => Err(resource::io_error("poll directory notification", error)),
                 }
-            }
+            } else {
+                Ok(())
+            };
             watch.pending = false;
             changed.insert(*id);
-            watch.arm()?;
+            if let Err(error) = completed.and_then(|()| watch.arm()) {
+                /* Dropping the watch closes the handle that keeps the deletion pending; the change re-reads it. */
+                if !watch.deleted() {
+                    return Err(error);
+                }
+                removed.push(*id);
+            }
+        }
+        for id in removed {
+            self.watches.remove(&id);
         }
         Ok(changed)
     }
