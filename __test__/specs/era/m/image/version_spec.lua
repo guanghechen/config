@@ -1,5 +1,4 @@
 local bootstrap = require("__test__.support.bootstrap")
-local fs = require("__test__.support.fs")
 local harness = require("__test__.support.harness")
 local support = require("__test__.specs.era.m.image._support.image")
 
@@ -15,22 +14,7 @@ bootstrap.with_global(t, "stl", { timer = require("stl.timer") })
 support.executable(bin, "magick", { "#!/bin/sh", "echo 'PNG 4x2 96x96'" })
 
 local state = require("era.m.image.state")
-
----@param n                             integer
----@return string
-local function u32(n)
-  return string.char(math.floor(n / 16777216) % 256, math.floor(n / 65536) % 256, math.floor(n / 256) % 256, n % 256)
-end
-
----Writes a PNG header; `padding` changes the file size so that a rewrite is always a new version.
----@param path                          string
----@param width                         integer
----@param height                        integer
----@param padding                       ?integer
----@return nil
-local function write_png(path, width, height, padding)
-  fs.write(path, "\137PNG\r\n\26\n" .. u32(13) .. "IHDR" .. u32(width) .. u32(height) .. string.rep("\0", padding or 0))
-end
+local write_png = support.write_png
 
 ---@param bufnr                         integer
 ---@param ns                            integer

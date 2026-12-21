@@ -264,13 +264,37 @@ function M:__send__()
     return self:__recolor__()
   end
   self.sent = true
-  terminal.request({
-    t = "f",
-    i = self.id,
-    f = 100,
-    data = vim.base64.encode(self.file),
-  })
+  if require("era.m.image.env").direct then
+    self:__send_direct__(terminal)
+  else
+    terminal.request({
+      t = "f",
+      i = self.id,
+      f = 100,
+      data = vim.base64.encode(self.file),
+    })
+  end
   self:__on_send__()
+end
+
+---Sends the PNG itself within the sequences, base64 in chunks of 4096 bytes, `m=1` before each that more follow: for a
+---terminal that reads no files.
+---@param terminal                      era.m.image.terminal
+---@return nil
+function M:__send_direct__(terminal)
+  local file = assert(io.open(self.file, "rb"))
+  local data = vim.base64.encode(file:read("*a")) ---@type string
+  file:close()
+  local size = 4096 ---@type integer
+  for at = 1, #data, size do
+    local more = at + size <= #data and 1 or 0 ---@type integer
+    local chunk = data:sub(at, at + size - 1) ---@type string
+    if at == 1 then
+      terminal.request({ t = "d", i = self.id, f = 100, m = more, data = chunk })
+    else
+      terminal.request({ m = more, data = chunk })
+    end
+  end
 end
 
 ---Whether the theme has changed the colors of this image since it converted: of a formula its color, of a chart its

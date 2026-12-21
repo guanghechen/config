@@ -182,6 +182,23 @@ function M.executable(dir, name, lines)
   vim.fn.setfperm(dir .. "/" .. name, "rwxr-xr-x")
 end
 
+---@param n                             integer
+---@return string
+local function u32(n)
+  return string.char(math.floor(n / 16777216) % 256, math.floor(n / 65536) % 256, math.floor(n / 256) % 256, n % 256)
+end
+
+---Writes a PNG header of `width` by `height` and `padding` zero bytes after it, none by default: padding changes the
+---file size, so that a rewrite is always a new version, or makes the file large.
+---@param path                          string
+---@param width                         integer
+---@param height                        integer
+---@param padding                       ?integer
+---@return nil
+function M.write_png(path, width, height, padding)
+  fs.write(path, "\137PNG\r\n\26\n" .. u32(13) .. "IHDR" .. u32(width) .. u32(height) .. string.rep("\0", padding or 0))
+end
+
 ---Ends the case as skipped on Windows, which cannot run the shell scripts that stand in for the conversion tools.
 ---@param t                             __test__.support.Harness
 ---@return nil

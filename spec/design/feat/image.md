@@ -8,7 +8,7 @@
 init → doc → inline → placement → image → convert
 doc / inline / placement / convert → state
 placement / image / convert / state → terminal
-state / terminal → env
+state / terminal / image → env
 ```
 
 `init` 负责生命周期组装。在 tmux 中先将所在 pane 的 `allow-passthrough` 设为 `all`（`on` 会在 redraw
@@ -16,8 +16,14 @@ state / terminal → env
 还原 pane 自己原来的值（原本未设置则取消设置），恢复运行时再设为 `all`：Neovim 不再绘制时，留在 pane 里的 shell
 不应把程序输出的任意转义序列直通到 terminal。
 
-图片只通过 kitty graphics protocol 的 Unicode placeholder 绘制，因此只支持 kitty 与 Ghostty；没有 WezTerm 式的
-绝对定位 fallback，也没有浮窗预览。
+图片只通过 kitty graphics protocol 的 Unicode placeholder 绘制，因此只支持 kitty、Ghostty 与 yui 的终端；没有
+WezTerm 式的绝对定位 fallback，也没有浮窗预览。其余终端只发转换后文件的路径（`t=f`），由终端自己读取；yui 的终端核心
+跑在页面里，读不了文件，`env.direct` 为真，图片内嵌在序列中发送（`t=d`，base64 每块至多 4096 字节，`m=1` 表示其后
+还有）。
+
+`env` 先认 yui（`TERM_PROGRAM=yui`），再认 kitty 与 Ghostty：yui 可能从启动它的 shell 继承 `KITTY_PID` 或
+`GHOSTTY_RESOURCES_DIR`，误认后会发它读不了的路径。yui 只在 tmux 外支持：tmux 把 pane 的 `TERM_PROGRAM` 改为
+`tmux`，识别不出 yui，切换 client 也不重新决定 `direct`。
 
 ## 状态归属
 
