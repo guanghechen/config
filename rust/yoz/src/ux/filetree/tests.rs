@@ -761,7 +761,14 @@ fn t_open_loads_only_ancestors_then_direct_children_in_raw_name_order() {
     let dir = TempDir::new();
     fs::create_dir(dir.path().join("sub")).unwrap();
     fs::write(dir.path().join("sub/deep"), b"x").unwrap();
-    for name in ["b", "A2", "a1", "z\nline", ".hidden"] {
+    let mut files = vec!["b", "A2", "a1", ".hidden"];
+    let mut labels = vec!["sub", ".hidden", "a1", "A2", "b"];
+    /* Windows refuses control characters in file names; elsewhere the label escapes them. */
+    if cfg!(not(windows)) {
+        files.push("z\nline");
+        labels.push("z\\nline");
+    }
+    for name in files {
         fs::write(dir.path().join(name), b"x").unwrap();
     }
     let data = request(Filetree::open(dir.path().to_path_buf()));
@@ -776,7 +783,7 @@ fn t_open_loads_only_ancestors_then_direct_children_in_raw_name_order() {
         .children()
         .map(|id| source.node(id).unwrap().data.label.to_string())
         .collect();
-    assert_eq!(names, ["sub", ".hidden", "a1", "A2", "b", "z\\nline"]);
+    assert_eq!(names, labels);
     let sub = child(&data, data.root(), "sub");
     assert_eq!(
         source.node(sub).unwrap().completeness,

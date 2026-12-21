@@ -1226,12 +1226,13 @@ mod tests {
     #[test]
     fn t_unix_time_counts_the_nanoseconds_up_from_the_second() {
         use std::time::Duration;
-        assert_eq!(unix_time(UNIX_EPOCH + Duration::new(5, 250)), (5, 250));
+        /* Windows keeps times in 100 ns units, so the offsets are multiples of 100 ns. */
+        assert_eq!(unix_time(UNIX_EPOCH + Duration::new(5, 200)), (5, 200));
         assert_eq!(unix_time(UNIX_EPOCH - Duration::new(5, 0)), (-5, 0));
-        /* 5.00000025 s before the epoch is 999999750 ns after the start of second -6. */
+        /* 5.0000002 s before the epoch is 999999800 ns after the start of second -6. */
         assert_eq!(
-            unix_time(UNIX_EPOCH - Duration::new(5, 250)),
-            (-6, 999_999_750)
+            unix_time(UNIX_EPOCH - Duration::new(5, 200)),
+            (-6, 999_999_800)
         );
     }
 

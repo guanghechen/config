@@ -178,7 +178,9 @@ Rust unit tests 定义在被测模块的 `#[cfg(test)] mod tests` 中，保留 p
 
 生产代码不含测试钩子，普通 build 不包含测试代码。测试函数以 `t_` 开头；release 模式的测量放在
 `perf_tests.rs` 的 `#[ignore]` 测试中，只断言正确性并打印样本。异步条件用 `eventually` 等待；固定 sleep 只用于
-断言一段时间内不发生某事，或跨越 deadline、watch 合并窗口等时间阈值。
+断言一段时间内不发生某事，或跨越 deadline、watch 合并窗口等时间阈值。平台本身不支持的行为用 platform gate
+排除；libtest 没有运行时 skip，取决于本机配置的行为无法执行时（例如系统拒绝创建 symbolic link），测试只放过
+对应错误，以 `eprintln!` 输出 `<test>: <reason>; skipped` 后返回。
 
 Node 测试是 `__test__/node/` 下平铺的 `*.test.mjs`，按被测脚本命名（`script/benchmark/*` 与 bench CLI 加
 `benchmark-` 前缀），直接导入生产脚本。仓库级静态约束是例外：按约束命名，直接读取 checkout，例如

@@ -415,9 +415,7 @@ fn t_job_cancel_flushes_completed_small_copies_before_selection_cleanup() {
         let copied_root = index
             .child(Some(target), std::ffi::OsStr::new("src"))
             .unwrap();
-        #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-        assert!(index.child(Some(copied_root), completed).is_some());
-        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        /* Staged or published item by item, the copied root stays unloaded; browsing loads its children. */
         assert!(index.child(Some(copied_root), completed).is_none());
         index.child(Some(root), completed).unwrap()
     };

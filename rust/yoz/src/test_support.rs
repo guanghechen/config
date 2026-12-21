@@ -15,7 +15,7 @@ pub(crate) struct TempDir(PathBuf);
 
 impl TempDir {
     pub(crate) fn new() -> Self {
-        Self::new_in(&std::env::temp_dir())
+        Self::new_in(&temp_root())
     }
 
     pub(crate) fn new_in(parent: &Path) -> Self {
@@ -33,6 +33,22 @@ impl Drop for TempDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
+}
+
+/** The system temporary directory. Windows may spell it with 8.3 short names such as `RUNNER~1`, while the filetree
+reports the names it reads from directories, so a drive path takes the long names that canonicalization resolves,
+without the verbatim prefix it adds. */
+fn temp_root() -> PathBuf {
+    #[cfg(windows)]
+    if let Ok(canonical) = std::fs::canonicalize(std::env::temp_dir())
+        && let Some(plain) = canonical
+            .to_str()
+            .and_then(|path| path.strip_prefix(r"\\?\"))
+        && plain.as_bytes().get(1) == Some(&b':')
+    {
+        return PathBuf::from(plain);
+    }
+    std::env::temp_dir()
 }
 
 /// What an [`eventually`] poll returns: `true`, or `Some` value, once the awaited condition holds.

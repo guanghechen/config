@@ -442,8 +442,11 @@ mod tests {
         );
         assert_eq!(compare(&base, &root.join("missing-other")), Ok(None));
         assert_eq!(compare(&base, &root), Ok(None));
+        /* `join` folds `..` into a verbatim path, which a canonical Windows path is. */
+        let mut parent = base.clone().into_os_string();
+        parent.push(format!("{}..", std::path::MAIN_SEPARATOR));
         assert_eq!(
-            compare(&base, &base.join("..")),
+            compare(&base, Path::new(&parent)),
             Err("[path_suffix] paths must not contain parent components".into())
         );
         assert!(compare(Path::new("relative"), &base).is_err());

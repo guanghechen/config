@@ -255,7 +255,14 @@ fn t_job_windows_directory_links_keep_intrinsic_type_and_referents() {
     use std::os::windows::fs::{FileTypeExt, symlink_dir};
     let dir = TempDir::new();
     fs::create_dir(dir.path().join("dst")).unwrap();
-    symlink_dir("absent", dir.path().join("link")).unwrap();
+    /* Without the symbolic link privilege or Developer Mode, Windows refuses to create symbolic links. */
+    if let Err(error) = symlink_dir("absent", dir.path().join("link")) {
+        assert_eq!(error.raw_os_error(), Some(1314), "{error}");
+        eprintln!(
+            "t_job_windows_directory_links_keep_intrinsic_type_and_referents: {error}; skipped"
+        );
+        return;
+    }
     let tree = request(Filetree::open(dir.path().to_path_buf()));
     let source = request(tree.resolve(dir.path().join("link")));
     let entry = source.entry().unwrap();

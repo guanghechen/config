@@ -1,4 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
+local fs = require("__test__.support.fs")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()
@@ -45,7 +46,7 @@ t:test("locate_gitroot takes the toplevel Git reports when no .git lies above th
   t:defer(function()
     vim.env.GIT_DIR, vim.env.GIT_WORK_TREE = previous_dir, previous_work_tree
   end)
-  t.assert_eq(vim.uv.fs_realpath(worktree), Env.locate_gitroot(worktree))
+  t.assert_eq(fs.realpath(worktree), Env.locate_gitroot(worktree))
 end)
 
 t:run()
