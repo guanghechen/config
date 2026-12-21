@@ -41,6 +41,8 @@ case "$prefer_tmux_version" in
       else
         printf "\e[93mmanual build is only for Linux/WSL (skipped)\e[0m\n"
       fi
+    else
+      printf "\e[93mROOT_SOURCECODES is not set (skipped manual tmux build)\e[0m\n"
     fi
     ;;
   *)

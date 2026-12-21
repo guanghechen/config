@@ -28,6 +28,12 @@ back as numbers or booleans are quoted, so `3.11` stays a string. The two writes
 are not a transaction, so a write failure can leave the mirrors out of sync.
 Export keys are validated against `[A-Z][A-Z0-9_]*` before serialization.
 
+Because `save()` writes every field, the first save pins all current values,
+defaults included, in the local files; setup's theme step performs one. A
+later change to the defaults in `env/setting.*` or `src/setting.mjs` therefore
+reaches only machines without local files. On an existing machine, change a
+value with `node cli/setting.mjs --set-…`.
+
 Shell consumers source the static loaders; reading settings does not require a
 Node process.
 

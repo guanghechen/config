@@ -51,7 +51,10 @@ function ensureApplicationTitles(settings) {
  * @param {string} targetSettingsPath - Path to the Windows Terminal settings.json file
  */
 export function handleSyncConfigWindowsTerminal(targetSettingsPath) {
-  if (!targetSettingsPath || !fs.existsSync(targetSettingsPath)) return
+  if (!targetSettingsPath || !fs.existsSync(targetSettingsPath)) {
+    reporter.warn('Windows Terminal settings not found (skipped):', targetSettingsPath)
+    return
+  }
 
   reporter.info('Syncing Windows Terminal settings to:', targetSettingsPath)
 
@@ -86,9 +89,11 @@ if (process.argv[1] === import.meta.filename) {
     .action(async ({ args }) => {
       const targetPath =
         /** @type {string | undefined} */ (args['target-path']) || F_WINDOWS_TERMINAL_SETTINGS
-      if (targetPath) {
-        handleSyncConfigWindowsTerminal(targetPath)
+      if (!targetPath) {
+        reporter.warn('No target-path given and f_windows_terminal_settings is unset (skipped)')
+        return
       }
+      handleSyncConfigWindowsTerminal(targetPath)
     })
 
   await cmd.run({ argv: process.argv.slice(2), envs: /** @type {Record<string, string>} */ (process.env), reporter })
