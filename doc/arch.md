@@ -9,8 +9,8 @@ application configs usually live in sibling worktrees under `~/.config`.
 - [Settings](arch/settings.md): stored preferences, shell loaders, and CLI writes.
 - [Themes](arch/theme.md): schemes, templates, app definitions, and lifecycle.
 - [Setup](arch/setup.md): platform entrypoints, execution order, and failure rules.
-- [Worktree sync](arch/repo.md): how setup installs and runs kit-repo on the
-  worktree manifest.
+- [Worktree manifest](arch/repo.md): the app worktree list, which setup does
+  not read.
 - [Ghostty](arch/ghostty.md): permanent display settings, background selection,
   and state recovery.
 - [Zed](arch/zed.md): theme publishing and ownership of its generated settings layer.
@@ -24,7 +24,7 @@ application configs usually live in sibling worktrees under `~/.config`.
 | [src/setting.mjs](../src/setting.mjs)  | Settings normalization and persistence                          |
 | [src/stl/src/](../src/stl/src)         | Shared CLI, serialization, and reporting primitives             |
 | [asset/app/](../asset/app)             | App-specific configuration sources and assets                   |
-| [asset/repo.json](../asset/repo.json)  | Application worktree manifest for `kit-repo`                    |
+| [asset/repo.json](../asset/repo.json)  | Application worktree manifest                                   |
 | [asset/theme/](../asset/theme)         | Scheme JSON, app definitions, and templates                     |
 | [asset/wallpaper/](../asset/wallpaper) | Image assets                                                    |
 | [env/](../env)                         | Checked-in shell defaults/loaders and generated local overrides |
@@ -43,8 +43,9 @@ including `#env`, `#setting`, `#stl/*`, and `#util/*`.
   lifecycle hooks own application-specific writes and reloads.
 - Generated app configs are outputs. Edit their source scheme, template, or
   definition and regenerate rather than changing the output by hand.
-- Setup coordinates installation and worktree preparation. Shell loaders consume
-  static settings without starting Node just to read them.
+- Setup coordinates installation and configures existing app worktrees; it does
+  not create them. Shell loaders consume static settings without starting Node
+  just to read them.
 
 ## Validation and side effects
 

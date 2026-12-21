@@ -313,33 +313,18 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     assert.match(result.output, /sync failed \(exit code: 42\)\.$/)
   })
 
-  it('installs kit-repo, then syncs worktrees outside the step wrapper', () => {
+  it('leaves app worktree preparation outside setup', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    const node = content.indexOf('"node available" { Assert-GhcCommand node }')
-    const install = content.indexOf('kit-repo { Install-GhcKitRepo }')
-    const sync = content.indexOf('\nSync-GhcRepo\n')
-    assert.ok(node >= 0)
-    assert.ok(install >= 0)
-    // Worktree hooks run Node.
-    assert.ok(node < sync)
-    assert.ok(install < sync)
-    assert.match(content, /^  \$preset = Join-Path \$repomain "asset\\kit-repo\.preset\.json"$/m)
-    assert.match(content, /^  \$manifest = Join-Path \$repomain "asset\\repo\.json"$/m)
-    assert.match(
-      content,
-      /^  & \$kitRepoBin sync --preset-file \$preset --config \$manifest --edition win --in-edition-only$/m,
-    )
+    assert.doesNotMatch(content, /kit-repo|Sync-GhcRepo|repo\.json|\bcargo\b|\brustc\b/i)
     assert.doesNotMatch(content, /cli\\repo\.mjs|Invoke-GhcStep[^\n]*local settings|\.config\\kit\b/)
   })
 
   it('runs shared configuration before the Windows-only Codex installer', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    const sync = content.indexOf('\nSync-GhcRepo\n')
     const config = content.indexOf('Invoke-GhcStep "" config')
     const codex = content.indexOf('Invoke-GhcStep "󰚩" codex')
 
-    assert.ok(sync >= 0)
-    assert.ok(sync < config)
+    assert.ok(config >= 0)
     assert.ok(config < codex)
   })
 
@@ -352,7 +337,7 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     const versionGuard = content.indexOf('$minimumPowerShellVersion')
     assert.ok(versionGuard >= 0)
     assert.ok(versionGuard < firstPersistentMutation)
-    for (const command of ['git', 'winget', 'cargo', 'rustc']) {
+    for (const command of ['git', 'winget']) {
       const guard = content.indexOf('Get-Command ' + command)
       assert.ok(guard > 0)
       assert.ok(guard < firstPersistentMutation)

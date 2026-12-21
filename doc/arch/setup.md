@@ -2,9 +2,10 @@
 
 [Architecture](../arch.md) · [Settings](settings.md) · [Themes](theme.md)
 
-Setup entrypoints prepare runtimes and application worktrees, synchronize local
-settings, and apply the selected theme. They install packages and modify the
-machine; they are not validation commands for documentation or theme changes.
+Setup entrypoints prepare runtimes, configure existing application worktrees,
+synchronize local settings, and apply the selected theme. They install packages
+and modify the machine; they are not validation commands for documentation or
+theme changes.
 
 ## Entrypoints
 
@@ -13,7 +14,7 @@ machine; they are not validation commands for documentation or theme changes.
 | Linux / WSL  | [setup/nix/setup.bash](../../setup/nix/setup.bash)               | Requires `sudo` and `apt`; adds Windows Terminal setup under WSL |
 | Remote Linux | [setup/nix-remote/setup.bash](../../setup/nix-remote/setup.bash) | Smaller runtime/app set and `nix-remote` edition                 |
 | macOS        | [setup/osx/setup.bash](../../setup/osx/setup.bash)               | Reuses Unix helpers with Homebrew and font adjustments           |
-| Windows      | [setup/win/setup.ps1](../../setup/win/setup.ps1)                 | Requires PowerShell 7.4+, Git, winget, and Rust                  |
+| Windows      | [setup/win/setup.ps1](../../setup/win/setup.ps1)                 | Requires PowerShell 7.4+, Git, and winget                        |
 
 ## Execution order
 
@@ -21,20 +22,31 @@ machine; they are not validation commands for documentation or theme changes.
    this repository.
 2. Bootstrap shell settings and package-manager integration.
 3. Prepare the selected runtimes; refresh the shell environment when needed.
-4. Require Cargo and Node, install the pinned [`kit-repo`](repo.md) when it is
-   missing or at another version, then sync the app worktrees of the
-   entrypoint's edition with it.
-5. Run platform config and app installers, then apply the theme. Print the
+4. Run platform config and app installers, then apply the theme. Print the
    collected result of optional steps.
 
-Worktree sync is fatal: later stages depend on its output. The sync call remains
-outside the step wrapper because it renders its own output.
+## Worktree prerequisites
+
+Setup neither creates nor updates the app worktrees listed in
+[asset/repo.json](../../asset/repo.json); prepare them before running it. These
+optional steps fail without their worktree:
+
+- `bash` (Unix) runs `~/.config/bash/setup.bash`.
+- `nvim` builds and updates the `nvim` worktree.
+- `config` (Windows) first copies `pwsh\profile.ps1` to `$PROFILE`.
+- `codex` (Windows) requires `CODEX_HOME`, the `codex` worktree.
+
+Other steps skip what is absent: `nvim` skips `nvim-nvchad` and `nvim-stable`,
+the newsboat step skips `newsboat`, and theme apply skips each app whose
+location is missing. The tmux step is the exception: it clones TPM into
+`~/.config/tmux/plugins/` regardless, leaving a plain directory where the
+`tmux` worktree belongs, so create that worktree first.
 
 ## Failure and scope rules
 
 Required failures abort immediately. Optional failures are collected, allow
 later steps to continue, and make the final summary fail. Environment/app leaves
-are generally optional; prerequisite checks and worktree preparation are not.
+are generally optional; prerequisite checks are not.
 The entrypoint declares the status of each step.
 
 - [Bash step helper](../../setup/nix/bot/step.bash): ordinary leaf scripts run
@@ -60,10 +72,7 @@ Cargo, fnm, and Miniforge paths/hooks. It is sourced, rather than run as a child
 process, when its environment changes are needed by later steps.
 
 Windows persists its base environment before repository setup and then sources
-[env/setting.ps1](../../env/setting.ps1). Worktrees are prepared later through
-the same `kit-repo` stage used on Unix.
+[env/setting.ps1](../../env/setting.ps1).
 
-Setup behavior, including the kit-repo install and sync call, is covered by
-`cli/setup-step*.test.mjs` with fixtures and fake executables; sync itself is
-tested in kit-repo. Running the actual setup entrypoints exercises machine
-mutations.
+Setup behavior is covered by `cli/setup-step*.test.mjs` with fixtures. Running
+the actual setup entrypoints exercises machine mutations.

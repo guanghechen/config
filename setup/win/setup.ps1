@@ -26,22 +26,6 @@ if (-not (Get-Command winget -CommandType Application -ErrorAction SilentlyConti
   throw "[setup preparation] required command not found: winget"
 }
 
-if (-not (Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue)) {
-  throw "[setup preparation] required command not found: cargo"
-}
-if (-not (Get-Command rustc -CommandType Application -ErrorAction SilentlyContinue)) {
-  throw "[setup preparation] required command not found: rustc"
-}
-
-# Worktree sync runs the kit-repo Cargo installs at this exact version, never the one on
-# PATH: a development build earlier on PATH may lack the flags setup uses.
-$kitRepoVersion = "0.2.13"
-$cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
-if (-not [IO.Path]::IsPathFullyQualified($cargoHome)) {
-  throw "CARGO_HOME must be an absolute path: $cargoHome"
-}
-$kitRepoBin = Join-Path $cargoHome "bin\kit-repo.exe"
-
 function Set-GhcUserEnvironmentVariable {
   param(
     [Parameter(Mandatory = $true)]
@@ -215,37 +199,6 @@ Write-Host "  [setup preparation] done." -ForegroundColor Green
 $setupWin = Join-Path $repomain "setup\win"
 . (Join-Path $setupWin "bot\step.ps1")
 
-# Install the pinned version unless it is already there. A link usually points at a
-# development build, so it is never replaced.
-function Install-GhcKitRepo {
-  $item = Get-Item -LiteralPath $kitRepoBin -Force -ErrorAction SilentlyContinue
-  if ($null -ne $item) {
-    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-      throw "Refusing to replace a link at $kitRepoBin"
-    }
-    if ((& $kitRepoBin --version) -eq "kit-repo $kitRepoVersion") {
-      Write-Host "kit-repo $kitRepoVersion is already installed (skipped)" -ForegroundColor Yellow
-      return
-    }
-  }
-  cargo install --locked --version "=$kitRepoVersion" --root $cargoHome guanghechen-kit-repo
-  if ($LASTEXITCODE -ne 0) { throw "kit-repo installation failed (exit code: $LASTEXITCODE)" }
-  if ((& $kitRepoBin --version) -ne "kit-repo $kitRepoVersion") {
-    throw "Expected kit-repo $kitRepoVersion at $kitRepoBin"
-  }
-}
-
-# The empty preset replaces the user's kit-repo preset, whose list options (such as
-# --config) would otherwise be merged into this run.
-function Sync-GhcRepo {
-  $preset = Join-Path $repomain "asset\kit-repo.preset.json"
-  $manifest = Join-Path $repomain "asset\repo.json"
-  & $kitRepoBin sync --preset-file $preset --config $manifest --edition win --in-edition-only
-  if ($LASTEXITCODE -ne 0) {
-    throw "repo sync failed (exit code: $LASTEXITCODE)"
-  }
-}
-
 Set-Location -Path $repomain
 
 ## Bootstrap
@@ -261,14 +214,9 @@ Invoke-GhcStep "" node { & (Join-Path $setupWin "env\node.ps1") } -Optional
 
 ## Configuration
 Start-GhcSection "" configuration
-Invoke-GhcStep "" "node available" { Assert-GhcCommand node }
-Invoke-GhcStep "󰏗" kit-repo { Install-GhcKitRepo }
-# Without the synced worktrees there is no app config for any step below, so a sync
-# failure aborts instead of joining the summary.
-Write-Host ""
-Sync-GhcRepo
+# Setup does not create app worktrees; steps that need a missing one fail or skip.
 Invoke-GhcStep "" config { & (Join-Path $setupWin "config.ps1") } -Optional
-# The installer writes under CODEX_HOME, so run it after the repo sync prepares the directory.
+# The installer writes under CODEX_HOME, the codex worktree, and fails when it is missing.
 Invoke-GhcStep "󰚩" codex { & (Join-Path $setupWin "env\codex.ps1") } -Optional
 
 ## Applications
