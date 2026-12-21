@@ -211,20 +211,6 @@ function Skip-GhcStep {
   Write-GhcLine "$script:GhcColorRail╰─$script:GhcColorReset $script:GhcColorWarning○ skipped — $Reason$script:GhcColorReset"
 }
 
-function Assert-GhcCommand {
-  param(
-    [Parameter(Mandatory = $true)]
-    [string[]]$Name
-  )
-
-  foreach ($command in $Name) {
-    if (Get-Command $command -ErrorAction SilentlyContinue) {
-      continue
-    }
-    throw "required command not found: $command"
-  }
-}
-
 function Complete-GhcSetup {
   Write-GhcLine ""
   Write-GhcLine "$script:GhcColorHeading summary$script:GhcColorReset"

@@ -38,7 +38,6 @@ Node process.
 | `GHC_EDITION`            | `nix`, `nix-remote`, `osx`, or `win`     |
 | `GHC_THEME`              | Full scheme name, e.g. `vsc-dark-modern` |
 | `GHC_APP_EDITION_NODE`   | Preferred Node.js major version          |
-| `GHC_APP_EDITION_NVIM`   | `latest`, `nightly`, or `manual`         |
 | `GHC_APP_EDITION_TMUX`   | `latest`, `nightly`, or `manual`         |
 | `GHC_APP_PYTHON_ENV`     | Conda environment name                   |
 
@@ -54,7 +53,6 @@ Run CLI commands from the repository root:
 node cli/setting.mjs --print
 node cli/setting.mjs --print-theme
 node cli/setting.mjs --set-node-edition 24
-node cli/setting.mjs --set-nvim-edition manual
 node cli/setting.mjs --set-tmux-edition latest
 node cli/setting.mjs --set-python-env lemon
 node cli/setting.mjs --set-theme catppuccin-mocha

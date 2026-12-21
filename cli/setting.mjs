@@ -16,7 +16,6 @@ const setting = new Setting({ reporter })
 /**
  * @typedef {Object} ISettingCliOptions
  * @property {string} [set-node-edition]
- * @property {string} [set-nvim-edition]
  * @property {string} [set-python-env]
  * @property {string} [set-theme]
  * @property {string} [set-tmux-edition]
@@ -35,7 +34,6 @@ export async function handleSetting(opts) {
   const patch = {}
 
   if (typeof opts['set-node-edition'] === 'string') patch.app_edition_node = parseInt(opts['set-node-edition'], 10)
-  if (typeof opts['set-nvim-edition'] === 'string') patch.app_edition_nvim = /** @type {IAppEdition} */ (opts['set-nvim-edition'])
   if (typeof opts['set-python-env'] === 'string') patch.app_python_env = opts['set-python-env']
   if (typeof opts['set-theme'] === 'string') patch.theme = opts['set-theme']
   if (typeof opts['set-tmux-edition'] === 'string') patch.app_edition_tmux = /** @type {IAppEdition} */ (opts['set-tmux-edition'])
@@ -56,7 +54,6 @@ export async function handleSetting(opts) {
 if (process.argv[1] === import.meta.filename) {
   const cmd = new Command({ name: 'setting', description: 'Get or set setting values.' })
     .option({ long: 'set-node-edition', type: 'string', description: 'Set preferred Node.js major version' })
-    .option({ long: 'set-nvim-edition', type: 'string', description: 'Set nvim edition (latest, nightly, manual)' })
     .option({ long: 'set-python-env', type: 'string', description: 'Set python conda environment name' })
     .option({ long: 'set-theme', type: 'string', description: 'Set theme name' })
     .option({ long: 'set-tmux-edition', type: 'string', description: 'Set tmux edition (latest, nightly, manual)' })

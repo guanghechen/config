@@ -143,16 +143,6 @@ ghc_step_skip() {
     "$GHC_COLOR_RAIL" "$GHC_COLOR_RESET" "$GHC_COLOR_WARNING" "$reason" "$GHC_COLOR_RESET"
 }
 
-## Return non-zero naming the first missing command.
-ghc_require() {
-  local cmd
-  for cmd in "$@"; do
-    command -v "$cmd" >/dev/null 2>&1 && continue
-    printf "%srequired command not found: %s%s\n" "$GHC_COLOR_ERROR" "$cmd" "$GHC_COLOR_RESET"
-    return 1
-  done
-}
-
 ## Final verdict; its status is meant to be the bootstrap's exit code.
 ghc_step_summary() {
   printf "\n%s summary%s\n" "$GHC_COLOR_HEADING" "$GHC_COLOR_RESET"

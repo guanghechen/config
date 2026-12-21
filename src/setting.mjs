@@ -29,7 +29,6 @@ import { Reporter } from '#stl/reporter'
 /**
  * @typedef {Object} ISettingData
  * @property {number} app_edition_node - Preferred Node.js major version
- * @property {IAppEdition} app_edition_nvim - Neovim edition
  * @property {IAppEdition} app_edition_tmux - Tmux edition
  * @property {string} app_python_env - Python conda environment name
  * @property {IEdition} edition - Global edition
@@ -60,7 +59,6 @@ const PYTHON_ENV_PATTERN = /^\w[\w.-]*$/
  */
 const VALIDATORS = {
   app_edition_node: value => Number.isInteger(value) && /** @type {number} */ (value) > 0,
-  app_edition_nvim: value => VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (value)),
   app_edition_tmux: value => VALID_APP_EDITIONS.has(/** @type {IAppEdition} */ (value)),
   app_python_env: value => typeof value === 'string' && PYTHON_ENV_PATTERN.test(value),
   edition: value => VALID_EDITIONS.has(/** @type {IEdition} */ (value)),
@@ -96,7 +94,6 @@ export class Setting {
     /** @type {ISettingData} */
     const result = {
       app_edition_node: DEFAULT_APP_EDITION_NODE,
-      app_edition_nvim: 'latest',
       app_edition_tmux: 'latest',
       app_python_env: DEFAULT_APP_PYTHON_ENV,
       edition: 'nix',
@@ -105,18 +102,15 @@ export class Setting {
     switch (PLATFORM) {
       case 'osx':
         result.edition = 'osx'
-        result.app_edition_nvim = 'manual'
         break
       case 'win':
         result.edition = 'win'
         break
       case 'wsl':
         result.edition = 'nix'
-        result.app_edition_nvim = 'manual'
         break
       case 'nix':
         result.edition = 'nix'
-        result.app_edition_nvim = 'manual'
         break
       default:
         break
@@ -154,7 +148,6 @@ export class Setting {
       const env = parseEnv(content)
       return this.#normalize({
         app_edition_node: env.GHC_APP_EDITION_NODE,
-        app_edition_nvim: env.GHC_APP_EDITION_NVIM,
         app_edition_tmux: env.GHC_APP_EDITION_TMUX,
         app_python_env: env.GHC_APP_PYTHON_ENV,
         edition: env.GHC_EDITION,
@@ -185,7 +178,6 @@ export class Setting {
 
     const envData = {
       GHC_APP_EDITION_NODE: data.app_edition_node,
-      GHC_APP_EDITION_NVIM: data.app_edition_nvim,
       GHC_APP_EDITION_TMUX: data.app_edition_tmux,
       GHC_APP_PYTHON_ENV: data.app_python_env,
       GHC_EDITION: data.edition,
@@ -245,10 +237,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(selfPath))
   const edition = /** @type {IEdition | undefined} */ (getArg('--set-edition'))
   const theme = getArg('--set-theme')
   const app_edition_tmux = /** @type {IAppEdition | undefined} */ (getArg('--set-tmux-edition'))
-  const app_edition_nvim = /** @type {IAppEdition | undefined} */ (getArg('--set-nvim-edition'))
 
-  if (edition || theme || app_edition_tmux || app_edition_nvim) {
-    await setting.save({ edition, theme, app_edition_tmux, app_edition_nvim })
+  if (edition || theme || app_edition_tmux) {
+    await setting.save({ edition, theme, app_edition_tmux })
   }
 
   if (args.includes('--print-edition')) {

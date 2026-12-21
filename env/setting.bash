@@ -2,7 +2,6 @@
 
 # Default settings (checked in)
 export GHC_APP_EDITION_NODE=24
-export GHC_APP_EDITION_NVIM=manual
 export GHC_APP_EDITION_TMUX=latest
 export GHC_APP_PYTHON_ENV=lemon
 export GHC_THEME=vsc-dark-modern
