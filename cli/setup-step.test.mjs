@@ -242,11 +242,17 @@ describe('bash setup step forest', () => {
   })
 })
 
-describe('kit-repo version pin', () => {
+describe('kit-repo setup inputs', () => {
   it('pins one release for the Unix and Windows setups', () => {
     assert.match(kitRepoVersion, /^\d+\.\d+\.\d+$/)
     const windows = fs.readFileSync(path.join(import.meta.dirname, '../setup/win/setup.ps1'), 'utf8')
     assert.equal(/^\$kitRepoVersion = "([^"]+)"$/m.exec(windows)?.[1], kitRepoVersion)
+  })
+
+  it('keeps the preset that replaces the user preset empty', () => {
+    // Any option here would apply to every setup sync.
+    const preset = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../asset/kit-repo.preset.json'), 'utf8'))
+    assert.deepEqual(preset, { version: 1, profiles: { default: { opts: {} } } })
   })
 })
 
@@ -322,7 +328,12 @@ describe('bash kit-repo helper', { skip: process.platform === 'win32' && 'Unix-o
     assert.equal(result.status, 7)
     assert.equal(result.log, [
       `XDG_CONFIG_HOME=${result.root}/.config`,
-      `sync --config ${result.root}/.config/guanghechen/asset/repo.json --edition nix-remote --in-edition-only`,
+      [
+        'sync',
+        `--preset-file ${result.root}/.config/guanghechen/asset/kit-repo.preset.json`,
+        `--config ${result.root}/.config/guanghechen/asset/repo.json`,
+        '--edition nix-remote --in-edition-only',
+      ].join(' '),
       '',
     ].join('\n'))
   })

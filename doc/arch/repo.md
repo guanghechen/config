@@ -15,6 +15,7 @@ edition of their entrypoint. By hand on macOS:
 
 ```sh
 XDG_CONFIG_HOME=~/.config ~/.cargo/bin/kit-repo sync \
+  --preset-file ~/.config/guanghechen/asset/kit-repo.preset.json \
   --config ~/.config/guanghechen/asset/repo.json --edition osx --in-edition-only
 ```
 
@@ -25,9 +26,12 @@ XDG_CONFIG_HOME=~/.config ~/.cargo/bin/kit-repo sync \
   `cargo install --locked` when the binary is missing or reports another
   version. A symlink at that path is taken for a development build and never
   replaced; setup fails instead.
-- Manifest: an explicit `--config` makes this manifest the only one loaded;
-  manifests under `~/.config/kit/repo/` are ignored. kit-repo's optional
-  `preset.json` there still applies; its `setting.json` is not read, since the
+- Manifest: this manifest is the only one loaded. An explicit `--config` skips
+  the manifests under `~/.config/kit/repo/`, and `--preset-file` points at the
+  empty [asset/kit-repo.preset.json](../../asset/kit-repo.preset.json) in place
+  of `~/.config/kit/repo/preset.json`: kit-repo appends preset values to list
+  options such as `--config`, so a user preset could add manifests, and their
+  hooks, or change the run. `setting.json` there is not read, since the
   edition is explicit.
 - Edition: `--in-edition-only` leaves worktrees outside the selected edition
   untouched.

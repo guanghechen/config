@@ -323,9 +323,11 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     // Worktree hooks run Node.
     assert.ok(node < sync)
     assert.ok(install < sync)
+    assert.match(content, /^  \$preset = Join-Path \$repomain "asset\\kit-repo\.preset\.json"$/m)
+    assert.match(content, /^  \$manifest = Join-Path \$repomain "asset\\repo\.json"$/m)
     assert.match(
       content,
-      /^  & \$kitRepoBin sync --config \(Join-Path \$repomain "asset\\repo\.json"\) --edition win --in-edition-only$/m,
+      /^  & \$kitRepoBin sync --preset-file \$preset --config \$manifest --edition win --in-edition-only$/m,
     )
     assert.doesNotMatch(content, /cli\\repo\.mjs|Invoke-GhcStep[^\n]*local settings|\.config\\kit\b/)
   })

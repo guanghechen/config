@@ -235,8 +235,12 @@ function Install-GhcKitRepo {
   }
 }
 
+# The empty preset replaces the user's kit-repo preset, whose list options (such as
+# --config) would otherwise be merged into this run.
 function Sync-GhcRepo {
-  & $kitRepoBin sync --config (Join-Path $repomain "asset\repo.json") --edition win --in-edition-only
+  $preset = Join-Path $repomain "asset\kit-repo.preset.json"
+  $manifest = Join-Path $repomain "asset\repo.json"
+  & $kitRepoBin sync --preset-file $preset --config $manifest --edition win --in-edition-only
   if ($LASTEXITCODE -ne 0) {
     throw "repo sync failed (exit code: $LASTEXITCODE)"
   }

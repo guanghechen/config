@@ -40,6 +40,8 @@ ghc_install_kit_repo() {
 
 ## Sync the worktrees of one edition from the checkout's manifest. Manifest
 ## paths expand against the checkout's parent, like every other setup path.
+## The empty preset replaces the user's kit-repo preset, whose list options
+## (such as --config) would otherwise be merged into this run.
 ghc_sync_worktrees() {
   local checkout="$1" edition="$2" cargo_home probe
   cargo_home=$(_ghc_cargo_home) || return
@@ -51,5 +53,6 @@ ghc_sync_worktrees() {
     return 1
   fi
   XDG_CONFIG_HOME="${checkout%/*}" "$cargo_home/bin/kit-repo" sync \
+    --preset-file "$checkout/asset/kit-repo.preset.json" \
     --config "$checkout/asset/repo.json" --edition "$edition" --in-edition-only
 }
