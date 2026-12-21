@@ -58,6 +58,8 @@ local function start(setup, height)
       end
       return count
     end
+    -- The toggle defaults to on only in a Git repository; these cases need it on wherever the checkout is.
+    dot.context.plugin.treesitter_context:next(true)
     if setup then
       assert(loadstring(setup))()
     end

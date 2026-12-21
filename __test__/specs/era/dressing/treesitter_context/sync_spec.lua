@@ -70,6 +70,8 @@ local function start(options)
       vim.list_extend(lines, { "  end", "end" })
     end
     vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+    -- The toggle defaults to on only in a Git repository; these cases need it on wherever the checkout is.
+    dot.context.plugin.treesitter_context:next(true)
     if options.prepare then
       assert(loadstring(options.prepare))()
     end
