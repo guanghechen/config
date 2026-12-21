@@ -1,6 +1,6 @@
 use super::index::Index;
 use super::work::{Demand, Dirty, Request, wait};
-use super::{Entry, Resource, reader, resource};
+use super::{Entry, Kind, Resource, reader, resource};
 use crate::ux::treeview::storage::Map;
 use crate::ux::treeview::*;
 use std::path::{Component, Path, PathBuf};
@@ -39,6 +39,18 @@ fn observe(path: &Path) -> Result<Vec<Entry>> {
         if let Some(parent) = entries.last() {
             super::io::browse_directory(parent)
                 .map_err(|error| resource::io_error("resolve parent directory", error))?;
+            /* Windows reports a path through a file as missing, which callers would take as a parent to create. A link
+            whose referent is unknown or dangling keeps the system's answer. */
+            let kind = match parent.kind {
+                Kind::Link => parent.target.map(|(kind, _)| kind),
+                kind => Some(kind),
+            };
+            if kind.is_some_and(|kind| kind != Kind::Directory) {
+                return Err(resource::io_error(
+                    "resolve parent directory",
+                    std::io::ErrorKind::NotADirectory.into(),
+                ));
+            }
         }
         prefix.push(component);
         #[cfg(windows)]

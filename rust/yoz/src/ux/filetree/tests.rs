@@ -255,6 +255,34 @@ fn t_resource_errors_classify_missing_paths_independently_of_the_message() {
     assert!(error.message.contains("staging capacity"));
 }
 
+#[cfg(unix)]
+#[test]
+fn t_resolve_rejects_paths_through_non_directories_and_follows_directory_links() {
+    use std::os::unix::fs::symlink;
+    let dir = TempDir::new();
+    fs::create_dir(dir.path().join("sub")).unwrap();
+    fs::write(dir.path().join("sub/file"), b"x").unwrap();
+    symlink("sub/file", dir.path().join("to-file")).unwrap();
+    symlink("sub", dir.path().join("to-dir")).unwrap();
+    symlink("missing", dir.path().join("dangling")).unwrap();
+    let tree = request(Filetree::open(dir.path().to_path_buf()));
+    for (path, code) in [
+        ("sub/file/child", ErrorCode::ProviderError),
+        ("to-file/child", ErrorCode::ProviderError),
+        ("dangling/child", ErrorCode::NotFound),
+        ("missing/child", ErrorCode::NotFound),
+    ] {
+        let resolving = tree.resolve(dir.path().join(path));
+        eventually(|| resolving.poll().is_some());
+        assert!(
+            matches!(resolving.poll().unwrap(), Err(error) if error.code == code),
+            "{path}"
+        );
+    }
+    let file = request(tree.resolve(dir.path().join("to-dir/file")));
+    assert_eq!(file.entry().unwrap().kind, Kind::File);
+}
+
 #[test]
 fn t_bounded_directory_states_do_not_read_descendants_or_parent_siblings() {
     let directory = TempDir::new();
