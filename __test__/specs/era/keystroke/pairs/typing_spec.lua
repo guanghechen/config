@@ -127,4 +127,12 @@ t:test("a line break and the first space after a word start new undo steps", fun
   }, states)
 end)
 
+t:test("a filetype that is not source code gets no pairs", function()
+  local ui = child()
+  t.assert_same(
+    { cursor = { 0, 1 }, lines = { "(" } },
+    run(ui, { filetype = "gitcommit", lines = { "" }, cursor = { 0, 0 }, keys = "(" })
+  )
+end)
+
 t:run()

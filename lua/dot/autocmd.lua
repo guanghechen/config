@@ -42,21 +42,6 @@ vim.api.nvim_create_autocmd("CursorHold", {
   end,
 })
 
-vim.api.nvim_create_autocmd("FileType", {
-  group = stl.nvim.fn.augroup("bootstrap_on_FileType"),
-  callback = function(event)
-    local bufnr = event.buf ---@type integer|nil
-    if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-      return
-    end
-
-    local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-    if stl.filetype.is_not_sourcefile(filetype) then
-      vim.b[bufnr].minipairs_disable = true
-    end
-  end,
-})
-
 vim.api.nvim_create_autocmd("ModeChanged", {
   group = stl.nvim.fn.augroup("bootstrap_on_ModeChanged"),
   callback = function()
