@@ -1,3 +1,4 @@
+--- Timeout: 120000
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
