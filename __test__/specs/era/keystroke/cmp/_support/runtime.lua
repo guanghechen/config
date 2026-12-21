@@ -58,7 +58,6 @@ function M.setup(baseline)
     },
     var = {
       zindex = { POPUPMENU = 1200 },
-      N_WINLINE_DISABLED = "dot_winline_disabled",
     },
     context = {
       frecency = {

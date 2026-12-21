@@ -90,7 +90,6 @@ function M:show(winnr)
     self.winnr_hint = winnr_hint
 
     vim.w[winnr_hint].wintype = stl.e.WinTypeEnum.WINPICKER
-    vim.w[winnr_hint][dot.var.N_WINLINE_DISABLED] = true
 
     vim.api.nvim_set_option_value("winblend", 0, { win = winnr_hint, scope = "local" })
     vim.api.nvim_set_option_value("number", false, { win = winnr_hint, scope = "local" })

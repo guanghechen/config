@@ -68,7 +68,6 @@ function M:_publish(index, view)
   }) do
     vim.api.nvim_set_option_value(name, value, { win = winnr, scope = "local" })
   end
-  vim.w[winnr][dot.var.N_WINLINE_DISABLED] = true
   vim.w[winnr].wintype = stl.e.WinTypeEnum.POPUPMENU
   vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
   if self._separator ~= nil then

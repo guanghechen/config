@@ -114,7 +114,6 @@ local function open(source_winnr, bufnr, extra)
     zindex = dot.var.zindex.TREESITTER_CONTEXT,
   })
   vim.w[winnr].wintype = stl.e.WinTypeEnum.TREESITTER_CONTEXT
-  vim.w[winnr][dot.var.N_WINLINE_DISABLED] = true
   setlocal(winnr, vim.list_extend(vim.list_extend({}, FLOAT_OPTIONS), extra))
   owners[winnr] = source_winnr
   return winnr

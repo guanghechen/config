@@ -25,7 +25,7 @@ local function setup()
   }
   t:patch_global("dot", {
     state = { status = { notification_level = level, notification_paused = paused } },
-    var = { zindex = { NOTIFIER = 50 }, N_WINLINE_DISABLED = "winline_disabled" },
+    var = { zindex = { NOTIFIER = 50 } },
   })
   t:patch_global("yoz", { fn = {
     md5 = function(value)

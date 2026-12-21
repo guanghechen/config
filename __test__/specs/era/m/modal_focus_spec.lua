@@ -5,7 +5,6 @@ local t = harness.new()
 
 bootstrap.with_global(t, "dot", {
   var = {
-    N_WINLINE_DISABLED = "test_winline_disabled",
     nsnr = {
       input_confirmation = vim.api.nvim_create_namespace("test:modal-focus:input"),
     },

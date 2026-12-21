@@ -80,7 +80,6 @@ local function setup()
       },
     },
     var = {
-      N_WINLINE_DISABLED = "ui_attach_messages_test_winline_disabled",
       nsnr = { attach = vim.api.nvim_create_namespace("era.dressing.ui_attach.messages.test") },
       zindex = { MESSAGES = 100 },
     },

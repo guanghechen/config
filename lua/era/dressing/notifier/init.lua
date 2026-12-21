@@ -543,7 +543,6 @@ function M.__create_win_as_needed__(win)
     win.winnr = winnr
 
     vim.w[winnr].wintype = stl.e.WinTypeEnum.NOTIFY
-    vim.w[winnr][dot.var.N_WINLINE_DISABLED] = true
 
     vim.api.nvim_set_option_value("conceallevel", 0, { win = winnr, scope = "local" })
     vim.api.nvim_set_option_value("concealcursor", "n", { win = winnr, scope = "local" })

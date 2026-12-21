@@ -137,7 +137,6 @@ function M:render(context, result, triggers)
       zindex = dot.var.zindex.POPUPMENU + 3,
       noautocmd = true,
     })
-    vim.w[self.winnr][dot.var.N_WINLINE_DISABLED] = true
     vim.w[self.winnr].wintype = stl.e.WinTypeEnum.POPUPMENU
     for name, value in pairs({
       wrap = true,

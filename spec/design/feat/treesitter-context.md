@@ -108,8 +108,7 @@ upstream 按 buffer 行计算，topline 与光标之间有 closed fold 时，con
   - context float 的 Normal 为 `TreesitterContext`；最后一行的 float 改用 `TreesitterContextBottom`，该组须是完整样式，
     包含 fg、bg 与下划线；
   - gutter float 的 Normal 为 `TreesitterContextLineNumber`，最后一行叠加 `TreesitterContextLineNumberBottom`。
-- 标识：两种 float 都设置 `wintype = ux:treesitter-context`（`stl.e.WinTypeEnum.TREESITTER_CONTEXT`）与
-  `N_WINLINE_DISABLED`。
+- 标识：两种 float 都设置 `wintype = ux:treesitter-context`（`stl.e.WinTypeEnum.TREESITTER_CONTEXT`）。
 - 复用：float 按行序复用，用 `nvim_win_set_config` 移动，多出的 float 隐藏（`hide`）而不关闭，避免滚动经过 context 边界时
   反复触发 `WinClosed`。隐藏的 float 只在 `redraw!` 时绘制（实测），但仍然会出现在窗口列表与 `win_findbuf()` 中。
   float 是否需要重新定位，按源行、leftcol 与 changedtick 判断：在 float 所显示的行之上编辑时，Neovim 会让它的 topline 随文本

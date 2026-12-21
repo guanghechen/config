@@ -11,7 +11,6 @@ bootstrap.with_runtime(t, {
     winhint = { a = HINT },
   },
   dot = {
-    var = { N_WINLINE_DISABLED = "__test_winline_disabled" },
     win = {
       resolve_zindex = function()
         return 50
