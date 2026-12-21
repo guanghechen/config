@@ -364,7 +364,9 @@ function M.__loop__(prefix)
       M.__execute__(node, new_prefix)
     end
   else
-    M.__execute__(nil, new_prefix)
+    -- A key a proxy group does not map goes to the proxy prefix, whose mappings the group lists.
+    local group = S.state.get_node(prefix)
+    M.__execute__(nil, group and group.proxy and group.proxy .. key or new_prefix)
   end
 end
 

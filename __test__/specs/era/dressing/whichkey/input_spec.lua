@@ -262,4 +262,37 @@ t:test("passed-through keys get no register prefix that 'clipboard' does not nam
   t.assert_same({ "<x" }, fed, "keys typed over a selection")
 end)
 
+for _, case in ipairs({
+  { name = "a key a proxy group does not map goes to the proxy prefix", proxy = "<c-w>", expected = "<c-w>v" },
+  { name = "a key a plain group does not map is typed as it is", proxy = nil, expected = "gwv" },
+}) do
+  t:test(case.name, function()
+    local group = { key = "w", lhs = "gw", desc = "window", is_group = true, proxy = case.proxy, children = {} }
+    local reads = 0 ---@type integer
+    t:patch_table(vim.fn, "getcharstr", function()
+      reads = reads + 1
+      if reads == 1 then
+        return "v"
+      end
+      error("no further key")
+    end)
+    t:patch_table(State, "get_node", function(keys)
+      return keys == "gw" and group or nil
+    end)
+    t:patch_table(State, "keys", "")
+    t:patch_table(State, "show_popup", false)
+    t:patch_table(Input, "__cancel_delay__", function() end)
+    t:patch_table(Input, "__is_timedout__", function()
+      return false
+    end)
+    local executed = {} ---@type string[]
+    t:patch_table(Input, "__execute__", function(_, keys)
+      executed[#executed + 1] = keys
+    end)
+
+    Input.__loop__("gw")
+    t.assert_same({ case.expected }, executed, "executed keys")
+  end)
+end
+
 t:run()

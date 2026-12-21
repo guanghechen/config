@@ -115,10 +115,12 @@ function M.get_children(tree_tbl, keys, mode)
     local global_maps = vim.api.nvim_get_keymap(mode)
     local buf_maps = vim.api.nvim_buf_get_keymap(bufnr, mode)
     local all_maps = vim.list_extend(global_maps, buf_maps)
+    -- Keymaps report each lhs in its canonical notation, such as <C-W>d for <c-w>d.
+    local proxy = vim.fn.keytrans(vim.keycode(node.proxy)) ---@type string
 
     for _, km in ipairs(all_maps) do
-      if vim.startswith(km.lhs, node.proxy) then
-        local rel = km.lhs:sub(#node.proxy + 1)
+      if vim.startswith(km.lhs, proxy) then
+        local rel = km.lhs:sub(#proxy + 1)
         if rel ~= "" and not result[rel] then
           result[rel] = {
             key = rel,
