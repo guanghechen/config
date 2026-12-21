@@ -3,6 +3,7 @@ use crate::git;
 use crate::ux::treeview::memory::{Charge, Payload};
 use crate::ux::treeview::storage::Map;
 use crate::ux::treeview::*;
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -113,9 +114,9 @@ impl Annotations {
     }
 
     fn lookup(&self, path: &Path, directory: bool) -> Annotation {
-        let key = Arc::from(path);
+        let path = comparable(path);
         let mut result = Annotation::default();
-        if let Some(counts) = self.counts.get(&key) {
+        if let Some(counts) = self.counts.get(&*path) {
             result.diagnostics = if directory {
                 counts.subtree
             } else {
@@ -125,7 +126,7 @@ impl Annotations {
         for (_, input) in self.git.iter() {
             let mapped = if let Ok(relative) = path.strip_prefix(&input.physical) {
                 input.root.join(relative)
-            } else if directory && input.physical.starts_with(path) {
+            } else if directory && input.physical.starts_with(&*path) {
                 input.root.to_path_buf()
             } else {
                 continue;
@@ -209,11 +210,37 @@ fn canonical_prefix(path: &Path) -> PathBuf {
     }
 }
 
+/** Canonical inputs, which `std::fs::canonicalize` spells with a verbatim `\\?\` prefix on Windows, meet row paths,
+which have it only under a verbatim root or a resolved link; annotations compare a drive or UNC path without that
+prefix. Other platforms compare paths as they are. */
+fn comparable(path: &Path) -> Cow<'_, Path> {
+    #[cfg(windows)]
+    if path.as_os_str().as_encoded_bytes().starts_with(br"\\?\")
+        && let Some(plain) = path.to_str().and_then(without_verbatim_prefix)
+    {
+        return Cow::Owned(PathBuf::from(plain));
+    }
+    Cow::Borrowed(path)
+}
+
+/** `path` without the verbatim prefix of a drive (`\\?\C:\…`) or UNC (`\\?\UNC\server\share\…`) path; none for any
+other path. */
+#[cfg(any(windows, test))]
+fn without_verbatim_prefix(path: &str) -> Option<String> {
+    let rest = path.strip_prefix(r"\\?\")?;
+    if let Some(unc) = rest.strip_prefix(r"UNC\") {
+        return Some(format!(r"\\{unc}"));
+    }
+    let drive = rest.as_bytes();
+    (drive.len() >= 3 && drive[0].is_ascii_alphabetic() && drive[1] == b':' && drive[2] == b'\\')
+        .then(|| rest.to_owned())
+}
+
 fn diagnostic_path(path: PathBuf) -> Result<PathBuf> {
     if !path.is_absolute() {
         return Err(Error::invalid("diagnostic path must be absolute"));
     }
-    Ok(canonical_prefix(&path))
+    Ok(comparable(&canonical_prefix(&path)).into_owned())
 }
 
 struct SetGit {
@@ -571,7 +598,7 @@ impl Filetree {
         let tree = self.clone();
         Request::run(move || {
             let _guard = memory.enter();
-            let physical = canonical_prefix(&root);
+            let physical = comparable(&canonical_prefix(&root)).into_owned();
             drop(reservation);
             let input = GitInput {
                 revision,

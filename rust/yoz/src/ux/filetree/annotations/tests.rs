@@ -67,6 +67,69 @@ fn t_diagnostics_replace_clear_and_reject_old_batches_without_loading_nodes() {
 }
 
 #[test]
+fn t_verbatim_drive_and_unc_paths_compare_without_their_prefix() {
+    assert_eq!(
+        without_verbatim_prefix(r"\\?\C:\Users\x").as_deref(),
+        Some(r"C:\Users\x")
+    );
+    assert_eq!(without_verbatim_prefix(r"\\?\C:\").as_deref(), Some(r"C:\"));
+    assert_eq!(
+        without_verbatim_prefix(r"\\?\UNC\server\share\x").as_deref(),
+        Some(r"\\server\share\x")
+    );
+    assert_eq!(
+        without_verbatim_prefix(r"\\?\c:\x").as_deref(),
+        Some(r"c:\x")
+    );
+    for path in [
+        r"C:\Users\x",
+        r"\\server\share\x",
+        r"\\?\Volume{0123}\x",
+        r"\\?\unc\server\share\x",
+        r"\\?\C:",
+        "/tmp/x",
+    ] {
+        assert_eq!(without_verbatim_prefix(path), None, "{path}");
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn t_plain_and_verbatim_roots_show_annotations_submitted_with_plain_paths() {
+    let directory = TempDir::new();
+    fs::write(directory.path().join("a"), "content").unwrap();
+    let verbatim = fs::canonicalize(directory.path()).unwrap();
+    for root in [directory.path().to_path_buf(), verbatim] {
+        let tree = request(Filetree::open(root.clone())).unwrap();
+        let a = request(tree.resolve(root.join("a"))).unwrap().node;
+        let state = create_state(
+            &tree,
+            Root::ChildrenOf(tree.root()),
+            DisplayOptions::default(),
+        );
+        let frame = state.snapshot().unwrap();
+        let snapshot = Arc::new(git::Snapshot::new(
+            BTreeMap::from([(
+                git_path(&directory.path().join("a")).unwrap(),
+                git::Entry {
+                    relative: b"a".to_vec(),
+                    unstaged: 4,
+                    ..git::Entry::default()
+                },
+            )]),
+            None,
+        ));
+        request(tree.set_git(directory.path().to_path_buf(), 1, Some(snapshot), None)).unwrap();
+        let path = Some(directory.path().join("a"));
+        request(tree.set_diagnostics(1, 1, 1, path, [1, 0, 0, 0])).unwrap();
+        let row = frame.position(a).unwrap();
+        let rows = request(tree.annotations(frame, row, row + 1)).unwrap();
+        assert_eq!(rows.rows[0].diagnostics, [1, 0, 0, 0], "{}", root.display());
+        assert_eq!(rows.rows[0].git, 4, "{}", root.display());
+    }
+}
+
+#[test]
 fn t_git_native_snapshots_and_visible_navigation_leave_source_and_frames_unchanged() {
     let directory = TempDir::new();
     fs::create_dir(directory.path().join("sub")).unwrap();

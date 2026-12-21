@@ -260,6 +260,9 @@ Filetree 使用 [Treeview List 正文](../treeview/projection.md#list-正文)，
 
 - Git 原生结果与 Lua 提交的 diagnostics 是独立的、带来源 revision 的输入；过期批次不覆盖新状态。
   Diagnostics 按 namespace/buffer 替换对应集合，关闭或清空时撤销原贡献，不重复累加计数。
+- Diagnostics 路径与 Git root 按解析后的物理位置匹配行。Windows 上解析结果带 verbatim 前缀，行只在 verbatim root 下
+  或经 symlink/junction 解析后才带，因此盘符与 UNC 路径比较时不区分该前缀（`//?/C:/…` 与 `C:/…`、
+  `//?/UNC/server/share/…` 与 `//server/share/…`）。subst 盘符与映射网络盘解析到底层位置，不匹配其盘符下的行。
 - 未加载文件的状态保留在有界的稀疏路径索引中，不为显示 Git/diagnostic 聚合而递归扫描目录、
   创建全部 filesystem 节点或打开 buffers。目录聚合按受影响的逻辑祖先链增量更新。
 - 每个逻辑 occurrence 可展示同一资源的状态；聚合按该逻辑树的后代 occurrence 计数。
