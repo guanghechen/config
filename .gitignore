@@ -11,6 +11,9 @@
 
 .codex-global-state.json
 .codex-global-state.json.*
+.codex-global-state.sqlite
+.codex-global-state.sqlite*
+.codex-provisioning*
 .personality_migration
 .sandbox_migration
 auth.json
