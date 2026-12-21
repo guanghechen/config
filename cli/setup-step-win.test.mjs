@@ -356,3 +356,18 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     assert.match(readme, /pwsh -NoProfile -Command/)
   })
 })
+
+describe('windows codex step', () => {
+  it('adds, fast-forwards, and syncs the codex worktree before running the installer', () => {
+    const content = fs.readFileSync(path.join(import.meta.dirname, '../setup/win/env/codex.ps1'), 'utf8')
+    const steps = [
+      'git -C $repomain worktree add $codexHome codex',
+      'git -C $codexHome pull --ff-only origin codex',
+      'node (Join-Path $codexHome "script\\cli\\sync.mjs")',
+      'irm https://chatgpt.com/codex/install.ps1 | iex',
+    ].map(step => content.indexOf(step))
+
+    assert.ok(steps.every(index => index >= 0), JSON.stringify(steps))
+    assert.deepEqual(steps, [...steps].sort((a, b) => a - b))
+  })
+})

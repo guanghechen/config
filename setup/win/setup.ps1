@@ -214,9 +214,9 @@ Invoke-GhcStep "" node { & (Join-Path $setupWin "env\node.ps1") } -Optional
 
 ## Configuration
 Start-GhcSection "" configuration
-# Setup does not create app worktrees; steps that need a missing one fail or skip.
+# Setup creates no app worktree except codex; steps that need a missing one fail or skip.
 Invoke-GhcStep "" config { & (Join-Path $setupWin "config.ps1") } -Optional
-# The installer writes under CODEX_HOME, the codex worktree, and fails when it is missing.
+# Prepares the codex worktree at CODEX_HOME and its config.toml, then installs Codex under it.
 Invoke-GhcStep "󰚩" codex { & (Join-Path $setupWin "env\codex.ps1") } -Optional
 
 ## Applications

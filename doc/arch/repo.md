@@ -7,13 +7,15 @@ repository: one branch per app, the editions that use it, its location, and its
 `on.changed` / `on.synced` hooks. Locations default to `~/.config/<branch>`;
 `gemini` lives at `~/.gemini`.
 
-Setup does not read the manifest: it neither creates nor updates worktrees, and
-runs none of their hooks. [Setup](setup.md#worktree-prerequisites) lists the
-worktrees its steps need. Two hooks have a setup counterpart: the `nvim` step
-runs `script/build.mjs` in each Neovim worktree, and theme apply runs the
-herdr `script/sync.mjs`. The others, including this checkout's
-`cli/sync-config-vscode.mjs` and the tmux status build, run only when invoked
-by hand.
+Setup does not read the manifest, so no hook runs from it. Apart from the
+Windows `codex` step, which adds or fast-forwards its own worktree, it neither
+creates nor updates worktrees; [Setup](setup.md#worktree-prerequisites) lists
+the worktrees its steps need. Three hooks have a setup counterpart: the `nvim`
+step runs `script/build.mjs` in each Neovim worktree, theme apply runs the
+herdr `script/sync.mjs`, and the Windows `codex` step runs the codex
+`script/cli/sync.mjs`. The others, including this checkout's
+`cli/sync-config-vscode.mjs`, the tmux status build, and the codex sync outside
+Windows, run only when invoked by hand.
 
 The manifest uses the kit-repo config format. Its `$schema` points, by a
 relative path, at the kit-repo schema in the private kit checkout; that schema

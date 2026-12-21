@@ -43,9 +43,9 @@ including `#env`, `#setting`, `#stl/*`, and `#util/*`.
   lifecycle hooks own application-specific writes and reloads.
 - Generated app configs are outputs. Edit their source scheme, template, or
   definition and regenerate rather than changing the output by hand.
-- Setup coordinates installation and configures existing app worktrees; it does
-  not create them. Shell loaders consume static settings without starting Node
-  just to read them.
+- Setup coordinates installation and configures existing app worktrees; apart
+  from the Windows codex worktree, it does not create them. Shell loaders
+  consume static settings without starting Node just to read them.
 
 ## Validation and side effects
 
