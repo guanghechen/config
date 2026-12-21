@@ -25,12 +25,8 @@ vim.o.showmode = false
 vim.o.ruler = false
 vim.o.cmdheight = 1
 vim.o.shortmess = "atI"
-vim.api.nvim_buf_set_lines(0, 0, -1, false, { "root", "        child", "tail" })
-vim.bo.filetype = "lua"
-vim.bo.shiftwidth = 2
 local hidden_bufnr = vim.api.nvim_create_buf(false, false)
 vim.api.nvim_set_option_value("filetype", "lua", { buf = hidden_bufnr })
-require("era.dressing.indentline").dressing()
 
 local frames = 0
 vim.api.nvim_set_decoration_provider(vim.api.nvim_create_namespace(__module_name__), {
@@ -145,6 +141,12 @@ end
 vim.api.nvim_create_autocmd("VimEnter", {
   once = true,
   callback = function()
+    -- On Windows a pseudo-terminal child does not see a terminal stdin, so startup reads it into the first buffer;
+    -- the buffer is prepared once startup is done.
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "root", "        child", "tail" })
+    vim.bo.filetype = "lua"
+    vim.bo.shiftwidth = 2
+    require("era.dressing.indentline").dressing()
     vim.defer_fn(advance, 50)
   end,
 })
