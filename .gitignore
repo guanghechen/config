@@ -5,6 +5,8 @@ completions/kit.fish
 completions/kit-*.fish
 !completions/kit-repo.fish
 
+/functions/kit.fish
+
 # Ignore history and temporary files
 fish_history
 fishd.*.sock
