@@ -34,7 +34,7 @@ case "$prefer_tmux_version" in
 
       if [ "$(uname -s)" = "Linux" ]; then
         sudo apt install -y bison libevent-dev libncurses5-dev libncursesw5-dev
-        cd "$root_tmux" || return 1
+        cd "$root_tmux" || exit 1
         sh autogen.sh
         ./configure
         make
@@ -45,6 +45,6 @@ case "$prefer_tmux_version" in
     ;;
   *)
     printf "\e[91minvalid edition: %s\e[0m\n" "$prefer_tmux_version" >&2
-    return 1
+    exit 1
     ;;
 esac

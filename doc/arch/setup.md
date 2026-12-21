@@ -38,11 +38,24 @@ from `origin`:
   `config.toml` with `script/cli/sync.mjs` before the Codex installer writes
   under it.
 
-Prepare the others before running setup; no step fails without them. The
-newsboat step skips `newsboat`, and theme apply skips each app whose location is
-missing. Setup does not touch the Neovim and bash worktrees: their manifest
-hooks build Neovim and install its plugins, and run the bash `setup.bash` that
-hooks `~/.bash_profile` and `~/.bashrc` up to the bash worktree.
+No step fails without the other worktrees: the newsboat step skips `newsboat`,
+and theme apply skips each app whose location is missing. Setup does not touch
+the Neovim and bash worktrees: their manifest hooks build Neovim and install its
+plugins, and run the bash `setup.bash` that hooks `~/.bash_profile` and
+`~/.bashrc` up to the bash worktree.
+
+The hooks need the tools that setup installs, and setup configures only the
+worktrees that exist, so a fresh machine runs setup twice:
+
+1. Run setup. It installs the toolchain. On Windows the `node` step fails, and
+   with it `codex` and `theme`: a profile-less bootstrap has not loaded
+   `fnm env`.
+2. From a new shell, sync the worktree manifest with kit-repo. On Unix, source
+   [setup/nix/bot/env.bash](../../setup/nix/bot/env.bash) first, since the new
+   login shell may be fish before its worktree exists. On Windows, the `pwsh`
+   profile that the first run installed loads `fnm env`.
+3. Run setup again. Theme apply and newsboat find the new worktrees, and the
+   Windows `node`, `codex`, and `theme` steps succeed.
 
 ## Failure and scope rules
 
