@@ -1,6 +1,8 @@
 ## Requirements
 
 Debian or Ubuntu (including WSL), with `curl`, `sudo`, and `apt` available.
+Worktree sync needs Git 2.36 or later: Ubuntu 22.04 and Debian 11 ship older
+versions.
 
 ## FAQ
 

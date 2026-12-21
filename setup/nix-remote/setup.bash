@@ -73,13 +73,16 @@ ghc_step_in_place "" "runtime environment" source "$setup_nix/bot/env.bash"
 
 ## Configuration
 ghc_section "" configuration
-## tmux's on.changed hook builds its status tool with Cargo.
+source "$setup_nix/bot/repo.bash" || exit 1
+## kit-repo and the tmux worktree's on.changed hook build with Cargo; most
+## worktree hooks run Node.
 ghc_step "" "cargo available" ghc_require cargo
 ghc_step "" "node available" ghc_require node
+ghc_step "󰏗" kit-repo ghc_install_kit_repo
 ## Without the synced worktrees there is no app config for any step below, so a
 ## sync failure aborts instead of joining the summary.
 printf "\n"
-node "$repomain/cli/repo.mjs" sync --edition nix-remote || exit $?
+ghc_sync_worktrees "$repomain" nix-remote || exit $?
 ghc_step_optional "" config ghc_run_script "$setup_nix/bot/config.bash"
 ghc_step_optional "" bash ghc_run_script "$HOME/.config/bash/setup.bash"
 

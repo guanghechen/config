@@ -13,7 +13,7 @@ machine; they are not validation commands for documentation or theme changes.
 | Linux / WSL  | [setup/nix/setup.bash](../../setup/nix/setup.bash)               | Requires `sudo` and `apt`; adds Windows Terminal setup under WSL |
 | Remote Linux | [setup/nix-remote/setup.bash](../../setup/nix-remote/setup.bash) | Smaller runtime/app set and `nix-remote` edition                 |
 | macOS        | [setup/osx/setup.bash](../../setup/osx/setup.bash)               | Reuses Unix helpers with Homebrew and font adjustments           |
-| Windows      | [setup/win/setup.ps1](../../setup/win/setup.ps1)                 | Requires PowerShell 7.4+, Git, and winget                        |
+| Windows      | [setup/win/setup.ps1](../../setup/win/setup.ps1)                 | Requires PowerShell 7.4+, Git, winget, and Rust                  |
 
 ## Execution order
 
@@ -21,9 +21,9 @@ machine; they are not validation commands for documentation or theme changes.
    this repository.
 2. Bootstrap shell settings and package-manager integration.
 3. Prepare the selected runtimes; refresh the shell environment when needed.
-4. Require Node, plus Cargo on Unix for the tmux worktree's build hook, then run
-   [`cli/repo.mjs sync`](repo.md) with the entrypoint's edition to prepare app
-   worktrees.
+4. Require Cargo and Node, install the pinned [`kit-repo`](repo.md) when it is
+   missing or at another version, then sync the app worktrees of the
+   entrypoint's edition with it.
 5. Run platform config and app installers, then apply the theme. Print the
    collected result of optional steps.
 
@@ -61,8 +61,9 @@ process, when its environment changes are needed by later steps.
 
 Windows persists its base environment before repository setup and then sources
 [env/setting.ps1](../../env/setting.ps1). Worktrees are prepared later through
-the same `cli/repo.mjs` stage used on Unix.
+the same `kit-repo` stage used on Unix.
 
-Setup behavior is covered by `cli/setup-step*.test.mjs`, and worktree sync by
-`cli/repo/*.test.mjs`. These tests use fixtures; running the actual setup
-entrypoints exercises machine mutations.
+Setup behavior, including the kit-repo install and sync call, is covered by
+`cli/setup-step*.test.mjs` with fixtures and fake executables; sync itself is
+tested in kit-repo. Running the actual setup entrypoints exercises machine
+mutations.

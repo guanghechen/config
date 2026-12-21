@@ -1,17 +1,4 @@
 import fs from 'node:fs'
-import path from 'node:path'
-
-/**
- * Whether `child` is `parent` itself or lies inside it, comparing the paths as given.
- *
- * @param {string} parent
- * @param {string} child
- * @return {boolean}
- */
-export function is_within(parent, child) {
-  const relative = path.relative(parent, child)
-  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
-}
 
 /**
  * @param {string|null|undefined} filepath

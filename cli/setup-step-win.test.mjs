@@ -313,15 +313,21 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     assert.match(result.output, /sync failed \(exit code: 42\)\.$/)
   })
 
-  it('syncs worktrees outside the step wrapper once Node is available', () => {
+  it('installs kit-repo, then syncs worktrees outside the step wrapper', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
     const node = content.indexOf('"node available" { Assert-GhcCommand node }')
+    const install = content.indexOf('kit-repo { Install-GhcKitRepo }')
     const sync = content.indexOf('\nSync-GhcRepo\n')
     assert.ok(node >= 0)
+    assert.ok(install >= 0)
+    // Worktree hooks run Node.
     assert.ok(node < sync)
-    assert.match(content, /^  node \(Join-Path \$repomain "cli\\repo\.mjs"\) sync --edition win$/m)
-    assert.doesNotMatch(content, /Invoke-GhcStep[^\n]*local settings/)
-    assert.doesNotMatch(content, /kit-repo|\.config\\kit\b/)
+    assert.ok(install < sync)
+    assert.match(
+      content,
+      /^  & \$kitRepoBin sync --config \(Join-Path \$repomain "asset\\repo\.json"\) --edition win --in-edition-only$/m,
+    )
+    assert.doesNotMatch(content, /cli\\repo\.mjs|Invoke-GhcStep[^\n]*local settings|\.config\\kit\b/)
   })
 
   it('runs shared configuration before the Windows-only Codex installer', () => {
@@ -344,13 +350,11 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     const versionGuard = content.indexOf('$minimumPowerShellVersion')
     assert.ok(versionGuard >= 0)
     assert.ok(versionGuard < firstPersistentMutation)
-    for (const command of ['git', 'winget']) {
+    for (const command of ['git', 'winget', 'cargo', 'rustc']) {
       const guard = content.indexOf('Get-Command ' + command)
       assert.ok(guard > 0)
       assert.ok(guard < firstPersistentMutation)
     }
-    // Setup no longer builds anything with Rust on Windows.
-    assert.doesNotMatch(content, /Get-Command (cargo|rustc)\b/)
     assert.match(content, /^\s*setx \$Name \$Value \*> \$null$/m)
     assert.doesNotMatch(content, /^\s*setx (?!\$Name)/m)
     assert.match(content, /\[setup preparation\] persisting user environment\.\.\./)
