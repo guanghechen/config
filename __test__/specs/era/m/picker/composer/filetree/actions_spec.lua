@@ -347,7 +347,7 @@ t:test("lexical consumers emit slash-only relative paths", function()
   local preview = composer:render_preview(bufnr, true)
   t.assert_eq("src", preview.title, "relative preview title")
 
-  composer:__resolve_confirmation__(require("era.view.result_paths").key(main_filepath))
+  composer:__resolve_confirmation__(require("era.view.result_paths").key(main_filepath), true)
   t.assert_eq(1, confirmed and #confirmed, "confirmation count")
   t.assert_eq("src/main.lua", confirmed and confirmed[1], "relative confirmation filepath")
 end)
@@ -429,7 +429,8 @@ t:test("expansion actions typed ahead act on the tree their earlier actions prod
   treeview.await(tree:ready())
   local reports = bootstrap.with_reporter(t)
   local src = require("era.view.result_paths").key("/workspace/src")
-  local open, collapse = picker.action(composer, "filetree: open"), picker.action(composer, "filetree: collapse")
+  local open = picker.action(composer, "filetree: expand or open")
+  local collapse = picker.action(composer, "filetree: collapse or parent")
   composer.result.lnum_current:next(tree:retrieve_lnum(src), { silent = true })
   treeview.assert_typed_ahead(t, tree, src, open, collapse)
   t.assert_eq(0, #reports.error, vim.inspect(reports.error))
@@ -497,7 +498,7 @@ t:test("confirmation and create keep the displayed root after an unpublished cro
   t:patch_table(composer, "_on_confirm", function(_, paths)
     confirmed = paths
   end)
-  composer:__resolve_confirmation__(key)
+  composer:__resolve_confirmation__(key, true)
   t.assert_same({ "dir/a.lua" }, confirmed)
   t:patch_table(require("era.m.filetree.jobs"), "capture", function(path)
     captured = path
@@ -541,7 +542,7 @@ t:test("attach and file-location toggle interpret the displayed nodes after prod
     toggled = { uuid, kind, recursive }
     t.assert_true(captured == frame)
   end)
-  composer:__toggle_node__(key, false, false)
+  composer:__toggle_node__(key, false)
   t.assert_same({ key, "toggle", false }, toggled)
 end)
 
@@ -573,7 +574,7 @@ t:test("confirming the selected files in a picker that closes for good reports t
     confirmed = paths
   end)
 
-  composer:__resolve_confirmation__(Paths.key(root))
+  composer:__resolve_confirmation__(Paths.key(root), true)
   t.assert_same({ root .. "/a.lua" }, confirmed)
 end)
 

@@ -8,9 +8,11 @@ local root = "/workspace/searcher-actions"
 
 ---@param on_attached                   ?era.m.searcher.composer.filetree.IOnAttached
 ---@param frecency                      ?stl.c.Frecency
+---@param viewtype                      ?era.view.result_tree.Viewtype
 ---@return era.m.searcher.FiletreeComposer
-local function fixture(on_attached, frecency)
+local function fixture(on_attached, frecency, viewtype)
   local composer = picker.searcher(t, {
+    flag_viewtype = viewtype,
     name = "published-actions",
     permanent = false,
     preview = false,
@@ -245,7 +247,7 @@ t:test("confirmation resolves relative paths against the displayed root after a 
     confirmed = paths
   end)
   composer:reset_filepaths("/workspace/new-root", "/workspace/new-root", { "replacement.lua" })
-  composer:__resolve_confirmation__(key)
+  composer:__resolve_confirmation__(key, true)
   t.assert_same({ "dir/a.lua" }, confirmed)
 end)
 
@@ -269,7 +271,7 @@ t:test("attach and toggle retain the displayed file identity and locations after
     toggled = { uuid, kind, recursive }
     t.assert_true(captured == frame)
   end)
-  composer:__toggle_node__(key, false, false)
+  composer:__toggle_node__(key, false)
   t.assert_same({ key, "toggle", false }, toggled)
 end)
 
@@ -288,12 +290,102 @@ t:test("parent attachment uses the displayed root ancestry after a pending root 
   t.assert_same({ root }, attached)
 end)
 
+t:test("tree keys move one node at a time, recurse on request and leave the selection to Enter", function()
+  local composer = fixture()
+  local tree = composer._treeview
+  local dir, a, b = Paths.key(root .. "/dir"), Paths.key(root .. "/dir/a.lua"), Paths.key(root .. "/dir/b.lua")
+  local opened = {} ---@type string[]
+  t:patch_table(dot.win, "open_filepath", function(_, path)
+    opened[#opened + 1] = path
+  end)
+  t:patch_table(dot.win, "open_filepaths", function(_, paths)
+    vim.list_extend(opened, paths)
+  end)
+  t:patch_table(composer._composer, "close", function() end)
+  ---@param description                 string
+  ---@param key                         string
+  ---@return nil
+  local function press(description, key)
+    composer.result:set_lnum_current(tree:retrieve_lnum(key))
+    picker.action(composer, description)()
+    treeview.await(tree:ready())
+  end
+
+  press("searcher: expand or open", dir)
+  t.assert_true(tree:expanded(dir), "an expanded directory stays put")
+  press("searcher: collapse or parent", a)
+  t.assert_false(tree:expanded(a), "an expanded file folds its own locations")
+  t.assert_true(tree:expanded(dir))
+  press("searcher: expand or open", a)
+  t.assert_true(tree:expanded(a), "a collapsed file expands before it opens")
+  t.assert_same({}, opened)
+
+  tree:toggle_select(b, true, false)
+  t.wait_until(function()
+    return tree:isselected(b)
+  end, 5000)
+  press("searcher: expand or open", a)
+  t.assert_same({ root .. "/dir/a.lua" }, opened, "the cursor file opens whatever is selected")
+  t.assert_true(tree:isselected(b))
+  opened = {}
+  press("searcher: open", a)
+  t.assert_same({ root .. "/dir/b.lua" }, opened, "Enter opens the selection")
+
+  press("searcher: collapse recursively", dir)
+  t.assert_false(tree:expanded(dir))
+  t.assert_false(tree:expanded(a), "a recursive collapse folds the descendants")
+  press("searcher: expand recursively", dir)
+  t.assert_true(tree:expanded(dir))
+  t.assert_true(tree:expanded(a))
+
+  for _, finder in ipairs({ composer._composer.finder, assert(composer._composer.replacer) }) do
+    local descs = {} ---@type table<string, string>
+    for _, keymap in ipairs(finder.keymaps) do
+      descs[keymap.key] = keymap.desc
+    end
+    t.assert_eq("searcher: collapse or parent", descs["<C-h>"])
+    t.assert_eq("searcher: expand or open", descs["<C-l>"])
+  end
+end)
+
+t:test("List rows ignore the tree keys' expansion, so l opens a collapsed file at once", function()
+  local composer = fixture(nil, nil, "list")
+  local tree = composer._treeview
+  t.assert_true(tree:is_list())
+  local a = Paths.key(root .. "/dir/a.lua")
+  local opened = {} ---@type string[]
+  t:patch_table(dot.win, "open_filepath", function(_, path)
+    opened[#opened + 1] = path
+  end)
+  t:patch_table(composer._composer, "close", function() end)
+  ---@param description                 string
+  ---@return nil
+  local function press(description)
+    composer.result:set_lnum_current(tree:retrieve_lnum(a))
+    picker.action(composer, description)()
+    treeview.await(tree:ready())
+  end
+
+  for _, description in ipairs({ "searcher: collapse or parent", "searcher: collapse recursively" }) do
+    press(description)
+    t.assert_true(tree:expanded(a), description .. " folds nothing in a List")
+  end
+  -- A file folded while the Tree showed it.
+  tree:collapse(a, "collapse", false)
+  treeview.await(tree:ready())
+  press("searcher: expand recursively")
+  t.assert_false(tree:expanded(a), "zl expands nothing in a List")
+  press("searcher: expand or open")
+  t.assert_same({ root .. "/dir/a.lua" }, opened, "l opens the file at once")
+end)
+
 t:test("expansion actions typed ahead act on the tree their earlier actions produce", function()
   local composer = fixture()
   local tree = composer._treeview
   local reports = bootstrap.with_reporter(t)
   local dir = Paths.key(root .. "/dir")
-  local open, collapse = picker.action(composer, "searcher: open"), picker.action(composer, "searcher: collapse")
+  local open = picker.action(composer, "searcher: expand or open")
+  local collapse = picker.action(composer, "searcher: collapse or parent")
   composer.result:set_lnum_current(tree:retrieve_lnum(dir))
   treeview.await(tree:ready())
   treeview.assert_typed_ahead(t, tree, dir, open, collapse)

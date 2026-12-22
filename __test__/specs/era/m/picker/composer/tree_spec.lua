@@ -134,7 +134,7 @@ t:test("TreeComposer hide captures native Visual rows and rejects a desynced sur
   composer.result:set_lnum_current(tree:retrieve_lnum("two"))
   picker.action(composer, "tree: change root")()
   t.assert_eq("two", composer._uuid_root, "attachment checks the displayed node's membership")
-  t.assert_true(pcall(composer.__toggle_node__, composer, "two", false, false))
+  t.assert_true(pcall(composer.__toggle_node__, composer, "two", false))
 end)
 
 t:test("expansion actions typed ahead act on the tree their earlier actions produce", function()
@@ -148,7 +148,8 @@ t:test("expansion actions typed ahead act on the tree their earlier actions prod
   tree:insert("two", { nodetype = "leaf" })
   mount(composer)
   local reports = bootstrap.with_reporter(t)
-  local open, collapse = picker.action(composer, "tree: open"), picker.action(composer, "tree: collapse")
+  local open = picker.action(composer, "tree: expand or open")
+  local collapse = picker.action(composer, "tree: collapse or parent")
   composer.result:set_lnum_current(tree:retrieve_lnum("scope"))
   treeview.await(tree:ready())
   treeview.assert_typed_ahead(t, tree, "scope", open, collapse)
@@ -282,7 +283,7 @@ t:test("confirming in a picker that closes for good reports the node", function(
     confirmed = uuids
   end)
 
-  composer:__resolve_confirmation__("one")
+  composer:__resolve_confirmation__("one", true)
   t.assert_same({ "one" }, confirmed)
   t.assert_true(composer._composer:isdisposed(), "a picker that is not permanent closes for good")
 end)

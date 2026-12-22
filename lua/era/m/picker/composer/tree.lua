@@ -34,9 +34,11 @@ local __module_name__ = "era.m.picker.composer.tree" ---@type string
 ---@field public mark_node_invisible    fun(): nil
 ---@field public mark_subroot_invisible fun(): nil
 ---@field public open_node              fun(): nil
+---@field public advance_node           fun(): nil
 ---@field public collapse_node          fun(): nil
+---@field public collapse_node_recursively fun(): nil
+---@field public expand_node_recursively fun(): nil
 ---@field public toggle_node            fun(): nil
----@field public toggle_node_recursively fun(): nil
 ---@field public toggle_selection       fun(): nil
 
 ---@alias era.m.picker.composer.tree.INodeSorter
@@ -380,60 +382,34 @@ function M.new(props)
     end,
     open_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid == nil then
-        return
+      if nodeuuid ~= nil then
+        self:__advance_node__(nodeuuid, true)
       end
-
-      local nodestate = treeview:retrieve(nodeuuid) ---@type era.view.result_tree.IEntry|nil
-      if nodestate ~= nil and nodestate.nodetype == "container" then
-        if nodestate.collapsed then
-          treeview:collapse(nodeuuid, "expand", true)
-          self._composer:mark_result_dirty()
-          return
-        end
-        if on_enter ~= nil and on_enter(self, nodeuuid) then
-          return
-        end
-        return
+    end,
+    advance_node = function()
+      local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
+      if nodeuuid ~= nil then
+        self:__advance_node__(nodeuuid, false)
       end
-
-      self:__resolve_confirmation__(nodeuuid)
     end,
     collapse_node = function()
-      local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
-      if nodeuuid == nil then
-        return
-      end
-
-      local nodestate = treeview:retrieve(nodeuuid) ---@type era.view.result_tree.IEntry|nil
-      if nodestate ~= nil and nodestate.nodetype == "container" and not nodestate.collapsed then
-        treeview:collapse(nodeuuid, "collapse", true)
+      self:__collapse_node__(false)
+    end,
+    collapse_node_recursively = function()
+      self:__collapse_node__(true)
+    end,
+    expand_node_recursively = function()
+      local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
+      local nodestate = nodeuuid and treeview:retrieve(nodeuuid) ---@type era.view.result_tree.IEntry|nil
+      if nodestate and not treeview:is_list() and nodestate.nodetype == "container" then
+        treeview:collapse(nodestate.key, "expand", true)
         self._composer:mark_result_dirty()
-        self._composer.result:set_lnum_current(lnum)
-        return
-      end
-
-      local lnum_parent, parentuuid = self:__retrieve_lnum_parent__(nodeuuid) ---@type integer|nil, string|nil
-      if parentuuid == nil then
-        return
-      end
-
-      treeview:collapse(parentuuid, "collapse", true)
-      self._composer:mark_result_dirty()
-      if lnum_parent ~= nil then
-        self._composer.result:set_lnum_current(lnum_parent)
       end
     end,
     toggle_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
       if nodeuuid ~= nil then
-        self:__toggle_node__(nodeuuid, false, false)
-      end
-    end,
-    toggle_node_recursively = function()
-      local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__toggle_node__(nodeuuid, false, true)
+        self:__toggle_node__(nodeuuid, false)
       end
     end,
     toggle_selection = function()
@@ -514,14 +490,14 @@ function M.new(props)
     {
       modes = { "i", "n", "x" },
       key = "<C-h>",
-      desc = "tree: collapse",
+      desc = "tree: collapse or parent",
       callback = actions.collapse_node,
     },
     {
       modes = { "i", "n", "x" },
       key = "<C-l>",
-      desc = "tree: open",
-      callback = actions.open_node,
+      desc = "tree: expand or open",
+      callback = actions.advance_node,
     },
     {
       modes = { "i", "n", "x" },
@@ -554,10 +530,16 @@ function M.new(props)
       callback = actions.goto_lnum_lastchild,
     },
     {
-      modes = { "n", "x" },
-      key = "oz",
-      desc = "tree: toggle (recursively)",
-      callback = actions.toggle_node_recursively,
+      modes = { "n" },
+      key = "zh",
+      desc = "tree: collapse recursively",
+      callback = actions.collapse_node_recursively,
+    },
+    {
+      modes = { "n" },
+      key = "zl",
+      desc = "tree: expand recursively",
+      callback = actions.expand_node_recursively,
     },
   }
 
@@ -585,9 +567,16 @@ function M.new(props)
     {
       modes = { "n", "x" },
       key = "<Right>",
-      aliases = { "<Left>" },
-      desc = "tree: toggle",
-      callback = actions.toggle_node,
+      aliases = { "<C-l>" },
+      desc = "tree: expand or open",
+      callback = actions.advance_node,
+    },
+    {
+      modes = { "n", "x" },
+      key = "<Left>",
+      aliases = { "<C-h>" },
+      desc = "tree: collapse or parent",
+      callback = actions.collapse_node,
     },
     {
       modes = { "n", "x" },
@@ -598,20 +587,14 @@ function M.new(props)
     {
       modes = { "n" },
       key = "l",
-      desc = "tree: open",
-      callback = actions.open_node,
+      desc = "tree: expand or open",
+      callback = actions.advance_node,
     },
     {
       modes = { "n" },
       key = "h",
-      desc = "tree: collapse",
+      desc = "tree: collapse or parent",
       callback = actions.collapse_node,
-    },
-    {
-      modes = { "n", "x" },
-      key = "<C-l>",
-      desc = "tree: open",
-      callback = actions.open_node,
     },
     {
       modes = { "n", "x" },
@@ -658,10 +641,16 @@ function M.new(props)
       callback = actions.goto_lnum_lastchild,
     },
     {
-      modes = { "n", "x" },
-      key = "oz",
-      desc = "tree: toggle (recursively)",
-      callback = actions.toggle_node_recursively,
+      modes = { "n" },
+      key = "zh",
+      desc = "tree: collapse recursively",
+      callback = actions.collapse_node_recursively,
+    },
+    {
+      modes = { "n" },
+      key = "zl",
+      desc = "tree: expand recursively",
+      callback = actions.expand_node_recursively,
     },
   }
 
@@ -1035,13 +1024,46 @@ function M:__match__(input)
   self._matched_input = input
 end
 
+---Moves one step forward from `nodeuuid`: a collapsed container expands, an expanded one enters through `on_enter`,
+---and a leaf confirms. A List row ignores expansion, so a container there enters directly.
 ---@param nodeuuid                      string
+---@param selected                      boolean Confirm the selection in place of a leaf while one exists.
 ---@return nil
-function M:__resolve_confirmation__(nodeuuid)
+function M:__advance_node__(nodeuuid, selected)
+  local nodestate = self._treeview:retrieve(nodeuuid) ---@type era.view.result_tree.IEntry|nil
+  if nodestate ~= nil and nodestate.nodetype == "container" then
+    if nodestate.collapsed and not self._treeview:is_list() then
+      self._treeview:collapse(nodeuuid, "expand", false)
+      self._composer:mark_result_dirty()
+    elseif self._on_enter ~= nil then
+      self._on_enter(self, nodeuuid)
+    end
+    return
+  end
+  self:__resolve_confirmation__(nodeuuid, selected)
+end
+
+---Moves one step back from the cursor node.
+---@param recursive                     boolean Collapse the whole subtree of the target.
+---@return nil
+function M:__collapse_node__(recursive)
+  local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
+  if nodeuuid == nil then
+    return
+  end
+  local lnum_parent = self._treeview:collapse_or_parent(nodeuuid, recursive) ---@type integer|nil
+  self._composer:mark_result_dirty()
+  self._composer.result:set_lnum_current(lnum_parent or lnum)
+end
+
+---@param nodeuuid                      string
+---@param selected                      boolean Confirm the selection in place of the node while one exists.
+---@return nil
+function M:__resolve_confirmation__(nodeuuid, selected)
   local composer = self._composer ---@type era.m.picker.BasicComposer
   local treeview = self._treeview ---@type era.view.ResultTree
 
-  if self:__has_selected_node__() then
+  if selected and self:__has_selected_node__() then
     local uuids = treeview:selected_keys(true)
     for _, uuid in ipairs(uuids) do
       treeview:set_selected(uuid, false)
@@ -1082,9 +1104,8 @@ end
 
 ---@param nodeuuid                      string
 ---@param open                          boolean
----@param recursively                   boolean
 ---@return nil
-function M:__toggle_node__(nodeuuid, open, recursively)
+function M:__toggle_node__(nodeuuid, open)
   local treeview = self._treeview
   local frame = treeview:frame()
   if not frame then
@@ -1102,7 +1123,7 @@ function M:__toggle_node__(nodeuuid, open, recursively)
 
   local composer = self._composer ---@type era.m.picker.BasicComposer
   if nodestate.nodetype == "container" then
-    treeview:collapse(treeuuid, "toggle", recursively, frame)
+    treeview:collapse(treeuuid, "toggle", false, frame)
     composer:mark_result_dirty()
     return
   end
