@@ -9,6 +9,7 @@ local M = {}
 ---@return nil
 function M.bind(widget, view)
   local action = widget:action()
+
   ---@param method                      string
   ---@param ...                         any
   ---@return nil
@@ -29,6 +30,16 @@ function M.bind(widget, view)
       end)
     end
   end
+
+  ---@param kind                        "git"|"diagnostic"|"error"|"warning"
+  ---@param forward                     boolean
+  ---@return fun(): nil
+  local function goto_annotation(kind, forward)
+    return function()
+      invoke("annotation", kind, forward)
+    end
+  end
+
   ---@type stl.t.IKeymap[]
   local keymaps = {
     {
@@ -387,8 +398,18 @@ function M.bind(widget, view)
         invoke("menu")
       end,
     },
-    { modes = { "n" }, key = "i", desc = "Explorer: read only", callback = function() end },
-    { modes = { "n" }, key = "I", desc = "Explorer: read only", callback = function() end },
+    {
+      modes = { "n" },
+      key = "i",
+      desc = "Explorer: read only",
+      callback = function() end,
+    },
+    {
+      modes = { "n" },
+      key = "I",
+      desc = "Explorer: read only",
+      callback = function() end,
+    },
     {
       modes = { "n" },
       key = "H",
@@ -396,6 +417,57 @@ function M.bind(widget, view)
       callback = function()
         widget:toggle_flag(4)
       end,
+    },
+    {
+      modes = { "n" },
+      key = "[d",
+      desc = "Explorer: previous diagnostic",
+      callback = goto_annotation("diagnostic", false),
+    },
+    {
+      modes = { "n" },
+      key = "]d",
+      desc = "Explorer: next diagnostic",
+      callback = goto_annotation("diagnostic", true),
+    },
+    {
+      modes = { "n" },
+      key = "[e",
+      desc = "Explorer: previous error",
+      callback = goto_annotation("error", false),
+    },
+    {
+      modes = { "n" },
+      key = "]e",
+      desc = "Explorer: next error",
+      callback = goto_annotation("error", true),
+    },
+    {
+      modes = { "n" },
+      key = "[w",
+      desc = "Explorer: previous warning",
+      callback = goto_annotation("warning", false),
+    },
+    {
+      modes = { "n" },
+      key = "]w",
+      desc = "Explorer: next warning",
+      callback = goto_annotation("warning", true),
+    },
+    -- Git rows already include staged changes, so the global all-hunk keys share the Git target.
+    {
+      modes = { "n" },
+      key = "[h",
+      aliases = { "[H", "[j" },
+      desc = "Explorer: previous git",
+      callback = goto_annotation("git", false),
+    },
+    {
+      modes = { "n" },
+      key = "]h",
+      aliases = { "]H", "]j" },
+      desc = "Explorer: next git",
+      callback = goto_annotation("git", true),
     },
   }
   for index, toggle in ipairs({
@@ -422,18 +494,6 @@ function M.bind(widget, view)
         widget:refresh()
       end,
     }
-  end
-  for key, kind in pairs({ d = "diagnostic", e = "error", w = "warning", h = "git" }) do
-    for _, forward in ipairs({ false, true }) do
-      keymaps[#keymaps + 1] = {
-        modes = { "n" },
-        key = (forward and "]" or "[") .. key,
-        desc = "Explorer: " .. (forward and "next " or "previous ") .. kind,
-        callback = function()
-          invoke("annotation", kind, forward)
-        end,
-      }
-    end
   end
   vim.list_extend(keymaps, dot.state.widget.get_keymaps(widget))
   keymaps[#keymaps + 1] = {

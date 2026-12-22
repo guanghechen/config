@@ -310,6 +310,11 @@ t:test("help shows effective Treeview keys, refresh aliases and local overrides 
     t.assert_eq(1, #aliases)
     t.assert_eq("refresh", aliases[1].desc)
   end
+  for _, key in ipairs({ "]h", "]H", "]j", "[h", "[H", "[j" }) do
+    local git = assert(entries[key], key .. " must navigate Git rows")
+    t.assert_eq(1, #git)
+    t.assert_eq((key:sub(1, 1) == "]" and "next" or "previous") .. " git", git[1].desc)
+  end
   t.assert_eq(2, #entries["c"], "Normal and Visual copy have different actions")
   t.assert_eq("add range to copy selection", entries["c"][2].desc)
   t.assert_eq(2, #entries["y"], "copy aliases keep their Normal and Visual actions")

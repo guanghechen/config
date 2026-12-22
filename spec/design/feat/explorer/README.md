@@ -277,8 +277,10 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   不依赖 source/layout/viewport 变化。预加载期间释放最后一个 owner 后，迟到结果不得再次提交输入。
 - Source 变化仅在 Filetree watch activity 前进时刷新 Git status；展开与浏览只读取目录，不重查 Git。
   Explorer 文件任务完成后自行刷新，手动 refresh 无条件刷新。
-- Diagnostics/error/warning 前后跳转只查可见文件，Git 也可跳聚合目录，首尾循环。Find Files、Search Files、Find Explorer、
-  Copy Path、Quickfix、File Info、System Open、Add to AI 调用现有能力；AI 动作只添加位置，不发送消息。
+- Diagnostics/error/warning 前后跳转只查可见文件，Git 也可跳聚合目录，首尾循环。
+  Git 行已含 staged 变更，全局“全部 hunk”键 `]H` / `]j`（`[H` / `[j`）作为 `]h`（`[h`）的别名。
+  Find Files、Search Files、Find Explorer、Copy Path、Quickfix、File Info、System Open、Add to AI 调用现有能力；
+  AI 动作只添加位置，不发送消息。
   Find Files/Find Explorer 使用光标目录或文件的父目录，Search Files 使用光标文件/目录，空树使用 display root。
   Copy Path、Quickfix、System Open 与 Normal Add to AI 使用完整逻辑源项，无选区时使用光标项，不递归枚举目录；
   Copy Path 保留 absolute/relative/filename 菜单与多路径换行，Quickfix 替换列表并以第 1 行第 1 列打开。
@@ -302,7 +304,7 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
 | `c` / `x` / `p`                                                    | 无选区时复制/移动到路径，有选区时标记 copy/cut；paste                           |
 | `a` / `A` / `r` / `d`                                              | 新建；新建目录；rename；delete/trash，Visual `d` 删除范围                       |
 | `o<CR>` / `w` / `J`、`<C-x>` / `L`、`<C-v>` / `<C-t>`              | 打开选区；选窗口；split；vsplit；tab                                            |
-| `[d`、`]d` / `[e`、`]e` / `[w`、`]w` / `[h`、`]h`                  | diagnostic；error；warning；Git 导航                                            |
+| `[d`、`]d` / `[e`、`]e` / `[w`、`]w` / `[h`、`]h`                  | diagnostic；error；warning；Git 导航（别名 `[H`、`]H`、`[j`、`]j`）             |
 | `of` / `os` / `oe` / `oc` / `oi`、`K` / `oo`、`O` / `<C-q>` / `oa` | 查找；搜索；目录；路径；详情；系统打开；quickfix；AI 位置，Visual `oa` 使用范围 |
 | `<Space>` / `R` / `g?` / `q`                                       | 动作和任务；刷新；帮助；关闭 pane                                               |
 | `i` / `I`                                                          | 无动作，不进入正文编辑                                                          |
