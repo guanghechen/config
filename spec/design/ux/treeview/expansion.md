@@ -43,7 +43,7 @@ expanded(n) = can_expand(n) && expansion.value(n)
 ## Consumer 动作
 
 Core View 的 `<CR>` 见[默认键位](view.md#默认键位)。其他展开键位由 consumer 定义，通过同一 owner 提交 SetExpanded 或
-ToggleExpanded，不由 core 按节点类型推断；Explorer 的键位见 [Explorer 默认键位](../../feat/explorer/README.md#默认键位)。
+ToggleExpanded，不由 core 按节点类型推断；各 consumer 共用的键见[树键位](../../feat/tree-keys.md)。
 Normal 相对动作使用 owner 执行时的状态与按键时目标；Visual 继续验证捕获 Frame 的范围和标记。
 
 - 折叠当前展示范围：对 `ChildrenOf(R)` 的 R 写 false Subtree stamp；R 自身隐藏，当前直接 children 仍作为顶层行。
