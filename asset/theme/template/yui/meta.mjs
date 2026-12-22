@@ -8,9 +8,9 @@ import { signal_process } from '#util/command'
 export default {
   location: path.join(XDG_CONFIG_HOME, 'yui'),
   active: { directory: '.' },
-  themes: 'themes/',
+  themes: 'conf/tui/themes/',
   extname: '.toml',
-  local: 'themes/local.toml',
+  local: 'conf/tui/themes/local.toml',
   on_after_apply: async function (app, _scheme, reporter) {
     if (PLATFORM === 'win') return
     const process_name =
