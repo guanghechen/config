@@ -37,11 +37,10 @@ t:test("command completion handles escaped spaces and preserves the directory pr
   ui:rpc("nvim_input", ":edit ./folder\\ with\\ space/fi")
   ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "path menu")
   ui:rpc("nvim_input", "<C-y>")
-  ui:wait_lua(
-    [[return vim.fn.getcmdline() == 'edit ./folder\\ with\\ space/file.lua']],
-    5000,
-    "escaped path acceptance"
-  )
+  -- Without 'shellslash', Windows completes file names with backslashes.
+  local expected = vim.fn.has("win32") == 1 and [[edit .\folder\ with\ space\file.lua]]
+    or [[edit ./folder\ with\ space/file.lua]]
+  ui:wait_lua(("return vim.fn.getcmdline() == %q"):format(expected), 5000, "escaped path acceptance")
   ui:rpc("nvim_input", "<Esc>")
 end)
 
