@@ -31,7 +31,7 @@ function State:mark(frame, first, last, mark, visual) end
 ---Resolve fold intent in owner order, preserving the key-time target and view context.
 ---@param frame                         yoz.ux.treeview.Frame
 ---@param node                          string
----@param kind                          "toggle"|"recursive"|"collapse"
+---@param kind                          "toggle"|"expand"|"collapse"|"expand_recursive"|"collapse_recursive"
 ---@return yoz.ux.treeview.Ticket
 function State:fold(frame, node, kind) end
 ---Cancel copy/cut while retaining selection; otherwise clear the selection.

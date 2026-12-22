@@ -305,7 +305,11 @@ fn t_relative_folds_use_owner_expansion_and_keep_key_time_targets() {
     let parent = request(explorer.tree.resolve(directory.path().join("a"))).node;
     reply(&explorer, explorer.navigate(leaf, true));
     let frame = explorer.state.snapshot().unwrap();
-    for kind in [Fold::Toggle, Fold::Recursive] {
+    for kind in [
+        Fold::Toggle,
+        Fold::Expand(Scope::SelfOnly),
+        Fold::Expand(Scope::Subtree),
+    ] {
         let first = explorer.fold(frame.clone(), child, kind);
         let second = explorer.fold(frame.clone(), child, kind);
         reply(&explorer, first);
@@ -313,15 +317,45 @@ fn t_relative_folds_use_owner_expansion_and_keep_key_time_targets() {
         let current = explorer.state.snapshot().unwrap();
         assert!(current.state.expanded(current.source(), child).unwrap());
     }
-    let first = explorer.fold(frame.clone(), child, Fold::Collapse);
-    let second = explorer.fold(frame.clone(), child, Fold::Collapse);
-    let third = explorer.fold(frame.clone(), child, Fold::Collapse);
+    let first = explorer.fold(frame.clone(), child, Fold::Collapse(Scope::SelfOnly));
+    let second = explorer.fold(frame.clone(), child, Fold::Collapse(Scope::SelfOnly));
+    let third = explorer.fold(frame.clone(), child, Fold::Collapse(Scope::SelfOnly));
     reply(&explorer, first);
     reply(&explorer, second);
     reply(&explorer, third);
     let current = explorer.state.snapshot().unwrap();
     assert!(!current.state.expanded(current.source(), child).unwrap());
     assert!(!current.state.expanded(current.source(), parent).unwrap());
+
+    // A recursive collapse targets what a plain one would and also folds the descendants.
+    let inner = request(explorer.tree.resolve(nested.clone())).node;
+    reply(
+        &explorer,
+        explorer.fold(frame.clone(), parent, Fold::Expand(Scope::Subtree)),
+    );
+    reply(
+        &explorer,
+        explorer.fold(frame.clone(), child, Fold::Collapse(Scope::Subtree)),
+    );
+    let current = explorer.state.snapshot().unwrap();
+    assert!(current.state.expanded(current.source(), parent).unwrap());
+    assert!(!current.state.expanded(current.source(), child).unwrap());
+    assert!(!current.state.expanded(current.source(), inner).unwrap());
+    reply(
+        &explorer,
+        explorer.fold(frame.clone(), parent, Fold::Expand(Scope::SelfOnly)),
+    );
+    reply(
+        &explorer,
+        explorer.fold(frame.clone(), child, Fold::Expand(Scope::SelfOnly)),
+    );
+    reply(
+        &explorer,
+        explorer.fold(frame.clone(), inner, Fold::Collapse(Scope::Subtree)),
+    );
+    let current = explorer.state.snapshot().unwrap();
+    assert!(!current.state.expanded(current.source(), child).unwrap());
+    assert!(current.state.expanded(current.source(), parent).unwrap());
 
     reply(&explorer, explorer.navigate(parent, false));
     for ticket in [

@@ -69,6 +69,7 @@ function M.bind(widget, view)
     {
       modes = { "n" },
       key = "h",
+      aliases = { "<Left>" },
       desc = "Explorer: collapse or parent",
       callback = function()
         invoke("collapse")
@@ -77,15 +78,32 @@ function M.bind(widget, view)
     {
       modes = { "n" },
       key = "l",
+      aliases = { "<Right>" },
       desc = "Explorer: expand or open",
       callback = function()
-        invoke("activate")
+        invoke("advance")
+      end,
+    },
+    {
+      modes = { "n" },
+      key = "zh",
+      desc = "Explorer: recursive collapse",
+      callback = function()
+        invoke("collapse_recursive")
+      end,
+    },
+    {
+      modes = { "n" },
+      key = "zl",
+      desc = "Explorer: recursive expand",
+      callback = function()
+        invoke("expand_recursive")
       end,
     },
     {
       modes = { "n" },
       key = "<CR>",
-      desc = "Explorer: expand or open",
+      desc = "Explorer: toggle or open",
       callback = function()
         invoke("activate")
       end,
@@ -93,17 +111,9 @@ function M.bind(widget, view)
     {
       modes = { "n" },
       key = "<2-LeftMouse>",
-      desc = "Explorer: expand or open",
+      desc = "Explorer: toggle or open",
       callback = function()
         invoke("activate")
-      end,
-    },
-    {
-      modes = { "n" },
-      key = "oz",
-      desc = "Explorer: recursive expansion",
-      callback = function()
-        invoke("recursive")
       end,
     },
     {

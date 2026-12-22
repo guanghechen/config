@@ -59,9 +59,9 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   `navigate_parent` 在 native owner 执行时读取当前 root；上一请求完成而投影尚未发布时仍能继续上移。
   Annotation 查询按前一步完成后的光标继续；纯 cursor frame 发布不丢弃结果，布局改变、新 root/reveal、
   用户另行移动光标或原 view 关闭则丢弃迟到结果与尚未执行的旧步骤。
-- Normal 展开、递归切换、折叠和标记直接进入 native owner 的有界队列，不额外等待 Lua frame 发布。
-  每次按键捕获 frame 与 occurrence；owner 按提交顺序读取当前展开/选择/用途，`hh` 可继续折叠上级，
-  `ll`、`ozoz`、`<Tab><Tab>` 保留两次切换，`<Tab>j<Tab>` 保留两个按键各自的目标。
+- Normal 展开、折叠、递归展开与折叠和标记直接进入 native owner 的有界队列，不额外等待 Lua frame 发布。
+  每次按键捕获 frame 与 occurrence；owner 按提交顺序读取当前展开/选择/用途，`hh`、`zhzh` 可继续折叠上级，
+  `<CR><CR>`、`<Tab><Tab>` 保留两次切换，`<Tab>j<Tab>` 保留两个按键各自的目标。
   折叠遮住旧目标时从当前可见祖先继续；普通光标移动不会把已提交标记重定向到新行。
   执行前校验所属 state/data、root/display、节点及祖先 identity/关系；新视图上下文和资源替换不能借旧输入修改。
   view 关闭后不再有延迟队列提交或 surface 回调；已交给 owner 的输入按既有提交顺序完成。
@@ -293,8 +293,8 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
 
 | 按键                                                               | 动作                                                                            |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `l` / `<CR>` / 双击                                                | Tree 分支切换展开，文件打开                                                     |
-| `h` / `oz`                                                         | 折叠或折叠父目录；递归切换                                                      |
+| `l` / `h` / `zl` / `zh`                                            | 前进一步；后退一步；递归展开；递归折叠，见[树键位](../tree-keys.md)             |
+| `<CR>` / 双击                                                      | Tree 分支切换展开，文件打开                                                     |
 | `[i` / `]i`                                                        | 父行；最后直接子项或兄弟，Normal/Visual，仅 Tree                                |
 | `<BS>` / `.` / `gb` / `gc` / `gw`                                  | 父 root；当前目录；上一 root；cwd；workspace                                    |
 | `t1` / `t2` / `t3` / `th`、`H`                                     | selected-only；Tree/List；压缩；隐藏项                                          |
@@ -310,13 +310,13 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
 | `i` / `I`                                                          | 无动作，不进入正文编辑                                                          |
 
 展开与折叠的执行时机、写入语义及 List 中的处理见 [Treeview expansion](../../ux/treeview/expansion.md#consumer-动作)；
-`oz` 为其中的递归 Toggle。`t*` 开关键的分配与上标见[开关键](../toggle-keys.md)。
+`zl` / `zh` 为其中的递归展开与折叠。`t*` 开关键的分配与上标见[开关键](../toggle-keys.md)。
 
-- `l` / `<CR>` / 双击：可展开行以 SelfOnly 切换展开，不自动进入首个 child；不可展开行打开捕获的文件，保留已有逻辑选区。
-  List 中目录不执行，文件照常打开。
+- `l` / `<CR>` / 双击：可展开行分别以 SelfOnly 展开与切换展开，不自动进入首个 child；不可展开行打开捕获的文件，
+  保留已有逻辑选区。List 中目录不执行，文件照常打开。
 - `o<CR>` 有逻辑选区时打开所选文件，无选区时回退到光标项；其他显式窗口策略继续使用选区优先规则。
-- `h`：当前目录已展开则折叠自身，否则折叠 source parent，到 display root 停止。前一次折叠已遮住目标时，
-  从当前可见的最外层已折叠祖先继续，因此 `hh` 可逐级折叠。
+- `h` / `zh`：当前目录已展开则折叠自身，否则折叠 source parent，到 display root 停止；`zh` 折叠目标的整棵子树。
+  前一次折叠已遮住目标时，从当前可见的最外层已折叠祖先继续，因此 `hh`、`zhzh` 可逐级折叠。
 - `[i` / `]i` 的结构导航规则见 [indentline](../../ux/treeview/indentline.md#结构导航)。
 - Visual `<Tab>`：Toggle 范围选择，保留当前用途；提交时校验各目标的 `marked` 与捕获 frame 一致。
 - Visual `c`（别名 `y`）/ `x`：把范围并入选区（显式 select，已选目标也刷新 stamp），并把用途设为 copy/cut。

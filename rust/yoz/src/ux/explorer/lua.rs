@@ -2,6 +2,7 @@ use super::{Explorer, Fold, Mark, Workspace};
 use crate::ux::filetree::Request;
 use crate::ux::filetree::lua::jobs::{LuaJob, create_plan, operation_plan};
 use crate::ux::filetree::lua::{LuaFiletree, LuaResource, paths};
+use crate::ux::treeview::Scope;
 use crate::ux::treeview::lua::{LuaFrame, LuaState, LuaTicket, input, output};
 use mlua::prelude::*;
 use std::path::PathBuf;
@@ -79,8 +80,10 @@ impl LuaUserData for LuaExplorer {
             |_, this, (frame, node, kind): (LuaAnyUserData, LuaValue, String)| {
                 let kind = match kind.as_str() {
                     "toggle" => Fold::Toggle,
-                    "recursive" => Fold::Recursive,
-                    "collapse" => Fold::Collapse,
+                    "expand" => Fold::Expand(Scope::SelfOnly),
+                    "expand_recursive" => Fold::Expand(Scope::Subtree),
+                    "collapse" => Fold::Collapse(Scope::SelfOnly),
+                    "collapse_recursive" => Fold::Collapse(Scope::Subtree),
                     _ => return Err(LuaError::external("unknown Explorer fold")),
                 };
                 Ok(LuaTicket {

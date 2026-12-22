@@ -31,8 +31,8 @@ pub enum Mark {
 #[derive(Clone, Copy)]
 pub enum Fold {
     Toggle,
-    Recursive,
-    Collapse,
+    Expand(Scope),
+    Collapse(Scope),
 }
 
 pub enum Workspace {
@@ -505,7 +505,7 @@ impl NativeAction for Folding {
         };
         let mut node = self.node;
         let (value, scope) = match self.kind {
-            Fold::Collapse => {
+            Fold::Collapse(scope) => {
                 // A preceding collapse can hide the captured row before its frame is published.
                 let mut parent = engine.source.node(node).and_then(|node| node.parent);
                 while let Some(id) = parent.filter(|id| *id != root) {
@@ -523,10 +523,10 @@ impl NativeAction for Folding {
                 if node == root {
                     return Ok(Reply::NoChange);
                 }
-                (false, Scope::SelfOnly)
+                (false, scope)
             }
+            Fold::Expand(scope) => (true, scope),
             Fold::Toggle => (!state.expanded(&engine.source, node)?, Scope::SelfOnly),
-            Fold::Recursive => (!state.expanded(&engine.source, node)?, Scope::Subtree),
         };
         engine.dispatch(
             self.state,

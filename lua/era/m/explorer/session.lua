@@ -159,7 +159,7 @@ end
 
 ---@param frame                         yoz.ux.treeview.Frame
 ---@param node                          string
----@param kind                          "toggle"|"recursive"|"collapse"
+---@param kind                          "toggle"|"expand"|"collapse"|"expand_recursive"|"collapse_recursive"
 ---@return stl.c.Future
 function M:fold(frame, node, kind)
   self.state:note_navigation()

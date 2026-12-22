@@ -139,17 +139,39 @@ function M:open(strategy, resource)
   end)
 end
 
----@return stl.c.Future|nil
-function M:activate()
+---Whether the cursor row of the displayed Tree can expand.
+---@return boolean
+function M:_cursor_expandable()
   local _, view = self._widget:context()
   local frame = view:frame()
-  if frame and frame:header().mode == "tree" then
-    local row = vim.api.nvim_win_get_cursor(view.winnr)[1]
-    if frame:node_at(row) and frame:rows(row, row).can_expand[1] then
-      return self:_fold("toggle")
-    end
+  if not frame or frame:header().mode ~= "tree" then
+    return false
   end
+  local row = vim.api.nvim_win_get_cursor(view.winnr)[1]
+  return frame:node_at(row) ~= nil and frame:rows(row, row).can_expand[1] == true
+end
+
+---Folds an expandable cursor row with `kind`; any other row is opened.
+---@param kind                          "toggle"|"expand"
+---@return stl.c.Future|nil
+function M:_activate(kind)
+  if self:_cursor_expandable() then
+    return self:_fold(kind)
+  end
+  local _, view = self._widget:context()
   view:activate()
+end
+
+---Toggles the cursor directory or opens the cursor file.
+---@return stl.c.Future|nil
+function M:activate()
+  return self:_activate("toggle")
+end
+
+---Moves one step forward: expands the cursor directory, which stays put once expanded, or opens the cursor file.
+---@return stl.c.Future|nil
+function M:advance()
+  return self:_activate("expand")
 end
 
 ---@param mark                          "toggle"|"select"|"copy"|"cut"
@@ -210,7 +232,7 @@ function M:navigate(direction)
   view:navigate(direction)
 end
 
----@param kind                          "toggle"|"recursive"|"collapse"
+---@param kind                          "toggle"|"expand"|"collapse"|"expand_recursive"|"collapse_recursive"
 ---@return stl.c.Future|nil
 function M:_fold(kind)
   local session, view = self._widget:context()
@@ -230,8 +252,15 @@ function M:collapse()
 end
 
 ---@return stl.c.Future|nil
-function M:recursive()
-  return self:_fold("recursive")
+function M:collapse_recursive()
+  return self:_fold("collapse_recursive")
+end
+
+---@return stl.c.Future|nil
+function M:expand_recursive()
+  if self:_cursor_expandable() then
+    return self:_fold("expand_recursive")
+  end
 end
 
 ---@param action                        fun(session: era.m.explorer.Session, view: ux.filetree.View): stl.c.Future|nil
