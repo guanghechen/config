@@ -270,9 +270,9 @@ t:test("the inputbox takes the row keys of the trees and acts on the target tree
   t:patch_table(widget, "browse", function(_, action)
     browsed[#browsed + 1] = action .. " " .. widget._active
   end)
-  local recursive ---@type string|nil
+  local folded ---@type string|nil
   t:patch_table(widget.panes.staged.tree, "collapse", function(_, key, how, deep)
-    recursive = key .. " " .. how .. " " .. tostring(deep)
+    folded = key .. " " .. how .. " " .. tostring(deep)
   end)
   local keymaps = {} ---@type table<string, stl.t.IKeymap>
   for _, keymap in ipairs(require("era.m.git_files.keymaps").input(widget)) do
@@ -280,14 +280,25 @@ t:test("the inputbox takes the row keys of the trees and acts on the target tree
   end
   support.cursor(widget, "staged", "dir")
   widget:focus("input")
-  for _, key in ipairs({ "oi", "oe", "of", "os", "oo", "<C-q>", "oz" }) do
+  for _, key in ipairs({ "oi", "oe", "of", "os", "oo", "<C-q>" }) do
     assert(keymaps[key], key).callback()
   end
   t.assert_same(
     { "info staged", "explorer staged", "find staged", "search staged", "system staged", "quickfix staged" },
     browsed
   )
-  t.assert_eq(Paths.key(state.root .. "/dir") .. " toggle true", recursive)
+  -- The tree keys the inputbox cannot type step and recurse on the expanded directory of the target tree.
+  local dir = Paths.key(state.root .. "/dir")
+  for _, case in ipairs({
+    { "<C-l>", "expand nil" },
+    { "<C-h>", "collapse false" },
+    { "zl", "expand true" },
+    { "zh", "collapse true" },
+  }) do
+    folded = nil
+    assert(keymaps[case[1]], case[1]).callback()
+    t.assert_eq(dir .. " " .. case[2], folded, case[1])
+  end
   t.assert_same({ "K" }, keymaps.oi.aliases)
 
   -- With every staged row filtered out, the keys act on the unstaged tree, which becomes the most recently used one.
@@ -443,12 +454,22 @@ t:test("expansion keys typed ahead act on the tree their earlier keys produce", 
     t.assert_eq(row, vim.api.nvim_win_get_cursor(winnr)[1], sequence .. " keeps the cursor on dir")
   end
   treeview.assert_typed_ahead(t, tree, dir, feed("l"), feed("h"), settled)
-  -- "zh" collapses as well, through its own mapping.
-  feed("zh")()
-  t.wait_until(function()
-    return not tree:collapse_pending() and not tree:expanded(dir)
-  end, 5000, "zh must leave dir collapsed")
-  settled("zh")
+  ---@param keys                        string
+  ---@param expanded                    boolean
+  ---@return nil
+  local function step(keys, expanded)
+    feed(keys)()
+    t.wait_until(function()
+      return not tree:collapse_pending() and tree:expanded(dir) == expanded
+    end, 5000, string.format("%s must leave dir %s", keys, expanded and "expanded" or "collapsed"))
+    settled(keys)
+  end
+  -- The sequences above leave dir collapsed; each key below changes it through its own mapping.
+  step("zl", true)
+  support.cursor(widget, "unstaged", "dir/mixed.lua")
+  step("h", false)
+  step("l", true)
+  step("zh", false)
   t.assert_eq(0, #state.warnings, vim.inspect(state.warnings))
 end)
 

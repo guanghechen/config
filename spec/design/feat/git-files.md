@@ -56,11 +56,11 @@ Status: Design。入口代码位于 `lua/era/m/git_files/`，树视图为 `era.v
 - `/` 聚焦输入并进入 Insert；inputbox 中 `]p` / `[p`（Normal）分别进入 Staged / Unstaged；
   `<Tab>`（Insert / Normal）切换目标树当前行的选择，目标树成为最近使用的树；`<S-Tab>`（Insert）为空操作，不向 query
   插入缩进。
-- Inputbox 中 `<CR>`（Insert / Normal）作用于目标树的当前行，效果与在树中按下相同：目录切换展开，焦点与 mode 不变；
-  文件打开并关闭浮窗。它以按键时的 query 为准：先取入 inputbox 的内容，两棵树尚未显示该 query 时在按键内原地等待
-  发布（最长 1 s），再解析目标树与当前行，紧跟 query 输入的 `<CR>` 因此不会作用于旧结果（`TextChangedI` 的时机见
-  [Picker 按键与查询同步](picker-surface.md#picker-按键与查询同步)）。
-- 树 pane 中作用于当前行的 `oc`、`oi` / `K`、`oe`、`of`、`os`、`oo`、`oz` 与 `<C-q>` 在 inputbox（Normal）中同样可用，
+- Inputbox 中 `<CR>`、`<C-l>`、`<C-h>`（Insert / Normal）作用于目标树的当前行，效果分别与在树中按下 `<CR>`、`l`、
+  `h` 相同：目录展开或折叠时焦点与 mode 不变，文件打开并关闭浮窗。它们以按键时的 query 为准：先取入 inputbox
+  的内容，两棵树尚未显示该 query 时在按键内原地等待发布（最长 1 s），再解析目标树与当前行，紧跟 query 输入的键
+  因此不会作用于旧结果（`TextChangedI` 的时机见 [Picker 按键与查询同步](picker-surface.md#picker-按键与查询同步)）。
+- 树 pane 中作用于当前行的 `oc`、`oi` / `K`、`oe`、`of`、`os`、`oo`、`zl`、`zh` 与 `<C-q>` 在 inputbox（Normal）中同样可用，
   作用于目标树，效果与在树中按下相同。`gs` / `gu`、`t3` 等会与编辑 query 冲突的键只在树 pane 中。
 - `t3` 切换目录压缩，默认开启；`t*` 开关键的分配见[开关键](toggle-keys.md)。
 
@@ -70,9 +70,8 @@ Status: Design。入口代码位于 `lua/era/m/git_files/`，树视图为 `era.v
 
 | 按键                                            | 动作                                                                |
 | ----------------------------------------------- | ------------------------------------------------------------------- |
-| `<CR>` / `l`                                    | 目录切换展开；文件在当前 tab 的源文件窗口打开并关闭浮窗             |
-| `h`                                             | 已展开目录折叠；否则跳到父行                                        |
-| `oz`                                            | 递归切换当前目录                                                    |
+| `<CR>`                                          | 目录切换展开；文件在当前 tab 的源文件窗口打开并关闭浮窗             |
+| `l` / `h` / `zl` / `zh`                         | 见[树键位](tree-keys.md)；文件的打开同 `<CR>`                       |
 | `[i` / `]i`                                     | 父行；最后直接子项或兄弟                                            |
 | `.` / `<BS>` / `gw`                             | 以光标目录为子目录 root；父目录；workspace root，均不越过 workspace |
 | `<Tab>`（Visual）                               | 切换当前行或 Visual 范围节点自身的选择                              |

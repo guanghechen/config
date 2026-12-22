@@ -85,16 +85,6 @@ local function after_expansion(widget, callback)
   return gated
 end
 
----Toggles the expansion of the current row of the most recently used tree and of everything under it.
----@param widget                        era.m.git_files.Widget
----@return nil
-local function toggle_recursively(widget)
-  local pane, key = widget:current()
-  if key then
-    pane.tree:collapse(key, "toggle", true)
-  end
-end
-
 ---@param widget                        era.m.git_files.Widget
 ---@return stl.t.IKeymap[]
 function M.tree(widget)
@@ -128,7 +118,7 @@ function M.tree(widget)
     {
       modes = { "n" },
       key = "<CR>",
-      desc = "Git Files: expand or open",
+      desc = "Git Files: toggle or open",
       callback = after_expansion(widget, function()
         widget:activate()
       end),
@@ -136,17 +126,35 @@ function M.tree(widget)
     {
       modes = { "n" },
       key = "l",
+      aliases = { "<Right>" },
       desc = "Git Files: expand or open",
       callback = after_expansion(widget, function()
-        widget:activate()
+        widget:advance()
       end),
     },
     {
       modes = { "n" },
       key = "h",
+      aliases = { "<Left>" },
       desc = "Git Files: collapse or parent",
       callback = after_expansion(widget, function()
         widget:collapse()
+      end),
+    },
+    {
+      modes = { "n" },
+      key = "zh",
+      desc = "Git Files: recursive collapse",
+      callback = after_expansion(widget, function()
+        widget:collapse(true)
+      end),
+    },
+    {
+      modes = { "n" },
+      key = "zl",
+      desc = "Git Files: recursive expand",
+      callback = after_expansion(widget, function()
+        widget:expand_recursive()
       end),
     },
     {
@@ -180,14 +188,6 @@ function M.tree(widget)
       callback = function()
         widget:toggle_selection(widget._active)
       end,
-    },
-    {
-      modes = { "n" },
-      key = "oz",
-      desc = "Git Files: recursive expansion",
-      callback = after_expansion(widget, function()
-        toggle_recursively(widget)
-      end),
     },
     {
       modes = { "n" },
@@ -387,6 +387,12 @@ function M.input(widget)
   local activate = after_expansion(widget, function()
     widget:activate()
   end)
+  local advance = after_expansion(widget, function()
+    widget:advance()
+  end)
+  local collapse = after_expansion(widget, function()
+    widget:collapse()
+  end)
   ---@type stl.t.IKeymap[]
   local keys = {
     {
@@ -409,11 +415,31 @@ function M.input(widget)
     {
       modes = { "i", "n" },
       key = "<CR>",
-      desc = "Git Files: target tree expand or open",
+      desc = "Git Files: target tree toggle or open",
       callback = function()
         widget:settle()
         widget:use_target()
         activate()
+      end,
+    },
+    {
+      modes = { "i", "n" },
+      key = "<C-l>",
+      desc = "Git Files: target tree expand or open",
+      callback = function()
+        widget:settle()
+        widget:use_target()
+        advance()
+      end,
+    },
+    {
+      modes = { "i", "n" },
+      key = "<C-h>",
+      desc = "Git Files: target tree collapse or parent",
+      callback = function()
+        widget:settle()
+        widget:use_target()
+        collapse()
       end,
     },
     {
@@ -533,8 +559,11 @@ function M.input(widget)
     }
   end
 
-  local recursive = after_expansion(widget, function()
-    toggle_recursively(widget)
+  local collapse_recursive = after_expansion(widget, function()
+    widget:collapse(true)
+  end)
+  local expand_recursive = after_expansion(widget, function()
+    widget:expand_recursive()
   end)
   -- stylua: ignore
   vim.list_extend(keys, {
@@ -544,7 +573,8 @@ function M.input(widget)
     on_target("of", "target tree find files", function() widget:browse("find") end),
     on_target("os", "target tree search content", function() widget:browse("search") end),
     on_target("oo", "target tree system open", function() widget:browse("system") end),
-    on_target("oz", "target tree recursive expansion", recursive),
+    on_target("zh", "target tree recursive collapse", collapse_recursive),
+    on_target("zl", "target tree recursive expand", expand_recursive),
     on_target("<C-q>", "target tree quickfix", function() widget:browse("quickfix") end),
   })
   return vim.list_extend(keys, shared(widget))

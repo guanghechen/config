@@ -781,14 +781,16 @@ function M:toggle_immersive()
   self:resize()
 end
 
+---Folds the current directory with `action`; a file opens.
+---@param action                        "toggle"|"expand"
 ---@return nil
-function M:activate()
+function M:_activate(action)
   local pane, key, data, entry = self:current()
   if not key or not data or not entry then
     return
   end
   if entry.nodetype == "container" then
-    pane.tree:collapse(key, "toggle")
+    pane.tree:collapse(key, action)
     return
   end
   if not vim.uv.fs_stat(yoz.canonical_path.to_os_path(data.filepath)) then
@@ -801,16 +803,38 @@ function M:activate()
   dot.win.open_filepath(winnr, data.filepath)
 end
 
+---Toggles the current directory or opens the current file.
 ---@return nil
-function M:collapse()
-  local pane, key, _, entry = self:current()
-  if not key or not entry then
+function M:activate()
+  self:_activate("toggle")
+end
+
+---Moves one step forward: expands the current directory, which stays put once expanded, or opens the current file.
+---@return nil
+function M:advance()
+  self:_activate("expand")
+end
+
+---Moves one step back: collapses the current directory while expanded, otherwise its parent and moves onto it.
+---@param recursive                     ?boolean Collapse the whole subtree of the target.
+---@return nil
+function M:collapse(recursive)
+  local pane, key = self:current()
+  if not key then
     return
   end
-  if entry.nodetype == "container" and not entry.collapsed then
-    pane.tree:collapse(key, "collapse")
-  elseif pane.tree.view then
-    pane.tree.view:navigate("parent")
+  local row = pane.tree:collapse_or_parent(key, recursive == true)
+  if row and pane.tree.view then
+    pane.tree.view:set_cursor(row)
+  end
+end
+
+---Expands the current directory and everything under it.
+---@return nil
+function M:expand_recursive()
+  local pane, key, _, entry = self:current()
+  if key and entry and entry.nodetype == "container" then
+    pane.tree:collapse(key, "expand", true)
   end
 end
 

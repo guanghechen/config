@@ -496,6 +496,35 @@ function M:retrieve_parent(key)
   return parent_row, parent and self:_key(frame, parent)
 end
 
+---Whether `frame`, the current Frame by default, shows the List projection, whose rows ignore expansion.
+---@param frame                         ?yoz.ux.treeview.Frame
+---@return boolean
+function M:is_list(frame)
+  frame = frame or self:frame()
+  return frame ~= nil and frame:header().mode == "list"
+end
+
+---Moves one step back from `key`: collapses it while expanded, otherwise its parent row. List rows do not fold.
+---@param key                           string
+---@param recursive                     boolean Collapse the whole subtree of the target.
+---@return integer|nil row The collapsed parent row the cursor moves to, or nil when `key` itself or nothing collapsed.
+function M:collapse_or_parent(key, recursive)
+  local frame = self:frame()
+  local entry = not self:is_list(frame) and self:retrieve(key, frame)
+  if not entry then
+    return nil
+  end
+  if (entry.nodetype == "container" or entry.locations and #entry.locations > 0) and not entry.collapsed then
+    self:collapse(key, "collapse", recursive, frame)
+    return nil
+  end
+  local row, parent = self:retrieve_parent(key)
+  if parent then
+    self:collapse(parent, "collapse", recursive, frame)
+  end
+  return row
+end
+
 ---@param row                           integer
 ---@param frame                         ?yoz.ux.treeview.Frame
 ---@return integer|nil
@@ -808,7 +837,7 @@ end
 ---An expansion change stays pending from submission until the published Frame shows it.
 ---@return boolean
 function M:collapse_pending()
-  if (self._collapse_busy or 0) > 0 then
+  if (self._collapse_busy or 0) > 0 or self._command_busy or #self._commands > 0 then
     return true
   end
   local frame = self:frame()
@@ -1741,10 +1770,12 @@ function M:_run_commands()
       recursive = command.recursive,
     }, { frame = frame })
     :map(checked_change)
-    :finally(function(ok, error)
+    :finally(function(ok, result)
       self._command_busy = false
       if not ok then
-        self:_error(error)
+        self:_error(result)
+      elseif result.kind == "Applied" then
+        self._collapse_unpublished = true
       end
       self:_run_commands()
     end)
