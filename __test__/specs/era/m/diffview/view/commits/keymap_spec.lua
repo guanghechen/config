@@ -14,12 +14,23 @@ local function find(keymaps, key)
   end
 end
 
-t:test("commit keys expose cross-page search, copy filepath and directory folds", function()
-  local keymaps = keymap.gen_commits(diffview.commits_context({}), diffview.recorder())
+t:test("commit keys expose cross-page search, copy filepath and the shared tree keys", function()
+  local action, calls = diffview.recorder()
+  local keymaps = keymap.gen_commits(diffview.commits_context({}), action)
   t.assert_true(find(keymaps, "g/") ~= nil, "g/ search keymap")
   t.assert_true(find(keymaps, "oc") ~= nil, "oc copy path keymap")
+  for _, key in ipairs({ "zh", "zl" }) do
+    assert(find(keymaps, key), key).callback()
+  end
+  t.assert_eq("collapse_or_parent,expand_recursive", diffview.names(calls))
+  t.assert_eq(true, calls[1].args[2], "zh collapses recursively")
+  t.assert_same({ "<Right>" }, assert(find(keymaps, "l")).aliases)
+  t.assert_same({ "<Left>" }, assert(find(keymaps, "h")).aliases)
+  for _, key in ipairs({ "za", "zc", "zo", "gh", "gl" }) do
+    t.assert_nil(find(keymaps, key), key .. " is gone")
+  end
   for _, key in ipairs({ "za", "zc", "zo" }) do
-    t.assert_true(find(keymaps, key) ~= nil, "directory fold keymap " .. key)
+    t.assert_nil(find(keymap.gen_sbs(diffview.commits_context({}), action), key), "side-by-side " .. key)
   end
 end)
 

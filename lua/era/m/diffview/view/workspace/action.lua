@@ -320,20 +320,40 @@ function M.expand_or_select(ctx)
   M.select(ctx)
 end
 
----Collapses the expanded directory at the cursor or goes to the parent node.
+---Moves one step back: collapses the directory at the cursor while expanded, otherwise its parent directory, onto
+---which the cursor moves.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@param recursive                     ?boolean Collapse the whole subtree of the target.
+---@return nil
+function M.collapse_or_parent(ctx, recursive)
+  local bufnr, lnum = get_cursor_info()
+  local item = pane_changes.get_item_at_line(bufnr, lnum)
+  if not item then
+    return
+  end
+  local expanded = item.type == "directory"
+    and item.uuid ~= nil
+    and not ctx.state:is_collapsed(assert(item.stage_type), item.uuid)
+  if not expanded then
+    local row = pane_changes.resolve_parent_lnum(pane_changes.get_navigation(bufnr), lnum)
+    item = row and pane_changes.get_item_at_line(bufnr, row)
+    if not item or item.type ~= "directory" or not item.uuid then
+      return
+    end
+    M.goto_parent_node()
+  end
+  ctx.state:collapse_dir(assert(item.stage_type), item.uuid, recursive)
+end
+
+---Expands the directory at the cursor and everything under it.
 ---@param ctx                           era.m.diffview.view.workspace.IContext
 ---@return nil
-function M.collapse_or_parent(ctx)
+function M.expand_recursive(ctx)
   local bufnr, lnum = get_cursor_info()
   local item = pane_changes.get_item_at_line(bufnr, lnum)
   if item and item.type == "directory" and item.uuid then
-    local stage_type = assert(item.stage_type)
-    if not ctx.state:is_collapsed(stage_type, item.uuid) then
-      ctx.state:collapse_dir(stage_type, item.uuid)
-      return
-    end
+    ctx.state:expand_dir(assert(item.stage_type), item.uuid, true)
   end
-  M.goto_parent_node()
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -1060,42 +1080,8 @@ function M.scroll_mouse(direction)
 end
 
 ----------------------------------------------------------------------------------------------------
--- Fold actions (for sbs windows)
+-- Diff fold actions
 ----------------------------------------------------------------------------------------------------
-
----@type table<string, string>
-local FOLD_ACTIONS = {
-  toggle = "za",
-  open = "zo",
-  close = "zc",
-}
-
----Execute fold action
----@param action                         "toggle"|"open"|"close"
-local function execute_fold(action)
-  local cmd = FOLD_ACTIONS[action]
-  if cmd then
-    vim.cmd("normal! " .. cmd)
-  end
-end
-
----Toggle fold at cursor
----@param _                             era.m.diffview.view.workspace.IContext
-function M.toggle_fold(_)
-  execute_fold("toggle")
-end
-
----Open fold at cursor
----@param _                             era.m.diffview.view.workspace.IContext
-function M.open_fold(_)
-  execute_fold("open")
-end
-
----Close fold at cursor
----@param _                             era.m.diffview.view.workspace.IContext
-function M.close_fold(_)
-  execute_fold("close")
-end
 
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 ---@param fold_unchanged                 boolean
@@ -1115,86 +1101,6 @@ end
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 function M.close_all_folds(ctx)
   set_fold_unchanged(ctx, true)
-end
-
-----------------------------------------------------------------------------------------------------
--- SBS panel collapse/expand actions
-----------------------------------------------------------------------------------------------------
-
----Get directory path containing current entry
----@param ctx                            era.m.diffview.view.workspace.IContext
----@return string|nil
-local function get_current_entry_dir(ctx)
-  local current = ctx.state:get_current_entry()
-  if not current then
-    return nil
-  end
-  return vim.fn.fnamemodify(current.filepath, ":h")
-end
-
----Toggle directory collapse from sbs window
----@param ctx                           era.m.diffview.view.workspace.IContext
----@return nil
-function M.sbs_toggle_collapse(ctx)
-  local current = ctx.state:get_current_entry()
-  local dir = get_current_entry_dir(ctx)
-  if not current or not current.stage_type or not dir or dir == "." then
-    return
-  end
-
-  ctx.state:toggle_collapse(current.stage_type, dir)
-end
-
----Expand directory from sbs window
----@param ctx                           era.m.diffview.view.workspace.IContext
----@return nil
-function M.sbs_expand(ctx)
-  local current = ctx.state:get_current_entry()
-  local dir = get_current_entry_dir(ctx)
-  if not current or not current.stage_type or not dir or dir == "." then
-    return
-  end
-
-  if ctx.state:is_collapsed(current.stage_type, dir) then
-    ctx.state:expand_dir(current.stage_type, dir)
-  end
-end
-
----Collapse directory from sbs window
----@param ctx                           era.m.diffview.view.workspace.IContext
----@return nil
-function M.sbs_collapse(ctx)
-  local current = ctx.state:get_current_entry()
-  local dir = get_current_entry_dir(ctx)
-  if not current or not current.stage_type or not dir or dir == "." then
-    return
-  end
-
-  if not ctx.state:is_collapsed(current.stage_type, dir) then
-    ctx.state:collapse_dir(current.stage_type, dir)
-  end
-end
-
----Expand all directories from sbs window
----@param ctx                           era.m.diffview.view.workspace.IContext
----@return nil
-function M.sbs_expand_all(ctx)
-  local current = ctx.state:get_current_entry()
-  if not current or not current.stage_type then
-    return
-  end
-  ctx.state:expand_all(current.stage_type)
-end
-
----Collapse all directories from sbs window
----@param ctx                           era.m.diffview.view.workspace.IContext
----@return nil
-function M.sbs_collapse_all(ctx)
-  local current = ctx.state:get_current_entry()
-  if not current or not current.stage_type then
-    return
-  end
-  ctx.state:collapse_all(current.stage_type)
 end
 
 ----------------------------------------------------------------------------------------------------

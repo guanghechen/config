@@ -266,56 +266,69 @@ function M.expand(ctx)
   end
 end
 
----Collapse commit at cursor
+---Expands the commit or directory at the cursor and everything under it.
 ---@param ctx                           era.m.diffview.view.commits.IContext
 ---@return nil
-function M.collapse(ctx)
+function M.expand_recursive(ctx)
   local item = get_item_at_cursor()
-  if not item or not item.commit then
+  local commit = item and item.commit
+  if not item or not commit then
     return
   end
-
   if item.type == "directory" and item.uuid then
-    ctx.state:collapse_commit_dir(item.commit.hash, item.uuid)
-    return
-  end
-  if item.type ~= "commit" then
-    return
-  end
-
-  if ctx.state:is_commit_expanded(item.commit.hash) then
-    ctx.state:toggle_commit_expanded(item.commit.hash)
+    ctx.state:expand_commit_dir(commit.hash, item.uuid, true)
+  elseif item.type == "commit" then
+    stl.async.run(function()
+      M.__expand_commit__(ctx, commit, nil, true)
+    end)
   end
 end
 
----Expands the commit or directory at the cursor or selects the file there.
+---Moves one step forward: expands the commit or directory at the cursor, or selects the file there. An expanded commit
+---is selected where selecting opens it: in File History and in layout 5.
 ---@param ctx                           era.m.diffview.view.commits.IContext
 ---@return nil
 function M.expand_or_select(ctx)
   local item = get_item_at_cursor()
-  if item and item.type == "file" then
+  local opens = item ~= nil
+    and item.type == "commit"
+    and item.commit ~= nil
+    and ctx.state:is_commit_expanded(item.commit.hash)
+    and (ctx.state:get_path_filter() ~= nil or ctx.layout.layout_type == 5)
+  if item and (item.type == "file" or opens) then
     M.select(ctx)
     return
   end
   M.expand(ctx)
 end
 
----Collapses the expanded commit or directory at the cursor or goes to the parent node.
+---Moves one step back: collapses the commit or directory at the cursor while expanded, otherwise its parent, onto
+---which the cursor moves.
 ---@param ctx                           era.m.diffview.view.commits.IContext
+---@param recursive                     ?boolean Collapse the whole subtree of the target.
 ---@return nil
-function M.collapse_or_parent(ctx)
-  local item = get_item_at_cursor()
-  if item and item.commit then
-    local hash = item.commit.hash
-    if
-      item.type == "commit" and ctx.state:is_commit_expanded(hash)
-      or item.type == "directory" and item.uuid and not ctx.state:is_commit_dir_collapsed(hash, item.uuid)
-    then
-      M.collapse(ctx)
+function M.collapse_or_parent(ctx, recursive)
+  local bufnr, lnum = get_cursor_info()
+  local item = pane_commits.get_item_at_line(bufnr, lnum)
+  if not item or not item.commit then
+    return
+  end
+  local hash = item.commit.hash
+  local expanded = item.type == "commit" and ctx.state:is_commit_expanded(hash)
+    or item.type == "directory" and item.uuid ~= nil and not ctx.state:is_commit_dir_collapsed(hash, item.uuid)
+  if not expanded then
+    local row = pane_commits.resolve_parent_lnum(pane_commits.get_navigation(bufnr), lnum)
+    item = row and pane_commits.get_item_at_line(bufnr, row)
+    if not item or not item.commit then
       return
     end
+    pane_commits.goto_parent_node()
   end
-  pane_commits.goto_parent_node()
+  if item.type == "directory" and item.uuid then
+    ctx.state:collapse_commit_dir(item.commit.hash, item.uuid, recursive)
+  elseif item.type == "commit" then
+    ctx.state:collapse_commit(item.commit.hash, recursive)
+  end
 end
 
 ---Expand all commits
@@ -847,42 +860,8 @@ function M.toggle_filetree(ctx)
 end
 
 ----------------------------------------------------------------------------------------------------
--- Fold actions (for sbs windows)
+-- Diff fold actions
 ----------------------------------------------------------------------------------------------------
-
----@type table<string, string>
-local FOLD_ACTIONS = {
-  toggle = "za",
-  open = "zo",
-  close = "zc",
-}
-
----Execute fold action
----@param action                         "toggle"|"open"|"close"
-local function execute_fold(action)
-  local cmd = FOLD_ACTIONS[action]
-  if cmd then
-    vim.cmd("normal! " .. cmd)
-  end
-end
-
----Toggle fold at cursor
----@param _                             era.m.diffview.view.commits.IContext
-function M.toggle_fold(_)
-  execute_fold("toggle")
-end
-
----Open fold at cursor
----@param _                             era.m.diffview.view.commits.IContext
-function M.open_fold(_)
-  execute_fold("open")
-end
-
----Close fold at cursor
----@param _                             era.m.diffview.view.commits.IContext
-function M.close_fold(_)
-  execute_fold("close")
-end
 
 ---@param ctx                            era.m.diffview.view.commits.IContext
 ---@param fold_unchanged                 boolean
@@ -902,70 +881,6 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.close_all_folds(ctx)
   set_fold_unchanged(ctx, true)
-end
-
-----------------------------------------------------------------------------------------------------
--- SBS panel expand/collapse actions
-----------------------------------------------------------------------------------------------------
-
----Toggle commit expand from sbs window
----@param ctx                           era.m.diffview.view.commits.IContext
----@return nil
-function M.sbs_toggle_expand(ctx)
-  local current = ctx.state:get_current_commit()
-  if not current then
-    return
-  end
-
-  local is_expanded = ctx.state:is_commit_expanded(current.hash)
-  if is_expanded then
-    ctx.state:toggle_commit_expanded(current.hash)
-  else
-    stl.async.run(function()
-      M.__expand_commit__(ctx, current)
-    end)
-  end
-end
-
----Expand commit from sbs window
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.sbs_expand(ctx)
-  local current = ctx.state:get_current_commit()
-  if not current then
-    return
-  end
-
-  if not ctx.state:is_commit_expanded(current.hash) then
-    stl.async.run(function()
-      M.__expand_commit__(ctx, current)
-    end)
-  end
-end
-
----Collapse commit from sbs window
----@param ctx                           era.m.diffview.view.commits.IContext
----@return nil
-function M.sbs_collapse(ctx)
-  local current = ctx.state:get_current_commit()
-  if not current then
-    return
-  end
-
-  if ctx.state:is_commit_expanded(current.hash) then
-    ctx.state:toggle_commit_expanded(current.hash)
-  end
-end
-
----Expand all commits from sbs window
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.sbs_expand_all(ctx)
-  M.expand_all(ctx)
-end
-
----Collapse all commits from sbs window
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.sbs_collapse_all(ctx)
-  M.collapse_all(ctx)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -1359,8 +1274,9 @@ end
 ---@param ctx                           era.m.diffview.view.commits.IContext
 ---@param commit                        era.m.diffview.ICommit
 ---@param token                         ?stl.c.CancellationToken
+---@param recursive                     ?boolean Expand the directories of the commit too.
 ---@return nil
-function M.__expand_commit__(ctx, commit, token)
+function M.__expand_commit__(ctx, commit, token, recursive)
   local generation = ctx.state:content_generation()
   ctx.state:materialization():run(function()
     if not ctx.state:owns_content_request(generation) then
@@ -1388,7 +1304,7 @@ function M.__expand_commit__(ctx, commit, token)
     end
     if ctx.state:owns_content_request(generation) and find_commit_in_state(ctx, actual_commit.hash) then
       ctx.state:materialization():restore(owner, actual_commit.hash)
-      ctx.state:expand_commit(actual_commit.hash)
+      ctx.state:expand_commit(actual_commit.hash, recursive)
       owner:ready():await()
     end
   end, commit.hash)

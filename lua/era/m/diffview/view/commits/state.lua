@@ -148,16 +148,18 @@ function State:is_commit_expanded(hash)
 end
 
 ---@param hash                          string
+---@param recursive                     ?boolean Expand the directories of the commit too.
 ---@return nil
-function State:expand_commit(hash)
-  self:get_tree("commits"):set_expansion("commit:" .. hash, true, false)
+function State:expand_commit(hash, recursive)
+  self:get_tree("commits"):set_expansion("commit:" .. hash, true, recursive)
   self._materialization:touch(hash)
 end
 
 ---@param hash                          string
+---@param recursive                     ?boolean Collapse the directories of the commit too.
 ---@return nil
-function State:collapse_commit(hash)
-  self:get_tree("commits"):set_expansion("commit:" .. hash, false, false)
+function State:collapse_commit(hash, recursive)
+  self:get_tree("commits"):set_expansion("commit:" .. hash, false, recursive)
   self._materialization:touch(hash)
 end
 
@@ -275,20 +277,22 @@ end
 
 ---@param hash                          string
 ---@param path                          string
+---@param recursive                     ?boolean Expand the whole subtree.
 ---@return nil
-function State:expand_commit_dir(hash, path)
+function State:expand_commit_dir(hash, path, recursive)
   self
     :get_tree("commits")
-    :set_expansion(require("era.m.diffview.pane.tree").key("commit:" .. hash, path, true), true, false)
+    :set_expansion(require("era.m.diffview.pane.tree").key("commit:" .. hash, path, true), true, recursive)
 end
 
 ---@param hash                          string
 ---@param path                          string
+---@param recursive                     ?boolean Collapse the whole subtree.
 ---@return nil
-function State:collapse_commit_dir(hash, path)
+function State:collapse_commit_dir(hash, path, recursive)
   self
     :get_tree("commits")
-    :set_expansion(require("era.m.diffview.pane.tree").key("commit:" .. hash, path, true), false, false)
+    :set_expansion(require("era.m.diffview.pane.tree").key("commit:" .. hash, path, true), false, recursive)
 end
 
 ---@param hash                          string

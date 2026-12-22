@@ -252,7 +252,7 @@ t:test("workspace: History previews a commit's file; reveal and the toggles swit
   local ui = child(repository())
   local p = open_workspace(ui, { "c.txt" }, { "a.txt" })
 
-  press(ui, p.history, "gl")
+  press(ui, p.history, "l")
   await(
     ui,
     [[local h = labels(panes().history) return h[2] == "a.txt" and h[3] == "b.txt" and h[4] == "d.txt"]],

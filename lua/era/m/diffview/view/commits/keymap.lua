@@ -3,6 +3,7 @@ local __module_name__ = "era.m.diffview.view.commits.keymap" ---@type string
 
 local pane_commits = require("era.m.diffview.pane.commits")
 local pane_filetree = require("era.m.diffview.pane.filetree")
+local pane_tree = require("era.m.diffview.pane.tree")
 
 ---Commits view keymaps. Generators bind keys to `action`: the commits action module, or a stand-in in tests.
 ---@class era.m.diffview.view.commits.keymap
@@ -48,8 +49,10 @@ function M.gen_commit_pane(ctx, action)
     { modes = { "n" }, key = "<ScrollWheelDown>", desc = "diffview(commits): Scroll window under mouse down", callback = function() action.scroll_mouse("down") end },
     { modes = { "n" }, key = "<ScrollWheelUp>", desc = "diffview(commits): Scroll window under mouse up", callback = function() action.scroll_mouse("up") end },
     { modes = { "n" }, key = "<CR>", desc = "diffview(commits): Select / Toggle expand", callback = function() action.select(ctx) end },
-    { modes = { "n" }, key = "l", desc = "diffview(commits): Expand commit / directory or select file", callback = function() action.expand_or_select(ctx) end },
-    { modes = { "n" }, key = "h", desc = "diffview(commits): Collapse commit / directory or go to parent node", callback = function() action.collapse_or_parent(ctx) end },
+    { modes = { "n" }, key = "l", desc = "diffview(commits): Expand commit / directory or select it", callback = pane_tree.after_expansion(function() action.expand_or_select(ctx) end), aliases = { "<Right>" } },
+    { modes = { "n" }, key = "h", desc = "diffview(commits): Collapse commit / directory or its parent", callback = pane_tree.after_expansion(function() action.collapse_or_parent(ctx) end), aliases = { "<Left>" } },
+    { modes = { "n" }, key = "zh", desc = "diffview(commits): Collapse commit / directory or its parent recursively", callback = pane_tree.after_expansion(function() action.collapse_or_parent(ctx, true) end) },
+    { modes = { "n" }, key = "zl", desc = "diffview(commits): Expand commit / directory recursively", callback = pane_tree.after_expansion(function() action.expand_recursive(ctx) end) },
     { modes = { "n" }, key = "s", desc = "diffview(commits): Set as active commit", callback = function() action.set_active_commit(ctx) end },
     { modes = { "n" }, key = "<Tab>", desc = "diffview(commits): noop", callback = stl.fn.noop },
     { modes = { "n" }, key = "K", desc = "diffview(commits): Show commit details", callback = function() action.show_details(ctx) end },
@@ -66,16 +69,11 @@ function M.gen_commit_pane(ctx, action)
     { modes = { "n" }, key = "g/", desc = "diffview(commits): Search commit", callback = function() action.search_commit(ctx) end },
     { modes = { "n" }, key = "gR", desc = "diffview(commits): Restore file to commit version", callback = function() action.restore_file(ctx) end },
     { modes = { "n" }, key = "gf", desc = "diffview(commits): Open file in previous tab", callback = function() action.goto_file(ctx) end },
-    { modes = { "n" }, key = "gh", desc = "diffview(commits): Collapse commit / directory", callback = function() action.collapse(ctx) end },
-    { modes = { "n" }, key = "gl", desc = "diffview(commits): Expand commit / directory", callback = function() action.expand(ctx) end },
     { modes = { "n" }, key = "oc", desc = "diffview(commits): Copy filepath", callback = function() action.copy_filepath(ctx) end },
     { modes = { "n" }, key = "q", desc = "diffview(commits): Close diffview", callback = function() action.close(ctx) end },
     { modes = { "n" }, key = stl.e.ToggleKeyEnum.VIEWTYPE, desc = "diffview(commits): Toggle viewtype (tree/list)", callback = function() action.toggle_viewtype(ctx) end },
     { modes = { "n" }, key = stl.e.ToggleKeyEnum.FOLDEMPTY, desc = "diffview(commits): Toggle compact directory paths", callback = function() action.toggle_foldempty(ctx) end },
     { modes = { "n" }, key = "yy", desc = "diffview(commits): Yank commit hash", callback = function() action.yank_hash(ctx) end },
-    { modes = { "n" }, key = "za", desc = "diffview(commits): Toggle commit / directory", callback = function() action.toggle_expand(ctx) end },
-    { modes = { "n" }, key = "zc", desc = "diffview(commits): Collapse commit / directory", callback = function() action.collapse(ctx) end },
-    { modes = { "n" }, key = "zo", desc = "diffview(commits): Expand commit / directory", callback = function() action.expand(ctx) end },
   }
 
   return keymaps
@@ -106,8 +104,8 @@ function M.gen_filetree(ctx, action)
     { modes = { "n" }, key = "<ScrollWheelDown>", desc = "diffview(commits): Scroll window under mouse down", callback = function() action.scroll_mouse("down") end },
     { modes = { "n" }, key = "<ScrollWheelUp>", desc = "diffview(commits): Scroll window under mouse up", callback = function() action.scroll_mouse("up") end },
     { modes = { "n" }, key = "<CR>", desc = "diffview(commits): Select file", callback = function() action.view_diff(ctx) end },
-    { modes = { "n" }, key = "l", desc = "diffview(commits): Select file", callback = function() action.view_diff(ctx) end },
-    { modes = { "n" }, key = "h", desc = "diffview(commits): Go to parent node", callback = pane_filetree.goto_parent_node },
+    { modes = { "n" }, key = "l", desc = "diffview(commits): Select file", callback = function() action.view_diff(ctx) end, aliases = { "<Right>" } },
+    { modes = { "n" }, key = "h", desc = "diffview(commits): Go to parent node", callback = pane_filetree.goto_parent_node, aliases = { "<Left>" } },
     { modes = { "n" }, key = "q", desc = "diffview(commits): Close diffview", callback = function() action.close(ctx) end },
     { modes = { "n" }, key = "g?", desc = "diffview(commits): Show keymap help", callback = function() action.show_help() end },
     { modes = { "n" }, key = "gF", desc = "diffview(commits): Open file in new tab", callback = function() action.goto_file_tab(ctx) end },
@@ -138,9 +136,6 @@ function M.gen_sbs(ctx, action)
     { modes = { "n" }, key = "gf", desc = "diffview(commits): Open file in previous tab", callback = function() action.goto_file(ctx) end },
     { modes = { "n" }, key = "zC", desc = "diffview(commits): Close all diff folds", callback = function() action.close_all_folds(ctx) end },
     { modes = { "n" }, key = "zO", desc = "diffview(commits): Open all diff folds", callback = function() action.open_all_folds(ctx) end },
-    { modes = { "n" }, key = "za", desc = "diffview(commits): Toggle expand commit", callback = function() action.sbs_toggle_expand(ctx) end },
-    { modes = { "n" }, key = "zc", desc = "diffview(commits): Collapse commit", callback = function() action.sbs_collapse(ctx) end },
-    { modes = { "n" }, key = "zo", desc = "diffview(commits): Expand commit", callback = function() action.sbs_expand(ctx) end },
   }
 
   -- Append cross-pane keymaps

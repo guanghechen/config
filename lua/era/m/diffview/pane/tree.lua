@@ -182,6 +182,29 @@ function M.owner(bufnr)
   return owners[bufnr]
 end
 
+---Expansion keys typed ahead decide on the tree that earlier expansion changes of the current buffer produce, in typing
+---order; a deferred key runs only if the focus stayed where it was pressed.
+---@param callback                      fun(): nil
+---@return fun(): nil
+function M.after_expansion(callback)
+  local function gated()
+    local owner = owners[vim.api.nvim_get_current_buf()]
+    local winnr = vim.api.nvim_get_current_win() ---@type integer
+    if
+      owner
+      and owner:after_collapse(function()
+        if vim.api.nvim_get_current_win() == winnr then
+          gated()
+        end
+      end)
+    then
+      return
+    end
+    callback()
+  end
+  return gated
+end
+
 ---@param bufnr                         integer
 ---@param row                           integer
 ---@return table|nil

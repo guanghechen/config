@@ -242,19 +242,28 @@ t:test("K and oi show file details in Changes and commit details in History, and
   t.assert_eq(stl.fn.noop, assert(find(changes, "J")).callback, "Changes J skips the read-only join")
 end)
 
-t:test("Changes and History move with l and h, and History closes with q instead of oo", function()
+t:test("Changes and History move with the tree keys, and History closes with q instead of oo", function()
   local action, calls = diffview.recorder()
   local history_action, history_calls = diffview.recorder()
   local ctx = diffview.workspace_context({ layout = {}, history = {} })
   local changes, history = keymap.gen_changes(ctx, action), keymap.gen_history(ctx, action, history_action)
-  for _, key in ipairs({ "l", "h" }) do
+  for _, key in ipairs({ "l", "h", "zh", "zl" }) do
     assert(find(changes, key)).callback()
     assert(find(history, key)).callback()
   end
   assert(find(history, "q")).callback()
-  t.assert_eq("expand_or_select,collapse_or_parent,close", diffview.names(calls))
-  t.assert_eq("expand_or_select,collapse_or_parent", diffview.names(history_calls))
+  local moves = "expand_or_select,collapse_or_parent,collapse_or_parent,expand_recursive"
+  t.assert_eq(moves .. ",close", diffview.names(calls))
+  t.assert_eq(moves, diffview.names(history_calls))
+  t.assert_eq(true, calls[3].args[2], "Changes zh collapses recursively")
+  t.assert_eq(true, history_calls[3].args[2], "History zh collapses recursively")
   t.assert_nil(find(history, "oo"), "History oo")
+  local sbs = keymap.gen_sbs(ctx, action, history_action)
+  for _, key in ipairs({ "za", "zc", "zo", "gh", "gl" }) do
+    t.assert_nil(find(changes, key), "Changes " .. key)
+    t.assert_nil(find(history, key), "History " .. key)
+    t.assert_nil(find(sbs, key), "side-by-side " .. key)
+  end
 end)
 
 t:test("g? in every workspace pane shows the keymap help of the pane it is pressed in", function()

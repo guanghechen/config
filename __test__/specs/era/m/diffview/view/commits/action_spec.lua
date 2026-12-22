@@ -482,15 +482,25 @@ t:test("commit pane directories toggle independently and copy their displayed pa
     copied = opts
   end)
 
+  local key = commit.hash .. ":" .. assert(directory).uuid
+  ---@param collapsed                   boolean
+  ---@return nil
+  local function settle(collapsed)
+    t.wait_until(function()
+      return session.state:is_commit_dir_collapsed(commit.hash, directory.uuid) == collapsed
+    end, 5000)
+  end
   action.select(session)
-  action.collapse(session)
-  action.expand(session)
+  settle(true)
+  action.expand_or_select(session)
+  settle(false)
+  action.collapse_or_parent(session)
+  settle(true)
   action.copy_filepath(session)
 
-  local key = commit.hash .. ":" .. assert(directory).uuid
   t.assert_eq("toggle:" .. key, operations[1], "select toggles directory")
-  t.assert_eq("collapse:" .. key, operations[2], "collapse action")
-  t.assert_eq("expand:" .. key, operations[3], "expand action")
+  t.assert_eq("expand:" .. key, operations[2], "expand action")
+  t.assert_eq("collapse:" .. key, operations[3], "collapse action")
   t.assert_eq(0, renders, "native directory expansion preserves the producer")
   local copy_opts = assert(copied)
   t.assert_eq(root .. "/lua/era", copy_opts.filepath, "displayed directory path")
@@ -627,6 +637,36 @@ t:test("restore waits behind the index writes queued before it", function()
   end, 10000, "the restore refreshes Commits")
 end)
 
+for _, history_of_file in ipairs({ false, true }) do
+  t:test(
+    string.format("l on an expanded commit %s", history_of_file and "selects it in File History" or "stays put"),
+    function()
+      diffview.committed(t, { ["lua/era/a.lua"] = { "a" } })
+      local session = diffview.open_log(t, { layout = 4, path = history_of_file and "lua/era/a.lua" or nil })
+      local commit = session.state:get_commits()[1]
+      local lyt = session.layout
+      expand(session, commit)
+      vim.api.nvim_set_current_win(lyt.commits_winnr)
+      local row ---@type integer|nil
+      for lnum = 1, vim.api.nvim_buf_line_count(lyt.commits_bufnr) do
+        local item = pane_commits.get_item_at_line(lyt.commits_bufnr, lnum)
+        if item and item.type == "commit" and item.commit.hash == commit.hash then
+          row = lnum
+          break
+        end
+      end
+      commits_cursor(session, assert(row))
+      local selected = 0
+      t:patch_table(action, "select", function()
+        selected = selected + 1
+      end)
+      action.expand_or_select(session)
+      t.assert_eq(history_of_file and 1 or 0, selected)
+      t.assert_true(session.state:is_commit_expanded(commit.hash))
+    end
+  )
+end
+
 t:test("l expands a commit or directory and selects a file, and h collapses it or goes to the parent", function()
   diffview.committed(t, { ["lua/era/a.lua"] = { "a" }, ["lua/era/b.lua"] = { "b" } })
   local session = diffview.open_log(t, { layout = 4 })
@@ -665,6 +705,13 @@ t:test("l expands a commit or directory and selects a file, and h collapses it o
   end, 5000, "h collapses the directory")
   action.collapse_or_parent(session)
   t.assert_eq("commit", cursor_kind(), "h on a collapsed directory goes to its commit")
+  t.wait_until(function()
+    return not session.state:is_commit_expanded(commit.hash)
+  end, 5000, "h on a collapsed directory collapses its commit")
+  action.expand_or_select(session)
+  t.wait_until(function()
+    return session.state:is_commit_expanded(commit.hash)
+  end, 10000, "l expands the commit")
 
   cursor_on("directory")
   action.expand_or_select(session)

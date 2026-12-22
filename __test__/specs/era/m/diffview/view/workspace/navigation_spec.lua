@@ -263,7 +263,7 @@ t:test("toggle_sidebar restores Changes and History, then focuses the current en
   )
 end)
 
-t:test("l expands a directory or selects a file, and h collapses a directory or goes to the parent", function()
+t:test("l expands a directory or selects a file, and h collapses a directory or else its parent", function()
   local session = open({ edited = { "dir/a.lua", "dir/sub/b.lua" } })
   local opened = record_previews()
   local winnr = session.layout.changes.unstaged.winnr
@@ -280,7 +280,16 @@ t:test("l expands a directory or selects a file, and h collapses a directory or 
     vim.api.nvim_win_get_cursor(winnr)[1],
     "h then goes to the parent"
   )
+  t.wait_until(function()
+    return diffview.row(session, "unstaged", "dir/a.lua") == nil
+  end, 5000, "h then collapses the parent")
 
+  diffview.cursor_on(session, "unstaged", "dir")
+  action.expand_or_select(session)
+  action.expand_or_select(session)
+  t.wait_until(function()
+    return diffview.row(session, "unstaged", "dir/sub") ~= nil
+  end, 5000, "l on an expanded directory stays put")
   diffview.cursor_on(session, "unstaged", "dir/sub")
   action.expand_or_select(session)
   t.wait_until(function()
@@ -292,6 +301,34 @@ t:test("l expands a directory or selects a file, and h collapses a directory or 
   t.wait_until(function()
     return #opened == 1
   end, 5000, "l previews the file")
+end)
+
+t:test("h typed ahead folds the parent its earlier h leaves collapsed", function()
+  local session = open({ edited = { "dir/a.lua", "dir/sub/b.lua" } })
+  record_previews()
+  local winnr = session.layout.changes.unstaged.winnr
+  diffview.cursor_on(session, "unstaged", "dir/sub/b.lua")
+  -- Native changes wait here until released, so the second h is typed while the first is still in flight.
+  local state = session.state:get_tree("unstaged").state
+  local dispatch, releases = state.dispatch, {} ---@type function, fun(value: any)[]
+  t:patch_table(state, "dispatch", function(self, ...)
+    local held, release = stl.c.Future.new_with_resolver()
+    local args = { ... }
+    releases[#releases + 1] = release
+    return held:then_(function()
+      return dispatch(self, unpack(args))
+    end)
+  end)
+  vim.api.nvim_feedkeys("hh", "x", false)
+  t.wait_until(function()
+    local pending = releases
+    releases = {}
+    for _, release in ipairs(pending) do
+      release(true)
+    end
+    return diffview.row(session, "unstaged", "dir/a.lua") == nil
+  end, 5000, "the second h folds dir")
+  t.assert_eq(diffview.row(session, "unstaged", "dir"), vim.api.nvim_win_get_cursor(winnr)[1], "the cursor is on dir")
 end)
 
 t:run()

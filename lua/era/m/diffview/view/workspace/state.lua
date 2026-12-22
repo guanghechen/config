@@ -159,28 +159,18 @@ end
 
 ---@param stage_type                    stl.m.diffview.StageTypeEnum
 ---@param path                          string
+---@param recursive                     ?boolean Expand the whole subtree.
 ---@return nil
-function State:expand_dir(stage_type, path)
-  self:get_tree(stage_type):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), true, false)
+function State:expand_dir(stage_type, path, recursive)
+  self:get_tree(stage_type):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), true, recursive)
 end
 
 ---@param stage_type                    stl.m.diffview.StageTypeEnum
 ---@param path                          string
+---@param recursive                     ?boolean Collapse the whole subtree.
 ---@return nil
-function State:collapse_dir(stage_type, path)
-  self:get_tree(stage_type):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), false, false)
-end
-
----@param stage_type                    stl.m.diffview.StageTypeEnum
----@return nil
-function State:expand_all(stage_type)
-  self:get_tree(stage_type):set_expansion(require("era.m.diffview.pane.tree").root, true, true)
-end
-
----@param stage_type                    stl.m.diffview.StageTypeEnum
----@return nil
-function State:collapse_all(stage_type)
-  self:get_tree(stage_type):set_expansion(require("era.m.diffview.pane.tree").root, false, true)
+function State:collapse_dir(stage_type, path, recursive)
+  self:get_tree(stage_type):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), false, recursive)
 end
 
 ----------------------------------------------------------------------------------------------------

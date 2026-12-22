@@ -23,6 +23,8 @@
 - `gf` / `gF`：在已有普通 tab / 新 tab 打开当前文件。路径拼接与 Ex 文件名参数遵循[公共路径使用规范](../../stl/os.md#使用规范)。
 - `zC` / `zM`：关闭当前 view 的所有 diff folds。
 - `zO` / `zR`：打开当前 view 的所有 diff folds。
+- 侧栏的 `l` / `h` / `zl` / `zh` 与方向键遵循[树键位](../tree-keys.md)；SBS 不绑定这些键，`za` / `zc` / `zo` 保留原生
+  diff fold。
 - `tz`：切换默认 diff fold policy，并应用到当前 preview domain。
 - `t*` 开关键的分配与上标见[开关键](../toggle-keys.md)。
 
@@ -31,7 +33,7 @@
 ### Changes pane
 
 - `<CR>`、`<2-LeftMouse>`：选择文件或切换目录展开状态。
-- `l` / `h`：`l` 展开目录或选择文件；`h` 折叠展开的目录，否则跳到 parent。
+- `l` / `h`：`l` 展开目录或选择文件；`h` 折叠展开的目录，否则折叠 parent 目录并跳过去。`zl` / `zh` 为递归版本。
 - `]p` / `[p`：聚焦下一个 / 上一个侧栏 pane（Staged → Unstaged → History，两端循环）；沉浸时切换显示的 pane。
 - `z;`（Normal / Visual）：切换侧栏沉浸，见[布局](layout.md#沉浸模式)。
 - `<Tab>`：空操作，不回落到全局 `<C-i>` 的 jumplist 跳转。
@@ -43,7 +45,6 @@
 - `oc`：复制当前文件路径。
 - `K`、`oi`：显示当前文件的详情，与 Explorer 的 `oi` 一致。
 - `gf` / `gF`：打开当前文件。
-- `za` / `zc` / `zo`：切换 / 关闭 / 打开 tree fold。
 - `zC`、`zM`、`zO`、`zR`：控制当前 view 的所有 diff folds。
 - `t2`：切换 tree/list viewtype。
 - `t3`：切换 compact directory paths。
@@ -58,7 +59,8 @@ Changes 与 History pane 支持鼠标滚轮。
 History 显式定义以下 bindings，不继承 standalone commits 的 layout controls：
 
 - `<CR>`、`<2-LeftMouse>`：选择 commit/file，或切换 expanded commit 下的 directory。
-- `l` / `h`：`l` 展开 commit 或 directory、在 file 上选择；`h` 折叠展开的 commit 或 directory，否则跳到 parent。
+- `l` / `h`：`l` 展开 commit 或 directory、在 file 上选择；`h` 折叠展开的 commit 或 directory，否则折叠 parent
+  并跳过去。`zl` / `zh` 为递归版本，`zl` 在未加载文件的 commit 上先加载。
 - `s`：将当前 commit 设为 active commit。
 - `<Tab>`：空操作，同 Changes pane。
 - `]p` / `[p`：聚焦下一个 / 上一个侧栏 pane；沉浸时切换显示的 pane。
@@ -70,8 +72,6 @@ History 显式定义以下 bindings，不继承 standalone commits 的 layout co
 - `g/`：按 hash prefix 或 commit message 搜索并跳转。
 - `oc`：复制当前 file/directory path。
 - `yy`：复制完整 commit hash。
-- `gh` / `gl`：折叠 / 展开当前 commit 或 directory。
-- `za` / `zc` / `zo`：切换 / 折叠 / 展开当前 commit 或 directory。
 - `gH` / `gL`：折叠 / 展开所有 commits。
 - `gf` / `gF`：打开当前 commit file。
 - `gR`：将文件恢复到当前 commit 版本。
@@ -100,6 +100,7 @@ History 显式定义以下 bindings，不继承 standalone commits 的 layout co
 ### Commits pane
 
 Commits pane 使用与 workspace History 相同的 commit-domain bindings，并额外获得上述 layout controls。
+File History 与布局 5 中，`<CR>` 选择 commit 即打开它，`l` 因此在已展开的 commit 上执行同样的选择。
 
 ### Filetree pane
 
@@ -113,7 +114,6 @@ Commits pane 使用与 workspace History 相同的 commit-domain bindings，并�
 
 ### SBS pane
 
-- `za` / `zc` / `zo`：切换 / 折叠 / 展开当前 commit item。
 - `zC`、`zM`、`zO`、`zR`：控制所有 diff folds。
 - `gf` / `gF`：打开当前文件。
 

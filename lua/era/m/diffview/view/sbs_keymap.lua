@@ -32,9 +32,6 @@ local DESCRIPTIONS = {
   ["zM"] = "diffview(sbs): Close all active preview folds",
   ["zO"] = "diffview(sbs): Open all active preview folds",
   ["zR"] = "diffview(sbs): Open all active preview folds",
-  ["za"] = "diffview(sbs): Toggle active preview item",
-  ["zc"] = "diffview(sbs): Collapse active preview item",
-  ["zo"] = "diffview(sbs): Expand active preview item",
 }
 
 ---@alias era.m.diffview.view.sbs_keymap.IResolve

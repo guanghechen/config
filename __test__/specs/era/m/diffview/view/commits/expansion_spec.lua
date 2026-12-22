@@ -33,13 +33,17 @@ t:test("commit and directory expansion reuse imported records and publish native
   imports = 0
   local source = owner.source
   treeview.await(owner.view:set_cursor(assert(owner:retrieve_lnum(panels.key("commit:review", "src", true)))))
-  commits_action.collapse(ctx)
+  commits_action.collapse_or_parent(ctx)
   diffview.await_rows(t, owner, 2)
   commits_action.expand(ctx)
   diffview.await_rows(t, owner, 302)
-  commits_action.sbs_collapse(ctx)
+  treeview.await(owner.view:set_cursor(assert(owner:retrieve_lnum("commit:review"))))
+  commits_action.collapse_or_parent(ctx, true)
   diffview.await_rows(t, owner, 1)
-  commits_action.sbs_expand(ctx)
+  -- A recursive collapse also folds the directory, so expanding the commit alone shows it closed.
+  commits_action.expand(ctx)
+  diffview.await_rows(t, owner, 2)
+  commits_action.expand_recursive(ctx)
   diffview.await_rows(t, owner, 302)
   commits_action.collapse_all(ctx)
   diffview.await_rows(t, owner, 1)
@@ -90,7 +94,7 @@ t:test("a failed first inline import stays collapsed and can be retried", functi
   t.assert_false(succeeded)
   t.assert_false(ctx.state:is_commit_expanded("review"))
   t.assert_eq(1, owner:linecount())
-  commits_action.sbs_expand(ctx)
+  commits_action.expand(ctx)
   diffview.await_rows(t, owner, 3)
   t.assert_eq("src/one.lua", commits.get_item_at_line(ctx.layout.commits_bufnr, 3).entry.filepath)
 end)
@@ -126,7 +130,7 @@ for _, all in ipairs({ false, true }) do
     if all then
       commits_action.expand_all(ctx)
     else
-      commits_action.sbs_expand(ctx)
+      commits_action.expand(ctx)
     end
     t.wait_until(function()
       return publication and publication:is_done() and ctx.state._materialization._pending == 0
