@@ -3,14 +3,10 @@
 import { randomUUID } from "node:crypto";
 import { chmod, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-// config.shared.toml owns the prefix, while the first divider and everything
-// after it is host-local state that must remain byte-for-byte identical.
-// Refuse undivided configs instead of guessing that ownership boundary.
+// The local suffix starts at the contiguous hooks.state block immediately
+// before the divider, or at the divider if Codex hasn't written state yet.
 export const DIVIDER = "#".repeat(100);
-// Exclude the line ending so slicing at match.index also preserves the divider.
-const DIVIDER_RE = new RegExp(`^${DIVIDER}(?=\\r?$)`, "m");
 const DEFAULT_CONFIG_MODE = 0o600;
 const SPECIAL_SYMBOL_RE = /^\$\{([A-Z][A-Z0-9_]*)\}/u;
 
@@ -21,8 +17,7 @@ const SPECIAL_SYMBOLS = new Map([
   ["CODEX_HOME", () => "CODEX_HOME"],
 ]);
 
-const scriptPath = fileURLToPath(import.meta.url);
-const defaultCodexHome = path.resolve(path.dirname(scriptPath), "../..");
+const defaultCodexHome = path.resolve(import.meta.dirname, "../..");
 
 async function main() {
   const localConfigPath = await syncConfig();
@@ -42,6 +37,7 @@ export async function syncConfig({
       : renderedSharedConfig,
     readOptionalFile(localConfigPath),
   ]);
+  configBoundary(sharedConfig, { shared: true });
   const preservedSuffix = existingConfig === null
     ? `${DIVIDER}\n\n`
     : localConfigSuffix(existingConfig, localConfigPath);
@@ -57,11 +53,39 @@ export function renderSharedConfig(
 ) {
   // Scan the source instead of parse/serialize so comments, ordering, and
   // formatting remain untouched while replacements stay TOML-string aware.
-  let quote = null;
-  let inComment = false;
   let unchangedStart = 0;
   let rendered = "";
 
+  function onSymbol(index, quote) {
+    const symbolMatch = source.slice(index).match(SPECIAL_SYMBOL_RE);
+    const environmentKeyFor = SPECIAL_SYMBOLS.get(symbolMatch?.[1]);
+    if (!environmentKeyFor) {
+      return;
+    }
+    if (quote === null) {
+      throw new Error(`${symbolMatch[0]} must appear inside a TOML string`);
+    }
+
+    const environmentKey = environmentKeyFor({ platform });
+    const value = environment[environmentKey];
+    if (typeof value !== "string" || value.length === 0) {
+      throw new Error(`cannot expand ${symbolMatch[0]}: ${environmentKey} is not set`);
+    }
+
+    rendered += source.slice(unchangedStart, index);
+    rendered += renderSymbolValue(value, quote, symbolMatch[0], environmentKey);
+    unchangedStart = index + symbolMatch[0].length;
+  }
+
+  scanToml(source, { onSymbol });
+  return rendered + source.slice(unchangedStart);
+}
+
+// A line inside a multiline string or array cannot start a table or divider.
+function scanToml(source, { onLine, onSymbol }) {
+  let quote = null;
+  let inComment = false;
+  let depth = 0;
   for (let index = 0; index < source.length; index += 1) {
     const char = source[index];
 
@@ -73,6 +97,13 @@ export function renderSharedConfig(
     }
 
     if (quote === null) {
+      if (onLine && depth === 0 && (index === 0 || source[index - 1] === "\n")) {
+        const end = source.indexOf("\n", index);
+        const line = source.slice(index, end < 0 ? source.length : end).replace(/\r$/u, "");
+        if (onLine(line, index) === false) return;
+      }
+      if (char === "[" || char === "{") depth += 1;
+      if (char === "]" || char === "}") depth -= 1;
       if (char === "#") {
         inComment = true;
         continue;
@@ -96,31 +127,8 @@ export function renderSharedConfig(
       }
     }
 
-    if (char !== "$") {
-      continue;
-    }
-    const symbolMatch = source.slice(index).match(SPECIAL_SYMBOL_RE);
-    const environmentKeyFor = SPECIAL_SYMBOLS.get(symbolMatch?.[1]);
-    if (!environmentKeyFor) {
-      continue;
-    }
-    if (quote === null) {
-      throw new Error(`${symbolMatch[0]} must appear inside a TOML string`);
-    }
-
-    const environmentKey = environmentKeyFor({ platform });
-    const value = environment[environmentKey];
-    if (typeof value !== "string" || value.length === 0) {
-      throw new Error(`cannot expand ${symbolMatch[0]}: ${environmentKey} is not set`);
-    }
-
-    rendered += source.slice(unchangedStart, index);
-    rendered += renderSymbolValue(value, quote, symbolMatch[0], environmentKey);
-    unchangedStart = index + symbolMatch[0].length;
-    index = unchangedStart - 1;
+    if (char === "$") onSymbol?.(index, quote);
   }
-
-  return rendered + source.slice(unchangedStart);
 }
 
 function quoteAt(source, index) {
@@ -174,21 +182,72 @@ async function readOptionalFile(filePath) {
   }
 }
 
+// Only inspect the root and hooks keys. Leave arbitrary quoted hook IDs intact.
+function leadingKey(text) {
+  const key = text.match(/^(?:[\w-]+|'[^']*'|"[^"\\]*")/u)?.[0];
+  if (!key) throw new Error("unsupported escaped key in config layout");
+  return [key.replace(/^['"]|['"]$/gu, ""), text.slice(key.length).trimStart()];
+}
+
+function configBoundary(source, { shared = false } = {}) {
+  let scope = "root";
+  let stateStart;
+  let dividerStart;
+
+  function onLine(line, index) {
+    if (line === DIVIDER) {
+      if (shared) throw new Error("config.shared.toml must not contain a local divider");
+      dividerStart = index;
+      return false;
+    }
+    const text = line.trimStart();
+    if (!text || text.startsWith("#")) return;
+    const header = text.startsWith("[");
+    if (!header && scope === "other") return;
+
+    const [key, rest] = leadingKey(text.replace(/^\[\[?[ \t]*/u, ""));
+    if (!header) {
+      if ((scope === "root" && key === "hooks") || (scope === "hooks" && key === "state")) {
+        throw new Error("use explicit hook tables and keep hooks.state local");
+      }
+      return;
+    }
+
+    scope = key === "hooks" && rest.startsWith("]") ? "hooks" : "other";
+    const hookChild = key === "hooks" && rest.startsWith(".");
+    if (hookChild && leadingKey(rest.slice(1).trimStart())[0] === "state") {
+      if (shared) throw new Error("config.shared.toml must not contain hooks.state");
+      stateStart ??= index;
+    } else if (stateStart !== undefined) {
+      throw new Error("hooks.state tables must be contiguous immediately before the divider");
+    }
+  }
+
+  scanToml(source, { onLine });
+  return { stateStart, dividerStart };
+}
+
 function localConfigSuffix(existingConfig, localConfigPath) {
-  const dividerMatch = existingConfig.match(DIVIDER_RE);
-  if (!dividerMatch) {
+  const { stateStart, dividerStart } = configBoundary(existingConfig);
+  if (dividerStart === undefined) {
     // Guessing this ownership boundary could overwrite local-only configuration.
     throw new Error(
       `${localConfigPath} does not contain a line of exactly 100 '#' characters`,
     );
   }
 
-  const suffix = existingConfig.slice(dividerMatch.index);
+  const suffix = existingConfig.slice(dividerStart);
   if (
     !suffix.startsWith(`${DIVIDER}\n\n`)
     && !suffix.startsWith(`${DIVIDER}\r\n\r\n`)
   ) {
     throw new Error(`the first divider in ${localConfigPath} must be followed by a blank line`);
+  }
+  // With no preserved state table, bare keys would inherit the new shared scope.
+  if (stateStart !== undefined) return existingConfig.slice(stateStart);
+  const first = suffix.split(/\r?\n/u).find((line) => !/^\s*(?:#|$)/u.test(line));
+  if (first && !first.trimStart().startsWith("[")) {
+    throw new Error("local settings below the divider must start with a table header");
   }
   return suffix;
 }
@@ -231,7 +290,7 @@ async function targetMode(filePath) {
   }
 }
 
-if (path.resolve(process.argv[1] || "") === scriptPath) {
+if (import.meta.main) {
   main().catch((error) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
