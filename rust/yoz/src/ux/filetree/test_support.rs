@@ -231,6 +231,7 @@ pub(super) fn start_observed(
 /// is published before the job's own wake, so another thread may wake first and run `action`; waiting keeps the job
 /// from moving past that status meanwhile. `action` must not wait for any work on the same tree, engine requests and
 /// other operations alike: the threads delivering that work wake this listener and would wait for `action` in turn.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 pub(super) fn start_observed_blocking(
     tree: &Filetree,
     operation: OperationPlan,
