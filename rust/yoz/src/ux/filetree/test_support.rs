@@ -224,6 +224,29 @@ pub(super) fn start_observed(
     when: impl Fn(&JobStatus) -> bool + Send + Sync + 'static,
     action: impl FnOnce(&Job) + Send + 'static,
 ) -> (Job, Listening) {
+    observe(tree, operation, when, action, false)
+}
+
+/// Like `start_observed`, but every wake that finds `when` satisfied waits until `action` has finished. The status
+/// is published before the job's own wake, so another thread may wake first and run `action`; waiting keeps the job
+/// from moving past that status meanwhile. `action` must not wait for any work on the same tree, engine requests and
+/// other operations alike: the threads delivering that work wake this listener and would wait for `action` in turn.
+pub(super) fn start_observed_blocking(
+    tree: &Filetree,
+    operation: OperationPlan,
+    when: impl Fn(&JobStatus) -> bool + Send + Sync + 'static,
+    action: impl FnOnce(&Job) + Send + 'static,
+) -> (Job, Listening) {
+    observe(tree, operation, when, action, true)
+}
+
+fn observe(
+    tree: &Filetree,
+    operation: OperationPlan,
+    when: impl Fn(&JobStatus) -> bool + Send + Sync + 'static,
+    action: impl FnOnce(&Job) + Send + 'static,
+    blocking: bool,
+) -> (Job, Listening) {
     let execution = EXECUTOR.lock().unwrap_or_else(|error| error.into_inner());
     let job = tree.start_operation(operation).unwrap();
     let observed = job.clone();
@@ -232,10 +255,14 @@ pub(super) fn start_observed(
         if !when(&observed.status()) {
             return;
         }
-        let action = action.lock().unwrap().take();
-        if let Some(action) = action {
-            action(&observed);
+        let mut pending = action.lock().unwrap_or_else(|error| error.into_inner());
+        let Some(action) = pending.take() else {
+            return;
+        };
+        if !blocking {
+            drop(pending);
         }
+        action(&observed);
     });
     drop(execution);
     (job, listening)

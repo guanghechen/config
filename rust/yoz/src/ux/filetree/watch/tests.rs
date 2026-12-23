@@ -532,24 +532,26 @@ fn t_native_watch_spaces_re_reads_under_periodic_changes() {
     let state = state(&data, Mode::Tree);
     let _view = state.attach().unwrap();
     watching(&data, data.root());
-    /* Changes 50 ms apart settle between events, yet after the first re-read they merge for the whole window. */
+    /* Changes 50 ms apart settle between events, yet after the first re-read they merge for the whole window. A re-read
+    publishes the directory loading before its result, and polling sees that step only at times, so the revisions that
+    count are those showing the directory idle again. */
     let start = Instant::now();
-    let (mut revision, mut revisions, mut written) = (data.source().revision(), 0, 0);
+    let (mut revision, mut reads, mut written) = (data.source().revision(), 0, 0);
     while start.elapsed() < Duration::from_millis(1000) {
         if start.elapsed() >= Duration::from_millis(50 * written as u64) {
             fs::write(dir.path().join(format!("file-{written:03}")), b"x").unwrap();
             written += 1;
         }
-        if data.source().revision() != revision {
-            revision = data.source().revision();
-            revisions += 1;
+        let source = data.source();
+        if source.revision() != revision
+            && source.node(data.root()).unwrap().load_state == LoadState::Idle
+        {
+            revision = source.revision();
+            reads += 1;
         }
         std::thread::sleep(Duration::from_millis(1));
     }
-    assert!(
-        revisions <= 10,
-        "{revisions} re-reads for {written} changes"
-    );
+    assert!(reads <= 10, "{reads} re-reads for {written} changes");
     eventually(|| data.source().node(data.root()).unwrap().child_count() == written);
 }
 

@@ -263,7 +263,7 @@ fn t_partial_cleanup_rechecks_bound_parent_identity_before_admitting_successes()
     let state = selection(&tree, &mut operation);
     let source = operation.nodes[0];
     let path = fixture.path().to_path_buf();
-    let (job, _listener) = start_observed(
+    let (job, _listener) = start_observed_blocking(
         &tree,
         operation,
         |status| status.phase == JobPhase::Cleanup,
@@ -316,7 +316,7 @@ fn t_partial_cleanup_reserves_scratch_before_reading_success_metadata() {
     let path = fixture.path().to_path_buf();
     let held = Arc::new(Mutex::new(None));
     let pressure = held.clone();
-    let (job, _listener) = start_observed(
+    let (job, _listener) = start_observed_blocking(
         &tree,
         operation,
         |status| status.phase == JobPhase::Cleanup,
