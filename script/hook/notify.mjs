@@ -2,7 +2,7 @@
 
 import { writeFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
-import { terminalTty } from "./tty.mjs"
+import { terminalTty } from "../lib/tty.mjs"
 
 const BEL = "\x07"
 

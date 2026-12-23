@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { terminalTty } from "./tty.mjs"
+import { terminalTty } from "../lib/tty.mjs"
 
 // Claude Code keeps a static terminal title under multiplexers, so a busy pane looks
 // idle. Report activity as an OSC 9;4 progress state instead; tmux captures it as

@@ -1,6 +1,7 @@
 import path from "node:path"
 
-export const SENSITIVE_PATTERNS = [
+// Matched against each segment of a path: the file name and every parent directory.
+const SENSITIVE_NAMES = [
   /\.http_request$/,
   /\.http_response$/,
   /^\.env/,
@@ -15,14 +16,16 @@ export const SENSITIVE_PATTERNS = [
 // protected directories. Mirrors the `!.env*.<kind>` carve-outs in settings.json.
 const ENV_TEMPLATE = /^\.env.*\.(?:example|sample|template)$/
 
-export const SENSITIVE_PATHS = [
+// Matched against the whole path: protected directories, and files whose names alone are too
+// generic.
+const SENSITIVE_PATHS = [
   /(?:^|[\\/])\.ssh(?:[\\/]|$)/,
   /(?:^|[\\/])\.credentials(?:[\\/]|$)/,
   // Azure CLI keeps its MSAL token cache here.
   /(?:^|[\\/])\.azure(?:[\\/]|$)/,
   /(?:^|[\\/])local[\\/]config\.(?:fish|ps1)$/,
   /(?:^|[\\/])local[\\/]env\.[^/\\]+$/,
-  // GitHub CLI and legacy Cargo tokens; their file names alone are too generic.
+  // GitHub CLI and legacy Cargo tokens.
   /(?:^|[\\/])gh[\\/]hosts\.yml$/,
   /(?:^|[\\/])\.cargo[\\/]credentials$/,
 ]
@@ -34,10 +37,10 @@ export function isSensitiveFile(filepath) {
 
   // Keep descendants of protected directories blocked as well.
   const parents = normalized.split("/").slice(0, -1)
-  if (parents.some((part) => SENSITIVE_PATTERNS.some((p) => p.test(part)))) return true
+  if (parents.some((part) => SENSITIVE_NAMES.some((p) => p.test(part)))) return true
 
   if (ENV_TEMPLATE.test(base)) return false
-  return SENSITIVE_PATTERNS.some((p) => p.test(base))
+  return SENSITIVE_NAMES.some((p) => p.test(base))
 }
 
 // Shell metacharacters, quotes and option joiners (`--file=x`, `curl -d @x`, `host:path`,
