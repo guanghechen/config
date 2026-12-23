@@ -1114,31 +1114,10 @@ command
     end,
   })
   .implement({
-    uuid = K.notepad.source_select.uuid,
-    tabtypes = stl.e.TabTypeSet.ALL,
-    action = function()
-      era.m.notepad.action.source_select()
-    end,
-  })
-  .implement({
     uuid = K.notepad.note_select.uuid,
     tabtypes = stl.e.TabTypeSet.ALL,
     action = function()
       era.m.notepad.action.note_select()
-    end,
-  })
-  .implement({
-    uuid = K.notepad.source_prev.uuid,
-    tabtypes = stl.e.TabTypeSet.ALL,
-    action = function()
-      era.m.notepad.action.source_prev()
-    end,
-  })
-  .implement({
-    uuid = K.notepad.source_next.uuid,
-    tabtypes = stl.e.TabTypeSet.ALL,
-    action = function()
-      era.m.notepad.action.source_next()
     end,
   })
   .implement({

@@ -354,7 +354,6 @@ M.loglevel = {
 ---@class stl.icon.notepad
 M.notepad = {
   Notebook = "󰠮",
-  Source = "",
 }
 
 ---@class stl.icon.ui

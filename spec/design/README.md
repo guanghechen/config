@@ -55,7 +55,7 @@ feature。多文档主题使用独立子目录与 `README.md`，例如 [Treeview
 - [Treesitter Context](feat/treesitter-context.md)：context 的来源与选取、source buffer float 与 gutter、事件隔离与同帧更新。
 - [Nvimbar](feat/nvimbar.md)：组件取数、状态提交、通知、布局与 tabline 注册。
 - [Winline LSP 面包屑](feat/lsp-symbols.md)：documentSymbol 请求合并、新鲜度契约与超大文档节奏。
-- [Notepad](feat/notepad.md)：source、storage engine、便签编辑与导航。
+- [Notepad](feat/notepad.md)：每个 workspace 的便签存储、便签编辑与导航。
 - [Terminal](feat/term.md)：terminal state、job 生命周期与 termline。
 
 集成：

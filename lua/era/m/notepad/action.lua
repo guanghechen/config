@@ -7,7 +7,6 @@ local __module_name__ = "era.m.notepad.action" ---@type string
 ---@type era.m.notepad.View
 local widget = S.View.new({ name = "notepad.default" })
 
-local dirty_data = true ---@type boolean
 local o_search_pattern = stl.c.Observable.from_value("") ---@type stl.c.Observable
 local o_flag_fuzzy = stl.c.Observable.from_value(true) ---@type stl.c.Observable
 local o_flag_regex = stl.c.Observable.from_value(false) ---@type stl.c.Observable
@@ -19,109 +18,6 @@ if widget:current_item() == nil then
     widget:create(nil)
   end
 end
-
----@class era.m.notepad.action.ISourceItem : era.m.picker.composer.list.IItem
----@field public data                   { name: string, title: string, filepath: string }
----@field public text_lower             string
-
----@return era.m.picker.composer.list.IResetData
-local function fetch_source_data()
-  dirty_data = false
-
-  local current_source = widget:get_source() ---@type era.m.notepad.state.INotepadSource
-  local items = {} ---@type era.m.notepad.action.ISourceItem[]
-
-  for _, config in ipairs(S.state.source_configs) do
-    local source = S.state.retrieve_source(config.name)
-    items[#items + 1] = {
-      uuid = config.name,
-      text = config.name,
-      text_lower = config.name:lower(),
-      highlights = {},
-      data = {
-        name = source.name,
-        title = config.title,
-        filepath = source.filepath,
-      },
-    }
-  end
-
-  ---@type era.m.picker.composer.list.IResetData
-  return {
-    items = items,
-    uuid_current = current_source.name,
-    uuid_present = current_source.name,
-  }
-end
-
-local source_picker ---@type era.m.picker.ListComposer|nil
-source_picker = era.m.picker.ListComposer.new({
-  name = __module_name__ .. ".source_select",
-  permanent = true,
-  title = "Select Notepad Source",
-  height = 12,
-  width = 120,
-
-  search_pattern = o_search_pattern,
-  flag_fuzzy = o_flag_fuzzy,
-  flag_regex = o_flag_regex,
-  flag_case_sensitive = o_flag_case_sensitive,
-
-  render_preview = function(composer, bufnr, _)
-    local lnum_current = composer.result.lnum_current:snapshot() ---@type integer
-    local item = composer:retrieve(lnum_current) ---@type era.m.picker.composer.list.IItem|nil
-    ---@cast item era.m.notepad.action.ISourceItem|nil
-
-    if item == nil then
-      vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "No source selected" })
-      ---@type era.m.picker.preview.IDrawResult
-      return {
-        cursorline = false,
-        number = false,
-        title = "Preview",
-        wrap = false,
-      }
-    end
-
-    local lines = { item.data.filepath } ---@type string[]
-
-    vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
-
-    ---@type era.m.picker.preview.IDrawResult
-    return {
-      cursorline = false,
-      number = false,
-      title = "Source Information",
-      wrap = true,
-    }
-  end,
-
-  on_confirm = function(composer, item)
-    ---@cast item era.m.notepad.action.ISourceItem
-    composer:close()
-    if item ~= nil then
-      widget:attach(item.data.name)
-      dirty_data = true
-      if dot.context.behavior.notify_notepad_ss:snapshot() then
-        stl.reporter.info({
-          from = __module_name__,
-          subject = "source_select",
-          message = string.format("Switched to '%s' notepad source.", item.data.name),
-        })
-      end
-    end
-  end,
-  on_disposed = function()
-    o_search_pattern:dispose()
-    o_flag_fuzzy:dispose()
-    o_flag_regex:dispose()
-    o_flag_case_sensitive:dispose()
-  end,
-  on_refresh = function(composer)
-    local data = fetch_source_data()
-    composer:reset_data(data)
-  end,
-})
 
 ---@param args                          string|nil
 ---@return integer|nil
@@ -158,10 +54,9 @@ end
 
 ---@return nil
 function M.create()
-  local source_name = dot.context.module.notepad_source:snapshot() ---@type string
-  local source, config = S.state.retrieve_source(source_name)
+  local store = widget:get_store()
 
-  local prefix = config.default_item_name() ---@type string
+  local prefix = S.Store.default_item_name() ---@type string
   local name_default = string.format("%s-%d", prefix, math.max(1, widget:size() + 1)) ---@type string
   vim.ui.input({
     prompt = "Enter notepad name (create or navigate):",
@@ -176,7 +71,7 @@ function M.create()
     if #name == 0 then
       item = widget:create(nil)
     else
-      item = source:retrieve_by_name(name, true)
+      item = store:retrieve_by_name(name, true)
       if item == nil then
         stl.reporter.error({
           from = __module_name__,
@@ -405,92 +300,17 @@ function M.toggle()
   widget:toggle()
 end
 
----@return nil
-function M.source_select()
-  if dirty_data then
-    local data = fetch_source_data()
-    source_picker:reset_data(data)
-  end
-  source_picker:focus()
-end
-
----@return nil
-function M.source_prev()
-  local current_source = widget:get_source() ---@type era.m.notepad.state.INotepadSource
-  local current_index = nil ---@type integer|nil
-
-  for i, config in ipairs(S.state.source_configs) do
-    if config.name == current_source.name then
-      current_index = i
-      break
-    end
-  end
-
-  if current_index == nil then
-    return
-  end
-
-  local prev_index = current_index - 1
-  if prev_index < 1 then
-    prev_index = #S.state.source_configs
-  end
-
-  local prev_config = S.state.source_configs[prev_index]
-  widget:attach(prev_config.name)
-  dirty_data = true
-  if dot.context.behavior.notify_notepad_ss:snapshot() then
-    stl.reporter.info({
-      from = __module_name__,
-      subject = "source_prev",
-      message = string.format("Switched to '%s' notepad source.", prev_config.title),
-    })
-  end
-end
-
----@return nil
-function M.source_next()
-  local current_source = widget:get_source() ---@type era.m.notepad.state.INotepadSource
-  local current_index = nil ---@type integer|nil
-
-  for i, config in ipairs(S.state.source_configs) do
-    if config.name == current_source.name then
-      current_index = i
-      break
-    end
-  end
-
-  if current_index == nil then
-    return
-  end
-
-  local next_index = current_index + 1
-  if next_index > #S.state.source_configs then
-    next_index = 1
-  end
-
-  local next_config = S.state.source_configs[next_index]
-  widget:attach(next_config.name)
-  dirty_data = true
-  if dot.context.behavior.notify_notepad_ss:snapshot() then
-    stl.reporter.info({
-      from = __module_name__,
-      subject = "source_next",
-      message = string.format("Switched to '%s' notepad source.", next_config.title),
-    })
-  end
-end
-
 ---@class era.m.notepad.action.INoteItem : era.m.picker.composer.list.IItem
 ---@field public data                   era.m.notepad.state.INotepadItemMeta
 ---@field public text_lower             string
 
 ---@return era.m.picker.composer.list.IResetData
 local function fetch_notes_data()
-  local source = widget:get_source() ---@type era.m.notepad.state.INotepadSource
+  local store = widget:get_store() ---@type era.m.notepad.Store
   local current_item = widget:current_item() ---@type era.m.notepad.state.INotepadItemState|nil
   local items = {} ---@type era.m.notepad.action.INoteItem[]
 
-  for _, note_meta in ipairs(source:list()) do
+  for _, note_meta in ipairs(store:list()) do
     items[#items + 1] = {
       uuid = note_meta.uuid,
       text = note_meta.name,
@@ -537,8 +357,8 @@ notes_picker = era.m.picker.ListComposer.new({
       }
     end
 
-    local source = widget:get_source() ---@type era.m.notepad.state.INotepadSource
-    local note = source:retrieve(item.data.uuid) ---@type era.m.notepad.state.INotepadItemState|nil
+    local store = widget:get_store() ---@type era.m.notepad.Store
+    local note = store:retrieve(item.data.uuid) ---@type era.m.notepad.state.INotepadItemState|nil
 
     if note == nil then
       vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "Failed to load note content" })
@@ -573,7 +393,10 @@ notes_picker = era.m.picker.ListComposer.new({
     end
   end,
   on_disposed = function()
-    o_search_pattern:next("")
+    o_search_pattern:dispose()
+    o_flag_fuzzy:dispose()
+    o_flag_regex:dispose()
+    o_flag_case_sensitive:dispose()
   end,
   on_refresh = function(composer)
     local data = fetch_notes_data()

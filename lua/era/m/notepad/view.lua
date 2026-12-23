@@ -95,23 +95,8 @@ local NOTEPAD_KEYMAPS = {
   },
   {
     modes = { "i", "n", "x" },
-    key = "<C-,>",
-    desc = K.notepad.source_prev.desc,
-    callback = function()
-      K.notepad.source_prev:execute()
-    end,
-  },
-  {
-    modes = { "i", "n", "x" },
-    key = "<C-.>",
-    desc = K.notepad.source_next.desc,
-    callback = function()
-      K.notepad.source_next:execute()
-    end,
-  },
-  {
-    modes = { "i", "n", "x" },
     key = "<C-[>",
+    aliases = { "<C-,>" },
     desc = K.notepad.focus_left.desc,
     callback = function()
       K.notepad.focus_left:execute()
@@ -120,6 +105,7 @@ local NOTEPAD_KEYMAPS = {
   {
     modes = { "i", "n", "x" },
     key = "<C-]>",
+    aliases = { "<C-.>" },
     desc = K.notepad.focus_right.desc,
     callback = function()
       K.notepad.focus_right:execute()
@@ -157,14 +143,6 @@ local NOTEPAD_KEYMAPS = {
     desc = K.notepad.swap_right.desc,
     callback = function()
       K.notepad.swap_right:execute()
-    end,
-  },
-  {
-    modes = { "n", "x" },
-    key = "<leader>1",
-    desc = K.notepad.source_select.desc,
-    callback = function()
-      K.notepad.source_select:execute()
     end,
   },
   {
@@ -249,7 +227,6 @@ end
 ---@field public min_height             ?number
 ---@field public filetype               ?string
 ---@field public win_opts               ?table<string, any>
----@field public source                 ?era.m.notepad.state.INotepadSource
 
 ---@class era.m.notepad.View : dot.t.IWidget
 ---@field public name                   string|nil
@@ -270,7 +247,6 @@ end
 ---@field protected _nvimbar            era.m.nvimbar.Nvimbar|nil
 ---@field protected _subscription_active stl.c.IUnsubscribable|nil
 ---@field protected _subscription_winbar stl.c.IUnsubscribable|nil
----@field protected _subscription_source stl.c.IUnsubscribable|nil
 local M = {}
 M.__index = M
 
@@ -296,10 +272,7 @@ function M.new(props)
   self._suspend_sync = false
   self._buf_autocmds = {}
 
-  local source_name = dot.context.module.notepad_source:snapshot() ---@type string
-  local source = S.state.retrieve_source(source_name) ---@type era.m.notepad.state.INotepadSource
-
-  source:load(false)
+  S.state.store():load(false)
 
   self:__setup_subscriptions__()
   self:__setup_nvimbar__()
@@ -330,15 +303,6 @@ function M:__setup_subscriptions__()
       end,
     }),
     true
-  )
-
-  self._subscription_source = dot.context.module.notepad_source:subscribe(
-    stl.c.Subscriber.new({
-      on_next = function(source_name)
-        self:attach(source_name)
-      end,
-    }),
-    false
   )
 end
 
@@ -387,27 +351,20 @@ function M:__setup_nvimbar__()
         return c.notepad.add_button("f_wl")
       end),
     })
-    :place({
-      position = "right",
-      priority = 100,
-      component = c.lazy(function()
-        return c.notepad.source("f_wl", widget)
-      end),
-    })
 end
 
 ---@protected
----@return era.m.notepad.state.INotepadSourceState
+---@return era.m.notepad.state.INotepadStoreState
 function M:__ensure_state__()
-  local source = self:get_source()
-  return source:load(false)
+  local store = self:get_store()
+  return store:load(false)
 end
 
 ---@protected
 ---@return nil
 function M:__notify_active_changed__()
-  local source = self:get_source()
-  local uuid = source:get_activated_uuid()
+  local store = self:get_store()
+  local uuid = store:get_activated_uuid()
   S.state.focus_note(uuid)
 end
 
@@ -420,69 +377,27 @@ end
 ---@protected
 ---@return nil
 function M:__mark_orders_dirty__()
-  local source = self:get_source()
-  source:mark_orders_dirty()
+  local store = self:get_store()
+  store:mark_orders_dirty()
   self:__mark_dirty__()
 end
 
 ---@protected
 ---@return nil
 function M:__mark_active_dirty__()
-  local source = self:get_source()
-  source:mark_active_dirty()
+  local store = self:get_store()
+  store:mark_active_dirty()
   self:__mark_dirty__()
 end
 
 ---@return string
 function M:get_filepath()
-  local source = self:get_source() ---@type era.m.notepad.state.INotepadSource
-  return source.filepath or ""
+  return self:get_store().filepath
 end
 
----@return era.m.notepad.state.INotepadSource
-function M:get_source()
-  local source_name = dot.context.module.notepad_source:snapshot() ---@type string
-  local source = S.state.retrieve_source(source_name)
-  return source
-end
-
----@param source_name                   string
----@return nil
-function M:attach(source_name)
-  local current_source = self:get_source()
-  if current_source.name == source_name then
-    return
-  end
-
-  local bufnr = self:get_bufnr()
-  if bufnr ~= nil then
-    self:__sync_content_from_buf__(bufnr, current_source:get_activated_uuid())
-  end
-
-  self:flush()
-
-  dot.context.module.notepad_source:next(source_name)
-
-  local new_source = S.state.retrieve_source(source_name)
-  local new_uuid = new_source:get_activated_uuid()
-  S.state.focus_note(new_uuid)
-
-  if bufnr ~= nil then
-    self:__render_active_item__(bufnr)
-  end
-
-  local winnr = self:get_winnr()
-  if winnr ~= nil then
-    local current_config = vim.api.nvim_win_get_config(winnr)
-    current_config.title = self:__get_window_title__()
-    vim.api.nvim_win_set_config(winnr, current_config)
-  end
-
-  self:__mark_dirty__()
-
-  if self._nvimbar ~= nil then
-    self._nvimbar:refresh()
-  end
+---@return era.m.notepad.Store
+function M:get_store()
+  return S.state.store()
 end
 
 ---@return integer
@@ -515,26 +430,26 @@ end
 
 ---@return integer, string|nil
 function M:current()
-  local source = self:get_source()
-  local active_uuid = source:get_activated_uuid()
+  local store = self:get_store()
+  local active_uuid = store:get_activated_uuid()
   return self:indexof(active_uuid), active_uuid
 end
 
 ---@return era.m.notepad.state.INotepadItemState|nil
 function M:current_item()
-  local source = self:get_source()
-  local active_uuid = source:get_activated_uuid()
+  local store = self:get_store()
+  local active_uuid = store:get_activated_uuid()
   if active_uuid == nil then
     return nil
   end
-  return source:retrieve(active_uuid, false)
+  return store:retrieve(active_uuid, false)
 end
 
 ---@param uuid                          string
 ---@return era.m.notepad.state.INotepadItemState|nil
 function M:get(uuid)
-  local source = self:get_source()
-  return source:retrieve(uuid, false)
+  local store = self:get_store()
+  return store:retrieve(uuid, false)
 end
 
 ---@return fun():era.m.notepad.state.INotepadItemState|nil, integer|nil
@@ -555,26 +470,26 @@ function M:focus_uuid(uuid)
     return false
   end
 
-  local source = self:get_source()
+  local store = self:get_store()
 
   -- Check if already focused
-  if source:get_activated_uuid() == uuid then
+  if store:get_activated_uuid() == uuid then
     return true
   end
 
   -- Save the current buffer content before switching
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
-    local old_uuid = source:get_activated_uuid()
+    local old_uuid = store:get_activated_uuid()
     if old_uuid ~= nil then
       self:__sync_content_from_buf__(bufnr, old_uuid)
     end
   end
 
   -- Push to history before changing focus
-  source:push_history(uuid)
+  store:push_history(uuid)
 
-  -- Use state's focus_note to update source and notify observers
+  -- Use state's focus_note to update the store and notify observers
   return S.state.focus_note(uuid)
 end
 
@@ -593,8 +508,8 @@ function M:focus_step(step)
   if count == 0 then
     return false
   end
-  local source = self:get_source()
-  local active_uuid = source:get_activated_uuid()
+  local store = self:get_store()
+  local active_uuid = store:get_activated_uuid()
   local index_current = math.max(1, self:indexof(active_uuid))
   local index_next = stl.fn.navigate_circular(index_current, step, count)
   return self:focus_index(index_next)
@@ -604,8 +519,8 @@ end
 ---@return era.m.notepad.state.INotepadItemState
 function M:create(name)
   local trimmed = type(name) == "string" and vim.trim(name) or nil
-  local source = self:get_source()
-  local item = source:create(#(trimmed or "") > 0 and trimmed or nil, nil)
+  local store = self:get_store()
+  local item = store:create(#(trimmed or "") > 0 and trimmed or nil, nil)
   self:__mark_dirty__()
   self:focus_uuid(item.uuid)
   return item
@@ -643,11 +558,11 @@ function M:ensure_named_item(name)
     return existing
   end
 
-  local source = self:get_source()
-  local item = source:create(trimmed, nil)
+  local store = self:get_store()
+  local item = store:create(trimmed, nil)
 
-  if source:get_activated_uuid() == nil then
-    source:set_activated_uuid(item.uuid)
+  if store:get_activated_uuid() == nil then
+    store:set_activated_uuid(item.uuid)
     self:__notify_active_changed__()
   end
 
@@ -658,8 +573,8 @@ end
 ---@param uuid                          string|nil
 ---@return boolean
 function M:remove(uuid)
-  local source = self:get_source()
-  local active_uuid = source:get_activated_uuid()
+  local store = self:get_store()
+  local active_uuid = store:get_activated_uuid()
   uuid = uuid or active_uuid
   if uuid == nil then
     return false
@@ -672,19 +587,19 @@ function M:remove(uuid)
 
   -- If deleting the currently active note, navigate backward in history first
   if active_uuid == uuid then
-    local history_uuid = source:go_backward()
+    local history_uuid = store:go_backward()
     if history_uuid ~= nil and history_uuid ~= uuid then
       -- Set the previous note from history
       S.state.focus_note(history_uuid)
     end
   end
 
-  if not source:remove(uuid) then
+  if not store:remove(uuid) then
     return false
   end
 
   -- If we couldn't find a history entry, fall back to first note
-  if source:get_activated_uuid() == uuid then
+  if store:get_activated_uuid() == uuid then
     local fallback_uuid = state.orders[1]
     if fallback_uuid ~= nil then
       S.state.focus_note(fallback_uuid)
@@ -697,8 +612,8 @@ end
 
 ---@return boolean
 function M:go_backward()
-  local source = self:get_source()
-  local uuid = source:go_backward()
+  local store = self:get_store()
+  local uuid = store:go_backward()
   if uuid == nil then
     return false
   end
@@ -706,21 +621,21 @@ function M:go_backward()
   -- Save the current buffer content before switching
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
-    local old_uuid = source:get_activated_uuid()
+    local old_uuid = store:get_activated_uuid()
     if old_uuid ~= nil then
       self:__sync_content_from_buf__(bufnr, old_uuid)
     end
   end
 
-  -- Use state's focus_note to update source and notify observers
+  -- Use state's focus_note to update the store and notify observers
   -- The notification will trigger _on_active_uuid_changed which renders the buffer
   return S.state.focus_note(uuid)
 end
 
 ---@return boolean
 function M:go_forward()
-  local source = self:get_source()
-  local uuid = source:go_forward()
+  local store = self:get_store()
+  local uuid = store:go_forward()
   if uuid == nil then
     return false
   end
@@ -728,13 +643,13 @@ function M:go_forward()
   -- Save the current buffer content before switching
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
-    local old_uuid = source:get_activated_uuid()
+    local old_uuid = store:get_activated_uuid()
     if old_uuid ~= nil then
       self:__sync_content_from_buf__(bufnr, old_uuid)
     end
   end
 
-  -- Use state's focus_note to update source and notify observers
+  -- Use state's focus_note to update the store and notify observers
   -- The notification will trigger _on_active_uuid_changed which renders the buffer
   return S.state.focus_note(uuid)
 end
@@ -743,8 +658,8 @@ end
 ---@param name                          string
 ---@return boolean
 function M:rename(uuid, name)
-  local source = self:get_source()
-  uuid = uuid or source:get_activated_uuid()
+  local store = self:get_store()
+  uuid = uuid or store:get_activated_uuid()
   if uuid == nil then
     return false
   end
@@ -760,7 +675,7 @@ function M:rename(uuid, name)
     return false
   end
 
-  if source:rename(uuid, name) then
+  if store:rename(uuid, name) then
     self:__mark_dirty__()
     return true
   end
@@ -771,13 +686,13 @@ end
 ---@param content                       string
 ---@return boolean
 function M:set_content(uuid, content)
-  local source = self:get_source()
-  uuid = uuid or source:get_activated_uuid()
+  local store = self:get_store()
+  uuid = uuid or store:get_activated_uuid()
   if uuid == nil then
     return false
   end
 
-  local item = source:retrieve(uuid, false)
+  local item = store:retrieve(uuid, false)
   if item == nil then
     return false
   end
@@ -787,7 +702,7 @@ function M:set_content(uuid, content)
     return false
   end
 
-  return source:update(uuid, {
+  return store:update(uuid, {
     name = item.name,
     content = content or "",
   })
@@ -801,10 +716,10 @@ function M:append_content(uuid, text)
     return false
   end
 
-  local source = self:get_source()
-  uuid = uuid or source:get_activated_uuid()
+  local store = self:get_store()
+  uuid = uuid or store:get_activated_uuid()
 
-  local item = uuid and source:retrieve(uuid, false) or nil
+  local item = uuid and store:retrieve(uuid, false) or nil
   if item == nil then
     return false
   end
@@ -813,7 +728,7 @@ function M:append_content(uuid, text)
   local new_content = (type(item.content) == "string" and item.content or "") .. text
   local ok = self:set_content(uuid, new_content)
 
-  if ok and uuid == source:get_activated_uuid() then
+  if ok and uuid == store:get_activated_uuid() then
     local bufnr = self:get_bufnr()
     if bufnr ~= nil then
       self:__render_active_item__(bufnr)
@@ -833,8 +748,8 @@ function M:__swap_step__(step)
     return false
   end
 
-  local source = self:get_source()
-  local index_current = self:indexof(source:get_activated_uuid())
+  local store = self:get_store()
+  local index_current = self:indexof(store:get_activated_uuid())
   if index_current < 1 then
     return false
   end
@@ -865,8 +780,8 @@ end
 
 ---@return boolean
 function M:flush()
-  local source = self:get_source()
-  return source:flush()
+  local store = self:get_store()
+  return store:flush()
 end
 
 ---@protected
@@ -879,10 +794,6 @@ function M:__dispose_subscriptions__()
   if self._subscription_winbar ~= nil then
     self._subscription_winbar:unsubscribe()
     self._subscription_winbar = nil
-  end
-  if self._subscription_source ~= nil then
-    self._subscription_source:unsubscribe()
-    self._subscription_source = nil
   end
 end
 
@@ -903,8 +814,8 @@ function M:__sync_content_from_buf__(bufnr, uuid)
   if not vim.api.nvim_buf_is_valid(bufnr) then
     return
   end
-  local source = self:get_source()
-  uuid = uuid or source:get_activated_uuid()
+  local store = self:get_store()
+  uuid = uuid or store:get_activated_uuid()
   if uuid ~= nil then
     local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
     self:set_content(uuid, table.concat(lines, "\n"))
@@ -919,8 +830,8 @@ function M:__render_active_item__(bufnr)
     return
   end
 
-  local source = self:get_source()
-  local uuid = source:get_activated_uuid()
+  local store = self:get_store()
+  local uuid = store:get_activated_uuid()
   vim.b[bufnr][BUFFER_VAR_NAME] = uuid
 
   local item = uuid and self:get(uuid) or nil
@@ -940,8 +851,8 @@ function M:__on_text_changed__()
   end
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
-    local source = self:get_source()
-    self:__sync_content_from_buf__(bufnr, source:get_activated_uuid())
+    local store = self:get_store()
+    self:__sync_content_from_buf__(bufnr, store:get_activated_uuid())
   end
 end
 
@@ -1005,7 +916,7 @@ end
 function M:__on_active_uuid_changed__(uuid)
   uuid = uuid ~= nil and #uuid > 0 and uuid or nil
 
-  -- The source's activated UUID has already been updated by focus_note()
+  -- The store's activated UUID has already been updated by focus_note()
   -- We just need to render the buffer with the new note's content
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
@@ -1096,14 +1007,6 @@ function M:__normalize_winhighlight__(winhighlight)
   return winhighlight
 end
 
----@protected
----@return string
-function M:__get_window_title__()
-  local source_name = dot.context.module.notepad_source:snapshot() ---@type string
-  local _, config = S.state.retrieve_source(source_name)
-  return string.format(" %s ", config.title)
-end
-
 ---@return integer
 function M:ensure_win()
   local bufnr = self:ensure_buf()
@@ -1121,7 +1024,7 @@ function M:ensure_win()
     width = rect.width,
     height = rect.height,
     focusable = true,
-    title = self:__get_window_title__(),
+    title = self.title,
     title_pos = "center",
     border = "rounded",
     style = "minimal",
@@ -1172,8 +1075,8 @@ end
 function M:sync_active_content()
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
-    local source = self:get_source()
-    self:__sync_content_from_buf__(bufnr, source:get_activated_uuid())
+    local store = self:get_store()
+    self:__sync_content_from_buf__(bufnr, store:get_activated_uuid())
   end
   return bufnr
 end

@@ -33,11 +33,6 @@ local fn_focus_next_notepad = dot.G.register_anonymous_fn(function()
   dot.command.definitions.notepad.focus_right:execute()
 end) or "dot.G.noop"
 
----@type string
-local fn_switch_source = dot.G.register_anonymous_fn(function()
-  dot.command.definitions.notepad.source_select:execute()
-end) or "dot.G.noop"
-
 ---@class era.m.nvimbar.component.notepad
 local M = {}
 
@@ -281,36 +276,6 @@ function M.add_button(position)
       local hl_text = txt(text, hln_button)
 
       return { text = text, hltext = btn(hl_text, fn_add_notepad) }
-    end,
-  }
-
-  return component
-end
-
----@param position                      stl.t.NvimbarPositionEnum
----@param notepad                       era.m.notepad.View
----@return era.m.nvimbar.IRawComponent
-function M.source(position, notepad)
-  local hln_source = position .. "_notepad_source" ---@type string
-  local hln_source_sep = position .. "_notepad_source_sep" ---@type string
-  local text_sep_left = stl.icon.symbols.sep_left ---@type string
-  local icon_source = stl.icon.notepad.Source ---@type string
-
-  ---@type era.m.nvimbar.IRawComponent
-  local component = {
-    name = "notepad:source",
-
-    refresh = function()
-      local source = notepad:get_source() ---@type era.m.notepad.state.INotepadSource
-      local source_name = source.name ---@type string
-      local _, config = era.m.notepad.state.retrieve_source(source_name)
-      local engine = config.engine ---@type era.m.notepad.state.SourceEngine
-
-      local text_source = source_name .. "@" .. engine .. " " .. icon_source .. " " ---@type string
-      local text = text_sep_left .. text_source ---@type string
-      local hl_text = txt(text_sep_left, hln_source_sep) .. btn(txt(text_source, hln_source), fn_switch_source)
-
-      return { text = text, hltext = hl_text }
     end,
   }
 

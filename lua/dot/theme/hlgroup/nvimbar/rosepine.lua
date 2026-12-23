@@ -234,8 +234,6 @@ function M.gen_hlgroup_map(context)
 
     ---! notepad
     notepad_button = { fg = c.muted, bg = "bg_bar" },
-    notepad_source = { fg = c.surface, bg = c.rose, bold = true },
-    notepad_source_sep = { fg = c.rose, bg = "bg_bar" },
     notepad_name = { fg = c.text, bg = c.highlightMed },
     notepad_index = { fg = c.text, bg = c.highlightHigh },
     notepad_sep_left = { fg = c.highlightMed, bg = "bg_bar" },

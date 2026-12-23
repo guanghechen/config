@@ -1,69 +1,26 @@
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.notepad.state" ---@type string
 
----@alias era.m.notepad.state.SourceEngine
----| "folder"
-
----@class era.m.notepad.state.ISourceConfig : era.m.notepad.state.INotepadSourceConfig
----@field public title                  string Human-readable source title
----@field public engine                 era.m.notepad.state.SourceEngine Source engine type
-
 local S = era.m.notepad
 
----@type era.m.notepad.state.ISourceConfig[]
-local source_configs = {
-  {
-    name = "workspace:local",
-    title = "Local (workspace)",
-    engine = "folder",
-    filepath = dot.path.locate_workspace_config(".neovim/notepad/local"),
-    default_item_name = function()
-      return "Note"
-    end,
-  },
-  {
-    name = "workspace:notes",
-    title = "Notes (workspace)",
-    engine = "folder",
-    filepath = dot.path.locate_workspace_config(".neovim/notepad/notes"),
-    default_item_name = function()
-      return "Note"
-    end,
-  },
-  {
-    name = "shared:notes",
-    title = "Notes (shared)",
-    engine = "folder",
-    filepath = dot.path.locate_shared_filepath("notepad/notes"),
-    default_item_name = function()
-      return "Note"
-    end,
-  },
-}
-
----@type table<string, era.m.notepad.state.ISourceConfig>
-local source_config_map = {}
-for _, config in ipairs(source_configs) do
-  source_config_map[config.name] = config
-end
-
----@type table<string, era.m.notepad.state.INotepadSource>
-local _source_cache = {}
+---@type era.m.notepad.Store|nil
+local _store = nil
 
 vim.api.nvim_create_autocmd("VimLeavePre", {
   group = stl.nvim.fn.augroup("notepad_flush_on_VimLeavePre"),
   callback = function()
-    -- Edits wait for a debounced flush, which quitting would drop; one failing source must not cost the others.
-    for name, source in pairs(_source_cache) do
-      local ok, err = pcall(source.flush, source)
-      if not ok then
-        stl.reporter.error({
-          from = __module_name__,
-          subject = "VimLeavePre",
-          message = "Failed to flush notes",
-          details = { source = name, error = tostring(err) },
-        })
-      end
+    -- Edits wait for a debounced flush, which quitting would drop.
+    if _store == nil then
+      return
+    end
+    local ok, err = pcall(_store.flush, _store)
+    if not ok then
+      stl.reporter.error({
+        from = __module_name__,
+        subject = "VimLeavePre",
+        message = "Failed to flush notes",
+        details = { filepath = _store.filepath, error = tostring(err) },
+      })
     end
   end,
 })
@@ -73,14 +30,19 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 local o_activated_uuid = stl.c.Observable.from_value("")
 
 ---@class era.m.notepad.state
----@field public source_configs         era.m.notepad.state.ISourceConfig[]
----@field public source_config_map      table<string, era.m.notepad.state.ISourceConfig>
 ---@field public o_activated_uuid       stl.c.Observable Observable for activated note UUID
 local M = {
-  source_configs = source_configs,
-  source_config_map = source_config_map,
   o_activated_uuid = o_activated_uuid,
 }
+
+---The notes of the workspace, kept in its data directory.
+---@return era.m.notepad.Store
+function M.store()
+  if _store == nil then
+    _store = S.Store.new(dot.path.locate_workspace_filepath("notepad"))
+  end
+  return _store
+end
 
 ---Build name-to-uuid index from items
 ---@param items                         table<string, era.m.notepad.state.INotepadItemState>
@@ -107,14 +69,11 @@ function M.check_name_conflict(name_to_uuid, normalized_name, current_uuid)
   return false, nil
 end
 
----Focus a note by UUID in the current source
+---Focus a note by UUID
 ---@param uuid                          string|nil Note UUID to focus
 ---@return boolean success
 function M.focus_note(uuid)
-  local source_name = dot.context.module.notepad_source:snapshot() ---@type string
-  local source = M.retrieve_source(source_name)
-
-  if not source:set_activated_uuid(uuid) then
+  if not M.store():set_activated_uuid(uuid) then
     return false
   end
 
@@ -156,30 +115,6 @@ end
 ---@return nil
 function M.remove_from_name_index(name_to_uuid, name)
   name_to_uuid[name] = nil
-end
-
----@param name                          string
----@return era.m.notepad.state.INotepadSource
----@return era.m.notepad.state.ISourceConfig
-function M.retrieve_source(name)
-  local config = M.source_config_map[name]
-
-  if config ~= nil then
-    if _source_cache[name] ~= nil then
-      return _source_cache[name], config
-    end
-
-    local source = S.FolderSource.new(config)
-    _source_cache[name] = source
-    return source, config
-  end
-
-  local default_config = source_configs[1]
-  local default_name = default_config.name
-  if _source_cache[default_name] == nil then
-    _source_cache[default_name] = S.FolderSource.new(default_config)
-  end
-  return _source_cache[default_name], default_config
 end
 
 ---Update name index when renaming a note

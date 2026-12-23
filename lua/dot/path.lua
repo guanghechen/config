@@ -5,7 +5,6 @@ local HOME_NVIM_CACHE = stl.env.HOME_NVIM_CACHE ---@type string
 local HOME_NVIM_CONFIG = stl.env.HOME_NVIM_CONFIG ---@type string
 local HOME_NVIM_DATA = stl.env.HOME_NVIM_DATA ---@type string
 local HOME_CONTEXT = stl.env.HOME_CONTEXT ---@type string
-local HOME_SHARED = stl.env.HOME_SHARED ---@type string
 
 local CWD ---@type string
 local WORKSPACE ---@type string
@@ -258,18 +257,6 @@ end
 ---@return string
 function M.locate_script_filepath(filename)
   return M.join(HOME_NVIM_CONFIG, "script/" .. filename)
-end
-
----@param filename                      string
----@return string
-function M.locate_shared_filepath(filename)
-  return M.join(HOME_SHARED, filename)
-end
-
----@param filename                      string
----@return string
-function M.locate_workspace_config(filename)
-  return M.join(WORKSPACE, filename)
 end
 
 ---@param filename                      string

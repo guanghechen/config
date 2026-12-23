@@ -2,15 +2,13 @@
 
 local S = era.m.notepad
 
-local __module_name__ = "era.m.notepad.source-folder" ---@type string
+local __module_name__ = "era.m.notepad.store" ---@type string
 
----@class era.m.notepad.state.source.FolderState : era.m.notepad.state.INotepadSourceState
----Folder-specific state (inherits all fields from INotepadSourceState)
-
----@class era.m.notepad.state.source.Folder : era.m.notepad.state.INotepadSource
----@field protected default_item_name   fun(): string
+---The notes of the workspace: one Markdown file per note and a metadata index, in one directory.
+---@class era.m.notepad.Store
+---@field public filepath               string Path to the .__notepad__ metadata file
 ---@field protected _flush_debounced    stl.timer.IDisposableCallable|nil Debounced flush
----@field protected _state              era.m.notepad.state.source.FolderState|nil Internal state cache
+---@field protected _state              era.m.notepad.state.INotepadStoreState|nil Internal state cache
 ---@field protected _dirty_orders       boolean Track if orders changed
 ---@field protected _dirty_active       boolean Track if active_uuid changed
 ---@field protected _dirty_names        boolean Track if a note was renamed
@@ -21,6 +19,7 @@ M.__index = M
 
 local FLUSH_DEBOUNCE_MS = 3000 ---@type integer milliseconds
 local METADATA_FILENAME = ".__notepad__"
+local DEFAULT_ITEM_NAME = "Note"
 
 ---Sanitize name to be filesystem-safe
 ---@param name                          string
@@ -38,15 +37,19 @@ local function name_to_filename(name)
   return sanitize_filename(name) .. ".md"
 end
 
----@param config                        era.m.notepad.state.INotepadSourceConfig
----@return era.m.notepad.state.source.Folder
-function M.new(config)
+---The name of a note created without one.
+---@return string
+function M.default_item_name()
+  return DEFAULT_ITEM_NAME
+end
+
+---@param dirpath                       string Directory of the note files and their index
+---@return era.m.notepad.Store
+function M.new(dirpath)
   local self = setmetatable({}, M)
-  self.name = config.name
-  self._dirpath = config.filepath
-  self._metadata_path = dot.path.join(self._dirpath, METADATA_FILENAME)
+  self._dirpath = dirpath
+  self._metadata_path = dot.path.join(dirpath, METADATA_FILENAME)
   self.filepath = self._metadata_path
-  self.default_item_name = config.default_item_name
   self._state = nil
   self._dirty_orders = false
   self._dirty_active = false
@@ -74,7 +77,7 @@ function M:mark_active_dirty()
 end
 
 ---@param force                         boolean
----@return era.m.notepad.state.source.FolderState
+---@return era.m.notepad.state.INotepadStoreState
 function M:load(force)
   if self._state ~= nil and not force then
     return self._state
@@ -102,7 +105,7 @@ function M:load(force)
             local uuid = type(entry.uuid) == "string" and entry.uuid or nil
             if uuid ~= nil and #uuid > 0 then
               local original_name = type(entry.name) == "string" and entry.name or nil
-              local name = S.state.normalize_name(original_name, self.default_item_name)
+              local name = S.state.normalize_name(original_name, M.default_item_name)
 
               items_map[uuid] = {
                 uuid = uuid,
@@ -155,7 +158,7 @@ function M:load(force)
     table.sort(stems)
     local listed = {} ---@type table<string, boolean>
     for _, stem in ipairs(stems) do
-      local name = S.state.normalize_name(stem, self.default_item_name)
+      local name = S.state.normalize_name(stem, M.default_item_name)
       local uuid = name_to_uuid[name]
       if uuid == nil then
         uuid = yoz.fn.uuid()
@@ -179,7 +182,7 @@ function M:load(force)
 
   if #orders == 0 then
     local uuid = yoz.fn.uuid()
-    local name = S.state.normalize_name(nil, self.default_item_name)
+    local name = S.state.normalize_name(nil, M.default_item_name)
     local item = {
       uuid = uuid,
       name = name,
@@ -220,7 +223,7 @@ end
 
 ---@return era.m.notepad.state.INotepadItemMeta[]
 function M:list()
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
   local result = {} ---@type era.m.notepad.state.INotepadItemMeta[]
 
   for _, uuid in ipairs(state.orders) do
@@ -238,14 +241,14 @@ end
 
 ---@return string|nil
 function M:get_activated_uuid()
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
   return state.active_uuid
 end
 
 ---@param uuid                          string|nil
 ---@return boolean
 function M:set_activated_uuid(uuid)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   if uuid == nil then
     state.active_uuid = nil
@@ -272,7 +275,7 @@ end
 ---@param createIfNonexistent           boolean|nil
 ---@return era.m.notepad.state.INotepadItemState|nil
 function M:retrieve(uuid, createIfNonexistent)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
   local item = state.items[uuid]
 
   if item == nil and createIfNonexistent then
@@ -294,8 +297,8 @@ function M:retrieve_by_name(name, createIfNonexistent)
     return nil
   end
 
-  local normalized_name = S.state.normalize_name(name, self.default_item_name)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local normalized_name = S.state.normalize_name(name, M.default_item_name)
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   local uuid = state.name_to_uuid[normalized_name]
   if uuid ~= nil then
@@ -317,8 +320,8 @@ end
 ---@param content                       string|nil
 ---@return era.m.notepad.state.INotepadItemState
 function M:create(name, content)
-  local normalized_name = S.state.normalize_name(name, self.default_item_name)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local normalized_name = S.state.normalize_name(name, M.default_item_name)
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   local existing_uuid = state.name_to_uuid[normalized_name]
   local exists, owner = self:__note_file_owner__(normalized_name)
@@ -358,7 +361,7 @@ end
 ---@param patch                         era.m.notepad.state.INotepadItemPatch
 ---@return boolean
 function M:update(uuid, patch)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   local item = state.items[uuid]
   if item == nil then
@@ -370,7 +373,7 @@ function M:update(uuid, patch)
   local modified = false
   local name_changed = false
 
-  local normalized_name = era.m.notepad.state.normalize_name(patch.name, self.default_item_name)
+  local normalized_name = era.m.notepad.state.normalize_name(patch.name, M.default_item_name)
   if normalized_name ~= item.name then
     local has_conflict = S.state.check_name_conflict(state.name_to_uuid, normalized_name, uuid)
       or self:__note_file_taken__(normalized_name, item)
@@ -414,7 +417,7 @@ end
 ---@param new_name                      string
 ---@return boolean
 function M:rename(uuid, new_name)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   local item = state.items[uuid]
   if item == nil then
@@ -423,7 +426,7 @@ function M:rename(uuid, new_name)
 
   self:__load_note_content__(item)
 
-  local normalized_name = era.m.notepad.state.normalize_name(new_name, self.default_item_name)
+  local normalized_name = era.m.notepad.state.normalize_name(new_name, M.default_item_name)
 
   if normalized_name == item.name then
     return false
@@ -461,7 +464,7 @@ function M:append_content(uuid, text)
     return false
   end
 
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   uuid = uuid or state.active_uuid
   if uuid == nil then
@@ -491,7 +494,7 @@ end
 ---@param uuid                          string
 ---@return boolean
 function M:remove(uuid)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   if #state.orders <= 1 then
     stl.reporter.warn({
@@ -526,7 +529,7 @@ end
 ---@param uuid                          string
 ---@return nil
 function M:push_history(uuid)
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   if state.items[uuid] == nil then
     return
@@ -548,19 +551,19 @@ end
 
 ---@return boolean
 function M:can_go_backward()
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
   return state.history_index > 1
 end
 
 ---@return boolean
 function M:can_go_forward()
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
   return state.history_index > 0 and state.history_index < #state.note_uuid_history
 end
 
 ---@return string|nil
 function M:go_backward()
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   while state.history_index > 1 do
     state.history_index = state.history_index - 1
@@ -576,7 +579,7 @@ end
 
 ---@return string|nil
 function M:go_forward()
-  local state = self:load(false) ---@type era.m.notepad.state.source.FolderState
+  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
 
   while state.history_index < #state.note_uuid_history do
     state.history_index = state.history_index + 1
