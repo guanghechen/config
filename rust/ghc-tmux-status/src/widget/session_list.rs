@@ -22,6 +22,8 @@ const INACTIVE_WAIT_PREFIX: &str = "#{E:@GHC_SESSION_WAIT_PREFIX_FMT}";
 const INACTIVE_BELL_PREFIX: &str = "#{E:@GHC_SESSION_BELL_PREFIX_FMT}";
 const ACTIVE_WAIT_PREFIX: &str = " #{@GHC_SYM_PANE_WAIT}";
 const ACTIVE_BELL_PREFIX: &str = " #{@GHC_SYM_WIN_BELL}";
+// Background work is unstyled, so every item draws the same plain symbol.
+const BACKGROUND_PREFIX: &str = " #{@GHC_SYM_PANE_BACKGROUND}";
 const UNNAMED_SYMBOL: &str = "#{@GHC_SYM_SESSION_UNNAMED}";
 const RANGE_CLOSE: &str = "#[norange]#[default]";
 /*
@@ -408,12 +410,14 @@ fn inactive_item_body_with_last_focus(
 }
 
 /**
- * Renders the set of sampled states before the title. The unstyled spinner leads
- * so it keeps the item colours; the wait and bell prefixes carry their own styles.
+ * Renders the set of sampled states before the title. The unstyled spinner and
+ * background mark lead so they keep the item colours; the wait and bell prefixes
+ * carry their own styles. The sampler publishes background only for a session with
+ * no other state, so it never widens an item beyond one state.
  */
 fn session_state_prefix(session_id: &str, wait_prefix: &str, bell_prefix: &str) -> String {
     format!(
-        "#{{?#{{==:#{{@GHC_SL_SCHED_ACTIVE}},1}},#{{?#{{m:*|R{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},#{{=2:#{{E:@GHC_SESSION_RUNNING_PREFIX_FMT}}}},}}#{{?#{{m:*|W{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},{wait_prefix},}}#{{?#{{m:*|B{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},{bell_prefix},}},}}"
+        "#{{?#{{==:#{{@GHC_SL_SCHED_ACTIVE}},1}},#{{?#{{m:*|R{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},#{{=2:#{{E:@GHC_SESSION_RUNNING_PREFIX_FMT}}}},}}#{{?#{{m:*|G{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},{BACKGROUND_PREFIX},}}#{{?#{{m:*|W{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},{wait_prefix},}}#{{?#{{m:*|B{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}},{bell_prefix},}},}}"
     )
 }
 
@@ -481,7 +485,7 @@ mod tests {
     fn state_prefix_renders_every_sampled_state_independently() {
         assert_eq!(
             active_state_prefix("$2"),
-            "#{?#{==:#{@GHC_SL_SCHED_ACTIVE},1},#{?#{m:*|R$2|*,#{@GHC_SL_SESSION_STATES}},#{=2:#{E:@GHC_SESSION_RUNNING_PREFIX_FMT}},}#{?#{m:*|W$2|*,#{@GHC_SL_SESSION_STATES}}, #{@GHC_SYM_PANE_WAIT},}#{?#{m:*|B$2|*,#{@GHC_SL_SESSION_STATES}}, #{@GHC_SYM_WIN_BELL},},}"
+            "#{?#{==:#{@GHC_SL_SCHED_ACTIVE},1},#{?#{m:*|R$2|*,#{@GHC_SL_SESSION_STATES}},#{=2:#{E:@GHC_SESSION_RUNNING_PREFIX_FMT}},}#{?#{m:*|G$2|*,#{@GHC_SL_SESSION_STATES}}, #{@GHC_SYM_PANE_BACKGROUND},}#{?#{m:*|W$2|*,#{@GHC_SL_SESSION_STATES}}, #{@GHC_SYM_PANE_WAIT},}#{?#{m:*|B$2|*,#{@GHC_SL_SESSION_STATES}}, #{@GHC_SYM_WIN_BELL},},}"
         );
     }
 

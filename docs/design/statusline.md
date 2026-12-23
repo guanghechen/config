@@ -264,46 +264,55 @@ Window 与 session 显示其 panes 状态的去重集合。Liveness 各条件的
 （Windows）时每个 pane 都带启动命令，`live` 退化为 `!pane_dead`。
 
 ```text
-live(p)    = !pane_dead(p) && (pane_start_command(p) != ""
-                || pane_current_command(p) = claude
-                || pane_title(p) ~ "π - *" && pane_current_command(p) ∈ {pi, node}
-                || pane_pb_state(p) = paused && pane_current_command(p) = codex)
-waiting(p) = pane_pb_state(p) = paused && live(p)
-running(p) = !pane_dead(p) && pane_title(p) 以 ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ 之一开头
-             || pane_pb_state(p) = indeterminate && live(p)
-X(w)       = ∃p ∈ w: X(p),  X ∈ {waiting, running}
-bell(w)    = window_bell_flag(w) && !waiting(w) && !running(w)
-X(s)       = ∃w ∈ s: X(w),  X ∈ {waiting, running, bell}
+live(p)       = !pane_dead(p) && (pane_start_command(p) != ""
+                   || pane_current_command(p) = claude
+                   || pane_title(p) ~ "π - *" && pane_current_command(p) ∈ {pi, node}
+                   || pane_pb_state(p) = paused && pane_current_command(p) = codex)
+waiting(p)    = pane_pb_state(p) = paused && live(p)
+running(p)    = !pane_dead(p) && pane_title(p) 以 ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ 之一开头
+                || pane_pb_state(p) = indeterminate && live(p)
+background(p) = pane_pb_state(p) = normal && live(p)
+X(w)          = ∃p ∈ w: X(p),  X ∈ {waiting, running}
+bell(w)       = window_bell_flag(w) && !waiting(w) && !running(w)
+background(w) = ∃p ∈ w: background(p) && !window_bell_flag(w) && !waiting(w) && !running(w)
+X(s)          = ∃w ∈ s: X(w),  X ∈ {waiting, running, bell}
+background(s) = ∃w ∈ s: background(w) && !waiting(s) && !running(s) && !bell(s)
 ```
 
 tmux 只按 window 记录 bell，因此 bell 只在所在 window 没有 waiting 或 running pane 时计入，session
-的 bell 与 window list 中显示 bell 的 window 一致。
+的 bell 与 window list 中显示 bell 的 window 一致。Background 表示 agent 只在等后台工作（shell、
+monitor、定时唤醒）把它唤醒，是最低优先级的状态：window 内有 running、waiting 或 bell 时不计入，
+session 内有任一其他状态时也不计入，因此它从不与其他状态并存，不改变 state count 与宽度上限。
 
 ### 4.3 显示面
 
-| Surface        | 来源                                                | 显示                                                              |
-| -------------- | --------------------------------------------------- | ----------------------------------------------------------------- |
-| window item    | `@GHC_WINDOW_PREFIX_FMT`，live `P:` 展开            | 首个 running pane 的帧、waiting、bell，随后 zoom 与 title         |
-| session item   | sampled `R` / `W` / `B` membership，要求 `ACTIVE=1` | clock 派生的 `⠋` / `⠴`、waiting、bell                             |
-| pane border    | `@GHC_PANE_BORDER_STATE_FMT`                        | 只显示上报状态：`paused` 为 waiting icon，`indeterminate` 为 `⠋`  |
-| terminal title | `set-titles-string`                                 | `ACTIVE=1` 时用 sample，否则 live `W/P` aggregation；随后 `#S:#W` |
+| Surface        | 来源                                                      | 显示                                                                  |
+| -------------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
+| window item    | `@GHC_WINDOW_PREFIX_FMT`，live `P:` 展开                  | 首个 running pane 的帧、background、waiting、bell，随后 zoom 与 title |
+| session item   | sampled `R` / `G` / `W` / `B` membership，要求 `ACTIVE=1` | clock 派生的 `⠋` / `⠴`、background、waiting、bell                     |
+| pane border    | `@GHC_PANE_BORDER_STATE_FMT`                              | 只显示上报状态：`paused` 为 waiting icon，`indeterminate` 为 `⠋`      |
+| terminal title | `set-titles-string`                                       | `ACTIVE=1` 时用 sample，否则 live `W/P` aggregation；随后 `#S:#W`     |
 
 - Session spinner 由 1 Hz status clock 以 `%S mod 2` 派生，所有 session 同相位；clock format
   缺失或 malformed 时不显示 marker。Terminal title 的 live 路径取首个 running pane 的帧；pane
   border 不重复绘制应用已写入 `pane_title` 的 spinner。
-- 无样式的 frame 在前，沿用 item 颜色；带样式的 icon 在后。Inactive session item 引用共享的
-  `@GHC_SESSION_WAIT_PREFIX_FMT` 与 `@GHC_SESSION_BELL_PREFIX_FMT`，active item 以自身颜色绘制
-  plain symbol。Waiting icon 沿用所在 item 或 border 的背景，scheme 只定义前景：
+- 无样式的 frame 与 background icon 在前，沿用 item 颜色；带样式的 icon 在后。Inactive session
+  item 引用共享的 `@GHC_SESSION_WAIT_PREFIX_FMT` 与 `@GHC_SESSION_BELL_PREFIX_FMT`，active item 以
+  自身颜色绘制 plain symbol。Waiting icon 沿用所在 item 或 border 的背景，scheme 只定义前景：
   `@GHC_SL_FG_WIN{,_ACTIVE,_LAST}_ICON_WAIT`、`@GHC_SL_FG_SESSION_ITEM_WAIT` 与 `@GHC_PSL_FG_WAIT`。
+- Pane border 对 `normal` 显示 `@GHC_SYM_PANE_BACKGROUND`，只反映本 pane 的上报，不受同 window
+  其他 pane 影响。
 - 每个 state 占 2 列（gap + marker），idle 不占位：session item 最多 6 列，window item 最多 4 列
-  （bell 只在没有 running 与 waiting 时出现）。接受状态变化引起的 reflow。
+  （bell 只在没有 running 与 waiting 时出现，background 只在没有其他状态时出现）。接受状态变化
+  引起的 reflow。
 
 ### 4.4 Sampling 与 freshness
 
 - 每个持锁 driver tick 发布一次 `@GHC_SL_SESSION_STATES` = `<sample prefix><tokens>`：`|W$id|`、
   `|R$id|`、`|B$id|` 彼此独立，有两个或三个 state 的 session 另发布 `|2$id|` 或 `|3$id|` 供
-  width guard 使用。`@GHC_SESSION_STATES_FMT` 按真值表组织，每个 session 的三类 traversal 各求值
-  一次。
+  width guard 使用；`|G$id|` 只在 session 没有其他 state 时发布，不计入 count。
+  `@GHC_SESSION_STATES_FMT` 按真值表组织，每个 session 的三类 traversal 各求值一次，background
+  traversal 只在三者皆无时求值。
 - 正常 freshness 约为一个 tick，首个 sample 在 driver 启动或 reload 后约一个 tick 出现。Producer
   停止时 sample 在 12 s 后被自身的 delayed clear 删除；fence 立即清空它，consumer 也因
   `ACTIVE≠1` 立即隐藏。Sample 更新前，session item 与 sampled terminal title 可能保留上一状态。

@@ -99,7 +99,7 @@ impl IndicatorFixture {
         assert!(status.success(), "the status scheduler failed: {status:?}");
     }
 
-    /// 1 while the sampled states hold `state` (R, W or B) for `session_id`.
+    /// 1 while the sampled states hold `state` (R, G, W or B) for `session_id`.
     pub fn membership(&self, state: char, session_id: &str) -> String {
         format!("#{{m:*|{state}{session_id}|*,#{{@GHC_SL_SESSION_STATES}}}}")
     }
@@ -116,8 +116,9 @@ impl IndicatorFixture {
         format!("#{{?{running},{SESSION_RUNNING_PREFIX},}}")
     }
 
-    /// The state prefix of beta's session item: spinner, wait and bell, as sampled.
+    /// The state prefix of beta's session item: spinner, background, wait and bell, as sampled.
     pub fn beta_item_prefix(&self) -> String {
+        let background = self.global_option("@GHC_SYM_PANE_BACKGROUND");
         let wait = self.global_option("@GHC_SYM_PANE_WAIT");
         let bell = self.global_option("@GHC_SYM_WIN_BELL");
         [
@@ -126,6 +127,11 @@ impl IndicatorFixture {
             &self.membership('R', &self.beta_id),
             ",",
             SESSION_RUNNING_PREFIX,
+            ",}",
+            "#{?",
+            &self.membership('G', &self.beta_id),
+            ", ",
+            &background,
             ",}",
             "#{?",
             &self.membership('W', &self.beta_id),
