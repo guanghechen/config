@@ -1,7 +1,10 @@
 local harness = require("__test__.support.harness")
+local fs = require("__test__.support.fs")
 local runner = require("__test__.support.runner")
 local t = harness.new()
-local root = assert(vim.uv.cwd()) ---@type string
+-- The runner's paths use `/`, while Windows reports the CWD with `\`. Child suites normalize their CWD rather than
+-- resolve it, so one left at a symlink still fails.
+local root = assert(fs.realpath(assert(vim.uv.cwd()))) ---@type string
 
 ---@param callback                      fun(dir: string): nil
 ---@return nil
@@ -451,7 +454,7 @@ t:test("entry prepares the checkout from another CWD without loading user config
     local suite = dir .. "/startup_spec.lua"
     write_spec(
       table.concat({
-        "assert(vim.uv.cwd() == " .. string.format("%q", root) .. ")",
+        "assert(vim.fs.normalize(vim.uv.cwd()) == " .. string.format("%q", root) .. ")",
         'assert(package.loaded["ark.bootstrap"] == nil)',
         'assert(loadfile("lua/era/dressing/indentline/parser.lua"))',
         "assert(vim.opt.runtimepath:get()[1] == " .. string.format("%q", root) .. ")",
@@ -512,7 +515,7 @@ t:test("entry uses one canonical checkout path through a directory symlink", fun
     write_spec(
       table.concat({
         'local runner = require("__test__.support.runner")',
-        "assert(vim.uv.cwd() == " .. string.format("%q", root) .. ")",
+        "assert(vim.fs.normalize(vim.uv.cwd()) == " .. string.format("%q", root) .. ")",
         "assert(vim.opt.runtimepath:get()[1] == " .. string.format("%q", root) .. ")",
         "assert(vim.list_contains(runner.discover(), "
           .. string.format("%q", root .. "/__test__/specs/support/runner_spec.lua")
