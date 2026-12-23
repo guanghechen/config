@@ -26,7 +26,6 @@
 ---@field public dirtier_statusline     stl.c.Dirtier
 ---@field public dirtier_tabline        stl.c.Dirtier
 ---@field public dirtier_termline       stl.c.Dirtier
----@field public dirtier_notepadline    stl.c.Dirtier
 ---@field public dirty_winline_nr       stl.c.Observable
 ---
 ---@field public lint_schedule_nr       stl.c.Observable
@@ -50,7 +49,6 @@ local M = {
   dirtier_statusline = stl.c.Dirtier.new({ dirty = true }),
   dirtier_tabline = stl.c.Dirtier.new({ dirty = true }),
   dirtier_termline = stl.c.Dirtier.new({ dirty = true }),
-  dirtier_notepadline = stl.c.Dirtier.new({ dirty = true }),
   dirty_winline_nr = stl.c.Observable.from_value(0, stl.fn.falsy),
 
   lint_schedule_nr = stl.c.Observable.from_value(0, stl.fn.falsy),
@@ -75,7 +73,6 @@ M._disposables
   :add_disposable(M.dirtier_statusline)
   :add_disposable(M.dirtier_tabline)
   :add_disposable(M.dirtier_termline)
-  :add_disposable(M.dirtier_notepadline)
   :add_disposable(M.dirty_winline_nr)
   :add_disposable(M.lint_schedule_nr)
   :add_disposable(M.msg_command)

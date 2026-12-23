@@ -2,17 +2,31 @@
 
 local S = era.m.notepad
 
-local DEFAULT_WIDTH = 0.6
-local DEFAULT_HEIGHT = 0.6
-local MAX_WIDTH = 0.9
-local MAX_HEIGHT = 0.9
+local NAME = "notepad"
+local BUFNAME = "Notepad"
 local MIN_WIDTH = 60
 local MIN_HEIGHT = 12
 local WIN_TITLE = " Notepad "
+---@type table<string, boolean|string>
+local NOTE_WIN_OPTIONS = {
+  cursorline = true,
+  list = true,
+  number = true,
+  relativenumber = true,
+  signcolumn = "yes",
+  spell = true,
+  wrap = true,
+}
+---@type table<"h"|"j"|"k"|"l", string>
+local SPLIT_COMMANDS = {
+  h = "aboveleft vsplit",
+  j = "belowright split",
+  k = "aboveleft split",
+  l = "belowright vsplit",
+}
 local NOTEPAD_WIN_HIGHLIGHT =
   "CursorLine:f_np_cursorline,CursorLineNr:f_np_cursorline,FloatBorder:FloatBorder,FloatTitle:f_np_title,LineNr:f_np_normal,Normal:f_np_normal,SignColumn:f_np_normal"
 local TEXT_CHANGED_EVENTS = { "TextChanged", "TextChangedI", "TextChangedP" }
-local DEFAULT_ITEM_NAME = dot.var.BUF_UNTITLED
 local BUFFER_VAR_NAME = "eve_notepad_uuid"
 local BUFFER_FILETYPE_DONE_VAR = "notepad_filetype_done"
 
@@ -215,96 +229,35 @@ for index = 1, 9 do
   }
 end
 
----@class era.m.notepad.view.IProps
----@field public name                   ?string
----@field public title                  ?string
----@field public bufname                ?string
----@field public width                  ?number
----@field public height                 ?number
----@field public max_width              ?number
----@field public max_height             ?number
----@field public min_width              ?number
----@field public min_height             ?number
----@field public filetype               ?string
----@field public win_opts               ?table<string, any>
-
 ---@class era.m.notepad.View : dot.t.IWidget
----@field public name                   string|nil
----@field protected title               string
----@field protected bufname             string
----@field protected width               number
----@field protected height              number
----@field protected max_width           number
----@field protected max_height          number
----@field protected min_width           number
----@field protected min_height          number
----@field protected filetype            string
----@field protected win_opts            table<string, any>
+---@field public name                   string
 ---@field protected _bufnr              integer|nil
 ---@field protected _winnr              integer|nil
 ---@field protected _suspend_sync       boolean
+---@field protected _update_scheduled   boolean
 ---@field protected _buf_autocmds       integer[]
 ---@field protected _nvimbar            era.m.nvimbar.Nvimbar|nil
----@field protected _subscription_active stl.c.IUnsubscribable|nil
----@field protected _subscription_winbar stl.c.IUnsubscribable|nil
 local M = {}
 M.__index = M
 
----@param props                         era.m.notepad.view.IProps|nil
 ---@return era.m.notepad.View
-function M.new(props)
-  props = props or {}
-
+function M.new()
   local self = setmetatable({}, M)
-  self.name = props.name or "notepad"
-  self.title = props.title or WIN_TITLE
-  self.bufname = props.bufname or "Notepad"
-  self.width = props.width or DEFAULT_WIDTH
-  self.height = props.height or DEFAULT_HEIGHT
-  self.max_width = props.max_width or MAX_WIDTH
-  self.max_height = props.max_height or MAX_HEIGHT
-  self.min_width = props.min_width or MIN_WIDTH
-  self.min_height = props.min_height or MIN_HEIGHT
-  self.filetype = props.filetype or stl.filetype.NOTEPAD
-  self.win_opts = vim.tbl_extend("force", { winhighlight = NOTEPAD_WIN_HIGHLIGHT }, props.win_opts or {})
+  self.name = NAME
   self._bufnr = nil
   self._winnr = nil
   self._suspend_sync = false
+  self._update_scheduled = false
   self._buf_autocmds = {}
 
-  S.state.store():load(false)
+  S.Store.workspace():load(false)
 
-  self:__setup_subscriptions__()
   self:__setup_nvimbar__()
 
   return self
 end
 
 ----------------------------------------------------------------------------------------------------
-
----@protected
----@return nil
-function M:__setup_subscriptions__()
-  self._subscription_active = S.state.o_activated_uuid:subscribe(
-    stl.c.Subscriber.new({
-      on_next = function(next_uuid)
-        self:__on_active_uuid_changed__(next_uuid)
-      end,
-    }),
-    false
-  )
-
-  self._subscription_winbar = dot.state.status.dirtier_notepadline:subscribe(
-    stl.c.Subscriber.new({
-      on_next = function()
-        if self._nvimbar ~= nil then
-          self._nvimbar:refresh()
-        end
-      end,
-    }),
-    true
-  )
-end
 
 ---@protected
 ---@return nil
@@ -354,24 +307,43 @@ function M:__setup_nvimbar__()
 end
 
 ---@protected
----@return era.m.notepad.state.INotepadStoreState
+---@return era.m.notepad.INotepadStoreState
 function M:__ensure_state__()
   local store = self:get_store()
   return store:load(false)
 end
 
+---Makes `uuid` the active note; the buffer shows it once the current operation ends.
 ---@protected
----@return nil
-function M:__notify_active_changed__()
-  local store = self:get_store()
-  local uuid = store:get_activated_uuid()
-  S.state.focus_note(uuid)
+---@param uuid                          string
+---@return boolean
+function M:__activate__(uuid)
+  if not self:get_store():set_activated_uuid(uuid) then
+    return false
+  end
+  self:__mark_dirty__()
+  return true
 end
 
+---Brings the buffer and the winbar up to date with the store once the current operation ends, however many changes
+---it made.
 ---@protected
 ---@return nil
 function M:__mark_dirty__()
-  dot.state.status.dirtier_notepadline:mark_dirty()
+  if self._update_scheduled then
+    return
+  end
+  self._update_scheduled = true
+  vim.schedule(function()
+    self._update_scheduled = false
+    local bufnr = self:get_bufnr()
+    if bufnr ~= nil and vim.b[bufnr][BUFFER_VAR_NAME] ~= self:get_store():get_activated_uuid() then
+      self:__render_active_item__(bufnr)
+    end
+    if self._nvimbar ~= nil then
+      self._nvimbar:refresh()
+    end
+  end)
 end
 
 ---@protected
@@ -382,14 +354,6 @@ function M:__mark_orders_dirty__()
   self:__mark_dirty__()
 end
 
----@protected
----@return nil
-function M:__mark_active_dirty__()
-  local store = self:get_store()
-  store:mark_active_dirty()
-  self:__mark_dirty__()
-end
-
 ---@return string
 function M:get_filepath()
   return self:get_store().filepath
@@ -397,7 +361,7 @@ end
 
 ---@return era.m.notepad.Store
 function M:get_store()
-  return S.state.store()
+  return S.Store.workspace()
 end
 
 ---@return integer
@@ -421,7 +385,7 @@ function M:indexof(uuid)
 end
 
 ---@param index                         integer
----@return string|nil, era.m.notepad.state.INotepadItemState|nil
+---@return string|nil, era.m.notepad.INotepadItemState|nil
 function M:at(index)
   local state = self:__ensure_state__()
   local uuid = state.orders[index]
@@ -435,7 +399,7 @@ function M:current()
   return self:indexof(active_uuid), active_uuid
 end
 
----@return era.m.notepad.state.INotepadItemState|nil
+---@return era.m.notepad.INotepadItemState|nil
 function M:current_item()
   local store = self:get_store()
   local active_uuid = store:get_activated_uuid()
@@ -446,13 +410,13 @@ function M:current_item()
 end
 
 ---@param uuid                          string
----@return era.m.notepad.state.INotepadItemState|nil
+---@return era.m.notepad.INotepadItemState|nil
 function M:get(uuid)
   local store = self:get_store()
   return store:retrieve(uuid, false)
 end
 
----@return fun():era.m.notepad.state.INotepadItemState|nil, integer|nil
+---@return fun():era.m.notepad.INotepadItemState|nil, integer|nil
 function M:iterator()
   local state = self:__ensure_state__()
   local index = 0
@@ -489,8 +453,7 @@ function M:focus_uuid(uuid)
   -- Push to history before changing focus
   store:push_history(uuid)
 
-  -- Use state's focus_note to update the store and notify observers
-  return S.state.focus_note(uuid)
+  return self:__activate__(uuid)
 end
 
 ---@param index                         integer
@@ -516,57 +479,13 @@ function M:focus_step(step)
 end
 
 ---@param name                          string|nil
----@return era.m.notepad.state.INotepadItemState
+---@return era.m.notepad.INotepadItemState
 function M:create(name)
   local trimmed = type(name) == "string" and vim.trim(name) or nil
   local store = self:get_store()
   local item = store:create(#(trimmed or "") > 0 and trimmed or nil, nil)
   self:__mark_dirty__()
   self:focus_uuid(item.uuid)
-  return item
-end
-
----@param name                          string
----@return era.m.notepad.state.INotepadItemState|nil
-function M:find_first_by_name(name)
-  if type(name) ~= "string" then
-    return nil
-  end
-  local target = vim.trim(name):lower()
-  if #target == 0 then
-    return nil
-  end
-
-  local state = self:__ensure_state__()
-  for _, uuid in ipairs(state.orders) do
-    local item = state.items[uuid]
-    if item ~= nil and type(item.name) == "string" and item.name:lower() == target then
-      return item
-    end
-  end
-  return nil
-end
-
----@param name                          string
----@return era.m.notepad.state.INotepadItemState
-function M:ensure_named_item(name)
-  local trimmed = vim.trim(type(name) == "string" and name or "")
-  trimmed = #trimmed > 0 and trimmed or DEFAULT_ITEM_NAME
-
-  local existing = self:find_first_by_name(trimmed)
-  if existing ~= nil then
-    return existing
-  end
-
-  local store = self:get_store()
-  local item = store:create(trimmed, nil)
-
-  if store:get_activated_uuid() == nil then
-    store:set_activated_uuid(item.uuid)
-    self:__notify_active_changed__()
-  end
-
-  self:__mark_dirty__()
   return item
 end
 
@@ -590,7 +509,7 @@ function M:remove(uuid)
     local history_uuid = store:go_backward()
     if history_uuid ~= nil and history_uuid ~= uuid then
       -- Set the previous note from history
-      S.state.focus_note(history_uuid)
+      self:__activate__(history_uuid)
     end
   end
 
@@ -602,7 +521,7 @@ function M:remove(uuid)
   if store:get_activated_uuid() == uuid then
     local fallback_uuid = state.orders[1]
     if fallback_uuid ~= nil then
-      S.state.focus_note(fallback_uuid)
+      self:__activate__(fallback_uuid)
     end
   end
 
@@ -627,9 +546,7 @@ function M:go_backward()
     end
   end
 
-  -- Use state's focus_note to update the store and notify observers
-  -- The notification will trigger _on_active_uuid_changed which renders the buffer
-  return S.state.focus_note(uuid)
+  return self:__activate__(uuid)
 end
 
 ---@return boolean
@@ -649,9 +566,7 @@ function M:go_forward()
     end
   end
 
-  -- Use state's focus_note to update the store and notify observers
-  -- The notification will trigger _on_active_uuid_changed which renders the buffer
-  return S.state.focus_note(uuid)
+  return self:__activate__(uuid)
 end
 
 ---@param uuid                          string|nil
@@ -786,19 +701,6 @@ end
 
 ---@protected
 ---@return nil
-function M:__dispose_subscriptions__()
-  if self._subscription_active ~= nil then
-    self._subscription_active:unsubscribe()
-    self._subscription_active = nil
-  end
-  if self._subscription_winbar ~= nil then
-    self._subscription_winbar:unsubscribe()
-    self._subscription_winbar = nil
-  end
-end
-
----@protected
----@return nil
 function M:__clear_buf_autocmds__()
   for _, id in ipairs(self._buf_autocmds) do
     pcall(vim.api.nvim_del_autocmd, id)
@@ -910,28 +812,6 @@ function M:__attach_autocmds__(bufnr)
   table.insert(self._buf_autocmds, wipe_id)
 end
 
----@protected
----@param uuid                          string|nil
----@return nil
-function M:__on_active_uuid_changed__(uuid)
-  uuid = uuid ~= nil and #uuid > 0 and uuid or nil
-
-  -- The store's activated UUID has already been updated by focus_note()
-  -- We just need to render the buffer with the new note's content
-  local bufnr = self:get_bufnr()
-  if bufnr ~= nil then
-    -- Check if the buffer is already showing this UUID to avoid unnecessary renders
-    local current_uuid = vim.b[bufnr][BUFFER_VAR_NAME]
-    if current_uuid ~= uuid then
-      self:__render_active_item__(bufnr)
-    end
-  end
-
-  if self._nvimbar ~= nil then
-    self._nvimbar:refresh()
-  end
-end
-
 ---@return integer|nil
 function M:get_bufnr()
   local bufnr = self._bufnr
@@ -948,11 +828,11 @@ function M:ensure_buf()
   bufnr = vim.api.nvim_create_buf(false, true)
   self._bufnr = bufnr
 
-  vim.api.nvim_buf_set_name(bufnr, self.bufname)
+  vim.api.nvim_buf_set_name(bufnr, BUFNAME)
   vim.api.nvim_set_option_value("buflisted", false, { buf = bufnr })
   vim.api.nvim_set_option_value("bufhidden", "hide", { buf = bufnr })
   vim.api.nvim_set_option_value("buftype", "nofile", { buf = bufnr })
-  vim.api.nvim_set_option_value("filetype", self.filetype, { buf = bufnr })
+  vim.api.nvim_set_option_value("filetype", stl.filetype.NOTEPAD, { buf = bufnr })
   vim.api.nvim_set_option_value("modifiable", true, { buf = bufnr })
   vim.api.nvim_set_option_value("readonly", false, { buf = bufnr })
   vim.api.nvim_set_option_value("swapfile", false, { buf = bufnr })
@@ -975,8 +855,8 @@ function M:measure_rect()
   local columns = vim.o.columns
   local desired_width = math.min(132, math.floor(columns * 0.9 + 0.5))
   local desired_height = math.floor(vim.o.lines * 0.8 + 0.5)
-  local min_width = math.min(self.min_width, columns)
-  local min_height = math.min(self.min_height, vim.o.lines)
+  local min_width = math.min(MIN_WIDTH, columns)
+  local min_height = math.min(MIN_HEIGHT, vim.o.lines)
   desired_width = math.min(math.max(min_width, desired_width), columns)
   desired_height = math.min(math.max(min_height, desired_height), vim.o.lines - 2)
 
@@ -991,20 +871,13 @@ function M:measure_rect()
   })
 end
 
----@protected
----@param winhighlight                  string|nil
----@return string
-function M:__normalize_winhighlight__(winhighlight)
-  if type(winhighlight) ~= "string" or #winhighlight == 0 then
-    return NOTEPAD_WIN_HIGHLIGHT
+---Sets the options every window showing the notes takes.
+---@param winnr                         integer
+---@return nil
+local function set_note_win_options(winnr)
+  for name, value in pairs(NOTE_WIN_OPTIONS) do
+    vim.api.nvim_set_option_value(name, value, { win = winnr, scope = "local" })
   end
-  if not winhighlight:match("FloatBorder:") then
-    winhighlight = winhighlight .. ",FloatBorder:FloatBorder"
-  end
-  if not winhighlight:match("FloatTitle:") then
-    winhighlight = winhighlight .. ",FloatTitle:f_np_title"
-  end
-  return winhighlight
 end
 
 ---@return integer
@@ -1012,8 +885,6 @@ function M:ensure_win()
   local bufnr = self:ensure_buf()
   local rect = self:measure_rect()
   local winblend = 0
-
-  self.win_opts.winhighlight = self:__normalize_winhighlight__(self.win_opts.winhighlight)
 
   local config = {
     zindex = dot.win.resolve_zindex(),
@@ -1024,7 +895,7 @@ function M:ensure_win()
     width = rect.width,
     height = rect.height,
     focusable = true,
-    title = self.title,
+    title = WIN_TITLE,
     title_pos = "center",
     border = "rounded",
     style = "minimal",
@@ -1045,19 +916,10 @@ function M:ensure_win()
     winblend = resize.winblend or winblend
   end
 
-  vim.api.nvim_set_option_value("cursorline", true, { win = winnr, scope = "local" })
-  vim.api.nvim_set_option_value("list", true, { win = winnr, scope = "local" })
-  vim.api.nvim_set_option_value("number", true, { win = winnr, scope = "local" })
-  vim.api.nvim_set_option_value("relativenumber", true, { win = winnr, scope = "local" })
-  vim.api.nvim_set_option_value("signcolumn", "yes", { win = winnr, scope = "local" })
-  vim.api.nvim_set_option_value("spell", true, { win = winnr, scope = "local" })
-  vim.api.nvim_set_option_value("wrap", true, { win = winnr, scope = "local" })
+  set_note_win_options(winnr)
   vim.api.nvim_set_option_value("winblend", winblend, { win = winnr, scope = "local" })
-
-  for key, value in pairs(self.win_opts) do
-    if key ~= "winhighlight" or is_new_win then
-      vim.api.nvim_set_option_value(key, value, { win = winnr, scope = "local" })
-    end
+  if is_new_win then
+    vim.api.nvim_set_option_value("winhighlight", NOTEPAD_WIN_HIGHLIGHT, { win = winnr, scope = "local" })
   end
 
   self:__ensure_markdown_features__(bufnr, winnr)
@@ -1182,7 +1044,6 @@ end
 
 ---@return nil
 function M:dispose()
-  self:__dispose_subscriptions__()
   self:__clear_buf_autocmds__()
   if self._nvimbar ~= nil then
     self._nvimbar:dispose()
@@ -1192,22 +1053,23 @@ function M:dispose()
   self._winnr = nil
 end
 
----@param winnr                          integer
+---Shows the notes in a new split of the current window on the side of `direction`; a floating window does not split.
+---@param direction                     "h"|"j"|"k"|"l"
 ---@return nil
-function M:render_winbar_to(winnr)
-  if self._nvimbar == nil then
-    return
-  end
-  if not vim.api.nvim_win_is_valid(winnr) then
+function M:split(direction)
+  if stl.nvim.win.is_float(vim.api.nvim_get_current_win()) then
     return
   end
 
-  self._nvimbar:fork(winnr):refresh()
-end
+  vim.cmd(SPLIT_COMMANDS[direction])
+  local winnr = vim.api.nvim_get_current_win()
+  vim.api.nvim_win_set_buf(winnr, self:ensure_buf())
+  set_note_win_options(winnr)
+  vim.api.nvim_set_option_value("winfixbuf", true, { win = winnr, scope = "local" })
 
-M.BUFFER_VAR = BUFFER_VAR_NAME
-M.o_active_uuid = function()
-  return S.state.o_activated_uuid
+  if self._nvimbar ~= nil then
+    self._nvimbar:fork(winnr):refresh()
+  end
 end
 
 return M

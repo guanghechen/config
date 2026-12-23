@@ -13,7 +13,7 @@ local function read(path)
   return vim.uv.fs_stat(path) ~= nil and fs.read(path) or nil
 end
 
----The store of a fresh notepad state whose workspace keeps its notes in `dirpath`, so quitting flushes it too.
+---A fresh workspace store over `dirpath`, which quitting flushes as it does the real one.
 ---@param dirpath                       string
 ---@return era.m.notepad.Store
 local function workspace_store(dirpath)
@@ -21,9 +21,9 @@ local function workspace_store(dirpath)
   t:patch_table(dot.path, "locate_workspace_filepath", function(filename)
     return filename == "notepad" and dirpath or locate(filename)
   end)
-  -- A fresh state module owns its own store, and its exit flush replaces the one of the previous module.
-  t:patch_table(package.loaded, "era.m.notepad.state", nil)
-  local store = S.state.store()
+  -- A fresh module owns its own workspace store, and its exit flush replaces the one of the previous module.
+  t:patch_table(package.loaded, "era.m.notepad.store", nil)
+  local store = S.Store.workspace()
   t:defer(function()
     -- An unloaded store has nothing left to flush.
     store._flush_debounced:cancel()
@@ -164,7 +164,7 @@ end)
 t:test("the workspace keeps one store in its notepad directory, and a flush failing on quit is reported", function()
   local dirpath = t:tempdir()
   local store = workspace_store(dirpath)
-  t.assert_true(S.state.store() == store, "every caller shares the store")
+  t.assert_true(S.Store.workspace() == store, "every caller shares the store")
   store:load(false)
   t.assert_true(vim.uv.fs_stat(vim.fs.joinpath(dirpath, "Note.md")) ~= nil, "the first note is in the directory")
 

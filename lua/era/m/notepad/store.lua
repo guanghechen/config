@@ -1,14 +1,12 @@
 ---@diagnostic disable: invisible
 
-local S = era.m.notepad
-
 local __module_name__ = "era.m.notepad.store" ---@type string
 
 ---The notes of the workspace: one Markdown file per note and a metadata index, in one directory.
 ---@class era.m.notepad.Store
 ---@field public filepath               string Path to the .__notepad__ metadata file
 ---@field protected _flush_debounced    stl.timer.IDisposableCallable|nil Debounced flush
----@field protected _state              era.m.notepad.state.INotepadStoreState|nil Internal state cache
+---@field protected _state              era.m.notepad.INotepadStoreState|nil Internal state cache
 ---@field protected _dirty_orders       boolean Track if orders changed
 ---@field protected _dirty_active       boolean Track if active_uuid changed
 ---@field protected _dirty_names        boolean Track if a note was renamed
@@ -28,6 +26,24 @@ local function sanitize_filename(name)
   local sanitized = name:gsub('[/\\:*?"<>|]', "_")
   sanitized = sanitized:gsub("^%.+", "_")
   return sanitized
+end
+
+---The trimmed `name`, or the default name when that is blank.
+---@param name                          string|nil
+---@return string
+local function normalize_name(name)
+  name = type(name) == "string" and vim.trim(name) or ""
+  return #name > 0 and name or DEFAULT_ITEM_NAME
+end
+
+---Whether a note other than `uuid` already has `name`.
+---@param name_to_uuid                  table<string, string>
+---@param name                          string
+---@param uuid                          string|nil
+---@return boolean
+local function name_taken(name_to_uuid, name, uuid)
+  local owner = name_to_uuid[name]
+  return owner ~= nil and owner ~= uuid
 end
 
 ---Build filename from note name
@@ -62,6 +78,37 @@ function M.new(dirpath)
   return self
 end
 
+---@type era.m.notepad.Store|nil
+local workspace_store = nil
+
+---The notes of the workspace, kept in its data directory.
+---@return era.m.notepad.Store
+function M.workspace()
+  if workspace_store == nil then
+    workspace_store = M.new(dot.path.locate_workspace_filepath("notepad"))
+  end
+  return workspace_store
+end
+
+vim.api.nvim_create_autocmd("VimLeavePre", {
+  group = stl.nvim.fn.augroup("notepad_flush_on_VimLeavePre"),
+  callback = function()
+    -- Edits wait for a debounced flush, which quitting would drop.
+    if workspace_store == nil then
+      return
+    end
+    local ok, err = pcall(workspace_store.flush, workspace_store)
+    if not ok then
+      stl.reporter.error({
+        from = __module_name__,
+        subject = "VimLeavePre",
+        message = "Failed to flush notes",
+        details = { filepath = workspace_store.filepath, error = tostring(err) },
+      })
+    end
+  end,
+})
+
 ---Mark orders as dirty (called when orders are modified externally)
 ---@return nil
 function M:mark_orders_dirty()
@@ -69,15 +116,8 @@ function M:mark_orders_dirty()
   self:__schedule_flush__()
 end
 
----Mark active uuid as dirty (called when active item changes)
----@return nil
-function M:mark_active_dirty()
-  self._dirty_active = true
-  self:__schedule_flush__()
-end
-
 ---@param force                         boolean
----@return era.m.notepad.state.INotepadStoreState
+---@return era.m.notepad.INotepadStoreState
 function M:load(force)
   if self._state ~= nil and not force then
     return self._state
@@ -85,7 +125,7 @@ function M:load(force)
 
   stl.env.mkdirs(self._dirpath, true)
 
-  local items_map = {} ---@type table<string, era.m.notepad.state.INotepadItemState>
+  local items_map = {} ---@type table<string, era.m.notepad.INotepadItemState>
   local name_to_uuid = {} ---@type table<string, string>
   local orders = {} ---@type string[]
   local active_uuid = nil ---@type string|nil
@@ -105,7 +145,7 @@ function M:load(force)
             local uuid = type(entry.uuid) == "string" and entry.uuid or nil
             if uuid ~= nil and #uuid > 0 then
               local original_name = type(entry.name) == "string" and entry.name or nil
-              local name = S.state.normalize_name(original_name, M.default_item_name)
+              local name = normalize_name(original_name)
 
               items_map[uuid] = {
                 uuid = uuid,
@@ -158,7 +198,7 @@ function M:load(force)
     table.sort(stems)
     local listed = {} ---@type table<string, boolean>
     for _, stem in ipairs(stems) do
-      local name = S.state.normalize_name(stem, M.default_item_name)
+      local name = normalize_name(stem)
       local uuid = name_to_uuid[name]
       if uuid == nil then
         uuid = yoz.fn.uuid()
@@ -182,7 +222,7 @@ function M:load(force)
 
   if #orders == 0 then
     local uuid = yoz.fn.uuid()
-    local name = S.state.normalize_name(nil, M.default_item_name)
+    local name = normalize_name(nil)
     local item = {
       uuid = uuid,
       name = name,
@@ -198,15 +238,13 @@ function M:load(force)
     active_uuid = orders[1]
   end
 
-  local history, history_index = S.state.initialize_history(active_uuid)
-
   self._state = {
     items = items_map,
     orders = orders,
     active_uuid = active_uuid,
     name_to_uuid = name_to_uuid,
-    note_uuid_history = history,
-    history_index = history_index,
+    note_uuid_history = active_uuid ~= nil and { active_uuid } or {},
+    history_index = active_uuid ~= nil and 1 or 0,
   }
 
   self._dirty_orders = false
@@ -221,10 +259,10 @@ function M:load(force)
   return self._state
 end
 
----@return era.m.notepad.state.INotepadItemMeta[]
+---@return era.m.notepad.INotepadItemMeta[]
 function M:list()
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
-  local result = {} ---@type era.m.notepad.state.INotepadItemMeta[]
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
+  local result = {} ---@type era.m.notepad.INotepadItemMeta[]
 
   for _, uuid in ipairs(state.orders) do
     local item = state.items[uuid]
@@ -241,14 +279,14 @@ end
 
 ---@return string|nil
 function M:get_activated_uuid()
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
   return state.active_uuid
 end
 
 ---@param uuid                          string|nil
 ---@return boolean
 function M:set_activated_uuid(uuid)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   if uuid == nil then
     state.active_uuid = nil
@@ -273,9 +311,9 @@ end
 
 ---@param uuid                          string
 ---@param createIfNonexistent           boolean|nil
----@return era.m.notepad.state.INotepadItemState|nil
+---@return era.m.notepad.INotepadItemState|nil
 function M:retrieve(uuid, createIfNonexistent)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
   local item = state.items[uuid]
 
   if item == nil and createIfNonexistent then
@@ -291,14 +329,14 @@ end
 
 ---@param name                          string
 ---@param createIfNonexistent           boolean|nil
----@return era.m.notepad.state.INotepadItemState|nil
+---@return era.m.notepad.INotepadItemState|nil
 function M:retrieve_by_name(name, createIfNonexistent)
   if type(name) ~= "string" or #name == 0 then
     return nil
   end
 
-  local normalized_name = S.state.normalize_name(name, M.default_item_name)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local normalized_name = normalize_name(name)
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   local uuid = state.name_to_uuid[normalized_name]
   if uuid ~= nil then
@@ -318,10 +356,10 @@ end
 
 ---@param name                          string|nil
 ---@param content                       string|nil
----@return era.m.notepad.state.INotepadItemState
+---@return era.m.notepad.INotepadItemState
 function M:create(name, content)
-  local normalized_name = S.state.normalize_name(name, M.default_item_name)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local normalized_name = normalize_name(name)
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   local existing_uuid = state.name_to_uuid[normalized_name]
   local exists, owner = self:__note_file_owner__(normalized_name)
@@ -358,10 +396,10 @@ function M:create(name, content)
 end
 
 ---@param uuid                          string
----@param patch                         era.m.notepad.state.INotepadItemPatch
+---@param patch                         era.m.notepad.INotepadItemPatch
 ---@return boolean
 function M:update(uuid, patch)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   local item = state.items[uuid]
   if item == nil then
@@ -373,9 +411,9 @@ function M:update(uuid, patch)
   local modified = false
   local name_changed = false
 
-  local normalized_name = era.m.notepad.state.normalize_name(patch.name, M.default_item_name)
+  local normalized_name = normalize_name(patch.name)
   if normalized_name ~= item.name then
-    local has_conflict = S.state.check_name_conflict(state.name_to_uuid, normalized_name, uuid)
+    local has_conflict = name_taken(state.name_to_uuid, normalized_name, uuid)
       or self:__note_file_taken__(normalized_name, item)
     if has_conflict then
       stl.reporter.warn({
@@ -390,7 +428,8 @@ function M:update(uuid, patch)
     if not self:__rename_note_file__(item.name, normalized_name) then
       return false
     end
-    S.state.update_name_index(state.name_to_uuid, item.name, normalized_name, uuid)
+    state.name_to_uuid[item.name] = nil
+    state.name_to_uuid[normalized_name] = uuid
     item.name = normalized_name
     name_changed = true
     modified = true
@@ -417,7 +456,7 @@ end
 ---@param new_name                      string
 ---@return boolean
 function M:rename(uuid, new_name)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   local item = state.items[uuid]
   if item == nil then
@@ -426,13 +465,13 @@ function M:rename(uuid, new_name)
 
   self:__load_note_content__(item)
 
-  local normalized_name = era.m.notepad.state.normalize_name(new_name, M.default_item_name)
+  local normalized_name = normalize_name(new_name)
 
   if normalized_name == item.name then
     return false
   end
 
-  local has_conflict = era.m.notepad.state.check_name_conflict(state.name_to_uuid, normalized_name, uuid)
+  local has_conflict = name_taken(state.name_to_uuid, normalized_name, uuid)
     or self:__note_file_taken__(normalized_name, item)
   if has_conflict then
     stl.reporter.warn({
@@ -447,7 +486,8 @@ function M:rename(uuid, new_name)
   if not self:__rename_note_file__(old_name, normalized_name) then
     return false
   end
-  era.m.notepad.state.update_name_index(state.name_to_uuid, item.name, normalized_name, uuid)
+  state.name_to_uuid[item.name] = nil
+  state.name_to_uuid[normalized_name] = uuid
   item.name = normalized_name
 
   self._dirty_names = true
@@ -464,7 +504,7 @@ function M:append_content(uuid, text)
     return false
   end
 
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   uuid = uuid or state.active_uuid
   if uuid == nil then
@@ -494,7 +534,7 @@ end
 ---@param uuid                          string
 ---@return boolean
 function M:remove(uuid)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   if #state.orders <= 1 then
     stl.reporter.warn({
@@ -514,7 +554,7 @@ function M:remove(uuid)
   if not self:__delete_note_file__(item.name) then
     return false
   end
-  S.state.remove_from_name_index(state.name_to_uuid, item.name)
+  state.name_to_uuid[item.name] = nil
   state.items[uuid] = nil
   stl.table.filter_inline(state.orders, function(element)
     return element ~= uuid
@@ -529,7 +569,7 @@ end
 ---@param uuid                          string
 ---@return nil
 function M:push_history(uuid)
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   if state.items[uuid] == nil then
     return
@@ -549,21 +589,9 @@ function M:push_history(uuid)
   state.history_index = #state.note_uuid_history
 end
 
----@return boolean
-function M:can_go_backward()
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
-  return state.history_index > 1
-end
-
----@return boolean
-function M:can_go_forward()
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
-  return state.history_index > 0 and state.history_index < #state.note_uuid_history
-end
-
 ---@return string|nil
 function M:go_backward()
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   while state.history_index > 1 do
     state.history_index = state.history_index - 1
@@ -579,7 +607,7 @@ end
 
 ---@return string|nil
 function M:go_forward()
-  local state = self:load(false) ---@type era.m.notepad.state.INotepadStoreState
+  local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   while state.history_index < #state.note_uuid_history do
     state.history_index = state.history_index + 1
@@ -603,7 +631,7 @@ function M:flush()
     self._flush_debounced:cancel()
   end
 
-  local unsaved = {} ---@type era.m.notepad.state.INotepadItemState[]
+  local unsaved = {} ---@type era.m.notepad.INotepadItemState[]
   for _, item in pairs(self._state.items) do
     if item.content ~= nil and item.content ~= item.original then
       unsaved[#unsaved + 1] = item
@@ -685,7 +713,7 @@ end
 ---@protected
 ---@param name                          string
 ---@return boolean exists
----@return era.m.notepad.state.INotepadItemState|nil owner
+---@return era.m.notepad.INotepadItemState|nil owner
 function M:__note_file_owner__(name)
   local stat = vim.uv.fs_stat(self:__get_note_path__(name))
   if stat == nil then
@@ -703,7 +731,7 @@ end
 ---Whether renaming `item` to `name` would write over a file that is not its own.
 ---@protected
 ---@param name                          string
----@param item                          era.m.notepad.state.INotepadItemState
+---@param item                          era.m.notepad.INotepadItemState
 ---@return boolean
 function M:__note_file_taken__(name, item)
   local exists, owner = self:__note_file_owner__(name)
@@ -711,7 +739,7 @@ function M:__note_file_taken__(name, item)
 end
 
 ---@protected
----@param item                          era.m.notepad.state.INotepadItemState
+---@param item                          era.m.notepad.INotepadItemState
 ---@return nil
 function M:__load_note_content__(item)
   if item.original ~= nil then
@@ -755,7 +783,7 @@ function M:__rename_note_file__(old_name, new_name)
 end
 
 ---@protected
----@param item                          era.m.notepad.state.INotepadItemState
+---@param item                          era.m.notepad.INotepadItemState
 ---@return boolean
 function M:__save_note_content__(item)
   if item.content == nil then

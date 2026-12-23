@@ -5,7 +5,7 @@ local S = era.m.notepad
 local __module_name__ = "era.m.notepad.action" ---@type string
 
 ---@type era.m.notepad.View
-local widget = S.View.new({ name = "notepad.default" })
+local widget = S.View.new()
 
 local o_search_pattern = stl.c.Observable.from_value("") ---@type stl.c.Observable
 local o_flag_fuzzy = stl.c.Observable.from_value(true) ---@type stl.c.Observable
@@ -67,7 +67,7 @@ function M.create()
     end
 
     local name = vim.trim(input) ---@type string
-    local item ---@type era.m.notepad.state.INotepadItemState|nil
+    local item ---@type era.m.notepad.INotepadItemState|nil
     if #name == 0 then
       item = widget:create(nil)
     else
@@ -108,7 +108,7 @@ end
 
 ---@return nil
 function M.destroy()
-  local item = widget:current_item() ---@type era.m.notepad.state.INotepadItemState|nil
+  local item = widget:current_item() ---@type era.m.notepad.INotepadItemState|nil
   if item == nil then
     stl.reporter.warn({
       from = __module_name__,
@@ -191,7 +191,7 @@ end
 
 ---@return nil
 function M.rename()
-  local item = widget:current_item() ---@type era.m.notepad.state.INotepadItemState|nil
+  local item = widget:current_item() ---@type era.m.notepad.INotepadItemState|nil
   if item == nil then
     stl.reporter.warn({
       from = __module_name__,
@@ -207,38 +207,16 @@ function M.rename()
     default = item.name,
   }
 
-  if widget:isvisible() then
-    local winnr = widget:get_winnr() ---@type integer|nil
-    if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-      local available_width = nil ---@type integer|nil
-      local ok_width, width_value = pcall(vim.api.nvim_win_get_width, winnr)
-      if ok_width and type(width_value) == "number" then
-        available_width = width_value
-      else
-        local ok_cfg, cfg = pcall(vim.api.nvim_win_get_config, winnr)
-        if ok_cfg and type(cfg) == "table" and type(cfg.width) == "number" then
-          available_width = cfg.width
-        end
-      end
-
-      if type(available_width) == "number" and available_width > 0 then
-        local max_width = math.max(1, available_width - 2) ---@type integer
-        local width = math.min(60, math.max(20, max_width)) ---@type integer
-        width = math.min(width, max_width)
-        local col = math.max(0, math.floor((available_width - width) / 2)) ---@type integer
-
-        input_opts.relative = "win"
-        input_opts.win = winnr
-        input_opts.width = width
-        input_opts.row = 1
-        input_opts.col = col
-      else
-        input_opts.relative = "win"
-        input_opts.win = winnr
-        input_opts.row = 1
-        input_opts.col = 0
-      end
-    end
+  -- Over an open notepad, the prompt sits centered on its first row, up to 60 columns wide.
+  local winnr = widget:get_winnr() ---@type integer|nil
+  if winnr ~= nil then
+    local available_width = vim.api.nvim_win_get_width(winnr) ---@type integer
+    local width = math.min(60, math.max(1, available_width - 2)) ---@type integer
+    input_opts.relative = "win"
+    input_opts.win = winnr
+    input_opts.width = width
+    input_opts.row = 1
+    input_opts.col = math.max(0, math.floor((available_width - width) / 2))
   end
 
   vim.ui.input(input_opts, function(input)
@@ -301,13 +279,13 @@ function M.toggle()
 end
 
 ---@class era.m.notepad.action.INoteItem : era.m.picker.composer.list.IItem
----@field public data                   era.m.notepad.state.INotepadItemMeta
+---@field public data                   era.m.notepad.INotepadItemMeta
 ---@field public text_lower             string
 
 ---@return era.m.picker.composer.list.IResetData
 local function fetch_notes_data()
   local store = widget:get_store() ---@type era.m.notepad.Store
-  local current_item = widget:current_item() ---@type era.m.notepad.state.INotepadItemState|nil
+  local current_item = widget:current_item() ---@type era.m.notepad.INotepadItemState|nil
   local items = {} ---@type era.m.notepad.action.INoteItem[]
 
   for _, note_meta in ipairs(store:list()) do
@@ -358,7 +336,7 @@ notes_picker = era.m.picker.ListComposer.new({
     end
 
     local store = widget:get_store() ---@type era.m.notepad.Store
-    local note = store:retrieve(item.data.uuid) ---@type era.m.notepad.state.INotepadItemState|nil
+    local note = store:retrieve(item.data.uuid) ---@type era.m.notepad.INotepadItemState|nil
 
     if note == nil then
       vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "Failed to load note content" })
@@ -435,49 +413,10 @@ function M.note_select()
   notes_picker:focus()
 end
 
----@param direction                     'h'|'j'|'k'|'l'
----@return integer
-local function __split__(direction)
-  if direction == "h" then
-    vim.o.splitright = false
-    vim.cmd("vsplit")
-    vim.o.splitright = true
-  elseif direction == "j" then
-    vim.o.splitbelow = true
-    vim.cmd("split")
-  elseif direction == "k" then
-    vim.o.splitbelow = false
-    vim.cmd("split")
-    vim.o.splitbelow = true
-  else
-    vim.o.splitright = true
-    vim.cmd("vsplit")
-  end
-  return vim.api.nvim_get_current_win()
-end
-
----@param direction                     'h'|'j'|'k'|'l'
+---@param direction                     "h"|"j"|"k"|"l"
 ---@return nil
 function M.split(direction)
-  local winnr_original = vim.api.nvim_get_current_win() ---@type integer
-  if stl.nvim.win.is_float(winnr_original) then
-    return
-  end
-
-  local winnr_new = __split__(direction) ---@type integer
-  local bufnr = widget:ensure_buf() ---@type integer
-  vim.api.nvim_win_set_buf(winnr_new, bufnr)
-
-  vim.api.nvim_set_option_value("cursorline", true, { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("list", true, { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("number", true, { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("relativenumber", true, { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("signcolumn", "yes", { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("spell", true, { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("wrap", true, { win = winnr_new, scope = "local" })
-  vim.api.nvim_set_option_value("winfixbuf", true, { win = winnr_new, scope = "local" })
-
-  widget:render_winbar_to(winnr_new)
+  widget:split(direction)
 end
 
 return M

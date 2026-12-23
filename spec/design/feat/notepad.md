@@ -5,18 +5,17 @@
 
 ## 模块边界
 
-| 模块                                      | 职责                                       |
-| ----------------------------------------- | ------------------------------------------ |
-| `lua/era/m/notepad/state.lua`             | Workspace 的 Store、名称索引与当前便签通知 |
-| `lua/era/m/notepad/store.lua`             | Markdown 文件与 metadata 存储              |
-| `lua/era/m/notepad/view.lua`              | 编辑 buffer、浮窗、内容同步与 nvimbar 组装 |
-| `lua/era/m/notepad/action.lua`            | 用户命令、picker、输入与确认交互           |
-| `lua/era/m/nvimbar/component/notepad.lua` | 便签列表与新增按钮                         |
-| `lua/era/m/notepad/types.lua`             | Item 与持久化数据类型                      |
+| 模块                                      | 职责                                              |
+| ----------------------------------------- | ------------------------------------------------- |
+| `lua/era/m/notepad/store.lua`             | Workspace 的 Store、Markdown 文件与 metadata 存储 |
+| `lua/era/m/notepad/view.lua`              | 编辑 buffer、浮窗、分屏、内容同步与 nvimbar 组装  |
+| `lua/era/m/notepad/action.lua`            | 用户命令、picker、输入与确认交互                  |
+| `lua/era/m/nvimbar/component/notepad.lua` | 便签列表与新增按钮                                |
+| `lua/era/m/notepad/types.lua`             | Item 与持久化数据类型                             |
 
 ## 存储与数据
 
-`state.store()` 首次调用时在 `dot.path.locate_workspace_filepath("notepad")` 创建 Store，之后复用同一个实例。
+`Store.workspace()` 首次调用时在 `dot.path.locate_workspace_filepath("notepad")` 创建 Store，之后复用同一个实例。
 该目录即 `<state>/guanghechen/workspaces/<名称>@<路径 md5>/notepad/`，git 仓库的 `workspace.json` 也在这个
 按 workspace 区分的目录中，见 [Context](../dot/context.md)。Workspace 是启动时的 git 根，不在仓库中时为 cwd，
 按路径区分：不同路径（包括同一仓库的各个 git worktree）各有一份便签，目录改名或移动后不沿用旧便签。
@@ -34,12 +33,12 @@ Store 提供 load/list/retrieve、create/update/rename/remove、activation、his
 创建遇到索引外的同名文件时收编其内容，rename 拒绝写到其他便签或索引外的文件上。
 rename 与 remove 先移动或删除便签文件，失败时报告错误并保持索引不变。
 
-`state.focus_note(uuid)` 更新 Store 的 active UUID，并通过 `o_activated_uuid` 通知消费者。
+View 切换当前便签时更新 Store 的 active UUID；buffer 内容与 winbar 在当前操作结束后统一刷新一次。
 
 ## 持久化
 
 - 便签写为 `.md`，名称先转换为 filesystem-safe filename；`.__notepad__` 保存 metadata。
-- 使用 3000 ms debounce；`store:flush()` 强制落盘，退出 Neovim 时 flush 已创建的 Store。
+- 使用 3000 ms debounce；`store:flush()` 强制落盘，退出 Neovim 时 flush `Store.workspace()`（已创建时）。
   编辑只改内存，flush 原子写入未保存的便签和有变化的 metadata，没有改动时不写盘；
   metadata 缺失或损坏时从目录中的 `.md` 重建索引，不覆盖已有便签。
 
@@ -52,7 +51,7 @@ Action 将保存、创建、重命名与删除分派到 view/store，输入与�
 默认 Notepad filetype 注册到 Markdown parser。
 
 `TextChanged`、`TextChangedI`、`TextChangedP` 将内容同步到 Store，并避免同步重入。
-View 订阅 active UUID 变化，更新编辑内容和 winbar。
+分屏打开时新窗口沿用浮窗的编辑选项，不改动全局的 `splitright` / `splitbelow`。
 
 Nvimbar 使用 `dot.G` click callbacks；名称超过 20 字节时截为前 17 字节加 `...`，当前项带序号，其余项带与当前项的
 距离角标（如 `₂₊`），另有分隔符与新增按钮。
