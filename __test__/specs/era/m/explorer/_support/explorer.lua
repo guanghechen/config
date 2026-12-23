@@ -255,10 +255,12 @@ function M.new(t)
   end
 
   ---Waits until `session` has no preparation, Job, lock or native read in flight and each of its open views shows its
-  ---latest frame. A hidden Explorer has no context, so tests that hide it settle the session they captured.
+  ---latest frame, failing after `timeout_ms` (10000 by default). A hidden Explorer has no context, so tests that hide
+  ---it settle the session they captured.
   ---@param session                     era.m.explorer.Session
+  ---@param timeout_ms                  ?integer
   ---@return nil
-  function fixture.settle(session)
+  function fixture.settle(session, timeout_ms)
     t.wait_until(function()
       -- Native reads may finish while the latest source frame is still paced.
       for view in pairs(session.views) do
@@ -270,19 +272,21 @@ function M.new(t)
         and session.job == nil
         and not session.state:status().locked
         and not session.data:native():is_busy()
-    end, 10000)
+    end, timeout_ms or 10000)
   end
 
-  ---Waits until the Explorer is open in the current tab and its session has settled.
+  ---Waits until the Explorer is open in the current tab and its session has settled, as `fixture.settle` with
+  ---`timeout_ms`.
   ---@param widget                      era.m.explorer.Widget
+  ---@param timeout_ms                  ?integer
   ---@return nil
-  function fixture.idle(widget)
+  function fixture.idle(widget, timeout_ms)
     local session ---@type era.m.explorer.Session|nil
     t.wait_until(function()
       session = fixture.context(widget)
       return session ~= nil
     end, 10000)
-    fixture.settle(assert(session))
+    fixture.settle(assert(session), timeout_ms)
   end
 
   ---Waits until `widget` is open in the current tab on the display root `path`, and its session has settled.

@@ -385,7 +385,8 @@ for _, contents in ipairs({ "", "test" }) do
         end
       end)
       local job = await(session:operate(view, { kind = "copy_to_directory", path = path .. "/destination" }))
-      fixture.idle(widget)
+      -- Copying 1000 files takes about 2.5 s on an idle Windows host, and concurrent suites stretch it several times.
+      fixture.idle(widget, 30000)
       local status = job:status()
       t.assert_eq("complete", status.phase)
       t.assert_eq(1001, status.processed)
