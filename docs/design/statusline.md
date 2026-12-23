@@ -271,7 +271,7 @@ live(p)       = !pane_dead(p) && (pane_start_command(p) != ""
 waiting(p)    = pane_pb_state(p) = paused && live(p)
 running(p)    = !pane_dead(p) && pane_title(p) 以 ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ 之一开头
                 || pane_pb_state(p) = indeterminate && live(p)
-background(p) = pane_pb_state(p) = normal && live(p)
+background(p) = pane_pb_state(p) = normal && pane_pb_progress(p) = 0 && live(p)
 X(w)          = ∃p ∈ w: X(p),  X ∈ {waiting, running}
 bell(w)       = window_bell_flag(w) && !waiting(w) && !running(w)
 background(w) = ∃p ∈ w: background(p) && !window_bell_flag(w) && !waiting(w) && !running(w)
@@ -283,6 +283,8 @@ tmux 只按 window 记录 bell，因此 bell 只在所在 window 没有 waiting 
 的 bell 与 window list 中显示 bell 的 window 一致。Background 表示 agent 只在等后台工作（shell、
 monitor、定时唤醒）把它唤醒，是最低优先级的状态：window 内有 running、waiting 或 bell 时不计入，
 session 内有任一其他状态时也不计入，因此它从不与其他状态并存，不改变 state count 与宽度上限。
+Hook 以停在 0% 的确定进度表示 background；其他程序上报的真实进度只在恰好为 0% 时（通常是首次
+更新之前）被误判。
 
 ### 4.3 显示面
 

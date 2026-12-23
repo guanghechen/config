@@ -1,8 +1,8 @@
 /*!
  * Background work: an agent that only waits for background work to wake it reports
- * determinate progress, which tmux reads as `normal`. It is the least urgent state:
- * windows, session items and the terminal title show it only where nothing runs,
- * waits or rings, so it never joins another state.
+ * determinate progress pinned at 0%, which tmux reads as `normal`. It is the least
+ * urgent state: windows, session items and the terminal title show it only where
+ * nothing runs, waits or rings, so it never joins another state.
  */
 
 use crate::support::{
@@ -147,5 +147,34 @@ fn running_waits_and_bells_hide_background_work() {
         fixture.format(&pane, PANE_BORDER_STATE),
         format!("{background} "),
         "pane border still marks background work"
+    );
+}
+
+/// Real progress from another program moves off 0%, so it is not background work.
+#[test]
+fn real_progress_is_not_background_work() {
+    let fixture = IndicatorFixture::new("indicator-background-progress");
+    let pane = fixture.server.run(
+        "new-window -dP -F #{pane_id} -t beta -n build"
+            .split_whitespace()
+            .chain(["printf '\\033]9;4;1;40\\007'; sleep 30"]),
+    );
+    fixture.wait_for_pb_state(&pane, "normal");
+    let background = fixture.global_option("@GHC_SYM_PANE_BACKGROUND");
+    assert_not_contains(
+        &item(&fixture, "beta:build", "window-status-format"),
+        &background,
+        "window ignores real progress",
+    );
+    assert_eq!(
+        fixture.format(&pane, PANE_BORDER_STATE),
+        "",
+        "pane border ignores real progress"
+    );
+    fixture.publish_session_states();
+    assert_eq!(
+        fixture.format("beta", &fixture.membership('G', &fixture.beta_id)),
+        "0",
+        "the sample ignores real progress"
     );
 }
