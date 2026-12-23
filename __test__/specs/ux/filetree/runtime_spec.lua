@@ -276,6 +276,9 @@ t:test("watch activity moves with files changing on disk, not with directories r
   for _, name in ipairs({ "a", "b", "c" }) do
     assert(vim.uv.fs_mkdir(path .. "/" .. name, 448))
     write(path .. "/" .. name .. "/file")
+    -- NTFS updates the root's record of a changed directory lazily, under load as late as the directory's next read;
+    -- reading it now keeps that update from reaching the root watch when the case expands it.
+    assert(vim.uv.fs_scandir(path .. "/" .. name))
   end
   -- FSEvents journals events late; the fixture's own must land before the watch starts.
   vim.wait(1000)
