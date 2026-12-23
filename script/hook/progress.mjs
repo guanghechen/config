@@ -16,7 +16,8 @@ import { sessionTty } from "../lib/tty.mjs"
 // marker, reports paused, and outranks busy: the user is needed even while subagents run.
 const BUSY = "\x1b]9;4;3\x07"
 const WAITING = "\x1b]9;4;4\x07"
-// Determinate progress at 0%, which tmux reports as `normal`.
+// Determinate progress pinned at 0%, which tmux reports as `normal`. The tmux config reads
+// only 0% as background work, so keep the value at 0.
 const BACKGROUND = "\x1b]9;4;1;0\x07"
 const IDLE = "\x1b]9;4;0\x07"
 // Dialogs raised during a turn end with it. A failed turn and an exhausted usage limit wait on
