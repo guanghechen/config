@@ -12,4 +12,15 @@ if [ -L "$cargo_home/bin/kit-repo" ]; then
   exit 1
 fi
 
-cargo install --locked --root "$cargo_home" guanghechen-kit-repo
+## An older registry snapshot must not downgrade a Cargo-managed install.
+installed=$(cargo install --list --color never --root "$cargo_home") || exit $?
+requirement='*'
+while read -r name version _; do
+  if [ "$name" = guanghechen-kit-repo ]; then
+    version="${version#v}"
+    requirement=">=${version%:}"
+    break
+  fi
+done <<< "$installed"
+
+cargo install --locked --root "$cargo_home" --version "$requirement" guanghechen-kit-repo

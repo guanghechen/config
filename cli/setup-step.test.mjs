@@ -144,32 +144,32 @@ describe('bash setup step forest', () => {
     }
   })
 
-  it('asks Cargo for the latest kit-repo on first install and on rerun, reporting upgrade failures', () => {
+  it('asks for the latest kit-repo and prevents downgrades on rerun', () => {
     const installer = path.join(import.meta.dirname, '../setup/nix/app/kit-repo.bash')
     const result = runStepScript(String.raw`
-      tmp=$(mktemp -d) || exit 1
-      trap 'rm -rf "$tmp"' EXIT
-      export CARGO_HOME="$tmp/cargo home"
-      export PATH="$CARGO_HOME/bin:$PATH"
-      mkdir -p "$CARGO_HOME/bin" || exit 1
+      export CARGO_HOME="/test/cargo home"
       cargo() {
+        if [ "$2" = --list ]; then
+          [ "$6" = "$CARGO_HOME" ] || return 2
+          printf '%s\n' "$crates"
+          return
+        fi
+        [ "$4" = "$CARGO_HOME" ] || return 2
         printf 'cargo %s\n' "$*"
-        [ "$#" = 5 ] && [ "$4" = "$CARGO_HOME" ] || return 2
-        return "$code"
+        [ "$6" = '*' ] || return 101
       }
       installer=${JSON.stringify(installer.replaceAll('\\', '/'))}
       ghc_section '󱧺' applications
-      code=0
+      crates=''
       ghc_step_optional '󰏗' kit-repo source "$installer"
-      printf '#!/bin/sh\necho kit-repo 0.1.0\n' > "$CARGO_HOME/bin/kit-repo"
-      chmod +x "$CARGO_HOME/bin/kit-repo"
-      code=101
+      crates=$'another-crate v1.0.0:\nguanghechen-kit-repo v0.2.14:'
       ghc_step_optional '󰏗' kit-repo source "$installer"
       ghc_step_summary
     `)
 
     assert.equal(result.status, 1)
-    assert.equal(result.output.match(/cargo install --locked --root .*\/cargo home guanghechen-kit-repo$/gm)?.length, 2)
+    const calls = result.output.matchAll(/cargo install --locked --root .* --version (\S+) guanghechen-kit-repo$/gm)
+    assert.deepEqual(Array.from(calls, call => call[1]), ['*', '>=0.2.14'])
     assert.match(result.output, /failed \(exit 101\); continuing/)
     assert.match(result.output, /applications \/ kit-repo/)
     assert.match(result.output, /completed with 1 failed step$/)

@@ -10,4 +10,15 @@ if ($null -ne $item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoi
   throw "Refusing to replace a link at $kitRepoBin"
 }
 
-cargo install --locked --root $cargoHome guanghechen-kit-repo
+# An older registry snapshot must not downgrade a Cargo-managed install.
+$installed = cargo install --list --color never --root $cargoHome
+if ($LASTEXITCODE -ne 0) { throw "Failed to list installed crates (exit code: $LASTEXITCODE)" }
+$requirement = "*"
+foreach ($line in $installed) {
+  if ($line -match '^guanghechen-kit-repo v([^: ]+)') {
+    $requirement = ">=$($Matches[1])"
+    break
+  }
+}
+
+cargo install --locked --root $cargoHome --version $requirement guanghechen-kit-repo

@@ -29,6 +29,7 @@ Every run asks Cargo to install or update `kit-repo` to the latest stable
 release of `guanghechen-kit-repo` in the configured registry. The installer
 uses `--locked` for build dependencies and refuses to replace a symlink in
 `$CARGO_HOME/bin`. Windows requires Rust and Cargo on `PATH` beforehand.
+If only older versions are available, the step fails without downgrading.
 Worktree sync remains a separate manual step.
 
 ## Worktree prerequisites
