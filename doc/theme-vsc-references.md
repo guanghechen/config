@@ -42,7 +42,6 @@ Local source baseline: `/home/alice/sourcecodes/github/microsoft/vscode` at
 | WezTerm | [Dark+ WezTerm port](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/master/wezterm/Dark%2B.toml) | Audit only; template mirrors default. |
 | Windows Terminal | [Dark+ Windows Terminal port](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/master/windowsterminal/Dark%2B.json) | Audit only; template mirrors default. |
 | Yazi | [vscode.yazi Dark/Light Modern](https://github.com/956MB/vscode.yazi) and [current schema](https://yazi-rs.github.io/schemas/theme.json) | Audit only; template mirrors default. |
-| Yui | [Local Yui theme contract](../asset/theme/template/yui/default.hbs) | Audit only; template mirrors default. |
 | Zed | [VS Code Modern port](https://github.com/fabrialberio/zed-vscode-modern-theme/tree/66495b44ace48282b1fb85ece9c53538bb5359eb) | Independent mapping and settings ownership; see [Zed adapter](arch/zed.md). |
 
 The reference ports are not copied into non-specialized templates. Their current output follows the
