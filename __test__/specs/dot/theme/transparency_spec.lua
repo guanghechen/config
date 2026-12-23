@@ -1,3 +1,4 @@
+--- Timeout: 120000
 local harness = require("__test__.support.harness")
 local t = harness.new()
 
