@@ -78,6 +78,7 @@ ghc_step_optional "" config ghc_run_script "$setup_nix/bot/config.bash"
 
 ## Applications
 ghc_section "󱧺" applications
+ghc_step_optional "󰏗" kit-repo ghc_run_script "$setup_nix/app/kit-repo.bash"
 ghc_step_optional "" tmux ghc_run_script "$setup_nix/app/tmux.bash"
 ghc_step_optional "" theme node "$repomain/cli/theme.mjs" apply
 

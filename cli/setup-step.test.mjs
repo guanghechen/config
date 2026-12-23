@@ -131,15 +131,47 @@ describe('bash setup step forest', () => {
     assert.match(result.output, /╰─ ✓ all sections completed$/)
   })
 
-  it('leaves app worktree preparation outside setup', () => {
+  it('installs kit-repo on every platform without syncing worktrees', () => {
     for (const relativePath of [
       '../setup/nix/setup.bash',
       '../setup/nix-remote/setup.bash',
       '../setup/osx/setup.bash',
     ]) {
       const content = fs.readFileSync(path.join(import.meta.dirname, relativePath), 'utf8')
-      assert.doesNotMatch(content, /kit-repo|repo\.bash|repo\.json|ghc_sync_worktrees/, relativePath)
+      assert.match(content, /^ghc_step_optional "\S+" kit-repo ghc_run_script "\$setup_nix\/app\/kit-repo\.bash"$/m, relativePath)
+      assert.doesNotMatch(content, /kit-repo\s+sync|\/repo\.bash|repo\.json|ghc_sync_worktrees/, relativePath)
       assert.doesNotMatch(content, /cli\/repo\.mjs|ghc_step[^\n]*local settings|\.config\/kit\b/, relativePath)
     }
+  })
+
+  it('asks Cargo for the latest kit-repo on first install and on rerun, reporting upgrade failures', () => {
+    const installer = path.join(import.meta.dirname, '../setup/nix/app/kit-repo.bash')
+    const result = runStepScript(String.raw`
+      tmp=$(mktemp -d) || exit 1
+      trap 'rm -rf "$tmp"' EXIT
+      export CARGO_HOME="$tmp/cargo home"
+      export PATH="$CARGO_HOME/bin:$PATH"
+      mkdir -p "$CARGO_HOME/bin" || exit 1
+      cargo() {
+        printf 'cargo %s\n' "$*"
+        [ "$#" = 5 ] && [ "$4" = "$CARGO_HOME" ] || return 2
+        return "$code"
+      }
+      installer=${JSON.stringify(installer.replaceAll('\\', '/'))}
+      ghc_section '󱧺' applications
+      code=0
+      ghc_step_optional '󰏗' kit-repo source "$installer"
+      printf '#!/bin/sh\necho kit-repo 0.1.0\n' > "$CARGO_HOME/bin/kit-repo"
+      chmod +x "$CARGO_HOME/bin/kit-repo"
+      code=101
+      ghc_step_optional '󰏗' kit-repo source "$installer"
+      ghc_step_summary
+    `)
+
+    assert.equal(result.status, 1)
+    assert.equal(result.output.match(/cargo install --locked --root .*\/cargo home guanghechen-kit-repo$/gm)?.length, 2)
+    assert.match(result.output, /failed \(exit 101\); continuing/)
+    assert.match(result.output, /applications \/ kit-repo/)
+    assert.match(result.output, /completed with 1 failed step$/)
   })
 })

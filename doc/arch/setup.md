@@ -25,6 +25,12 @@ theme changes.
 4. Run platform config and app installers, then apply the theme. Print the
    collected result of optional steps.
 
+Every run asks Cargo to install or update `kit-repo` to the latest stable
+release of `guanghechen-kit-repo` in the configured registry. The installer
+uses `--locked` for build dependencies and refuses to replace a symlink in
+`$CARGO_HOME/bin`. Windows requires Rust and Cargo on `PATH` beforehand.
+Worktree sync remains a separate manual step.
+
 ## Worktree prerequisites
 
 Setup neither creates nor updates the app worktrees listed in the

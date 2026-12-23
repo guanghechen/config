@@ -313,12 +313,6 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
     assert.match(result.output, /sync failed \(exit code: 42\)\.$/)
   })
 
-  it('leaves app worktree preparation outside setup', () => {
-    const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    assert.doesNotMatch(content, /kit-repo|Sync-GhcRepo|repo\.json|\bcargo\b|\brustc\b/i)
-    assert.doesNotMatch(content, /cli\\repo\.mjs|Invoke-GhcStep[^\n]*local settings|\.config\\kit\b/)
-  })
-
   it('runs shared configuration before the Windows-only Codex installer', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
     const config = content.indexOf('Invoke-GhcStep "" config')
@@ -354,6 +348,18 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
       'utf8',
     )
     assert.match(readme, /pwsh -NoProfile -Command/)
+  })
+})
+
+describe('windows kit-repo step', () => {
+  it('asks Cargo for the latest release without syncing worktrees', () => {
+    const content = fs.readFileSync(powershellSetupPath, 'utf8')
+    const installer = fs.readFileSync(path.join(import.meta.dirname, '../setup/win/app/kit-repo.ps1'), 'utf8')
+    assert.match(content, /^Invoke-GhcStep "\S+" kit-repo \{ & \(Join-Path \$setupWin "app\\kit-repo\.ps1"\) \} -Optional$/m)
+    assert.match(installer, /^cargo install --locked --root \$cargoHome guanghechen-kit-repo$/m)
+    assert.doesNotMatch(installer, /--version|\breturn\b/i)
+    assert.doesNotMatch(content + installer, /kit-repo\s+sync|Sync-GhcRepo|repo\.json/i)
+    assert.doesNotMatch(content, /cli\\repo\.mjs|Invoke-GhcStep[^\n]*local settings|\.config\\kit\b/)
   })
 })
 

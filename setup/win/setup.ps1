@@ -222,6 +222,7 @@ Invoke-GhcStep "󰚩" codex { & (Join-Path $setupWin "env\codex.ps1") } -Optiona
 
 ## Applications
 Start-GhcSection "󱧺" applications
+Invoke-GhcStep "󰏗" kit-repo { & (Join-Path $setupWin "app\kit-repo.ps1") } -Optional
 Invoke-GhcStep "" newsboat { & (Join-Path $setupWin "app\newsboat.ps1") } -Optional
 Invoke-GhcStep "" font { & (Join-Path $setupWin "bot\font-maple.ps1") } -Optional
 Invoke-GhcStep "" theme { & (Join-Path $setupWin "theme.ps1") } -Optional
