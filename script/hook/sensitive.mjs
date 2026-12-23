@@ -39,3 +39,22 @@ export function isSensitiveFile(filepath) {
   if (ENV_TEMPLATE.test(base)) return false
   return SENSITIVE_PATTERNS.some((p) => p.test(base))
 }
+
+// Shell metacharacters, quotes and option joiners (`--file=x`, `curl -d @x`, `host:path`,
+// `${HOME}/x`) end a command word.
+const COMMAND_WORD_SEPARATORS = /[\s'"`;|&<>()=:@,${}]+/
+
+// Returns the sensitive path a tool call names, if any: the path argument of a file tool, or any
+// word of a shell command whatever command it belongs to, so wrappers, nested shells and
+// redirections need no parsing. Words holding a backslash are regex patterns (`rg '\.env'`) and
+// words starting with `!` are exclusion globs (`rg -g '!.env*'`); both name a path without
+// opening it. Paths hidden in variables, command substitution, globs or generated strings are
+// not followed: this catches accidental access, not deliberate evasion.
+export function findSensitiveTarget(toolInput) {
+  const paths = [toolInput?.file_path, toolInput?.notebook_path, toolInput?.path]
+  const target = paths.find((p) => typeof p === "string" && isSensitiveFile(p))
+  if (target !== undefined || typeof toolInput?.command !== "string") return target
+  return toolInput.command
+    .split(COMMAND_WORD_SEPARATORS)
+    .find((word) => word && !word.includes("\\") && !word.startsWith("!") && isSensitiveFile(word))
+}

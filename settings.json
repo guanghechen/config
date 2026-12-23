@@ -76,22 +76,11 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "^(Bash|Monitor|Read|Edit|Write|NotebookEdit|Grep|Glob)$",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_CONFIG_DIR/script/hook/pre-bash-sensitive.mjs\" || exit 2",
-            "timeout": 5,
-            "statusMessage": "Checking sensitive path usage"
-          }
-        ]
-      },
-      {
-        "matcher": "^(Read|Edit|Write|NotebookEdit|Grep)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_CONFIG_DIR/script/hook/pre-file-sensitive.mjs\" || exit 2",
+            "command": "node \"$CLAUDE_CONFIG_DIR/script/hook/pre-sensitive.mjs\" || exit 2",
             "timeout": 5,
             "statusMessage": "Checking sensitive path usage"
           }
