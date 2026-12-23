@@ -25,13 +25,6 @@ theme changes.
 4. Run platform config and app installers, then apply the theme. Print the
    collected result of optional steps.
 
-Every run asks Cargo to install or update `kit-repo` to the latest stable
-release of `guanghechen-kit-repo` in the configured registry. The installer
-uses `--locked` for build dependencies and refuses to replace a symlink in
-`$CARGO_HOME/bin`. Windows requires Rust and Cargo on `PATH` beforehand.
-If only older versions are available, the step fails without downgrading.
-Worktree sync remains a separate manual step.
-
 ## Worktree prerequisites
 
 Setup neither creates nor updates the app worktrees listed in the
@@ -57,10 +50,13 @@ worktrees that exist, so a fresh machine runs setup twice:
 1. Run setup. It installs the toolchain. On Windows the `node` step fails, and
    with it `codex` and `theme`: a profile-less bootstrap has not loaded
    `fnm env`.
-2. From a new shell, sync the worktree manifest with kit-repo. On Unix, source
-   [setup/nix/bot/env.bash](../../setup/nix/bot/env.bash) first, since the new
-   login shell may be fish before its worktree exists. On Windows, the `pwsh`
-   profile that the first run installed loads `fnm env`.
+2. Open a new shell. On Unix, source
+   [setup/nix/bot/env.bash](../../setup/nix/bot/env.bash) in Bash first,
+   since fish may be the login shell before its worktree exists. On Windows,
+   the `pwsh` profile from the first run loads `fnm env`.
+   Setup does not install or update `kit-repo`. If it is missing, run
+   `cargo install --locked guanghechen-kit-repo`. Then use `kit-repo` to
+   sync the [worktree manifest](repo.md).
 3. Run setup again. Theme apply and newsboat find the new worktrees, and the
    Windows `node`, `codex`, and `theme` steps succeed.
 

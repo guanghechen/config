@@ -351,14 +351,10 @@ describe('windows setup step forest', { skip: !hasPowerShell }, () => {
   })
 })
 
-describe('windows kit-repo step', () => {
-  it('asks Cargo for the latest release without syncing worktrees', () => {
+describe('windows setup entrypoint', () => {
+  it('leaves kit-repo installation and manifest sync to the user', () => {
     const content = fs.readFileSync(powershellSetupPath, 'utf8')
-    const installer = fs.readFileSync(path.join(import.meta.dirname, '../setup/win/app/kit-repo.ps1'), 'utf8')
-    assert.match(content, /^Invoke-GhcStep "\S+" kit-repo \{ & \(Join-Path \$setupWin "app\\kit-repo\.ps1"\) \} -Optional$/m)
-    assert.ok(installer.includes('$requirement = ">=$($Matches[1])"'))
-    assert.match(installer, /^cargo install --locked --root \$cargoHome --version \$requirement guanghechen-kit-repo$/m)
-    assert.doesNotMatch(content + installer, /kit-repo\s+sync|Sync-GhcRepo|repo\.json/i)
+    assert.doesNotMatch(content, /kit-repo|Sync-GhcRepo|repo\.json/i)
     assert.doesNotMatch(content, /cli\\repo\.mjs|Invoke-GhcStep[^\n]*local settings|\.config\\kit\b/)
   })
 })

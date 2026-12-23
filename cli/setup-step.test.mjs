@@ -131,47 +131,15 @@ describe('bash setup step forest', () => {
     assert.match(result.output, /╰─ ✓ all sections completed$/)
   })
 
-  it('installs kit-repo on every platform without syncing worktrees', () => {
+  it('leaves kit-repo installation and manifest sync to the user', () => {
     for (const relativePath of [
       '../setup/nix/setup.bash',
       '../setup/nix-remote/setup.bash',
       '../setup/osx/setup.bash',
     ]) {
       const content = fs.readFileSync(path.join(import.meta.dirname, relativePath), 'utf8')
-      assert.match(content, /^ghc_step_optional "\S+" kit-repo ghc_run_script "\$setup_nix\/app\/kit-repo\.bash"$/m, relativePath)
-      assert.doesNotMatch(content, /kit-repo\s+sync|\/repo\.bash|repo\.json|ghc_sync_worktrees/, relativePath)
+      assert.doesNotMatch(content, /kit-repo|repo\.bash|repo\.json|ghc_sync_worktrees/, relativePath)
       assert.doesNotMatch(content, /cli\/repo\.mjs|ghc_step[^\n]*local settings|\.config\/kit\b/, relativePath)
     }
-  })
-
-  it('asks for the latest kit-repo and prevents downgrades on rerun', () => {
-    const installer = path.join(import.meta.dirname, '../setup/nix/app/kit-repo.bash')
-    const result = runStepScript(String.raw`
-      export CARGO_HOME="/test/cargo home"
-      cargo() {
-        if [ "$2" = --list ]; then
-          [ "$6" = "$CARGO_HOME" ] || return 2
-          printf '%s\n' "$crates"
-          return
-        fi
-        [ "$4" = "$CARGO_HOME" ] || return 2
-        printf 'cargo %s\n' "$*"
-        [ "$6" = '*' ] || return 101
-      }
-      installer=${JSON.stringify(installer.replaceAll('\\', '/'))}
-      ghc_section '󱧺' applications
-      crates=''
-      ghc_step_optional '󰏗' kit-repo source "$installer"
-      crates=$'another-crate v1.0.0:\nguanghechen-kit-repo v0.2.14:'
-      ghc_step_optional '󰏗' kit-repo source "$installer"
-      ghc_step_summary
-    `)
-
-    assert.equal(result.status, 1)
-    const calls = result.output.matchAll(/cargo install --locked --root .* --version (\S+) guanghechen-kit-repo$/gm)
-    assert.deepEqual(Array.from(calls, call => call[1]), ['*', '>=0.2.14'])
-    assert.match(result.output, /failed \(exit 101\); continuing/)
-    assert.match(result.output, /applications \/ kit-repo/)
-    assert.match(result.output, /completed with 1 failed step$/)
   })
 })
