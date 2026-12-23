@@ -11,12 +11,13 @@ const configDir = fileURLToPath(new URL("../../", import.meta.url))
 const settings = JSON.parse(readFileSync(path.join(configDir, "settings.json"), "utf8"))
 
 // Stub `tmux` and `ps` name `/dev/..` plus the file in $TMUX_TTY or $PS_TTY as the pane tty,
-// so each lookup path rings its own file and no real terminal or tmux server is touched.
-// Both run once up front, because the first exec of a new script can outlast the hook's
-// 1s timeouts. The hook splits `ps` output on whitespace, so paths must not contain spaces.
+// so each lookup path rings its own file and no real terminal or tmux server is touched;
+// an empty $PS_TTY makes `ps` report no terminal. Both run once up front, because the first
+// exec of a new script can outlast the hook's 1s timeouts. The hook splits `ps` output on
+// whitespace, so paths must not contain spaces.
 const stubBin = mkdtempSync(path.join(tmpdir(), "claude-notify-stub-"))
 writeFileSync(path.join(stubBin, "tmux"), '#!/bin/sh\necho "/dev/..$TMUX_TTY"\n')
-writeFileSync(path.join(stubBin, "ps"), '#!/bin/sh\necho "1 ..$PS_TTY"\n')
+writeFileSync(path.join(stubBin, "ps"), '#!/bin/sh\nif [ -n "$PS_TTY" ]; then echo "1 ..$PS_TTY"; else echo "1 ?"; fi\n')
 for (const name of ["tmux", "ps"]) {
   chmodSync(path.join(stubBin, name), 0o755)
   spawnSync(path.join(stubBin, name))
@@ -53,6 +54,18 @@ test("inside tmux the bell rings the pane's tty", () => {
 
 test("outside tmux the bell rings the terminal Claude runs in", () => {
   assert.deepEqual(ring({}), { tmux: undefined, ps: "\x07" })
+})
+
+test("a session without a terminal of its own rings nothing, even inside tmux", () => {
+  // A headless or nested session must not ring the pane of the session it runs under.
+  assert.deepEqual(ring({ TMUX: "/tmp/stub,1,0", TMUX_PANE: "%0", PS_TTY: "" }), { tmux: undefined, ps: undefined })
+})
+
+test("turns that end, normally or by an API error, ring the bell", () => {
+  for (const event of ["Stop", "StopFailure"]) {
+    const hooks = settings.hooks[event].flatMap((group) => group.hooks)
+    assert.ok(hooks.some((hook) => hook.command.includes("notify.mjs")), event)
+  }
 })
 
 test("the bell rings for notifications that need the user and stays quiet for receipts", () => {

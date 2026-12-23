@@ -9,17 +9,23 @@ import { fileURLToPath } from "node:url"
 const script = fileURLToPath(new URL("progress.mjs", import.meta.url))
 const configDir = fileURLToPath(new URL("../../", import.meta.url))
 const settings = JSON.parse(readFileSync(path.join(configDir, "settings.json"), "utf8"))
-const states = { "\x1b]9;4;3\x07": "busy", "\x1b]9;4;4\x07": "waiting", "\x1b]9;4;0\x07": "idle" }
+const states = {
+  "\x1b]9;4;3\x07": "busy", "\x1b]9;4;4\x07": "waiting", "\x1b]9;4;1;0\x07": "background", "\x1b]9;4;0\x07": "idle",
+}
 
-// The hook resolves the pane tty through `ps`. A stub `ps` names `/dev/..` plus the
-// replay's file in $PANE_TTY, so reports land in that file and no real terminal is
-// written. One stub serves every replay and runs once up front, because the first exec
-// of a new script can outlast the hook's 1s `ps` timeout. The hook splits `ps` output on
-// whitespace, so temporary paths must not contain spaces.
-const stubBin = mkdtempSync(path.join(tmpdir(), "claude-progress-ps-"))
+// The hook resolves its tty through `ps`, then through `tmux` inside tmux. Stubs for both
+// name `/dev/..` plus the replay's file in $PANE_TTY, so reports land in that file and no
+// real terminal or tmux server is touched, even when the tests themselves run in tmux. The
+// stubs serve every replay and run once up front, because the first exec of a new script
+// can outlast the hook's 1s timeouts. The hook splits `ps` output on whitespace, so
+// temporary paths must not contain spaces.
+const stubBin = mkdtempSync(path.join(tmpdir(), "claude-progress-stub-"))
 writeFileSync(path.join(stubBin, "ps"), '#!/bin/sh\necho "1 ..$PANE_TTY"\n')
-chmodSync(path.join(stubBin, "ps"), 0o755)
-spawnSync(path.join(stubBin, "ps"))
+writeFileSync(path.join(stubBin, "tmux"), '#!/bin/sh\necho "/dev/..$PANE_TTY"\n')
+for (const name of ["ps", "tmux"]) {
+  chmodSync(path.join(stubBin, name), 0o755)
+  spawnSync(path.join(stubBin, name))
+}
 after(() => rmSync(stubBin, { recursive: true, force: true }))
 
 const prompt = { hook_event_name: "UserPromptSubmit" }
@@ -36,6 +42,11 @@ const agentStop = (id) => ({ hook_event_name: "SubagentStop", agent_id: id })
 const taskStop = (id) => ({ hook_event_name: "PostToolUse", tool_name: "TaskStop", tool_input: { task_id: id } })
 const stopWith = (...tasks) => ({ ...stop, background_tasks: tasks })
 const agentStopWith = (id, ...tasks) => ({ ...agentStop(id), background_tasks: tasks })
+const interrupt = { hook_event_name: "Interrupt", source: "user" }
+const stopFailure = { hook_event_name: "StopFailure" }
+const shell = { id: "b1", type: "shell", status: "running", command: "sleep 60" }
+const monitor = { id: "m1", type: "monitor", status: "running" }
+const cron = { id: "c1", schedule: "*/5 * * * *", recurring: true, prompt: "check the build" }
 
 // Backdates every marker past the window in which the hook spares agents that may have
 // started after Claude Code took its snapshot of in-flight work.
@@ -94,10 +105,11 @@ test("a pending question outranks live subagents and outlasts their exit", () =>
 })
 
 test("a denied question clears when the turn continues, closes, or restarts", () => {
-  // "Chat about this" continues the turn, so its next batch resumes busy; Esc interrupts
-  // the turn without Stop.
+  // "Chat about this" continues the turn, so its next batch resumes busy. Esc ends the turn
+  // with Interrupt instead of Stop, and idle_prompt closes a turn neither event reported.
   assert.deepEqual(replay([prompt, ask, batch, stop]), ["busy", "waiting", "busy", "idle"])
   assert.deepEqual(replay([prompt, ask, stop]), ["busy", "waiting", "idle"])
+  assert.deepEqual(replay([prompt, ask, interrupt]), ["busy", "waiting", "idle"])
   assert.deepEqual(replay([prompt, ask, idlePrompt]), ["busy", "waiting", "idle"])
   assert.deepEqual(replay([prompt, ask, prompt, stop]), ["busy", "waiting", "busy", "idle"])
 })
@@ -124,7 +136,11 @@ test("an MCP elicitation waits until its result arrives", () => {
 
 test("an exhausted usage limit waits for the user unless Claude resumes on its own", () => {
   for (const type of ["quota_auto_resume_stale", "quota_auto_resume_disabled"]) {
-    assert.deepEqual(replay([prompt, stop, notice(type), prompt, stop]), ["busy", "idle", "waiting", "busy", "idle"], type)
+    assert.deepEqual(
+      replay([prompt, stop, notice(type), idlePrompt, prompt, stop]),
+      ["busy", "idle", "waiting", "waiting", "busy", "idle"],
+      type,
+    )
   }
   assert.deepEqual(
     replay([prompt, stop, notice("quota_auto_resume_stale"), notice("quota_auto_resume_fired"), stop]),
@@ -135,6 +151,38 @@ test("an exhausted usage limit waits for the user unless Claude resumes on its o
 test("background subagents keep the pane busy until they stop or TaskStop kills them", () => {
   assert.deepEqual(replay([prompt, agentStart("a1"), stop, agentStop("a1")]), ["busy", "busy", "busy", "idle"])
   assert.deepEqual(replay([prompt, agentStart("a1"), taskStop("a1"), stop]), ["busy", "busy", "busy", "idle"])
+})
+
+test("a turn ended by an API error waits for the user until Claude continues", () => {
+  // The idle notice closes turns, not the wait a failed turn leaves behind.
+  assert.deepEqual(replay([prompt, stopFailure, idlePrompt, prompt, stop]), ["busy", "waiting", "waiting", "busy", "idle"])
+  // A usage limit that Claude waits out resumes the task on its own.
+  assert.deepEqual(
+    replay([prompt, stopFailure, notice("quota_auto_resume_fired"), stop]),
+    ["busy", "waiting", "busy", "idle"],
+  )
+})
+
+test("work that will wake the session reports background once nothing runs", () => {
+  for (const task of [shell, monitor, { id: "w1", type: "workflow", status: "running" }]) {
+    assert.deepEqual(replay([prompt, stopWith(task), prompt, stopWith()]), ["busy", "background", "busy", "idle"], task.type)
+  }
+  assert.deepEqual(replay([prompt, { ...stopWith(), session_crons: [cron] }]), ["busy", "background"])
+  // Finished work, and subagents, which keep their own markers, leave nothing in the background.
+  assert.deepEqual(
+    replay([prompt, stopWith({ ...shell, status: "completed" }, { id: "a1", type: "subagent", status: "running" })]),
+    ["busy", "idle"],
+  )
+})
+
+test("a turn or a wait outranks background work, and events without a snapshot keep it", () => {
+  assert.deepEqual(
+    replay([
+      prompt, stopWith(shell), prompt, ask, answer, interrupt, idlePrompt,
+      agentStart("a1"), agentStopWith("a1", shell),
+    ]),
+    ["busy", "background", "busy", "waiting", "busy", "background", "background", "busy", "background"],
+  )
 })
 
 test("agents of a stopped workflow are reaped once no workflow is in flight", () => {
@@ -185,6 +233,13 @@ test("settings route exactly the notifications with a progress meaning to the ho
   for (const type of routed) assert.ok(matcher.test(type), type)
   for (const type of ["auth_success", "agent_completed", "elicitation_dialog", "worker_permission_prompt"]) {
     assert.ok(!matcher.test(type), type)
+  }
+})
+
+test("settings report interrupts and failed turns to the hook", () => {
+  for (const event of ["Interrupt", "StopFailure"]) {
+    const hooks = settings.hooks[event]?.flatMap((group) => group.hooks) ?? []
+    assert.ok(hooks.some((hook) => hook.command.includes("progress.mjs")), event)
   }
 })
 

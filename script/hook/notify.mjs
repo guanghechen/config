@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 
 import { writeFileSync } from "node:fs"
-import { execFileSync } from "node:child_process"
-import { terminalTty } from "../lib/tty.mjs"
+import { sessionTty } from "../lib/tty.mjs"
 
 const BEL = "\x07"
-
-main()
 
 // Emit a bare BEL and let the chain decide whether to surface a desktop notification.
 // Inside tmux the BEL lands on this pane's pty; tmux's monitor-bell captures it and
@@ -14,34 +11,13 @@ main()
 // (e.g. Ghostty with bell-features=system notifies only while unfocused). Outside tmux it
 // lands on the terminal Claude runs in. We make no focus decision and carry no payload
 // here -- that authority belongs to the terminal.
-function main() {
-  const tty = tmuxPaneTty() ?? terminalTty()
-  if (tty) tryWrite(tty, BEL)
-}
-
-// Inside tmux, resolve the pane's pty from the pane id -- that's the tty tmux's
-// monitor-bell watches.
-function tmuxPaneTty() {
-  const pane = process.env.TMUX_PANE
-  if (!pane || !process.env.TMUX) return null
-  return tmuxQuery(["display", "-p", "-t", pane, "#{pane_tty}"])
-}
-
-function tryWrite(target, data) {
+const tty = sessionTty()
+if (!tty) {
+  process.stderr.write("notify: this session has no terminal to ring\n")
+} else {
   try {
-    writeFileSync(target, data)
-  } catch {}
-}
-
-// timeout guards against the hook subprocess blocking forever if the tmux server hangs
-function tmuxQuery(args) {
-  try {
-    const out = execFileSync("tmux", args, {
-      encoding: "utf-8",
-      timeout: 1000,
-    }).trim()
-    return out || null
-  } catch {
-    return null
+    writeFileSync(tty, BEL)
+  } catch (error) {
+    process.stderr.write(`notify: cannot ring ${tty}: ${error.message}\n`)
   }
 }

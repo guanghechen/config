@@ -3,18 +3,25 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { terminalTty } from "../lib/tty.mjs"
+import { sessionTty } from "../lib/tty.mjs"
 
 // Claude Code keeps a static terminal title under multiplexers, so a busy pane looks
 // idle. Report activity as an OSC 9;4 progress state instead; tmux captures it as
 // pane_pb_state. Background subagents outlive the turn, so busy means an open turn or
 // any live subagent, tracked as one marker file each under a per-session directory.
+// Background shells, monitors and scheduled wakeups wake the session later without a turn
+// or subagent running; while only they remain, the pane reports background.
 // Anything that blocks the session on the user (a question, a permission dialog, an MCP
-// elicitation, an exhausted usage limit) keeps a waiting-* marker, reports paused, and
-// outranks busy: the user is needed even while subagents run.
+// elicitation, a turn ended by an API error, an exhausted usage limit) keeps a waiting-*
+// marker, reports paused, and outranks busy: the user is needed even while subagents run.
 const BUSY = "\x1b]9;4;3\x07"
 const WAITING = "\x1b]9;4;4\x07"
+// Determinate progress at 0%, which tmux reports as `normal`.
+const BACKGROUND = "\x1b]9;4;1;0\x07"
 const IDLE = "\x1b]9;4;0\x07"
+// Dialogs raised during a turn end with it. A failed turn and an exhausted usage limit wait on
+// the user after their turn has already ended, so only a new turn or Claude resuming clears them.
+const DIALOG_WAITS = new Set(["waiting-question", "waiting-permission", "waiting-elicitation"])
 
 main()
 
@@ -35,17 +42,26 @@ function main() {
     case "SubagentStart":
       touch(marker)
       break
-    // Stop is skipped on user interrupt; idle_prompt is the fallback that closes the turn.
+    // An interrupt ends the turn without Stop; idle_prompt is the fallback that closes a turn
+    // neither event reported.
     case "Stop":
-    case "StopFailure":
+    case "Interrupt":
     case "Notification:idle_prompt":
       rmSync(marker, { force: true })
-      clearWaits(dir)
-      reapAgents(dir, event.background_tasks)
+      clearWaits(dir, { dialogsOnly: true })
+      settleBackground(dir, event)
+      break
+    // A turn ended by an API error (authentication, rate limit, output cap) needs the user
+    // before anything continues.
+    case "StopFailure":
+      rmSync(marker, { force: true })
+      clearWaits(dir, { dialogsOnly: true })
+      touch(waiting("failure"))
+      settleBackground(dir, event)
       break
     case "SubagentStop":
       rmSync(marker, { force: true })
-      reapAgents(dir, event.background_tasks)
+      settleBackground(dir, event)
       break
     // The bell alone cannot mark a wait on the user: tmux records none on a visible window
     // and clears it once viewed. Each wait therefore keeps a marker until its own end event,
@@ -68,13 +84,14 @@ function main() {
       rmSync(waiting("elicitation"), { force: true })
       break
     // An exhausted usage limit has already ended the turn. Stale and disabled notices need
-    // the user to continue; the fired notice means Claude resumed the task on its own.
+    // the user to continue; the fired notice means Claude resumed the task on its own, which
+    // also settles the failed turn that reported the limit.
     case "Notification:quota_auto_resume_stale":
     case "Notification:quota_auto_resume_disabled":
       touch(waiting("quota"))
       break
     case "Notification:quota_auto_resume_fired":
-      rmSync(waiting("quota"), { force: true })
+      clearWaits(dir)
       touch(marker)
       break
     // A batch resolves only after every dialog it raised, which also covers a denied
@@ -83,7 +100,7 @@ function main() {
     // spares waits that began after it started.
     case "PostToolBatch":
       if (event.agent_id) return
-      clearWaits(dir, performance.timeOrigin)
+      clearWaits(dir, { before: performance.timeOrigin, dialogsOnly: true })
       break
     // TaskStop kills a subagent without firing SubagentStop; its task_id is the agent_id.
     case "PostToolUse:TaskStop":
@@ -99,8 +116,16 @@ function main() {
       return
   }
 
-  const tty = terminalTty()
-  if (tty) tryWrite(tty, progressOf(dir))
+  const tty = sessionTty()
+  if (!tty) {
+    process.stderr.write("progress: this session has no terminal to report to\n")
+    return
+  }
+  try {
+    writeFileSync(tty, progressOf(dir))
+  } catch (error) {
+    process.stderr.write(`progress: cannot report to ${tty}: ${error.message}\n`)
+  }
 }
 
 function readEvent() {
@@ -116,7 +141,7 @@ function touch(file) {
   writeFileSync(file, "")
 }
 
-function clearWaits(dir, before = Infinity) {
+function clearWaits(dir, { before = Infinity, dialogsOnly = false } = {}) {
   let markers
   try {
     markers = readdirSync(dir)
@@ -124,7 +149,7 @@ function clearWaits(dir, before = Infinity) {
     return
   }
   for (const name of markers) {
-    if (!name.startsWith("waiting-")) continue
+    if (!name.startsWith("waiting-") || (dialogsOnly && !DIALOG_WAITS.has(name))) continue
     const file = join(dir, name)
     try {
       if (statSync(file).mtimeMs < before) rmSync(file, { force: true })
@@ -132,14 +157,25 @@ function clearWaits(dir, before = Infinity) {
   }
 }
 
+// Stop and SubagentStop list the session's in-flight background work and scheduled wakeups.
+// Subagents keep their own markers; any other work in flight, and any scheduled wakeup, wakes
+// the session on its own and keeps the background marker. Events without that snapshot leave
+// both as they are.
+function settleBackground(dir, { background_tasks: tasks, session_crons: crons }) {
+  if (!Array.isArray(tasks)) return
+  const inFlight = tasks.filter((task) => task && !["completed", "failed", "killed"].includes(task.status))
+  reapAgents(dir, inFlight)
+  const background = join(dir, "background")
+  if (inFlight.some((task) => task.type !== "subagent") || crons?.length > 0) touch(background)
+  else rmSync(background, { force: true })
+}
+
 // Claude Code skips SubagentStop for a subagent aborted mid-query, as TaskStop on the agent
 // or its workflow does, and TaskStop names only the task it stopped. Stop and SubagentStop
 // list the session's in-flight background work, so an agent marker missing from that list
 // is stale. Workflow agents are not listed one by one, so reaping waits until no workflow
 // is in flight, and it spares markers younger than Claude Code's snapshot could know about.
-function reapAgents(dir, tasks) {
-  if (!Array.isArray(tasks)) return
-  const inFlight = tasks.filter((task) => task && !["completed", "failed", "killed"].includes(task.status))
+function reapAgents(dir, inFlight) {
   if (inFlight.some((task) => task.type === "workflow")) return
   const live = new Set(inFlight.filter((task) => task.type === "subagent").map((task) => `agent-${task.id}`))
   const fresh = Date.now() - 10_000
@@ -166,11 +202,6 @@ function progressOf(dir) {
     return IDLE
   }
   if (markers.some((name) => name.startsWith("waiting-"))) return WAITING
-  return markers.length > 0 ? BUSY : IDLE
-}
-
-function tryWrite(target, data) {
-  try {
-    writeFileSync(target, data)
-  } catch {}
+  if (markers.some((name) => name === "turn" || name.startsWith("agent-"))) return BUSY
+  return markers.includes("background") ? BACKGROUND : IDLE
 }
