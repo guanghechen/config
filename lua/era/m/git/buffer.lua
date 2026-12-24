@@ -398,6 +398,9 @@ local function resolve_attach_file(bufnr)
   if file == "" or not dot.path.is_git_repo() then return nil end
 
   file = dot.path.normalize(file)
+  -- Neovim keeps a URL-like name, such as a diffview revision's, as given. It names no worktree file, and the
+  -- descendant check below would resolve it against the current directory.
+  if not yoz.path.is_absolute(file) then return nil end
   local workspace = dot.path.normalize(dot.path.workspace()) ---@type string
   return yoz.path.is_descendant(workspace, file) and file or nil
 end

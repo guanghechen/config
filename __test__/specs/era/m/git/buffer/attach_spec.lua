@@ -83,7 +83,12 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo, 
     },
     yoz = {
       path = {
+        is_absolute = function(filepath)
+          return vim.startswith(filepath, "/")
+        end,
+        -- As yoz does, resolves a relative path against the current directory, here the workspace.
         is_descendant = function(from, to)
+          to = vim.startswith(to, "/") and to or "/repo/" .. to
           return to == from or vim.startswith(to, from .. "/")
         end,
       },
@@ -210,6 +215,12 @@ for _, case in ipairs({
   {
     name = "attach rejects the commit message Git keeps in its directory inside the worktree",
     filepath = "/repo/.git/COMMIT_EDITMSG",
+    attached = false,
+  },
+  -- Diffview names a revision buffer before setting its buftype, so attach sees the URL-like name with no buftype.
+  {
+    name = "attach rejects a URL-like name, such as a diffview revision buffer's",
+    filepath = "diffview:///repo/HEAD/file-11.lua",
     attached = false,
   },
 }) do

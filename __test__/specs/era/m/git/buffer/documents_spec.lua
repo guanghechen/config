@@ -48,6 +48,9 @@ t:test("attach keeps authoritative index documents across edits, failures, and m
         end,
       },
       path = {
+        is_absolute = function()
+          return true
+        end,
         is_descendant = function(from, to)
           return to == from or vim.startswith(to, from .. "/")
         end,

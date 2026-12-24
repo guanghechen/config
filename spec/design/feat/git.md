@@ -119,7 +119,9 @@ Hunk 计算策略：
 
 - `BufReadPost/BufNewFile/BufFilePost`: 自动 attach；位于 worktree 内 Git 目录（gitdir 或 commondir）中的
   文件不 attach，例如作为 commit editor 打开的 `.git/COMMIT_EDITMSG`。worktree 位于 bare 仓库目录内时，
-  common directory 包含 worktree，其中文件照常 attach。
+  common directory 包含 worktree，其中文件照常 attach。名称不是绝对路径的 buffer 不 attach：Neovim 原样保留
+  URL 形式的名称（如 diffview 的 revision 快照），它不对应 worktree 文件；diffview 先命名后设 `buftype`，
+  `BufFilePost` 时 `buftype` 仍为空，因此按名称排除。
 - `BufWritePost`: 重新读取 index identity 并强制刷新 hunks
 - `BufDelete`：解除 attachment。
 - `on_lines`: throttled 更新；buffer 不可见时只标记 dirty，进入窗口后补算
