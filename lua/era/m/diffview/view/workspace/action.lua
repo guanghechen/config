@@ -765,21 +765,6 @@ function M.unstage_hunk(ctx, range)
   return future
 end
 
----Toggle stage/unstage for file at cursor
----@param ctx                            era.m.diffview.view.workspace.IContext
-function M.toggle_stage(ctx)
-  local entry = get_entry_at_cursor()
-  if not entry then
-    return
-  end
-
-  if entry.stage_type == "staged" then
-    M.unstage(ctx)
-  else
-    M.stage(ctx)
-  end
-end
-
 ---Reset (discard) file at cursor
 ---@param ctx                           era.m.diffview.view.workspace.IContext
 ---@param entry                         ?era.m.diffview.IFileEntry The file to discard; the one at cursor by default.

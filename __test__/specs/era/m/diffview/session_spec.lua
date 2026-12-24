@@ -90,7 +90,6 @@ t:test("a workspace closes with its tab and releases History even when it is hid
   t.assert_nil(session.layout.history.commits_winnr, "History hidden")
 
   vim.cmd.tabclose()
-  t.assert_true(session:is_closed(), "session closed")
   t.assert_true(session.state:is_disposed(), "workspace state disposed")
   t.assert_true(session.history.state:is_disposed(), "History state disposed")
   t.assert_false(vim.api.nvim_buf_is_valid(history_bufnr), "History buffer released")
@@ -101,7 +100,6 @@ t:test("a log closes with its tab", function()
   diffview.repository(t)
   local session = diffview.open_log(t, { path = "a.txt" })
   vim.cmd.tabclose()
-  t.assert_true(session:is_closed(), "session closed")
   t.assert_true(session.state:is_disposed(), "state disposed")
   t.assert_nil(Session.commits(session.tabnr), "no session for the closed tab")
 end)
@@ -110,10 +108,10 @@ t:test("a session whose tab closed unnoticed closes when it is looked up", funct
   diffview.repository(t)
   local log = diffview.open_log(t, { path = "a.txt" })
   vim.cmd("noautocmd tabclose")
-  t.assert_false(log:is_closed(), "the tab closed without TabClosed")
+  t.assert_false(log.state:is_disposed(), "the tab closed without TabClosed")
 
   local again = diffview.open_log(t, { path = "a.txt" })
-  t.assert_true(log:is_closed(), "the stale session closed")
+  t.assert_true(log.state:is_disposed(), "the stale session closed")
   t.assert_true(again ~= log and vim.api.nvim_tabpage_is_valid(again.tabnr), "a new log")
 end)
 

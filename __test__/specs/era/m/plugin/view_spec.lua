@@ -128,7 +128,10 @@ t:test("show refreshes an already visible view", function()
     }
   end)
   t:defer(function()
-    View.close_view()
+    local view = dot.state.widget.get_widget_current() ---@type dot.t.IWidget|nil
+    if view ~= nil then
+      view:close()
+    end
     vim.wait(10)
   end)
 

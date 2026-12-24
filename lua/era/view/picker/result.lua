@@ -691,14 +691,6 @@ function M:set_lnum_present(lnum)
   return self
 end
 
----@return era.view.PickerResult
-function M:refresh_signs()
-  self:__health__()
-  self._scheduler_lnum_current:schedule()
-  self._scheduler_lnum_present:schedule()
-  return self
-end
-
 ----------------------------------------------------------------------------------------------------
 
 ---@return nil

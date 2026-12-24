@@ -100,10 +100,6 @@ function M.gen_hlgroup_map(context)
     TreesitterContextBottom = { fg = c.fg1, bg = treesitter_context_bg },
     TreesitterContextLineNumber = { fg = c.orange, bg = treesitter_context_bg },
     TreesitterContextLineNumberBottom = { underline = true },
-
-    ---! snacks.nvim
-    SnacksPickerLabel = { fg = c.brightBlue, bold = true },
-    SnacksPickerFile = { fg = c.brightAqua },
   }
 end
 

@@ -92,4 +92,11 @@ function M.context(line, col, row)
   }
 end
 
+---Requests completion at the cursor as an LSP server does through the `editor.action.triggerSuggest` command.
+---@return nil
+function M.suggest()
+  local command = { title = "Trigger Suggest", command = "editor.action.triggerSuggest" } ---@type lsp.Command
+  vim.lsp.commands[command.command](command, { bufnr = vim.api.nvim_get_current_buf() })
+end
+
 return M

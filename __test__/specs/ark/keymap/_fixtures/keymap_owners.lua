@@ -177,7 +177,7 @@ end
 local function report(out_path)
   local missing = {} ---@type string[]
   for name, plugin in pairs(require("era.m.plugin.loader").plugins) do
-    if plugin.spec.enabled ~= false and plugin.path ~= nil and vim.uv.fs_stat(plugin.path) == nil then
+    if plugin.path ~= nil and vim.uv.fs_stat(plugin.path) == nil then
       missing[#missing + 1] = name
     end
   end

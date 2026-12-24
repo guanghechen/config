@@ -619,15 +619,6 @@ end
 
 ---@param uuid                          string|nil
 ---@return era.m.picker.ListComposer
-function M:reset_uuid_current(uuid)
-  self:__health__()
-  self._uuid_current = uuid ---@type string|nil
-  self:__refresh_uuid_current__()
-  return self
-end
-
----@param uuid                          string|nil
----@return era.m.picker.ListComposer
 function M:reset_uuid_present(uuid)
   self:__health__()
   self._uuid_present = uuid ---@type string|nil
@@ -740,17 +731,6 @@ function M:__match__(input)
   if treeview.view then
     treeview.view:refresh_decorations()
   end
-end
-
----@protected
----@return nil
-function M:__refresh_uuid_current__()
-  local uuid = self._uuid_current ---@type string|nil
-  if uuid == nil then
-    return
-  end
-
-  self._treeview:focus_key("item:" .. uuid)
 end
 
 ---@protected

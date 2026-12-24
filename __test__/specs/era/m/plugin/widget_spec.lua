@@ -161,7 +161,6 @@ t:test("home merges startup profile, inventory, and nested tasks", function()
 
   ---@diagnostic disable-next-line: missing-fields
   local widget = Widget.new({ win_opts = { width = 132 } } --[[@as era.m.plugin.View]])
-  widget:__build_required_by__()
   widget:__header__()
   widget:__home__()
   local lines = lines_of(widget)

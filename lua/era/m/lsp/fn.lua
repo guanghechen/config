@@ -117,32 +117,6 @@ function M.locate_mason_bin_path(bin, silent)
   return nil
 end
 
----@param pkg                           string
----@param pkg_path                      string
----@param silent                        ?boolean
----@return string|nil
-function M.locate_mason_pkg_path(pkg, pkg_path, silent)
-  local root = vim.env.MASON or (stl.env.HOME_NVIM_DATA .. stl.env.PATH_SEP .. "mason")
-  local filepath = root .. "/packages/" .. pkg .. "/" .. pkg_path
-
-  if not vim.uv.fs_stat(filepath) and not stl.env.IS_HEADLESS then
-    if not silent then
-      stl.reporter.warn({
-        from = __module_name__,
-        subject = "locate_mason_pkg_path",
-        message = string.format(
-          "Mason package path not found for **%s**:\n- `%s`\nYou may need to force update the package.",
-          pkg,
-          pkg_path
-        ),
-      })
-    end
-    return nil
-  end
-
-  return filepath
-end
-
 ----------------------------------------------------------------------------------------------------
 -- Server
 ----------------------------------------------------------------------------------------------------

@@ -454,23 +454,6 @@ function M.toggle()
   end
 end
 
----@return boolean
-function M.is_zoomed()
-  local normal = dot.state.maximized.get_normal() ---@type dot.state.maximized.INormalContext|nil
-  if normal == nil then
-    return false
-  end
-
-  if
-    not vim.api.nvim_tabpage_is_valid(normal.maximize_tabnr) or not vim.api.nvim_win_is_valid(normal.maximize_winnr)
-  then
-    dispose_normal(normal)
-    return false
-  end
-
-  return true
-end
-
 ---@return nil
 function M.close()
   close_normal(true)

@@ -48,13 +48,6 @@ function M.get_startup_profile()
 end
 
 ---@param name                          string
----@return boolean
-function M.is_loaded(name)
-  local state = M.plugins[name] ---@type era.m.plugin.IPluginState|nil
-  return state ~= nil and state.loaded
-end
-
----@param name                          string
 ---@return nil
 function M.load(name)
   local state = M.plugins[name] ---@type era.m.plugin.IPluginState|nil
@@ -136,19 +129,9 @@ end
 ---@param specs                         era.m.plugin.IPluginSpec[]
 ---@return nil
 function M.__load_plugins__(specs)
-  local dep_names = {} ---@type table<string, boolean>
-  for _, spec in ipairs(specs) do
-    if spec.dependencies then
-      for _, dep in ipairs(spec.dependencies) do
-        dep_names[dep] = true
-      end
-    end
-  end
-
   for _, spec in ipairs(specs) do
     local has_lazy_triggers = (spec.event or spec.cmd or spec.ft or spec.keys) ~= nil ---@type boolean
-    local is_dependency = dep_names[spec.name] or false ---@type boolean
-    local is_lazy = spec.lazy ~= false and (spec.lazy or has_lazy_triggers or is_dependency) ---@type boolean
+    local is_lazy = spec.lazy ~= false and (spec.lazy or has_lazy_triggers) ---@type boolean
 
     if is_lazy then
       M.__setup_lazy_loading__(spec)
@@ -174,10 +157,6 @@ function M.__load_plugin__(state)
     return
   end
 
-  if spec.enabled == false then
-    return
-  end
-
   local start_time = vim.uv.hrtime() ---@type integer
   local main_loaded_before = spec.main and package.loaded[spec.main] or nil
   local is_root_load = M._load_depth == 0 ---@type boolean
@@ -188,15 +167,6 @@ function M.__load_plugin__(state)
     local has_path = state.path ~= nil and yoz.path.is_exist(state.path) ---@type boolean
     if has_path then
       vim.opt.rtp:prepend(state.path)
-    end
-
-    if spec.dependencies then
-      for _, dep_name in ipairs(spec.dependencies) do
-        local dep_state = M.plugins[dep_name] ---@type era.m.plugin.IPluginState|nil
-        if dep_state then
-          M.__load_plugin__(dep_state)
-        end
-      end
     end
 
     if has_path then
@@ -249,8 +219,8 @@ function M.__load_plugin__(state)
   if not M._startup_complete then
     state.startup = true
     if is_root_load then
-      -- Root spans already include nested plugin loads, so accumulating them once avoids
-      -- counting dependency time in both the parent and the dependency.
+      -- Root spans already include nested plugin loads, such as one a config triggers through `require`, so
+      -- accumulating them once avoids counting a nested plugin in both its own span and the parent's.
       M._startup_load_time = M._startup_load_time + load_time
     end
   end

@@ -1,3 +1,4 @@
+local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
 local FileSearch = require("era.m.searcher.file_search")
 local Scheduler = require("stl.c.scheduler")
@@ -39,19 +40,25 @@ end
 ---@return table
 local function setup(props)
   local driver = { timers = {}, reports = {}, published = {} }
+  -- A poll runs when the case ticks its timer.
+  bootstrap.with_global(t, "stl", {
+    timer = {
+      set_interval = props.set_interval or function(callback)
+        local timer = { callback = callback, closed = false }
+        driver.timers[#driver.timers + 1] = timer
+        return timer
+      end,
+      clear_timer = function(timer)
+        timer.closed = true
+      end,
+    },
+  })
   local controller = FileSearch.new({
     name = "test",
-    poll_interval = 1,
-    is_current = props.is_current,
+    is_current = props.is_current or function()
+      return true
+    end,
     start_job = props.start_job,
-    set_interval = props.set_interval or function(callback)
-      local timer = { callback = callback, closed = false }
-      driver.timers[#driver.timers + 1] = timer
-      return timer
-    end,
-    clear_timer = function(timer)
-      timer.closed = true
-    end,
     on_completed = props.on_completed or function(req, result)
       driver.published[#driver.published + 1] = { id = req.context.id, result = result }
     end,

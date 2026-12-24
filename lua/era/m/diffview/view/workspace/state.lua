@@ -101,18 +101,6 @@ end
 -- Layout management
 ----------------------------------------------------------------------------------------------------
 
----Get layout type
----@return integer
-function State:get_layout_type()
-  return self.layout_type
-end
-
----Set layout type
----@param layout_type                    integer
-function State:set_layout_type(layout_type)
-  self.layout_type = layout_type
-end
-
 ---Whether unchanged diff hunks are folded in this view.
 ---@return boolean
 function State:get_fold_unchanged()
@@ -176,16 +164,6 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Subscriptions
 ----------------------------------------------------------------------------------------------------
-
----Subscribe to observable field changes
----@param field                          "entries"|"current_entry"
----@param callback                       fun(value: any): nil
----@return stl.c.IUnsubscribable
-function State:subscribe(field, callback)
-  local observable = self[field]
-  assert(observable and observable.subscribe, "Invalid observable field: " .. field)
-  return observable:subscribe(stl.c.Subscriber.new({ on_next = callback }))
-end
 
 ---Set the workspace refresh owner.
 ---@param refresh                        era.m.diffview.view.workspace.Refresh

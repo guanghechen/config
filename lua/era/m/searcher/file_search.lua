@@ -1,6 +1,8 @@
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.searcher.file_search" ---@type string
 
+local POLL_INTERVAL_MS = 16 ---@type integer
+
 ---@class era.m.searcher.file_search.IRequest
 ---@field public options                yoz.search.ISearchInFilesOptions
 ---@field public context                unknown
@@ -17,11 +19,8 @@ local __module_name__ = "era.m.searcher.file_search" ---@type string
 ---@field public on_completed           fun(request: era.m.searcher.file_search.IRequest, result: yoz.search.ISearchFileResult): nil
 ---@field public on_error               fun(phase: string, error: unknown, request: era.m.searcher.file_search.IRequest|nil): nil
 ---@field public on_running             ?fun(request: era.m.searcher.file_search.IRequest): nil
----@field public is_current             ?fun(request: era.m.searcher.file_search.IRequest): boolean
----@field public start_job              ?fun(request: era.m.searcher.file_search.IRequest): yoz.search.SearchInFilesJob
----@field public set_interval           ?fun(fn: function, interval: integer): unknown|nil
----@field public clear_timer            ?fun(timer: unknown): nil
----@field public poll_interval          ?integer
+---@field public is_current             fun(request: era.m.searcher.file_search.IRequest): boolean
+---@field public start_job              fun(request: era.m.searcher.file_search.IRequest): yoz.search.SearchInFilesJob
 
 ---@class era.m.searcher.FileSearch
 ---@field public fullname               string
@@ -30,10 +29,7 @@ local __module_name__ = "era.m.searcher.file_search" ---@type string
 ---@field protected _active             era.m.searcher.file_search.IActive|nil
 ---@field protected _pending            era.m.searcher.file_search.IQueued|nil
 ---@field protected _timer              unknown|nil
----@field protected _poll_interval      integer
 ---@field protected _start_job          fun(request: era.m.searcher.file_search.IRequest): yoz.search.SearchInFilesJob
----@field protected _set_interval       fun(fn: function, interval: integer): unknown|nil
----@field protected _clear_timer        fun(timer: unknown): nil
 ---@field protected _is_current         fun(request: era.m.searcher.file_search.IRequest): boolean
 ---@field protected _on_completed       fun(request: era.m.searcher.file_search.IRequest, result: yoz.search.ISearchFileResult): nil
 ---@field protected _on_error           fun(phase: string, error: unknown, request: era.m.searcher.file_search.IRequest|nil): nil
@@ -54,16 +50,8 @@ function M.new(props)
   self._active = nil
   self._pending = nil
   self._timer = nil
-  self._poll_interval = props.poll_interval or 16
   self._start_job = props.start_job
-    or function(request)
-      return yoz.search.start_search_in_files(request.options)
-    end
-  self._set_interval = props.set_interval or stl.timer.set_interval
-  self._clear_timer = props.clear_timer or stl.timer.clear_timer
-  self._is_current = props.is_current or function()
-    return true
-  end
+  self._is_current = props.is_current
   self._on_completed = props.on_completed
   self._on_error = props.on_error
   self._on_running = props.on_running
@@ -150,8 +138,6 @@ function M:dispose()
   end
 
   self._start_job = nil
-  self._set_interval = nil
-  self._clear_timer = nil
   self._is_current = nil
   self._on_completed = nil
   self._on_error = nil
@@ -302,7 +288,7 @@ function M:__ensure_timer__()
     return true, nil
   end
 
-  local ok, timer = pcall(self._set_interval, function()
+  local ok, timer = pcall(stl.timer.set_interval, function()
     if self._disposed then
       return
     end
@@ -321,7 +307,7 @@ function M:__ensure_timer__()
       self:__report__(self._generation, "timer", tick_err, nil)
       self:__close_timer__()
     end
-  end, self._poll_interval)
+  end, POLL_INTERVAL_MS)
 
   if not ok or timer == nil then
     return false, ok and "set_interval returned nil" or timer
@@ -335,8 +321,8 @@ end
 function M:__close_timer__()
   local timer = self._timer
   self._timer = nil
-  if timer ~= nil and self._clear_timer ~= nil then
-    pcall(self._clear_timer, timer)
+  if timer ~= nil then
+    pcall(stl.timer.clear_timer, timer)
   end
 end
 

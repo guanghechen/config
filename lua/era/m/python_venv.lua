@@ -49,60 +49,6 @@ local function hook_basedpyright(venv_path, venv_python)
   end
 end
 
----@param venv_path                     string
----@param venv_python                   string
----@return nil
----@diagnostic disable-next-line: unused-local
-local function hook_pyright(venv_path, venv_python)
-  local client = vim.lsp.get_clients({ name = "pyright" })[1]
-  if client then
-    local settings = client.config.settings or {}
-    settings.python = settings.python or {}
-    ---@diagnostic disable-next-line: inject-field
-    settings.python.pythonPath = venv_python
-    client.config.settings = settings
-    client.settings = settings
-    client:notify("workspace/didChangeConfiguration", { settings = settings })
-  end
-end
-
----@param venv_path                     string
----@param venv_python                   string
----@return nil
----@diagnostic disable-next-line: unused-local
-local function hook_pylance(venv_path, venv_python)
-  local client = vim.lsp.get_clients({ name = "pylance" })[1]
-  if client then
-    local settings = client.config.settings or {}
-    settings.python = settings.python or {}
-    ---@diagnostic disable-next-line: inject-field
-    settings.python.pythonPath = venv_python
-    client.config.settings = settings
-    client.settings = settings
-    client:notify("workspace/didChangeConfiguration", { settings = settings })
-  end
-end
-
----@param venv_path                     string
----@param venv_python                   string
----@return nil
----@diagnostic disable-next-line: unused-local
-local function hook_pylsp(venv_path, venv_python)
-  local client = vim.lsp.get_clients({ name = "pylsp" })[1]
-  if client then
-    local settings = vim.tbl_deep_extend("force", (client.settings or client.config.settings), {
-      pylsp = {
-        plugins = {
-          jedi = {
-            environment = venv_python,
-          },
-        },
-      },
-    })
-    client:notify("workspace/didChangeConfiguration", { settings = settings })
-  end
-end
-
 ----------------------------------------------------------------------------------------------------
 -- Picker
 ----------------------------------------------------------------------------------------------------
@@ -446,9 +392,6 @@ function M.activate_venv(venv_path)
   })
 
   hook_basedpyright(venv_path, venv_python)
-  hook_pyright(venv_path, venv_python)
-  hook_pylance(venv_path, venv_python)
-  hook_pylsp(venv_path, venv_python)
 
   local current_system_path = vim.fn.getenv("PATH")
   local prev_bin_path = _current_bin_path
@@ -479,27 +422,6 @@ function M.activate_venv(venv_path)
   else
     vim.fn.setenv("VIRTUAL_ENV", venv_path)
   end
-end
-
----@return nil
-function M.deactivate_venv()
-  -- Remove previous bin path from path
-  local current_system_path = vim.fn.getenv("PATH")
-  local prev_bin_path = _current_bin_path
-
-  if prev_bin_path ~= nil then
-    current_system_path = string.gsub(current_system_path, escape_pattern(prev_bin_path .. stl.env.PATH_ENV_SEP), "")
-    vim.fn.setenv("PATH", current_system_path)
-  end
-
-  -- Remove VIRTUAL_ENV environment variable.
-  ---@diagnostic disable-next-line: param-type-mismatch
-  vim.fn.setenv("VIRTUAL_ENV", nil)
-
-  -- TODO: Set pyright to use system python if it exists.
-  -- Not sure how to do this in a cross platform compatible way.
-
-  dot.context.lsp.python_venv_path:next(nil)
 end
 
 ---@return nil

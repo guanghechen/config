@@ -2043,30 +2043,6 @@ end
 
 ----------------------------------------------------------------------------------------------------
 
----@protected
----@return integer[]
-function M:__collect_selected_lnums__()
-  self:__health__()
-  return self._treeview:collect_selected_rows()
-end
-
----@param offset_current                integer
----@param leafnodestate                 era.m.searcher.view.filetree.IEntry
----@return integer[]
-function M:__collect_remain_offsets__(offset_current, leafnodestate)
-  local treeview = self._treeview ---@type era.m.searcher.FiletreeView
-  local offsets_remain = {} ---@type integer[]
-  if leafnodestate.locations ~= nil then
-    for _, location in ipairs(leafnodestate.locations) do
-      local offset = location.match.preview.offset ---@type integer
-      if offset ~= offset_current and treeview:isvisible(location.locationuuid) then
-        offsets_remain[#offsets_remain + 1] = offset
-      end
-    end
-  end
-  return offsets_remain
-end
-
 ---@return integer|nil
 function M:__focus_source_win__()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer

@@ -52,8 +52,8 @@ t:test("editing a note leaves the file to the debounced flush", function()
   local uuid = state.active_uuid
   local filepath = vim.fs.joinpath(dirpath, "Note.md")
 
-  store:update(uuid, { name = "Note", content = "a" })
-  store:update(uuid, { name = "Note", content = "ab" })
+  store:update(uuid, { content = "a" })
+  store:update(uuid, { content = "ab" })
   t.assert_eq("\n", read(filepath), "edits are not written one by one")
 
   t.assert_true(store:flush(), "flushed")
@@ -64,7 +64,7 @@ t:test("quitting right after a rename keeps the note under its new name", functi
   local dirpath = t:tempdir()
   local store = workspace_store(dirpath)
   local uuid = store:load(false).active_uuid
-  store:update(uuid, { name = "Note", content = "hello" })
+  store:update(uuid, { content = "hello" })
   store:rename(uuid, "Renamed")
 
   vim.api.nvim_exec_autocmds("VimLeavePre", { group = FLUSH_ON_EXIT })
@@ -80,7 +80,7 @@ t:test("a rename whose file cannot move keeps the note under its old name", func
   local dirpath = t:tempdir()
   local store = workspace_store(dirpath)
   local uuid = store:load(false).active_uuid
-  store:update(uuid, { name = "Note", content = "hello" })
+  store:update(uuid, { content = "hello" })
   t.assert_true(store:flush(), "flushed")
   -- A read-only folder refuses to move the note file.
   vim.uv.fs_chmod(dirpath, tonumber("555", 8))
@@ -89,10 +89,9 @@ t:test("a rename whose file cannot move keeps the note under its old name", func
   end)
 
   t.assert_false(store:rename(uuid, "Renamed"), "rename refused")
-  t.assert_false(store:update(uuid, { name = "Renamed", content = "hello" }), "renaming update refused")
 
   t.assert_eq("Note=hello", notes(store))
-  t.assert_same({ "Failed to rename note file", "Failed to rename note file" }, bootstrap.messages(reports.error))
+  t.assert_same({ "Failed to rename note file" }, bootstrap.messages(reports.error))
 end)
 
 t:test("a note whose file cannot be deleted stays listed", function()
@@ -155,7 +154,7 @@ t:test("quitting after only reading writes nothing, and a content edit leaves th
   vim.api.nvim_exec_autocmds("VimLeavePre", { group = FLUSH_ON_EXIT })
   t.assert_eq(written, identity(metadata) .. " " .. identity(note), "reading writes nothing")
 
-  store:update(uuid, { name = "Note", content = "edited" })
+  store:update(uuid, { content = "edited" })
   vim.api.nvim_exec_autocmds("VimLeavePre", { group = FLUSH_ON_EXIT })
   t.assert_eq(written:match("^%S+"), identity(metadata), "a content edit leaves the index alone")
   t.assert_eq("edited\n", read(note))
@@ -186,7 +185,9 @@ local function store_with(contents)
   local first = store:load(false).active_uuid
   for index, entry in ipairs(contents) do
     local item = index == 1 and store:retrieve(first) or store:create(entry[1])
-    store:update(item.uuid, { name = entry[1], content = entry[2] })
+    -- The first note starts under the default name.
+    store:rename(item.uuid, entry[1])
+    store:update(item.uuid, { content = entry[2] })
   end
   t.assert_true(store:flush(), "flushed")
   return store, dirpath

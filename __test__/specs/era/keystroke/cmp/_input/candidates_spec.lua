@@ -102,7 +102,7 @@ t:test("plain quoted words retain buffer fallback even when the directory has fi
       5000,
       "buffer candidate appears automatically"
     )
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua(
       [[return require('era.keystroke.cmp').is_menu_visible()]],
       5000,

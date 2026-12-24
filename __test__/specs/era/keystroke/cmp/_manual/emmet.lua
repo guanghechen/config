@@ -121,7 +121,7 @@ for _, case in ipairs({
         local label = ...
         for index, item in ipairs(cmp_emmet_session.items) do
           if item.source == 'lsp' and item.raw.label == label then
-            assert(require('era.keystroke.cmp').accept(index))
+            assert(cmp_emmet_session:accept(index))
             return
           end
         end

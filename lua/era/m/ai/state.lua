@@ -85,37 +85,6 @@ function M.detach(source_id, close_terminal)
   end
 end
 
----@return nil
-function M.detach_all()
-  if #_attached_sources > 0 then
-    _attached_sources = {}
-    M.o_attached:next(0)
-
-    stl.reporter.info({
-      from = __module_name__,
-      group = "ai",
-      subject = "Agent Detached",
-      message = "Detached from all agents.",
-    })
-  end
-end
-
----@return string[]
-function M.get_attached_names()
-  local names = {} ---@type string[]
-  local seen = {} ---@type table<string, boolean>
-
-  for _, attached in ipairs(_attached_sources) do
-    if not seen[attached.agent] then
-      seen[attached.agent] = true
-      names[#names + 1] = attached.agent
-    end
-  end
-
-  table.sort(names)
-  return names
-end
-
 ---@param term_uuid                     string
 ---@return nil
 function M.detach_by_term_uuid(term_uuid)

@@ -49,15 +49,15 @@ t:test("plugin registration maps only explicit main modules", function()
   t.assert_false(loader.plugins.explicit.loading, "initial loading state")
 end)
 
-t:test("a dependency re-entering the parent runs each body once", function()
+t:test("a nested load re-entering the parent runs each body once", function()
   local runs = {} ---@type string[]
   local parent_loading = false
   local parent_loaded = true
   local states = use_states({
     parent = {
       name = "parent",
-      dependencies = { "child" },
       config = function()
+        loader.load("child")
         runs[#runs + 1] = "parent"
       end,
     },
@@ -76,37 +76,9 @@ t:test("a dependency re-entering the parent runs each body once", function()
 
   t.assert_eq("child,parent", table.concat(runs, ","), "plugin body order")
   t.assert_true(parent_loading, "parent re-entry guard")
-  t.assert_false(parent_loaded, "parent success state during dependency load")
+  t.assert_false(parent_loaded, "parent success state during nested load")
   t.assert_true(states.parent.loaded, "parent loaded")
   t.assert_false(states.parent.loading, "parent loading")
-end)
-
-t:test("mutual dependencies each run once", function()
-  local runs = {} ---@type string[]
-  local states = use_states({
-    a = {
-      name = "a",
-      dependencies = { "b" },
-      config = function()
-        runs[#runs + 1] = "a"
-      end,
-    },
-    b = {
-      name = "b",
-      dependencies = { "a" },
-      config = function()
-        runs[#runs + 1] = "b"
-      end,
-    },
-  })
-
-  loader.__load_plugin__(states.a)
-
-  t.assert_eq("b,a", table.concat(runs, ","), "plugin body order")
-  t.assert_true(states.a.loaded, "plugin a loaded")
-  t.assert_true(states.b.loaded, "plugin b loaded")
-  t.assert_false(states.a.loading, "plugin a loading")
-  t.assert_false(states.b.loading, "plugin b loading")
 end)
 
 t:test("nvim startup time uses the process start timestamp once", function()
@@ -154,7 +126,7 @@ t:test("nvim startup time retries after gettimeofday failure", function()
   t.assert_eq(2, attempts, "gettimeofday attempts")
 end)
 
-t:test("startup total counts a nested dependency once", function()
+t:test("startup total counts a nested load once", function()
   local times = { 0, 10e6, 30e6, 50e6 }
   local time_index = 0
   t:patch_table(vim.uv, "hrtime", function()
@@ -165,8 +137,9 @@ t:test("startup total counts a nested dependency once", function()
   local states = use_states({
     parent = {
       name = "parent",
-      dependencies = { "child" },
-      config = function() end,
+      config = function()
+        loader.load("child")
+      end,
     },
     child = {
       name = "child",
@@ -183,7 +156,7 @@ t:test("startup total counts a nested dependency once", function()
   table.sort(names)
 
   t.assert_eq("child,parent", table.concat(names, ","), "startup plugins")
-  t.assert_eq(20, states.child.load_time, "dependency inclusive load time")
+  t.assert_eq(20, states.child.load_time, "nested inclusive load time")
   t.assert_eq(50, states.parent.load_time, "parent inclusive load time")
   t.assert_eq(50, profile.total_time, "startup total")
 end)
@@ -230,23 +203,24 @@ t:test("a config failure releases the plugin state", function()
   t.assert_false(states.plugin.loading, "loading after failure")
 end)
 
-t:test("a dependency failure releases both plugin states", function()
+t:test("a nested load failure releases both plugin states", function()
   local states = use_states({
     parent = {
       name = "parent",
-      dependencies = { "child" },
-      config = function() end,
+      config = function()
+        loader.load("child")
+      end,
     },
     child = {
       name = "child",
       config = function()
-        error("dependency failed")
+        error("nested load failed")
       end,
     },
   })
 
   local ok = pcall(loader.__load_plugin__, states.parent) ---@type boolean
-  t.assert_false(ok, "dependency failure")
+  t.assert_false(ok, "nested load failure")
   t.assert_false(states.parent.loaded, "parent loaded after failure")
   t.assert_false(states.parent.loading, "parent loading after failure")
   t.assert_false(states.child.loaded, "child loaded after failure")

@@ -33,10 +33,6 @@ bootstrap.with_global(t, "dot", {
 
 local Treesitter = require("era.plugin.nvim-treesitter")
 
-t:test("treesitter does not eagerly own textobjects", function()
-  t.assert_nil(Treesitter.spec.dependencies, "dependencies")
-end)
-
 ---@param query                         vim.treesitter.Query
 ---@return table<string, true>
 local function injected_languages(query)

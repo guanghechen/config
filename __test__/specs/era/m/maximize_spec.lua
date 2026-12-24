@@ -73,8 +73,7 @@ local function register_cleanup(tabnr, winnr, bufnr, created_bufnrs, extra_tabnr
     if normal ~= nil then
       normal.closing = true
       close_tab(normal.maximize_tabnr)
-      pcall(vim.api.nvim_del_augroup_by_id, normal.augroup)
-      maximized.clear_normal()
+      maximized.dispose_normal(normal)
     end
 
     if vim.api.nvim_tabpage_is_valid(tabnr) then

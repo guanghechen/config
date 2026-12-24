@@ -618,7 +618,6 @@ function M:set_content(uuid, content)
   end
 
   return store:update(uuid, {
-    name = item.name,
     content = content or "",
   })
 end

@@ -7,7 +7,6 @@
 ---@field public original               string|nil Original content for dirty checking (nil if not loaded)
 
 ---@class era.m.notepad.INotepadItemPatch
----@field public name                   string Human-readable name
 ---@field public content                string Note content (markdown format)
 
 ---@class era.m.notepad.INotepadStoreState

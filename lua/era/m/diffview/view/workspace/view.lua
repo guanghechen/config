@@ -398,55 +398,6 @@ function M.__create_layout_sbs_only__(tabnr)
 end
 
 ----------------------------------------------------------------------------------------------------
--- Layout management
-----------------------------------------------------------------------------------------------------
-
----Switch to different layout
----@param lyt                            era.m.diffview.view.workspace.ILayout
----@param new_layout_type                integer
----@return era.m.diffview.view.workspace.ILayout
-function M.switch_layout(lyt, new_layout_type)
-  if lyt.layout_type == new_layout_type then
-    return lyt
-  end
-
-  local tabnr = lyt.tabnr
-
-  -- Close all existing windows
-  M.close_windows(lyt)
-
-  -- Create new layout
-  vim.api.nvim_set_current_tabpage(tabnr)
-  local new_lyt = M.create_layout(new_layout_type)
-  new_lyt.tabnr = tabnr
-
-  return new_lyt
-end
-
----Close all windows in layout
----@param lyt                            era.m.diffview.view.workspace.ILayout
-function M.close_windows(lyt)
-  next_preview_generation(lyt)
-
-  for _, pane in ipairs(M.get_changes_panes(lyt)) do
-    if pane.winnr and vim.api.nvim_win_is_valid(pane.winnr) then
-      pcall(vim.api.nvim_win_close, pane.winnr, true)
-    end
-    pane.winnr = nil
-  end
-  if lyt.history.commits_winnr and vim.api.nvim_win_is_valid(lyt.history.commits_winnr) then
-    pcall(vim.api.nvim_win_close, lyt.history.commits_winnr, true)
-  end
-  lyt.history.commits_winnr = nil
-  if lyt.sbs_left_winnr and vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) then
-    pcall(vim.api.nvim_win_close, lyt.sbs_left_winnr, true)
-  end
-  if lyt.sbs_right_winnr and vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then
-    pcall(vim.api.nvim_win_close, lyt.sbs_right_winnr, true)
-  end
-end
-
-----------------------------------------------------------------------------------------------------
 -- Sidebar panes
 ----------------------------------------------------------------------------------------------------
 
@@ -826,38 +777,6 @@ function M.focus_history(lyt)
     return true
   end
   return false
-end
-
-----------------------------------------------------------------------------------------------------
--- Validation
-----------------------------------------------------------------------------------------------------
-
----Check if layout is still valid
----@param lyt                            era.m.diffview.view.workspace.ILayout
----@return boolean
-function M.is_valid(lyt)
-  if not vim.api.nvim_tabpage_is_valid(lyt.tabnr) then
-    return false
-  end
-
-  -- At least one window must be valid
-  local has_valid = false
-  for _, pane in ipairs(M.get_changes_panes(lyt)) do
-    if pane.winnr and vim.api.nvim_win_is_valid(pane.winnr) then
-      has_valid = true
-    end
-  end
-  if lyt.history.commits_winnr and vim.api.nvim_win_is_valid(lyt.history.commits_winnr) then
-    has_valid = true
-  end
-  if lyt.sbs_left_winnr and vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) then
-    has_valid = true
-  end
-  if lyt.sbs_right_winnr and vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then
-    has_valid = true
-  end
-
-  return has_valid
 end
 
 ----------------------------------------------------------------------------------------------------

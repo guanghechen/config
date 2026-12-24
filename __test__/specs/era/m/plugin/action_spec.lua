@@ -69,7 +69,7 @@ t:test("string build resolves spawn failures", function()
   ---@diagnostic disable-next-line: missing-fields
   local future = Action.__run_build__({ build = "cargo build --release" }, "/plugin")
 
-  t.assert_true(future:is_resolved(), "spawn failure future")
+  t.assert_true(future:is_done() and not future:is_failed(), "spawn failure future")
   local result = future:get_result()
   t.assert_false(result.ok, "spawn failure result")
   t.assert_true(result.err:find("injected spawn failure", 1, true) ~= nil, "spawn failure diagnostic")
@@ -91,7 +91,7 @@ t:test("build releases state after an unexpected rejection", function()
     progress_count = progress_count + 1
   end)
 
-  t.assert_true(future:is_resolved(), "build should consume worker rejection")
+  t.assert_true(future:is_done() and not future:is_failed(), "build should consume worker rejection")
   t.assert_false(Action.is_running(), "build lock")
   t.assert_eq("error", Action.get_tasks()["blink.cmp"].status, "task status")
   t.assert_true(
@@ -116,7 +116,7 @@ t:test("clean reports inline task progress and retains its result", function()
     progress_count = progress_count + 1
   end)
 
-  t.assert_true(future:is_resolved(), "clean future")
+  t.assert_true(future:is_done() and not future:is_failed(), "clean future")
   t.assert_false(Action.is_running(), "clean lock")
   t.assert_eq("done", Action.get_tasks()["unused.nvim"].status, "clean task status")
   t.assert_eq("Removed", Action.get_tasks()["unused.nvim"].message, "clean task message")
@@ -156,7 +156,7 @@ t:test("non-zero string build preserves the last streamed diagnostic", function(
     return future:is_done()
   end, 5000, "build callback")
 
-  t.assert_true(future:is_resolved(), "non-zero future")
+  t.assert_true(future:is_done() and not future:is_failed(), "non-zero future")
   local result = future:get_result()
   t.assert_false(result.ok, "non-zero result")
   t.assert_eq("blink-build-diagnostic", result.err, "final diagnostic")
@@ -190,7 +190,7 @@ t:test("lazy job scheduler starts only the concurrency window", function()
   for index = 3, 10 do
     resolvers[index](nil)
   end
-  t.assert_true(aggregate:is_resolved(), "aggregate completion")
+  t.assert_true(aggregate:is_done() and not aggregate:is_failed(), "aggregate completion")
 end)
 
 t:test("plugin jobs settle after a post-await worker failure", function()
@@ -210,7 +210,7 @@ t:test("plugin jobs settle after a post-await worker failure", function()
     return future:is_done()
   end, 5000, "post-await failure")
 
-  t.assert_true(future:is_resolved(), "aggregate completion")
+  t.assert_true(future:is_done() and not future:is_failed(), "aggregate completion")
   t.assert_false(Action.is_running(), "action lock")
   local task = Action.get_tasks()["async-error.nvim"]
   t.assert_eq("error", task.status, "task status")
@@ -249,7 +249,7 @@ t:test("sync marks unpinned specs without rewriting the lock", function()
   end)
 
   local future = Action.sync()
-  t.assert_true(future:is_resolved(), "sync future")
+  t.assert_true(future:is_done() and not future:is_failed(), "sync future")
   t.assert_false(Action.is_running(), "sync lock")
   t.assert_eq("done", Action.get_tasks()[pinned.name].status, "pinned status")
   t.assert_eq("error", Action.get_tasks()[unpinned.name].status, "unpinned status")
@@ -269,7 +269,7 @@ t:test("sync rejects non-table lock entries without leaking the action lock", fu
   local ok, future = pcall(Action.sync)
 
   t.assert_true(ok, "sync call")
-  t.assert_true(future:is_resolved(), "sync future")
+  t.assert_true(future:is_done() and not future:is_failed(), "sync future")
   t.assert_false(Action.is_running(), "action lock")
   t.assert_eq("error", Action.get_tasks()[invalid.name].status, "task status")
   t.assert_eq("Invalid lock entry", Action.get_tasks()[invalid.name].message, "task message")

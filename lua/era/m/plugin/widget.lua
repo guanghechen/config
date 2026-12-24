@@ -7,7 +7,6 @@ local State = require("era.m.plugin.state")
 ---@field public padding                integer
 ---@field protected _view               era.m.plugin.View
 ---@field protected _lines              era.m.plugin.ITextSegment[][]
----@field protected _required_by        table<string, string[]>
 ---@field protected _line_to_plugin     table<integer, string>
 local M = {}
 M.__index = M
@@ -18,7 +17,6 @@ function M.new(view)
   local self = setmetatable({}, M)
   self._view = view
   self._lines = {}
-  self._required_by = {}
   self._line_to_plugin = {}
   self.padding = 2
   return self
@@ -29,7 +27,6 @@ function M:update()
   local cursor_plugin = self:__cursor_plugin__() ---@type string|nil
   self._lines = {}
   self._line_to_plugin = {}
-  self:__build_required_by__()
   self:__header__()
   self:__home__()
 
@@ -72,29 +69,6 @@ function M:__restore_cursor__(plugin_name)
 end
 
 ----------------------------------------------------------------------------------------------------
-
----@return nil
-function M:__build_required_by__()
-  self._required_by = {}
-  local Loader = require("era.m.plugin.loader")
-  local plugins = Loader.get_all() ---@type table<string, era.m.plugin.IPluginState>
-
-  for _, state in pairs(plugins) do
-    local spec = state.spec ---@type era.m.plugin.IPluginSpec
-    if spec.dependencies then
-      for _, dep_name in ipairs(spec.dependencies) do
-        if not self._required_by[dep_name] then
-          self._required_by[dep_name] = {}
-        end
-        table.insert(self._required_by[dep_name], spec.name)
-      end
-    end
-  end
-
-  for _, list in pairs(self._required_by) do
-    table.sort(list)
-  end
-end
 
 ---@param str                           string
 ---@param hl                            string|nil
@@ -269,21 +243,6 @@ function M:__append_triggers__(spec)
           self:__append__(lhs .. " (" .. mode .. ")", "m_pl_key")
         end
       end
-    end
-  end
-
-  if spec.dependencies then
-    for _, dep in ipairs(spec.dependencies) do
-      self:__append__(" " .. icons.dep, "m_pl_icon_dep")
-      self:__append__(dep, "m_pl_dep")
-    end
-  end
-
-  local required_by = self._required_by[spec.name] ---@type string[]|nil
-  if required_by then
-    for _, requirer in ipairs(required_by) do
-      self:__append__(" " .. icons.source, "m_pl_icon_source")
-      self:__append__(requirer, "m_pl_source")
     end
   end
 end

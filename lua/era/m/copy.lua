@@ -176,16 +176,4 @@ function M.copy_filepath_relative()
   copy_current_filepath("relative", filepath)
 end
 
----@return nil
-function M.copy_filepath_filename()
-  local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-  local bufnr_sourcefile = dot.tab.retrieve_bufnr_sourcefile(tabnr) ---@type integer|nil
-  if bufnr_sourcefile == nil then
-    return
-  end
-
-  local filepath = vim.api.nvim_buf_get_name(bufnr_sourcefile) ---@type string
-  copy_current_filepath("filename", filepath)
-end
-
 return M

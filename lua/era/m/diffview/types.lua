@@ -18,7 +18,6 @@ local __module_name__ = "era.m.diffview.types" ---@type string
 ----------------------------------------------------------------------------------------------------
 
 ---@class era.m.diffview.config
----@field public NS                     integer
 ---@field public FT                     table<string, string>
 ---@field public BUFOPTS_PANEL          table<string, any>
 ---@field public BUFOPTS_SBS            table<string, any>
@@ -29,8 +28,6 @@ local __module_name__ = "era.m.diffview.types" ---@type string
 ---@field public COMMITS_WIDTH          integer
 ---@field public COMMITS_HEIGHT         integer
 ---@field public COMMITS_PER_PAGE       integer
----@field public ICONS                  { COLLAPSED: string, EXPANDED: string, FILE: string, SEPARATOR: string }
----@field public STATUS_ICONS           table<string, string>
 
 ---@class era.m.diffview.fn
 ---@field public open_workspace         fun(opts: { layout: stl.m.diffview.LayoutTypeEnum|nil }|nil): nil

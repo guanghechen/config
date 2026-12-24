@@ -1,8 +1,6 @@
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.diffview.util" ---@type string
 
-local config = require("era.m.diffview.config")
-
 ---@class era.m.diffview.util
 local M = {}
 
@@ -20,25 +18,6 @@ function M.workspace_path(filepath)
   end
   local prefix = workspace:sub(-1) == "/" and workspace or (workspace .. "/")
   return prefix .. filepath
-end
-
----Get display name for file entry
----@param entry                        era.m.diffview.IFileEntry
----@return string
-function M.get_display_name(entry)
-  local basename = vim.fn.fnamemodify(entry.filepath, ":t")
-  local dirname = vim.fn.fnamemodify(entry.filepath, ":h")
-  if dirname == "." then
-    return basename
-  end
-  return basename .. " " .. dirname
-end
-
----Get status icon for file entry
----@param status                       string
----@return string
-function M.get_status_icon(status)
-  return config.STATUS_ICONS[status] or "?"
 end
 
 ---Get status highlight group
@@ -64,34 +43,6 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Tab utilities
 ----------------------------------------------------------------------------------------------------
-
----@type table<stl.e.TabTypeEnum, boolean>
-local DIFFVIEW_TABTYPES = {
-  [stl.e.TabTypeEnum.DIFFVIEW_WORKSPACE] = true,
-  [stl.e.TabTypeEnum.DIFFVIEW_COMMITS] = true,
-}
-
----Check if tab is a diffview tab
----@param tabnr                        integer|nil
----@return boolean
-function M.is_diffview_tab(tabnr)
-  tabnr = tabnr or vim.api.nvim_get_current_tabpage()
-  local tabtype = vim.t[tabnr].tabtype ---@type stl.e.TabTypeEnum|nil
-  return tabtype ~= nil and DIFFVIEW_TABTYPES[tabtype] == true
-end
-
----Mark current tab as diffview
----@param tabnr                        integer
----@param tabtype                      stl.e.TabTypeEnum
-function M.mark_as_diffview_tab(tabnr, tabtype)
-  vim.t[tabnr].tabtype = tabtype
-end
-
----Unmark diffview tab
----@param tabnr                        integer
-function M.unmark_diffview_tab(tabnr)
-  vim.t[tabnr].tabtype = nil
-end
 
 ---Whether `bufnr` edits a file, as the working-tree side of a preview does: a buffer of the user's that previews only
 ---borrow, unlike the buffers Diffview owns.
@@ -180,28 +131,6 @@ function M.resolve_index_filepath(bufname)
 end
 
 ----------------------------------------------------------------------------------------------------
--- Stat formatting
-----------------------------------------------------------------------------------------------------
-
----Format insertions/deletions for display
----@param insertions                   integer|nil
----@param deletions                    integer|nil
----@return string
-function M.format_stat(insertions, deletions)
-  local parts = {}
-  if insertions and insertions > 0 then
-    parts[#parts + 1] = string.format("+%d", insertions)
-  end
-  if deletions and deletions > 0 then
-    parts[#parts + 1] = string.format("-%d", deletions)
-  end
-  if #parts == 0 then
-    return ""
-  end
-  return table.concat(parts, " ")
-end
-
-----------------------------------------------------------------------------------------------------
 -- Date formatting
 ----------------------------------------------------------------------------------------------------
 
@@ -233,13 +162,6 @@ function M.format_relative_time(timestamp)
     local years = math.floor(diff / 31536000)
     return string.format("%d year%s ago", years, years == 1 and "" or "s")
   end
-end
-
----Format unix timestamp to date string
----@param timestamp                    integer
----@return string
-function M.format_date(timestamp)
-  return os.date("%Y-%m-%d %H:%M", timestamp) --[[@as string]]
 end
 
 return M

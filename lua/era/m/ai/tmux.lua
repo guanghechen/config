@@ -150,17 +150,6 @@ function M.list_panes()
   return panes
 end
 
----@param pane_id                       string
----@return era.m.ai.ITmuxPaneInfo|nil
-function M.get_pane(pane_id)
-  for _, pane in ipairs(M.list_panes()) do
-    if pane.pane_id == pane_id then
-      return pane
-    end
-  end
-  return nil
-end
-
 ----------------------------------------------------------------------------------------------------
 --- Agent detection
 ----------------------------------------------------------------------------------------------------

@@ -76,7 +76,7 @@ for _, example in ipairs({
     ui:lua(
       [[
       local example = ...
-      if not example.native then assert(require('era.keystroke.cmp').accept()) end
+      if not example.native then assert(cmp_session:accept()) end
       vim.api.nvim_buf_set_text(0, 1, example.start_col, 1, example.end_col, {example.text})
       if example.native then vim.api.nvim_select_popupmenu_item(0,true,true,{}) end
     ]],
@@ -115,7 +115,7 @@ for _, preview in ipairs({ false, true }) do
         )
         ui:rpc("nvim_input", "i")
         ui:wait_lua([[return vim.api.nvim_get_mode().mode:sub(1,1)=='i']], 5000, "insert mode")
-        ui:lua([[require('era.keystroke.cmp').show()]])
+        ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
         ui:wait_lua([[return vim.fn.complete_info({'selected'}).selected==0]], 5000, "native selection settled")
         if preview then
           ui:lua([[vim.api.nvim_select_popupmenu_item(0,true,false,{})]])
@@ -124,11 +124,10 @@ for _, preview in ipairs({ false, true }) do
         ui:lua(
           [[
           local cancel=...
-          local cmp=require('era.keystroke.cmp')
-          if cancel.before then assert(cmp.cancel()) end
+          if cancel.before then assert(cmp_session:hide(true)) end
           vim.api.nvim_buf_set_text(0,0,4,0,6,{'xx'})
           if cancel.key then vim.api.nvim_input('<C-e>')
-          elseif not cancel.before then assert(cmp.cancel()) end
+          elseif not cancel.before then assert(cmp_session:hide(true)) end
         ]],
           cancel
         )

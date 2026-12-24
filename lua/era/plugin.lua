@@ -3,12 +3,6 @@ local __module_name__ = "era.plugin" ---@type string
 
 ---@class era.plugin.bootstrap.conds
 local conds = {
-  common = function()
-    return true
-  end,
-  disabled = function()
-    return false
-  end,
   ---@return boolean
   lsp = function()
     return not vim.g.vscode and not vim.g.yozvim and not vim.g.yuivim

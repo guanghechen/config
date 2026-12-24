@@ -22,8 +22,9 @@ local UI = require("__test__.support.ui")
 
 local M = {}
 
----Starts a child Neovim with the completion runtime over `lines`, the cursor on the last line. The child closes, and
----must have reported no error, when `t` cleans up.
+---Starts a child Neovim with the completion runtime over `lines`, the cursor on the last line. The child keeps the
+---session completion creates in `_G.cmp_session`, which a case drives as the keymaps do. The child closes, and must
+---have reported no error, when `t` cleans up.
 ---@param t                             __test__.support.Harness
 ---@param lines                         string[]
 ---@return __test__.support.UI
@@ -36,6 +37,12 @@ function M.editor(t, lines)
     vim.api.nvim_set_option_value('filetype', 'lua', { buf = 0 })
     vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
     vim.api.nvim_win_set_cursor(0, { #lines, 0 })
+    local Session = require('era.keystroke.cmp.session')
+    local new = Session.new
+    Session.new = function(props)
+      _G.cmp_session = new(props)
+      return cmp_session
+    end
     require('era.keystroke.cmp').setup()
   ]],
     lines
@@ -217,13 +224,13 @@ function M.wait_menu_item(ui, text, message)
   )
 end
 
----Accepts the selected candidate through the completion API and waits until the acceptance requests its resolve.
+---Accepts the selected candidate through the completion session and waits until the acceptance requests its resolve.
 ---@param ui                            __test__.support.UI
 ---@return nil
 function M.accept_resolving(ui)
   ui:lua([[
     _G.cmp_before_accept_request = #cmp_requests
-    assert(require('era.keystroke.cmp').accept())
+    assert(cmp_session:accept())
   ]])
   ui:wait_lua(
     [[

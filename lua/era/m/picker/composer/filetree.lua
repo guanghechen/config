@@ -1515,13 +1515,6 @@ end
 
 ----------------------------------------------------------------------------------------------------
 
----@protected
----@return integer[]
-function M:__collect_selected_lnums__()
-  self:__health__()
-  return self._treeview:collect_selected_rows()
-end
-
 ---@return integer|nil
 function M:__focus_source_win__()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer

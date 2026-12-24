@@ -472,14 +472,6 @@ function M:get_result_lnum()
   return self.result.lnum_current:snapshot()
 end
 
----@return dot.t.IWinDimension
----@return dot.t.IWinDimension
----@return dot.t.IWinDimension|nil
-function M:get_layout()
-  self:__health__()
-  return self:__layout__()
-end
-
 ---@return era.m.picker.BasicComposer
 function M:mark_result_dirty()
   self:__health__()
@@ -550,14 +542,6 @@ function M:resize()
       self:__focus_pane__(pane_to_focus)
     end
   end
-end
-
----@param lnum                          integer
----@return era.m.picker.BasicComposer
-function M:set_result_lnum(lnum)
-  self:__health__()
-  self.result:set_lnum_current(lnum)
-  return self
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -1364,11 +1348,6 @@ end
 ---@return nil
 function M:__result_move_to__(next_lnum)
   self.result:moveto(next_lnum)
-end
-
----@return boolean
-function M:__should_show_preview__()
-  return self:__preview_layout__() ~= "hidden"
 end
 
 ---@protected

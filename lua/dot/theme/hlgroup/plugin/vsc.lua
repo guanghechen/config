@@ -81,10 +81,6 @@ function M.gen_hlgroup_map(context)
     MiniIconsRed = { fg = c.accentRed },
     MiniIconsYellow = { fg = c.accentYellow },
 
-    ---! snacks.nvim
-    SnacksPickerLabel = { fg = c.accentBlue, bold = true },
-    SnacksPickerFile = { fg = c.accentAqua },
-
     ---! notify.nvim
     NotifyERRORIcon = { fg = c.accentRed },
     NotifyWARNIcon = { fg = c.accentYellow },

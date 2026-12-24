@@ -350,49 +350,11 @@ function M.setup()
 end
 
 ---@return boolean
-function M.show()
-  return vim.api.nvim_get_mode().mode == "c" and Cmdline.show() or get_session():show()
-end
-
----@return boolean
 function M.hide()
   if vim.api.nvim_get_mode().mode == "c" then
     return Cmdline.hide()
   end
   return session ~= nil and session:hide() or false
-end
-
----@return boolean
-function M.cancel()
-  if vim.api.nvim_get_mode().mode == "c" then
-    return Cmdline.hide(true)
-  end
-  return session ~= nil and session:hide(true) or false
-end
-
----@param index                         ?integer
----@return boolean
-function M.accept(index)
-  if vim.api.nvim_get_mode().mode == "c" then
-    return Cmdline.accept(index)
-  end
-  return session ~= nil and session:accept(index) or false
-end
-
----@return boolean
-function M.select_next()
-  if vim.api.nvim_get_mode().mode == "c" then
-    return Cmdline.select(1)
-  end
-  return session ~= nil and session:select(1) or false
-end
-
----@return boolean
-function M.select_prev()
-  if vim.api.nvim_get_mode().mode == "c" then
-    return Cmdline.select(-1)
-  end
-  return session ~= nil and session:select(-1) or false
 end
 
 ---@return boolean

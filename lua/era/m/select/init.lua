@@ -18,7 +18,6 @@ local __module_name__ = "era.m.select" ---@type string
 ---@field public uuid_current           ?string
 ---@field public uuid_present           ?string
 ---@field public on_toggle              ?fun(item: any, idx: integer): nil
----@field public snacks                 ?any
 
 ---@class era.m.select.IItemData
 ---@field public original_item          any
@@ -36,11 +35,6 @@ local providers = {
     return provider(items, opts)
   end,
   ---@type era.m.select.IDataProvider
-  snacks = function(items, opts)
-    local provider = require("era.m.select.provider-snacks")
-    return provider(items, opts)
-  end,
-  ---@type era.m.select.IDataProvider
   fallback = function(items, opts)
     local provider = require("era.m.select.provider-fallback")
     return provider(items, opts)
@@ -55,16 +49,8 @@ local function resolve_provider(opts)
     return provider
   end
 
-  ---@cast opts any
-  if type(opts.snacks) == "table" then
-    return providers.snacks
-  end
-
   return providers.fallback
 end
-
----@type table<string, dot.context.select.item.state>
-local states_by_title = {}
 
 ---@class era.m.select
 local M = {}
@@ -109,29 +95,13 @@ function M.select(items, opts, on_choice)
   end
 
   local winnr = vim.api.nvim_get_current_win()
-  local context = states_by_title[title] ---@type dot.context.select.item.state|nil
 
   title = (#title > 1 and string.sub(title, 1, 1) ~= " ") and " " .. title .. " " or title ---@type string
 
-  local is_new_context = context == nil ---@type boolean
-  local search_pattern ---@type stl.c.Observable
-  local flag_fuzzy ---@type stl.c.Observable
-  local flag_regex ---@type stl.c.Observable
-  local flag_case_sensitive ---@type stl.c.Observable
-
-  if context then
-    -- Use existing context observables
-    search_pattern = context.search_pattern
-    flag_fuzzy = context.flag_fuzzy
-    flag_regex = context.flag_regex
-    flag_case_sensitive = context.flag_case_sensitive
-  else
-    -- Create new observables
-    search_pattern = stl.c.Observable.from_value("")
-    flag_fuzzy = stl.c.Observable.from_value(true)
-    flag_regex = stl.c.Observable.from_value(false)
-    flag_case_sensitive = stl.c.Observable.from_value(false)
-  end
+  local search_pattern = stl.c.Observable.from_value("") ---@type stl.c.Observable
+  local flag_fuzzy = stl.c.Observable.from_value(true) ---@type stl.c.Observable
+  local flag_regex = stl.c.Observable.from_value(false) ---@type stl.c.Observable
+  local flag_case_sensitive = stl.c.Observable.from_value(false) ---@type stl.c.Observable
 
   -- Handle dimension options
   local picker_height = math.min(#items + 3, math.floor(vim.o.lines * 0.8))
@@ -216,13 +186,10 @@ function M.select(items, opts, on_choice)
     end,
 
     on_disposed = function()
-      -- Only dispose if we created new observables
-      if is_new_context then
-        search_pattern:dispose()
-        flag_fuzzy:dispose()
-        flag_regex:dispose()
-        flag_case_sensitive:dispose()
-      end
+      search_pattern:dispose()
+      flag_fuzzy:dispose()
+      flag_regex:dispose()
+      flag_case_sensitive:dispose()
       if not answered then
         answered = true
         -- After the window is gone, so a caller may open another picker at once.

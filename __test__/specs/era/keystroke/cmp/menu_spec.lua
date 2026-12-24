@@ -60,13 +60,13 @@ t:test("native menu highlights subsequences and scrolls without menu or scrollba
     local state = embedded.menu(ui, grid)
     return state.geometry.width ~= nil and state.geometry.width < first.geometry.width and #state.thumb > 0
   end, 5000, "native menu clips to the resized screen")
-  ui:lua([[require('era.keystroke.cmp').cancel()]])
+  ui:lua([[require('__test__.specs.era.keystroke.cmp._support.behavior').session:hide(true)]])
   ui:wait_until(function()
     return ui:lua([[return vim.fn.pumvisible()==0 and vim.api.nvim_get_current_line()=='ap']])
   end, 5000, "native cancellation restores the typed prefix")
   ui:lua([[
     require('__test__.specs.era.keystroke.cmp._support.behavior').items = {{label='alpha_short',kind=6}}
-    require('era.keystroke.cmp').show()
+    require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()
   ]])
   ui:wait_until(function()
     local state = embedded.menu(ui, grid)

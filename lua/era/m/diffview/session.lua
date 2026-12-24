@@ -182,11 +182,6 @@ function Session:on_close(cleanup)
   self._cleanups[#self._cleanups + 1] = cleanup
 end
 
----@return boolean
-function Session:is_closed()
-  return self._closed
-end
-
 ---Releases what the session registered; reports whether this call closed it.
 ---@return boolean
 function Session:__release__()

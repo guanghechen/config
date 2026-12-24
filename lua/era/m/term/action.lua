@@ -2,27 +2,8 @@ local S = era.m.term
 
 local __module_name__ = "era.m.term.action" ---@type string
 
----@type era.m.term.IProfile[]
-local profiles = {
-  { name = "shell", type = "shell", cmd = { vim.o.shell } },
-}
-
----@param profile                       era.m.term.IProfile|nil
----@return nil
-local function apply_profile(profile)
-  if profile == nil then
-    return
-  end
-
-  S.state.create({
-    uuid = yoz.fn.uuid(),
-    type = profile.type,
-    name = profile.name,
-    cmd = profile.cmd,
-    permanent = false,
-  })
-  S.widget:focus()
-end
+---@type era.m.term.IProfile
+local shell_profile = { name = "shell", type = "shell", cmd = { vim.o.shell } }
 
 ---@param name                          string
 ---@param cwd                           string
@@ -82,47 +63,14 @@ local M = {}
 
 ---@return nil
 function M.create()
-  local profile_count = #profiles ---@type integer
-  if profile_count == 1 then
-    apply_profile(profiles[1])
-    return
-  end
-
-  ---@type era.m.select.IItem[]
-  local items = {}
-  for index, profile in ipairs(profiles) do
-    table.insert(items, {
-      key = tostring(index),
-      text = profile.name,
-    })
-  end
-
-  local winnr = vim.api.nvim_get_current_win() ---@type integer
-  local mouse = vim.fn.getmousepos()
-
-  era.m.select.open({
-    title = "Select terminal profile",
-    relative = "win",
-    win = winnr,
-    row = 0,
-    col = mouse.wincol - 3,
-    items = items,
-    on_choice = function(selected_item)
-      if selected_item == nil then
-        return
-      end
-
-      local selected_index = tonumber(selected_item.key) ---@type integer|nil
-      if selected_index == nil then
-        return
-      end
-
-      local selected_profile = profiles[selected_index] ---@type era.m.term.IProfile|nil
-      if selected_profile then
-        apply_profile(selected_profile)
-      end
-    end,
+  S.state.create({
+    uuid = yoz.fn.uuid(),
+    type = shell_profile.type,
+    name = shell_profile.name,
+    cmd = shell_profile.cmd,
+    permanent = false,
   })
+  S.widget:focus()
 end
 
 ---@return nil

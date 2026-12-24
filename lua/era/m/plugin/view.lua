@@ -19,11 +19,6 @@ M.__index = M
 ---@type era.m.plugin.View|nil
 local _instance = nil
 
----@return boolean
-function M.visible()
-  return _instance ~= nil and _instance:isvisible()
-end
-
 ---@return nil
 function M.show()
   if _instance ~= nil and not _instance._disposed then
@@ -44,13 +39,6 @@ function M.show()
   _instance.winnr = nil
   _instance.win_opts = {}
   _instance:focus()
-end
-
----@return nil
-function M.close_view()
-  if _instance then
-    _instance:close()
-  end
 end
 
 ----------------------------------------------------------------------------------------------------

@@ -72,29 +72,12 @@ end
 ---@class era.m.lint
 local M = {}
 
----@return string|nil
-function M.word_under_cursor()
-  return word_under_cursor()
-end
-
 ---@param bufnr                         integer
 ---@param lnum                          integer
 ---@param col                           integer
 ---@return era.m.lint.IWordContext|nil
 function M.word_context(bufnr, lnum, col)
   return resolve_word_context(bufnr, lnum, col)
-end
-
----@param bufnr                         integer
----@param lnum                          integer
----@return boolean
-function M.has_cspell_diagnostic(bufnr, lnum)
-  for _, diagnostic in ipairs(vim.diagnostic.get(bufnr, { lnum = lnum })) do
-    if diagnostic.source == "cspell" then
-      return true
-    end
-  end
-  return false
 end
 
 ---@param bufnr                         integer

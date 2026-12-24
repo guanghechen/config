@@ -110,7 +110,8 @@ entry 与隐藏集合覆盖。`fields` 中以下键由 ResultTree 的 viewport �
   其可变内容由调用方拥有。每次 reset 在根记录推进 payload version，即使 label 不变也生成新的 data revision。
 - `payload(key)` 按当前显示 Frame 的 data revision 解析（未挂载时为 State 最新 Frame），因此新 reset 发布前继续返回旧 IItem。
   ResultTree 只保留最新 source 与仍在显示的 Frame 对应的 metadata 版本，不支持按任意旧 Frame 解析 payload。
-- 空 query 直接使用 source 顺序，不构造全量 matches 或 filter。Snacks provider 的相同名称或文本通过输入序号保持独立 identity。
+- 空 query 直接使用 source 顺序，不构造全量 matches 或 filter。Select provider 以输入序号作为 item uuid，
+  相同名称或文本保持独立 identity。
 
 ### 多选 List
 

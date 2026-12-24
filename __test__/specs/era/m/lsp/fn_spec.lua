@@ -6,9 +6,7 @@ local t = harness.new()
 
 bootstrap.with_global(t, "stl", {
   env = {
-    HOME_NVIM_DATA = "/__nvim_test_data__",
     PATH_SEP = "/",
-    IS_HEADLESS = true,
   },
 })
 bootstrap.with_global(t, "yoz", {
@@ -18,13 +16,6 @@ bootstrap.with_global(t, "yoz", {
     end,
   },
 })
-
-local mason_loads = 0 ---@type integer
-t:patch_table(package.preload, "mason", function()
-  mason_loads = mason_loads + 1
-  return {}
-end)
-t:patch_table(package.loaded, "mason", nil)
 
 local Fn = require("era.m.lsp.fn")
 
@@ -141,13 +132,6 @@ t:test("locate_js_project_root: keeps Node and Deno roots mutually exclusive", f
   rootdir, project_type = Fn.locate_js_project_root(standalone .. "/src/index.ts")
   t.assert_nil(rootdir, "standalone root")
   t.assert_eq("node", project_type, "standalone project type")
-end)
-
-t:test("locate_mason_pkg_path: resolves the conventional path without loading Mason", function()
-  local filepath = Fn.locate_mason_pkg_path("vtsls", "node_modules/@vtsls/language-server", true)
-
-  t.assert_eq("/__nvim_test_data__/mason/packages/vtsls/node_modules/@vtsls/language-server", filepath, "package path")
-  t.assert_eq(0, mason_loads, "Mason load count")
 end)
 
 t:test("locate_js_project_root: preserves nearest-marker and same-directory precedence", function()

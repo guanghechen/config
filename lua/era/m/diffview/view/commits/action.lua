@@ -469,30 +469,6 @@ function M.search_commit(ctx)
   end)
 end
 
----Move to next item in commits panel
----@param _                             era.m.diffview.view.commits.IContext
-function M.next(_)
-  local winnr = vim.api.nvim_get_current_win()
-  local lnum = vim.api.nvim_win_get_cursor(winnr)[1]
-  local bufnr = vim.api.nvim_get_current_buf()
-  local line_count = vim.api.nvim_buf_line_count(bufnr)
-
-  if lnum < line_count then
-    vim.api.nvim_win_set_cursor(winnr, { lnum + 1, 0 })
-  end
-end
-
----Move to previous item in commits panel
----@param _                             era.m.diffview.view.commits.IContext
-function M.prev(_)
-  local winnr = vim.api.nvim_get_current_win()
-  local lnum = vim.api.nvim_win_get_cursor(winnr)[1]
-
-  if lnum > 1 then
-    vim.api.nvim_win_set_cursor(winnr, { lnum - 1, 0 })
-  end
-end
-
 ---Go to next page
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.next_page(ctx)
@@ -799,40 +775,10 @@ function M.reveal(ctx)
   commits_view.focus_commits(ctx.layout)
 end
 
----Focus commits panel
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.focus_commits(ctx)
-  commits_view.focus_commits(ctx.layout)
-end
-
----Focus filetree panel
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.focus_filetree(ctx)
-  commits_view.focus_filetree(ctx.layout)
-end
-
----Focus left sbs window
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.focus_left(ctx)
-  commits_view.focus_left(ctx.layout)
-end
-
----Focus right sbs window
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.focus_right(ctx)
-  commits_view.focus_right(ctx.layout)
-end
-
 ---Scroll the window under the mouse without changing focus.
 ---@param direction                      "down"|"up"
 function M.scroll_mouse(direction)
   layout_util.scroll_mouse(direction)
-end
-
----Cycle focus between panels
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.cycle_focus(ctx)
-  commits_view.cycle_focus(ctx.layout)
 end
 
 ----------------------------------------------------------------------------------------------------

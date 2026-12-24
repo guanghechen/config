@@ -49,7 +49,7 @@ function M.run(options, case)
       if keys ~= nil then
         ui:rpc("nvim_input", keys)
       elseif step.action == "cancel" then
-        ui:lua("require('__test__.specs.era.keystroke.cmp._support.behavior').cmp.cancel()")
+        ui:lua("require('__test__.specs.era.keystroke.cmp._support.behavior').session:hide(true)")
       end
       vim.wait(type(step) == "table" and step.wait_ms or 100)
       local snapshot = "return require('__test__.specs.era.keystroke.cmp._support.behavior').snapshot()"

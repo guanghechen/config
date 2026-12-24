@@ -10,7 +10,7 @@ local function show(ui)
   ui:wait_until(function()
     return ui:rpc("nvim_get_mode").mode:sub(1, 1) == "i"
   end, 5000, "insert mode")
-  ui:lua([[require('era.keystroke.cmp').show()]])
+  ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
   ui:wait_until(function()
     return ui:lua([[return vim.fn.complete_info({'selected'}).selected == 0]])
   end, 5000, "initial candidate is visible without inserting a preview")
@@ -183,15 +183,22 @@ for _, operation in ipairs({ "incomplete", "timeout", "accept", "cancel" }) do
       ui:lua(
         [[
         local action, operation = ...
+        local session = require('__test__.specs.era.keystroke.cmp._support.behavior').session
         _G.cmp_reentered = false
         vim.api.nvim_create_autocmd('CompleteDone', { once = true, callback = function()
-          require('era.keystroke.cmp')[action]()
+          if action == 'show' then
+            require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()
+          else
+            require('era.keystroke.cmp').hide()
+          end
           cmp_reentered = true
         end })
         if operation == 'incomplete' then
           cmp_refresh_requests[2].callback(nil, { isIncomplete = true, items = {{ label = 'alpha', kind = 6 }} })
-        elseif operation ~= 'timeout' then
-          require('era.keystroke.cmp')[operation]()
+        elseif operation == 'accept' then
+          session:accept()
+        elseif operation == 'cancel' then
+          session:hide(true)
         end
       ]],
         action,
@@ -240,7 +247,7 @@ for _, operation in ipairs({ "manual", "input" }) do
       end })
     ]])
     if operation == "manual" then
-      ui:lua([[require('era.keystroke.cmp').show()]])
+      ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     else
       ui:rpc("nvim_input", "l")
     end
@@ -271,7 +278,7 @@ for _, operation in ipairs({ "manual", "input" }) do
       "a cancelled list cannot execute an acceptance command"
     )
     t.assert_eq("", ui:lua([[return vim.v.errmsg]]), "no assertion after native acceptance")
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_until(function()
       return ui:lua([[return require('era.keystroke.cmp').is_menu_visible()]])
     end, 5000, "a new owner can reopen completion")

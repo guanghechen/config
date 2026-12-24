@@ -117,14 +117,14 @@ scenario("completion shows the server's candidates and accepts one", function()
   -- must query it again even if the editor already has local buffer candidates.
   local ready = false
   for _ = 1, 20 do
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ready = pcall(ui.wait_lua, ui, [[return cmp_smoke_menu('[lsp]')]], 500)
     if ready then
       break
     end
   end
   assert(ready, "real LSP candidates after indexing")
-  ui:lua([[require('era.keystroke.cmp').accept(1)]])
+  ui:rpc("nvim_input", "<C-1>")
   wait([[return vim.api.nvim_get_current_line() == 'obj.alpha']], "real LSP acceptance")
 end)
 
@@ -200,7 +200,7 @@ scenario("automatic and manual completion keep the buffer-word fallback", functi
   -- Wait for its response so an early local fallback cannot hide a later Text result.
   wait([[return #cmp_smoke_responses > 0]], "real word completion response")
   wait([[return cmp_smoke_menu('qzxOtherWord')]], "cross-buffer word fallback")
-  ui:lua([[require('era.keystroke.cmp').show()]])
+  ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
   wait([[return #cmp_smoke_responses > 1]], "manual word completion response")
   wait([[return cmp_smoke_menu('qzxOtherWord')]], "manual cross-buffer word fallback")
   t.assert_eq("", ui:lua([[return vim.v.errmsg]]), "no editor errors")

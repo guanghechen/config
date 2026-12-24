@@ -24,48 +24,10 @@ function M.show()
   require("era.m.plugin.view").show()
 end
 
----@return nil
-function M.close()
-  require("era.m.plugin.view").close_view()
-end
-
----@return boolean
-function M.visible()
-  return require("era.m.plugin.view").visible()
-end
-
----@return table<string, era.m.plugin.ILockEntry>
-function M.get_lock()
-  State.load_lock()
-  return State.lock
-end
-
----@param plugins                       table<string, era.m.plugin.ILockEntry>
----@return nil
-function M.update_lock(plugins)
-  State.update_lock(plugins)
-end
-
----@return nil
-function M.reload_lock()
-  State.reload_lock()
-end
-
----@param name                          string
----@return boolean
-function M.is_loaded(name)
-  return require("era.m.plugin.loader").is_loaded(name)
-end
-
 ---@param name                          string
 ---@return nil
 function M.load(name)
   require("era.m.plugin.loader").load(name)
-end
-
----@return table<string, era.m.plugin.IPluginState>
-function M.get_plugins()
-  return require("era.m.plugin.loader").get_all()
 end
 
 return M

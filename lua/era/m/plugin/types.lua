@@ -35,14 +35,12 @@
 
 ---@class era.m.plugin.IIcons
 ---@field public cmd                    string
----@field public dep                    string
 ---@field public event                  string
 ---@field public ft                     string
 ---@field public keys                   string
 ---@field public lazy                   string
 ---@field public loaded                 string
 ---@field public not_loaded             string
----@field public source                 string
 
 ---@class era.m.plugin.ILockEntry
 ---@field public branch                 string
@@ -93,13 +91,11 @@
 ---@field public branch                 string|nil
 ---@field public build                  string|(fun(): nil)|nil
 ---@field public cond                   (fun(): boolean)|nil
----@field public enabled                boolean|nil
 ---@field public lazy                   boolean|nil
 ---@field public event                  string|string[]|nil
 ---@field public cmd                    string|string[]|nil
 ---@field public ft                     string|string[]|nil
 ---@field public keys                   era.m.plugin.IKeySpec[]|nil
----@field public dependencies           string[]|nil
 ---@field public opts                   table|(fun(): table)|nil
 ---@field public config                 (fun(spec: era.m.plugin.IPluginSpec, opts: table): nil)|nil
 

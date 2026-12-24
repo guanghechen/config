@@ -60,7 +60,8 @@ Config 与 plugin spec 的类型见 [types.lua](../../../lua/era/m/plugin/types.
 
 - `Neovim (UIEnter)`：从进程启动时间 `v:starttime` 到 `UIEnter`。
 - `Plugins (Startup)`：截至 `VeryLazy` 的顶层 plugin load spans；之后 runtime trigger 加载的 plugin 不计入。
-- Plugin 总耗时对嵌套依赖只计一次；单个 plugin 的时间为 inclusive，可能包含依赖加载。
+- Plugin 总耗时对嵌套加载（如 config 经 `require` 触发另一个 plugin）只计一次；单个 plugin 的时间为 inclusive，
+  可能包含嵌套加载。
 - Snapshot 在 `VeryLazy` 后定稿。Neovim 与 plugin 指标边界不同，不能相加。
 
 ### Dressing 计时

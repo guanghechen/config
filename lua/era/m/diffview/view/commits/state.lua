@@ -223,48 +223,9 @@ function State:get_commits_page_count()
   return math.max(1, math.ceil(total / per_page))
 end
 
----Has next page
----@return boolean
-function State:has_next_page()
-  return self:get_commits_page() < self:get_commits_page_count()
-end
-
----Has previous page
----@return boolean
-function State:has_prev_page()
-  return self:get_commits_page() > 1
-end
-
 ----------------------------------------------------------------------------------------------------
 -- Directory collapse management (for filetree in expanded commits)
 ----------------------------------------------------------------------------------------------------
-
----@param path                          string
----@return nil
-function State:toggle_collapse(path)
-  self:get_tree("files"):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), nil, false)
-end
-
----@param path                          string
----@return nil
-function State:expand_dir(path)
-  self:get_tree("files"):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), true, false)
-end
-
----@param path                          string
----@return nil
-function State:collapse_dir(path)
-  self:get_tree("files"):set_expansion(require("era.m.diffview.pane.tree").key(nil, path, true), false, false)
-end
-
----@param path                          string
----@return boolean
-function State:is_collapsed(path)
-  local tree = self._trees.files
-  return tree ~= nil
-    and tree.state ~= nil
-    and tree:expanded(require("era.m.diffview.pane.tree").key(nil, path, true)) == false
-end
 
 ---@param hash                          string
 ---@param path                          string
@@ -382,20 +343,6 @@ function State:schedule_sign_present()
   if self._scheduler_lnum_present then
     self._scheduler_lnum_present:schedule()
   end
-end
-
-----------------------------------------------------------------------------------------------------
--- Subscriptions
-----------------------------------------------------------------------------------------------------
-
----Subscribe to observable field changes
----@param field                         "commits"|"current_commit"|"current_entry"|"commits_page"|"commits_total"
----@param callback                       fun(value: any): nil
----@return stl.c.IUnsubscribable
-function State:subscribe(field, callback)
-  local observable = self[field]
-  assert(observable and observable.subscribe, "Invalid observable field: " .. field)
-  return observable:subscribe(stl.c.Subscriber.new({ on_next = callback }))
 end
 
 ----------------------------------------------------------------------------------------------------

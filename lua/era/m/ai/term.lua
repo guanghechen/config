@@ -31,11 +31,6 @@ function M.get_winnr()
   return _winnr
 end
 
----@return string|nil
-function M.get_current_uuid()
-  return _current_uuid
-end
-
 ---@param uuid                          string
 ---@return era.m.ai.term.IMeta|nil
 function M.get(uuid)

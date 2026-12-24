@@ -52,7 +52,7 @@ for _, command in ipairs({ "checktime", "edit" }) do
     lsp_client(ui, import_handler("callback(nil, result)"), [[return function(item) return item, 60 end]])
     ui:rpc("nvim_input", "A")
     ui:wait_lua([[return vim.api.nvim_get_mode().mode:sub(1, 1) == 'i']], 5000, "insert mode")
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "original candidate")
     ui:lua([[
       _G.cmp_reload_resolve_cancels = 0
@@ -76,7 +76,7 @@ for _, command in ipairs({ "checktime", "edit" }) do
       ),
       "old acceptance request cancelled during reload"
     )
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "fresh candidate")
     ui:rpc("nvim_input", "<C-y>")
     ui:wait_lua(
@@ -92,7 +92,7 @@ for _, command in ipairs({ "checktime", "edit" }) do
     lsp_client(ui, import_handler("callback(nil, result)"))
     ui:rpc("nvim_input", "A")
     ui:wait_lua([[return vim.api.nvim_get_mode().mode:sub(1, 1) == 'i']], 5000, "insert mode")
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "original completion")
     local original = ui:lua([[return require('era.keystroke.cmp.context').capture()]])
     vim.fn.writefile({ "new content", "fo" }, path)
@@ -101,7 +101,7 @@ for _, command in ipairs({ "checktime", "edit" }) do
       ui:lua(
         [[
       cmp_reload(...)
-      return require('era.keystroke.cmp').accept()
+      return cmp_session:accept()
     ]],
         command
       ),
@@ -135,14 +135,10 @@ for _, command in ipairs({ "checktime", "edit" }) do
     ]]),
       "out-of-query edits remain observed after reload"
     )
-    t.assert_eq(
-      false,
-      ui:lua([[return require('era.keystroke.cmp').accept()]]),
-      "subsequent external edit invalidates candidates"
-    )
+    t.assert_eq(false, ui:lua([[return cmp_session:accept()]]), "subsequent external edit invalidates candidates")
     ui:rpc("nvim_input", "<C-j>")
     ui:wait_lua([[return cmp_reload_fallbacks == 1]], 5000, "buffer-local mapping fallback retained")
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "fresh candidate")
     ui:rpc("nvim_input", "<C-y>")
     ui:wait_lua(
@@ -159,7 +155,7 @@ for _, command in ipairs({ "checktime", "edit" }) do
     lsp_client(ui, import_handler("cmp_reload_replies[#cmp_reload_replies + 1] = function() callback(nil, result) end"))
     ui:rpc("nvim_input", "A")
     ui:wait_lua([[return vim.api.nvim_get_mode().mode:sub(1, 1) == 'i']], 5000, "insert mode")
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua([[return #cmp_reload_replies == 1]], 5000, "pending original request")
     vim.fn.writefile({ "new content", "fo" }, path)
     ui:lua(
@@ -171,7 +167,7 @@ for _, command in ipairs({ "checktime", "edit" }) do
     )
     vim.wait(30)
     t.assert_eq(false, ui:lua([[return require('era.keystroke.cmp').is_menu_visible()]]), "late response stays hidden")
-    ui:lua([[require('era.keystroke.cmp').show()]])
+    ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ui:wait_lua([[return #cmp_reload_replies == 2]], 5000, "new request")
     ui:lua([[cmp_reload_replies[2]()]])
     ui:wait_lua([[return require('era.keystroke.cmp').is_menu_visible()]], 5000, "new response")

@@ -408,48 +408,14 @@ function M:update(uuid, patch)
 
   self:__load_note_content__(item)
 
-  local modified = false
-  local name_changed = false
-
-  local normalized_name = normalize_name(patch.name)
-  if normalized_name ~= item.name then
-    local has_conflict = name_taken(state.name_to_uuid, normalized_name, uuid)
-      or self:__note_file_taken__(normalized_name, item)
-    if has_conflict then
-      stl.reporter.warn({
-        from = __module_name__,
-        subject = "Update Rejected",
-        message = string.format("Note with name '%s' already exists", normalized_name),
-      })
-      return false
-    end
-
-    -- The file moves first, so a failed move leaves the name pointing at the content it still has.
-    if not self:__rename_note_file__(item.name, normalized_name) then
-      return false
-    end
-    state.name_to_uuid[item.name] = nil
-    state.name_to_uuid[normalized_name] = uuid
-    item.name = normalized_name
-    name_changed = true
-    modified = true
+  if patch.content == item.content then
+    return false
   end
 
-  if patch.content ~= item.content then
-    item.content = patch.content
-    modified = true
-  end
-
-  if modified then
-    if name_changed then
-      self._dirty_names = true
-    end
-
-    -- The debounced flush writes the content, as a quit does.
-    self:__schedule_flush__()
-  end
-
-  return modified
+  item.content = patch.content
+  -- The debounced flush writes the content, as a quit does.
+  self:__schedule_flush__()
+  return true
 end
 
 ---@param uuid                          string
