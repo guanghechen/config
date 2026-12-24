@@ -93,9 +93,7 @@ function M.define(raw_definition, overwrite)
       local pattern = "^" .. argLead ---@type string
       local matches = {} ---@type string[]
       for _, option in ipairs(options) do
-        if option:match(pattern) then
-          matches[#matches + 1] = option
-        end
+        if option:match(pattern) then matches[#matches + 1] = option end
       end
       return matches
     end
@@ -144,9 +142,7 @@ function M.implement(implementation)
       end
     end
 
-    if has_existing then
-      return M
-    end
+    if has_existing then return M end
   end
 
   ---@type dot.command.ICommand

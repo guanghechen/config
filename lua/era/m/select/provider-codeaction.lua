@@ -78,13 +78,9 @@ local function codeaction_provider(items, opts)
   end
 
   table.sort(item_data_list, function(a, b)
-    if a.order_type ~= b.order_type then
-      return a.order_type < b.order_type
-    end
+    if a.order_type ~= b.order_type then return a.order_type < b.order_type end
 
-    if a.order_client ~= b.order_client then
-      return a.order_client < b.order_client
-    end
+    if a.order_client ~= b.order_client then return a.order_client < b.order_client end
     return a.index < b.index
   end)
 

@@ -19,15 +19,11 @@ end
 ---@return nil
 local function wrap(class, method, before, after)
   local original = class and rawget(class, method)
-  if type(original) ~= "function" then
-    return
-  end
+  if type(original) ~= "function" then return end
   class[method] = function(self, ...)
     before(self, ...)
     local results = vim.F.pack_len(original(self, ...))
-    if after then
-      after(self, results[1], ...)
-    end
+    if after then after(self, results[1], ...) end
     return vim.F.unpack_len(results)
   end
 end
@@ -48,9 +44,7 @@ function M.install()
   if ok and type(cmp_context.enabled) == "function" then
     local enabled = cmp_context.enabled
     cmp_context.enabled = function(context)
-      if context.filetype == stl.filetype.UX_PICKER_FINDER then
-        return false
-      end
+      if context.filetype == stl.filetype.UX_PICKER_FINDER then return false end
       return enabled(context)
     end
   end
@@ -85,18 +79,12 @@ function M.install()
 
   local ResultTree = require("era.view.result_tree")
   wrap(ResultTree, "_display", function(self)
-    if self == bench.owner then
-      notify("display_start")
-    end
+    if self == bench.owner then notify("display_start") end
   end, function(self)
-    if self == bench.owner then
-      notify("display_end")
-    end
+    if self == bench.owner then notify("display_end") end
   end)
   wrap(ResultTree, "publish", function() end, function(self, future)
-    if self ~= bench.owner or type(future) ~= "table" or not future.finally then
-      return
-    end
+    if self ~= bench.owner or type(future) ~= "table" or not future.finally then return end
     -- Publishing may be scheduled after later keystrokes were typed; it shows the last matched query.
     local input = bench.matched or ""
     bench.publishing = input
@@ -112,9 +100,7 @@ end
 local function watch_input()
   local bench = _G.fuzzy_bench
   local bufnr = bench.basic.finder:get_bufnr()
-  if bench.watched == bufnr then
-    return
-  end
+  if bench.watched == bufnr then return end
   bench.watched = bufnr
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
     buf = bufnr,
@@ -201,9 +187,7 @@ function M.arm()
   bench.input = ""
   bench.basic.finder:set_content("")
   local winnr = bench.basic.finder:get_winnr()
-  if winnr and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_set_current_win(winnr)
-  end
+  if winnr and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_set_current_win(winnr) end
   vim.cmd("startinsert!")
 end
 

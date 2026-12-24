@@ -133,9 +133,7 @@ end
 ---@return boolean
 local function last_frame(recorder, predicate)
   local frame = recorder.frames[#recorder.frames] ---@type era.dressing.treesitter_context.test.IFrameRow[]|nil
-  if frame == nil then
-    return false
-  end
+  if frame == nil then return false end
   return predicate(split(frame))
 end
 

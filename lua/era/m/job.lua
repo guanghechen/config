@@ -38,9 +38,7 @@ function M.run(start, token)
     ---@param result                    era.m.job.IResult|string|nil
     ---@return nil
     local function finish(ok, result)
-      if settled then
-        return
-      end
+      if settled then return end
       settled = true
       pending[job] = nil
       if cancellation then
@@ -59,9 +57,7 @@ function M.run(start, token)
 
     ---@return nil
     local function poll()
-      if settled then
-        return
-      end
+      if settled then return end
       local ok, state, result, err = pcall(job.poll, job)
       if not ok then
         finish(false, tostring(state))
@@ -79,15 +75,14 @@ function M.run(start, token)
     pending[job] = function()
       finish(false, CANCELLED)
     end
+    -- stylua: ignore
     if token then
       cancellation = token:on_cancel(function()
         job:cancel()
       end)
     end
     timer:start(0, POLL_MS, function()
-      if settled or scheduled then
-        return
-      end
+      if settled or scheduled then return end
       scheduled = true
       vim.schedule(function()
         scheduled = false

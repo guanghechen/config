@@ -28,9 +28,7 @@ local GIT_LOCAL_ENV_VARS = {
 ---entering another repository; `GIT_DIR=... nvim` from a shell keeps its repository.
 ---@return nil
 function M.setup_git_env()
-  if vim.env.GIT_EXEC_PATH == nil then
-    return
-  end
+  if vim.env.GIT_EXEC_PATH == nil then return end
   for _, name in ipairs(GIT_LOCAL_ENV_VARS) do
     vim.env[name] = nil
   end
@@ -73,15 +71,11 @@ function M.setup_clipboard()
   end
 
   if stl.env.IS_OSX then
-    if stl.env.IS_TMUX then
-      vim.g.clipboard = tmux_clipboard()
-    end
+    if stl.env.IS_TMUX then vim.g.clipboard = tmux_clipboard() end
     return
   end
 
-  if stl.env.IS_WSL then
-    vim.g.clipboard = wsl_clipboard()
-  end
+  if stl.env.IS_WSL then vim.g.clipboard = wsl_clipboard() end
 end
 
 ---@return nil

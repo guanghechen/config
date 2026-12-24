@@ -24,9 +24,7 @@ local M = {}
 ---@param tabnr                         integer
 ---@return nil
 function M.equalize(tabnr)
-  if tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then
-    return
-  end
+  if tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then return end
 
   local target_winnr = nil ---@type integer|nil
   local normal_count = 0 ---@type integer
@@ -36,9 +34,7 @@ function M.equalize(tabnr)
       normal_count = normal_count + 1
     end
   end
-  if target_winnr == nil or normal_count < 2 then
-    return
-  end
+  if target_winnr == nil or normal_count < 2 then return end
 
   pcall(vim.api.nvim_win_call, target_winnr, function()
     vim.cmd("wincmd =")
@@ -78,20 +74,14 @@ end
 ---@return integer|nil
 function M.retrieve_buf_sourcefile(tabnr)
   local meta = M.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
-  if meta == nil then
-    return
-  end
+  if meta == nil then return end
 
   local winnr = meta.winnr_sourcefile:snapshot() ---@type integer
-  if winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   for index, buf in ipairs(meta.bufs) do
-    if buf.bufnr == bufnr then
-      return buf, index
-    end
+    if buf.bufnr == bufnr then return buf, index end
   end
 end
 
@@ -99,9 +89,7 @@ end
 ---@return integer|nil
 function M.retrieve_bufnr_sourcefile(tabnr)
   local winnr_sourcefile = M.retrieve_winnr_sourcefile(tabnr) ---@type integer|nil
-  if winnr_sourcefile == nil or not vim.api.nvim_win_is_valid(winnr_sourcefile) then
-    return
-  end
+  if winnr_sourcefile == nil or not vim.api.nvim_win_is_valid(winnr_sourcefile) then return end
   return vim.api.nvim_win_get_buf(winnr_sourcefile) ---@type integer
 end
 
@@ -115,17 +103,13 @@ end
 ---@param tabnr                         ?integer
 ---@return integer|nil
 function M.retrieve_winnr_sourcefile(tabnr)
-  if tabnr == nil then
-    return nil
-  end
+  if tabnr == nil then return nil end
 
   local meta = M.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
   if meta == nil then
     meta = M.resolve(tabnr, true) ---@type dot.tab.IMeta|nil
   end
-  if meta == nil then
-    return nil
-  end
+  if meta == nil then return nil end
 
   local o_winnr_sourcefile = meta.winnr_sourcefile ---@type stl.c.Observable
   local winnr_sourcefile = o_winnr_sourcefile:snapshot() ---@type integer|nil
@@ -160,9 +144,7 @@ function M.add_buf(tabnr, bufnr, pinned)
   end
 
   local meta = M.resolve(tabnr, false)
-  if meta == nil then
-    return
-  end
+  if meta == nil then return end
 
   for _, buf in ipairs(meta.bufs) do
     if buf.bufnr == bufnr then
@@ -176,9 +158,7 @@ function M.add_buf(tabnr, bufnr, pinned)
 
   local buf = { bufnr = bufnr, pinned = pinned == true } ---@type dot.tab.IBufItem
   meta.bufs[#meta.bufs + 1] = buf
-  if buf.pinned then
-    M.rearrange_bufs(meta.bufs)
-  end
+  if buf.pinned then M.rearrange_bufs(meta.bufs) end
   return meta
 end
 
@@ -187,14 +167,10 @@ end
 ---@return boolean
 function M.has_buf(tabnr, bufnr)
   local meta = M.resolve(tabnr, false)
-  if meta == nil then
-    return false
-  end
+  if meta == nil then return false end
 
   for _, buf in ipairs(meta.bufs) do
-    if buf.bufnr == bufnr then
-      return true
-    end
+    if buf.bufnr == bufnr then return true end
   end
   return false
 end
@@ -237,9 +213,7 @@ function M.refresh(bufnrs)
   for _, bufnr in ipairs(bufnrs_unreferenced) do
     -- A tab close must never discard unsaved edits owned only by that tab.
     local modified = vim.api.nvim_get_option_value("modified", { buf = bufnr }) ---@type boolean
-    if not modified then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if not modified then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end
 end
 
@@ -268,9 +242,7 @@ end
 ---@param test                          fun(winnr: integer): boolean
 ---@return integer
 local function remembered_winnr(tabnr, winnr, previous, test)
-  if test(winnr) then
-    return winnr
-  end
+  if test(winnr) then return winnr end
   local kept = previous ~= nil and previous:snapshot() or 0 ---@type integer
   if kept > 0 and vim.api.nvim_win_is_valid(kept) and vim.api.nvim_win_get_tabpage(kept) == tabnr and test(kept) then
     return kept
@@ -282,14 +254,10 @@ end
 ---@param force                         boolean
 ---@return dot.tab.IMeta|nil
 function M.resolve(tabnr, force)
-  if tabnr == nil or tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then
-    return nil
-  end
+  if tabnr == nil or tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then return nil end
 
   local meta = meta_map[tabnr] ---@type dot.tab.IMeta|nil
-  if meta ~= nil and not force then
-    return meta
-  end
+  if meta ~= nil and not force then return meta end
 
   local bufs = {} ---@type dot.tab.IBufItem[]
   local bufnr_set = {} ---@type table<integer, boolean>
@@ -347,9 +315,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 function M.on_buf_delete(bufnr)
-  if bufnr < 1 then
-    return
-  end
+  if bufnr < 1 then return end
 
   local removed = false
   for _, meta in pairs(meta_map) do
@@ -369,28 +335,20 @@ function M.on_buf_delete(bufnr)
     end
   end
 
-  if removed then
-    dot.state.status.dirtier_tabline:mark_dirty()
-  end
+  if removed then dot.state.status.dirtier_tabline:mark_dirty() end
 end
 
 ---@param tabnr                         integer
 ---@param bufnr                         integer
 ---@return nil
 function M.on_buf_enter(tabnr, bufnr)
-  if tabnr < 1 or bufnr < 1 or not vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then
-    return
-  end
+  if tabnr < 1 or bufnr < 1 or not vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then return end
 
   local meta = M.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
-  if meta == nil then
-    return
-  end
+  if meta == nil then return end
 
   for _, buf in ipairs(meta.bufs) do
-    if buf.bufnr == bufnr then
-      return
-    end
+    if buf.bufnr == bufnr then return end
   end
 
   local buf = { bufnr = bufnr, pinned = false } ---@type dot.tab.IBufItem
@@ -402,18 +360,12 @@ end
 ---@param bufnrs                        integer[]
 ---@return nil
 function M.on_bufs_close(tabnr, bufnrs)
-  if #bufnrs < 1 then
-    return
-  end
+  if #bufnrs < 1 then return end
 
-  if tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then
-    return
-  end
+  if tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then return end
 
   local meta = M.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
-  if meta == nil then
-    return
-  end
+  if meta == nil then return end
 
   local bufs = meta.bufs ---@type dot.tab.IBufItem[]
   local k, N = 1, #bufs ---@type integer, integer
@@ -454,9 +406,7 @@ function M.on_close()
     end
   end
 
-  if tab_close_refresh_scheduled then
-    return
-  end
+  if tab_close_refresh_scheduled then return end
   tab_close_refresh_scheduled = true
 
   -- Defer buffer deletion so BufDelete autocmds are not suppressed by the non-nested TabClosed event.

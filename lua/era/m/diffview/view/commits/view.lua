@@ -295,9 +295,7 @@ end
 ---@param new_layout_type                integer
 ---@return era.m.diffview.view.commits.ILayout
 function M.switch_layout(lyt, new_layout_type)
-  if lyt.layout_type == new_layout_type then
-    return lyt
-  end
+  if lyt.layout_type == new_layout_type then return lyt end
 
   local tabnr = lyt.tabnr
 
@@ -341,9 +339,7 @@ function M.switch_layout(lyt, new_layout_type)
   -- Delete original buffer if it was a scratch buffer (not a real file)
   if original_bufnr and vim.api.nvim_buf_is_valid(original_bufnr) then
     local buftype = vim.api.nvim_get_option_value("buftype", { buf = original_bufnr })
-    if buftype == "nofile" then
-      pcall(vim.api.nvim_buf_delete, original_bufnr, { force = true })
-    end
+    if buftype == "nofile" then pcall(vim.api.nvim_buf_delete, original_bufnr, { force = true }) end
   end
 
   -- Create new layout in the existing tab (current_winnr is the pivot)
@@ -366,15 +362,11 @@ function M.switch_layout(lyt, new_layout_type)
   if vim.api.nvim_win_is_valid(current_winnr) then
     -- Check if the window still has the temp buffer
     local win_buf = vim.api.nvim_win_get_buf(current_winnr)
-    if win_buf == temp_bufnr then
-      pcall(vim.api.nvim_win_close, current_winnr, true)
-    end
+    if win_buf == temp_bufnr then pcall(vim.api.nvim_win_close, current_winnr, true) end
   end
 
   -- Clean up temp buffer if still exists
-  if vim.api.nvim_buf_is_valid(temp_bufnr) then
-    pcall(vim.api.nvim_buf_delete, temp_bufnr, { force = true })
-  end
+  if vim.api.nvim_buf_is_valid(temp_bufnr) then pcall(vim.api.nvim_buf_delete, temp_bufnr, { force = true }) end
 
   new_lyt.tabnr = tabnr
   new_lyt.layout_type = new_layout_type
@@ -391,15 +383,11 @@ end
 ---@return era.m.diffview.view.commits.ILayout
 function M.show_commits(ctx)
   local lyt = ctx.layout
-  if lyt.commits_winnr and vim.api.nvim_win_is_valid(lyt.commits_winnr) then
-    return lyt
-  end
+  if lyt.commits_winnr and vim.api.nvim_win_is_valid(lyt.commits_winnr) then return lyt end
 
   -- Find reference window
   local ref_winnr = lyt.filetree_winnr or lyt.sbs_left_winnr or lyt.sbs_right_winnr
-  if not ref_winnr or not vim.api.nvim_win_is_valid(ref_winnr) then
-    return lyt
-  end
+  if not ref_winnr or not vim.api.nvim_win_is_valid(ref_winnr) then return lyt end
 
   -- Create buffer if needed
   if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then
@@ -426,9 +414,7 @@ function M.hide_commits(lyt)
   local has_reference = (lyt.filetree_winnr and vim.api.nvim_win_is_valid(lyt.filetree_winnr))
     or (lyt.sbs_left_winnr and vim.api.nvim_win_is_valid(lyt.sbs_left_winnr))
     or (lyt.sbs_right_winnr and vim.api.nvim_win_is_valid(lyt.sbs_right_winnr))
-  if not has_reference then
-    return lyt
-  end
+  if not has_reference then return lyt end
   if lyt.commits_winnr and vim.api.nvim_win_is_valid(lyt.commits_winnr) then
     vim.api.nvim_win_hide(lyt.commits_winnr)
     lyt.commits_winnr = nil
@@ -453,15 +439,11 @@ end
 ---@return era.m.diffview.view.commits.ILayout
 function M.show_filetree(ctx)
   local lyt = ctx.layout
-  if lyt.filetree_winnr and vim.api.nvim_win_is_valid(lyt.filetree_winnr) then
-    return lyt
-  end
+  if lyt.filetree_winnr and vim.api.nvim_win_is_valid(lyt.filetree_winnr) then return lyt end
 
   -- Find reference window
   local ref_winnr = lyt.commits_winnr or lyt.sbs_left_winnr or lyt.sbs_right_winnr
-  if not ref_winnr or not vim.api.nvim_win_is_valid(ref_winnr) then
-    return lyt
-  end
+  if not ref_winnr or not vim.api.nvim_win_is_valid(ref_winnr) then return lyt end
 
   -- Create buffer if needed
   if not lyt.filetree_bufnr or not vim.api.nvim_buf_is_valid(lyt.filetree_bufnr) then
@@ -524,18 +506,12 @@ end
 ---@param lyt                            era.m.diffview.view.commits.ILayout
 function M.destroy(lyt)
   -- Give a previewed working-tree buffer its own window options back.
-  if lyt.sbs_left_winnr then
-    pane_sbs.restore_winopts(lyt.sbs_left_winnr)
-  end
-  if lyt.sbs_right_winnr then
-    pane_sbs.restore_winopts(lyt.sbs_right_winnr)
-  end
+  if lyt.sbs_left_winnr then pane_sbs.restore_winopts(lyt.sbs_left_winnr) end
+  if lyt.sbs_right_winnr then pane_sbs.restore_winopts(lyt.sbs_right_winnr) end
 
   -- A pane window outlives the session as the last window of the last tab.
   for _, winnr in pairs({ lyt.commits_winnr, lyt.filetree_winnr }) do
-    if vim.api.nvim_win_is_valid(winnr) then
-      layout_util.release_pane_win(winnr)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then layout_util.release_pane_win(winnr) end
   end
 
   -- Clean up commits buffer
@@ -571,9 +547,7 @@ end
 ---@return nil
 local function sync_lnum_present(ctx)
   local bufnr, state = ctx.layout.commits_bufnr, ctx.state
-  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return end
   local commit = state:get_current_commit()
   state:set_lnum_present(commit and pane_commits.find_commit_line(bufnr, commit.hash) or -1)
   state:schedule_sign_present()
@@ -589,9 +563,7 @@ function M.render_commits(ctx, include_files, omitted)
   local state = ctx.state
 
   local mounted = lyt.commits_bufnr and vim.api.nvim_buf_is_valid(lyt.commits_bufnr)
-  if not mounted and not include_files and not omitted then
-    return
-  end
+  if not mounted and not include_files and not omitted then return end
 
   local commits = state:get_commits()
   local owner = state:get_tree("commits")
@@ -615,9 +587,7 @@ function M.render_commits(ctx, include_files, omitted)
     tabtype = tabtype,
     include_files = materialized,
   })
-  if not mounted then
-    return pane_commits.apply_to_buffer(nil, result, owner)
-  end
+  if not mounted then return pane_commits.apply_to_buffer(nil, result, owner) end
   local future = pane_commits.apply_to_buffer(lyt.commits_bufnr, result, owner, function(frame)
     if not state:is_disposed() then
       state:materialization():observe(frame)
@@ -634,9 +604,7 @@ function M.render_filetree(ctx)
   local lyt = ctx.layout
   local state = ctx.state
 
-  if not lyt.filetree_bufnr or not vim.api.nvim_buf_is_valid(lyt.filetree_bufnr) then
-    return
-  end
+  if not lyt.filetree_bufnr or not vim.api.nvim_buf_is_valid(lyt.filetree_bufnr) then return end
 
   local current_commit = state:get_current_commit()
   if not current_commit or not current_commit.files then
@@ -666,12 +634,8 @@ end
 function M.open_entry(ctx, commit, entry, token)
   local lyt = ctx.layout
 
-  if not lyt.sbs_left_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) then
-    return
-  end
-  if not lyt.sbs_right_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then
-    return
-  end
+  if not lyt.sbs_left_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) then return end
+  if not lyt.sbs_right_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then return end
   local is_current = ctx:begin_preview()
 
   pane_sbs.open_commit_entry({
@@ -686,9 +650,7 @@ function M.open_entry(ctx, commit, entry, token)
       return ctx.state:get_fold_unchanged()
     end,
   })
-  if not is_current() then
-    return
-  end
+  if not is_current() then return end
   if not vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) or not vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then
     return
   end

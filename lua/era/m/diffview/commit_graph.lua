@@ -48,9 +48,7 @@ local function next_pipes(pipes, commit)
   local current = {} ---@type era.m.diffview.commit_graph.IPipe[]
   for _, pipe in ipairs(pipes) do
     max_pos = math.max(max_pos, pipe.to_pos)
-    if pipe.kind ~= TERMINATES then
-      current[#current + 1] = pipe
-    end
+    if pipe.kind ~= TERMINATES then current[#current + 1] = pipe end
   end
 
   local pos = max_pos + 1 ---@type integer
@@ -77,9 +75,7 @@ local function next_pipes(pipes, commit)
   local traversed = {} ---@type table<integer, boolean>
   local continuing_destinations = {} ---@type table<integer, boolean>
   for _, pipe in ipairs(current) do
-    if pipe.to_hash ~= commit.hash then
-      continuing_destinations[pipe.to_pos] = true
-    end
+    if pipe.to_hash ~= commit.hash then continuing_destinations[pipe.to_pos] = true end
   end
 
   ---@return integer
@@ -150,9 +146,7 @@ local function next_pipes(pipes, commit)
     if pipe.to_hash ~= commit.hash and pipe.to_pos > pos then
       local destination = pipe.to_pos ---@type integer
       for candidate = pipe.to_pos, pos + 1, -1 do
-        if taken[candidate] or traversed[candidate] then
-          break
-        end
+        if taken[candidate] or traversed[candidate] then break end
         destination = candidate
       end
       result[#result + 1] = {
@@ -167,9 +161,7 @@ local function next_pipes(pipes, commit)
   end
 
   table.sort(result, function(a, b)
-    if a.to_pos == b.to_pos then
-      return a.kind < b.kind
-    end
+    if a.to_pos == b.to_pos then return a.kind < b.kind end
     return a.to_pos < b.to_pos
   end)
   return result
@@ -255,18 +247,12 @@ local function render_pipes(pipes)
       cells[first + 1].right = true
       cells[last + 1].left = true
     end
-    if pipe.kind == STARTS or pipe.kind == CONTINUES then
-      cells[pipe.to_pos + 1].down = true
-    end
-    if pipe.kind == TERMINATES or pipe.kind == CONTINUES then
-      cells[pipe.from_pos + 1].up = true
-    end
+    if pipe.kind == STARTS or pipe.kind == CONTINUES then cells[pipe.to_pos + 1].down = true end
+    if pipe.kind == TERMINATES or pipe.kind == CONTINUES then cells[pipe.from_pos + 1].up = true end
   end
 
   for _, pipe in ipairs(pipes) do
-    if pipe.kind == STARTS then
-      render_pipe(pipe)
-    end
+    if pipe.kind == STARTS then render_pipe(pipe) end
   end
   for _, pipe in ipairs(pipes) do
     if
@@ -295,9 +281,7 @@ end
 ---@param commits                        era.m.diffview.commit_graph.INode[]
 ---@return string[]
 function M.render(commits)
-  if #commits == 0 then
-    return {}
-  end
+  if #commits == 0 then return {} end
 
   ---@type era.m.diffview.commit_graph.IPipe[]
   local pipes = {

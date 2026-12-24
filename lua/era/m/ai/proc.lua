@@ -32,9 +32,7 @@ function Procs:walk(pid, callback)
   while #queue > 0 do
     local current = table.remove(queue, 1)
     local proc = self:get(current)
-    if proc and callback(proc) then
-      return
-    end
+    if proc and callback(proc) then return end
     local children = self._children[current]
     if children then
       for _, child_pid in ipairs(children) do
@@ -52,21 +50,15 @@ function Procs:__refresh__()
   self._procs = {}
   self._children = {}
 
-  if not have_ps then
-    return
-  end
+  if not have_ps then return end
 
   local cmd = { "ps" }
   local user = vim.env.USER or ""
-  if user ~= "" then
-    vim.list_extend(cmd, { "-u", user })
-  end
+  if user ~= "" then vim.list_extend(cmd, { "-u", user }) end
   vim.list_extend(cmd, { "-ww", "-o", "pid,ppid,args" })
 
   local result = vim.system(cmd, { text = true }):wait()
-  if result.code ~= 0 then
-    return
-  end
+  if result.code ~= 0 then return end
 
   local lines = vim.split(result.stdout or "", "\n", { trimempty = true })
   for i = 2, #lines do
@@ -92,9 +84,7 @@ M.Procs = Procs
 ---@return boolean
 function M.is_agent(proc, agent)
   local tool_config = S.config.tools[agent]
-  if not tool_config then
-    return false
-  end
+  if not tool_config then return false end
 
   local re = vim.regex(tool_config.proc_pattern)
   return re:match_str(proc.cmd) ~= nil

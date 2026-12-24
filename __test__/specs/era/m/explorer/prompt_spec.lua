@@ -34,13 +34,9 @@ t:test("multiple delete targets stay readable in a content-sized confirmation", 
     t.assert_eq('"' .. name .. '"', popup.lines[index])
   end
   context.ui:wait_until(function()
-    if not context.grid:find("Permanently delete 3 items?") then
-      return false
-    end
+    if not context.grid:find("Permanently delete 3 items?") then return false end
     for _, name in ipairs(names) do
-      if not context.grid:find('"' .. name .. '"') then
-        return false
-      end
+      if not context.grid:find('"' .. name .. '"') then return false end
     end
     return true
   end, 10000, "the confirmation must draw every target")
@@ -136,9 +132,7 @@ t:test("create input shows the current directory prefix and accepts normal appen
 end)
 
 t:test("a newline in the create parent keeps a usable input and the original directory target", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("Windows forbids line breaks in filenames")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("Windows forbids line breaks in filenames") end
   local context = open_ui({ "a\nb/", "placeholder.txt" })
   context.ui:lua("widget:action():create(false)")
   local popup = dialog(context)

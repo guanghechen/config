@@ -11,9 +11,7 @@ for _, vendor in ipairs({ "neovim", "neovide" }) do
     local Statuscolumn = assert(loadfile("lua/era/dressing/statuscolumn.lua"))()
     t:patch_table(package.loaded, "era.dressing.statuscolumn", Statuscolumn)
     for name in pairs(dressing.__mods) do
-      if name ~= "statuscolumn" then
-        dressing[name] = { dressing = function() end }
-      end
+      if name ~= "statuscolumn" then dressing[name] = { dressing = function() end } end
     end
     local modules = {}
     for _, name in ipairs({ "input", "lsp", "select", "image", "paste" }) do
@@ -68,9 +66,7 @@ for _, vendor in ipairs({ "neovim", "neovide" }) do
         }, true)
         return {}
       end
-      if name:match("^ark%.vendor%.") or name == "dot.autocmd" or name == "era.command" then
-        return {}
-      end
+      if name:match("^ark%.vendor%.") or name == "dot.autocmd" or name == "era.command" then return {} end
       return original_require(name)
     end)
 
@@ -117,12 +113,8 @@ for _, vendor in ipairs({ "neovim", "neovide" }) do
     local lua_scroll_requested = false
     t:patch_table(era.dressing, "setup", function(names)
       for _, name in ipairs(names) do
-        if name == "scroll" then
-          lua_scroll_requested = true
-        end
-        if name == "whichkey" then
-          setup({ name })
-        end
+        if name == "scroll" then lua_scroll_requested = true end
+        if name == "whichkey" then setup({ name }) end
       end
     end)
     for _, name in ipairs({ "input", "lsp", "select", "image", "paste" }) do

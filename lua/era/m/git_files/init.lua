@@ -76,9 +76,7 @@ local function action_keys(tree, frame, first, last, visual)
     end
     return keys
   end
-  if tree:has_selected(frame) then
-    return tree:selected_keys(true, frame)
-  end
+  if tree:has_selected(frame) then return tree:selected_keys(true, frame) end
   local key = tree:retrieve_uuid(first, frame)
   return key and { key } or {}
 end
@@ -131,9 +129,7 @@ function M.new()
     end, true)
   end
   self.input = Input.new(Keymaps.input(self), function(pattern)
-    if self._disposed or self._query == pattern then
-      return
-    end
+    if self._disposed or self._query == pattern then return end
     self._query = pattern
     if self:isvisible() and not self._closing then
       for _, scope in ipairs(scopes) do
@@ -152,9 +148,7 @@ function M.new()
   vim.api.nvim_create_autocmd("DirChanged", {
     group = self._group,
     callback = function()
-      if self:isvisible() then
-        self:refresh(false)
-      end
+      if self:isvisible() then self:refresh(false) end
     end,
   })
   vim.api.nvim_create_autocmd("TabLeave", {
@@ -172,9 +166,7 @@ function M.new()
       end
       -- Insert mode belongs to the input. The keys that move the focus to a tree or the preview leave it; a mouse
       -- click or an i_CTRL-O command there brings it along, so it ends here.
-      if is_inserting() and self:isfocused() then
-        vim.cmd.stopinsert()
-      end
+      if is_inserting() and self:isfocused() then vim.cmd.stopinsert() end
       for _, scope in ipairs(scopes) do
         if self.panes[scope].result:isfocused() then
           self._last_left = scope
@@ -194,9 +186,7 @@ function M.new()
   vim.api.nvim_create_autocmd("WinClosed", {
     group = self._group,
     callback = function(args)
-      if self._closing or self._disposed then
-        return
-      end
+      if self._closing or self._disposed then return end
       local winnr = tonumber(args.match)
       if self.input:get_winnr() == winnr then
         self:hide(false)
@@ -216,9 +206,7 @@ function M.new()
     end,
   })
   self._observer = stl.fn.observe({ era.m.git.state.o_refreshed }, function()
-    if not self._writing and self:isvisible() then
-      self:refresh(false)
-    end
+    if not self._writing and self:isvisible() then self:refresh(false) end
   end, true)
   return self
 end
@@ -266,9 +254,7 @@ end
 ---@param scope                         era.view.git_files.Scope
 ---@return nil
 function M:_set_active(scope)
-  if self._active == scope then
-    return
-  end
+  if self._active == scope then return end
   self._active = scope
   if self._immersive then
     -- The layout shows the active tree and redraws both headers.
@@ -286,9 +272,7 @@ end
 function M:target(preferred)
   preferred = preferred or self._active
   local other = preferred == "staged" and "unstaged" or "staged"
-  if self.panes[preferred].tree:linecount() == 0 and self.panes[other].tree:linecount() > 0 then
-    return other
-  end
+  if self.panes[preferred].tree:linecount() == 0 and self.panes[other].tree:linecount() > 0 then return other end
   return preferred
 end
 
@@ -321,9 +305,7 @@ end
 function M:move(motion, count)
   local pane = self.panes[self:target()]
   local winnr, total = pane.result:get_winnr(), pane.tree:linecount()
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) or total == 0 then
-    return
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) or total == 0 then return end
   self:_set_active(pane.scope)
   local lnum = vim.api.nvim_win_get_cursor(winnr)[1]
   if motion == "down" or motion == "up" then
@@ -362,9 +344,7 @@ end
 ---@param direction                     "h"|"j"|"k"|"l"
 ---@return nil
 function M:navigate(direction)
-  if not self:isfocused() then
-    return
-  end
+  if not self:isfocused() then return end
   local preview = self.preview.surface
   local from_preview = preview:isfocused()
   local from_input = self.input:isfocused()
@@ -406,17 +386,13 @@ end
 function M:_cancel()
   local request = self._request
   self._request = nil
-  if request then
-    request.token:cancel()
-  end
+  if request then request.token:cancel() end
 end
 
 ---@param restore                       ?boolean
 ---@return nil
 function M:hide(restore)
-  if self._disposed or self._closing then
-    return
-  end
+  if self._disposed or self._closing then return end
   local focused = self:isfocused()
   -- Insert mode in any pane ends instead of carrying over to the window that takes the focus; when that is the
   -- origin, the cursor stays in place.
@@ -433,16 +409,12 @@ function M:hide(restore)
   if restore ~= false and focused and self._origin and vim.api.nvim_win_is_valid(self._origin) then
     vim.api.nvim_set_current_win(self._origin)
   end
-  if inserting then
-    stl.nvim.fn.stop_insert_in_place()
-  end
+  if inserting then stl.nvim.fn.stop_insert_in_place() end
 end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self:hide(false)
   self._disposed = true
   self._observer:unsubscribe()
@@ -458,9 +430,7 @@ end
 
 ---@return nil
 function M:toggle()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   if self:isfocused() then
     self:hide()
     return
@@ -492,13 +462,9 @@ end
 function M:refresh(focus, leave)
   local previous = self._request ---@type era.m.git_files.IRequest|nil
   self:_cancel()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   if not dot.path.is_git_repo() then
-    if focus then
-      report("Not a git repository")
-    end
+    if focus then report("Not a git repository") end
     self:hide()
     return
   end
@@ -516,22 +482,16 @@ function M:refresh(focus, leave)
   end
   local future = stl.async.run_future(function()
     local snapshot = era.m.git.status.collect({ include_numstat = true }, request.token):await()
-    if not self:_current(request) then
-      return
-    end
+    if not self:_current(request) then return end
     local data = snapshot:export()
     local staged, unstaged = snapshot:changed_files()
     local untracked = {}
     for _, path in ipairs(unstaged) do
       local entry = data.status_map[path]
-      if entry.unstaged["?"] then
-        untracked[#untracked + 1] = entry.relative
-      end
+      if entry.unstaged["?"] then untracked[#untracked + 1] = entry.relative end
     end
     local auxiliary = Numstat.collect_untracked(request.root, untracked, request.token)
-    if not self:_current(request) then
-      return
-    end
+    if not self:_current(request) then return end
     if auxiliary then
       for path, stat in pairs(Numstat.parse(auxiliary.lines)) do
         data.numstats.unstaged[path] = stat
@@ -544,9 +504,7 @@ function M:refresh(focus, leave)
         stl.async.scheduler()
         deadline = vim.uv.hrtime() + 2000000
       end
-      if not self:_current(request) then
-        error("Git Files refresh superseded", 0)
-      end
+      if not self:_current(request) then error("Git Files refresh superseded", 0) end
     end
     local prepared = {
       staged = self.panes.staged.tree:prepare(request.root, staged, data, checkpoint),
@@ -565,20 +523,14 @@ function M:refresh(focus, leave)
       self.input:set_content("")
     end
     for _, scope in ipairs(scopes) do
-      if changed_workspace then
-        self.panes[scope].tree.root = nil
-      end
+      if changed_workspace then self.panes[scope].tree.root = nil end
       self.panes[scope].tree:apply(prepared[scope])
     end
     self._root = request.root
     for _, scope in ipairs(scopes) do
       local reply = self.panes[scope].tree:render(self._query, self._foldempty):await()
-      if reply.kind == "Rejected" then
-        error(reply.error)
-      end
-      if not self:_current(request) then
-        return
-      end
+      if reply.kind == "Rejected" then error(reply.error) end
+      if not self:_current(request) then return end
     end
     self._failed = false
     if request.focus then
@@ -597,16 +549,10 @@ function M:refresh(focus, leave)
   request.future = future
   future:finally(function(ok, failure)
     local current = self:_current(request)
-    if self._request == request then
-      self._request = nil
-    end
-    if not current then
-      return
-    end
+    if self._request == request then self._request = nil end
+    if not current then return end
     self._failed = not ok
-    if not ok then
-      report(failure)
-    end
+    if not ok then report(failure) end
     for _, scope in ipairs(scopes) do
       self:_header(self.panes[scope])
     end
@@ -621,9 +567,7 @@ end
 
 ---@return nil
 function M:resize()
-  if self:isvisible() then
-    self:_layout()
-  end
+  if self:isvisible() then self:_layout() end
 end
 
 ---@return nil
@@ -682,13 +626,9 @@ end
 ---@param pane                          era.m.git_files.IPane
 ---@return nil
 function M:_header(pane)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   local winnr, totals = pane.result:get_winnr(), pane.tree.totals
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) then return end
   local name = pane.scope == "staged" and "Staged" or "Unstaged"
   local highlight = pane.scope == "staged" and "m_ft_git_staged" or "m_ft_git_unstaged"
   -- The marker names the most recently used tree; the other keeps the border line so names stay in place.
@@ -706,9 +646,7 @@ function M:_header(pane)
     title[#title + 1] = { " · " .. totals.count .. " files", "FloatTitle" }
     title[#title + 1] = { "  +" .. totals.insertions, "m_ft_git_add" }
     title[#title + 1] = { " -" .. totals.deletions, "m_ft_git_delete" }
-    if totals.unknown > 0 then
-      title[#title + 1] = { " · " .. totals.unknown .. " unknown", "m_ft_git_other" }
-    end
+    if totals.unknown > 0 then title[#title + 1] = { " · " .. totals.unknown .. " unknown", "m_ft_git_other" } end
   end
   title[#title + 1] = { " ", "FloatTitle" }
   local total = pane.result.lnum_total:snapshot()
@@ -718,9 +656,7 @@ function M:_header(pane)
   local available = math.max(0, width - #position - 1)
   local fitted, used = {}, 0
   for _, chunk in ipairs(title) do
-    if used >= available then
-      break
-    end
+    if used >= available then break end
     local text = chunk[1]
     if vim.api.nvim_strwidth(text) > available - used then
       text = vim.fn.strcharpart(text, 0, available - used - 1) .. "…"
@@ -743,9 +679,7 @@ end
 function M:current()
   local pane = self.panes[self._active]
   local winnr = pane.result:get_winnr()
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    return pane
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) then return pane end
   local frame = pane.tree:frame()
   local key = frame and pane.tree:retrieve_uuid(vim.api.nvim_win_get_cursor(winnr)[1], frame)
   local data = key and pane.tree:data(key, frame)
@@ -758,9 +692,7 @@ end
 ---@param force                         ?boolean
 ---@return nil
 function M:_update_preview(force)
-  if self._disposed or not self.preview or not self.preview.surface:isvisible() then
-    return
-  end
+  if self._disposed or not self.preview or not self.preview.surface:isvisible() then return end
   local _, _, _, entry = self:current()
   self.preview:update(self._root, entry and entry.nodetype == "leaf" and entry.git or nil, force)
 end
@@ -768,9 +700,7 @@ end
 ---@return nil
 function M:toggle_preview()
   self._preview_enabled = not self._preview_enabled
-  if not self._preview_enabled and self.preview.surface:isfocused() then
-    self:focus(self._last_left)
-  end
+  if not self._preview_enabled and self.preview.surface:isfocused() then self:focus(self._last_left) end
   self:resize()
 end
 
@@ -785,9 +715,7 @@ end
 ---@return nil
 function M:_activate(action)
   local pane, key, data, entry = self:current()
-  if not key or not data or not entry then
-    return
-  end
+  if not key or not data or not entry then return end
   if entry.nodetype == "container" then
     pane.tree:collapse(key, action)
     return
@@ -819,22 +747,16 @@ end
 ---@return nil
 function M:collapse(recursive)
   local pane, key = self:current()
-  if not key then
-    return
-  end
+  if not key then return end
   local row = pane.tree:collapse_or_parent(key, recursive == true)
-  if row and pane.tree.view then
-    pane.tree.view:set_cursor(row)
-  end
+  if row and pane.tree.view then pane.tree.view:set_cursor(row) end
 end
 
 ---Expands the current directory and everything under it.
 ---@return nil
 function M:expand_recursive()
   local pane, key, _, entry = self:current()
-  if key and entry and entry.nodetype == "container" then
-    pane.tree:collapse(key, "expand", true)
-  end
+  if key and entry and entry.nodetype == "container" then pane.tree:collapse(key, "expand", true) end
 end
 
 ---@param where                         "cursor"|"parent"|"workspace"
@@ -875,18 +797,12 @@ function M:transfer(scope)
   end
   if pane.tree:after_selection(function()
     self:transfer(scope)
-  end) then
-    return
-  end
-  if not pane.tree.view then
-    return
-  end
+  end) then return end
+  if not pane.tree.view then return end
   return pane.tree.view:range_action(function(frame, first, last, visual)
     local keys = action_keys(pane.tree, frame, first, last, visual)
     local entries = pane.tree:targets(keys, frame)
-    if #entries == 0 then
-      return stl.c.Future.resolve({ kind = "NoChange" })
-    end
+    if #entries == 0 then return stl.c.Future.resolve({ kind = "NoChange" }) end
     return self:_transfer_entries(pane, keys, entries):map(function()
       return { kind = "NoChange" }
     end)
@@ -907,12 +823,8 @@ function M:_transfer_entries(pane, keys, entries)
   local future = transfer(root, scope, entries)
   future:finally(function(ok, result)
     self._writing = false
-    if not ok then
-      report(result, scope == "staged" and "unstage" or "stage")
-    end
-    if self._disposed then
-      return
-    end
+    if not ok then report(result, scope == "staged" and "unstage" or "stage") end
+    if self._disposed then return end
     if
       ok
       and self._root == root
@@ -923,9 +835,7 @@ function M:_transfer_entries(pane, keys, entries)
         pane.tree:set_selected(key, false)
       end
     end
-    if self:isvisible() and self._root == root and root == dot.path.workspace() then
-      self:refresh(false, scope)
-    end
+    if self:isvisible() and self._root == root and root == dot.path.workspace() then self:refresh(false, scope) end
     if ok and root == dot.path.workspace() then
       era.m.git.state.refresh_index():catch(function(error)
         report(error)
@@ -942,24 +852,18 @@ function M:copy_paths()
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   if
     pane.tree:after_selection(function()
-      if vim.api.nvim_get_current_win() == winnr then
-        self:copy_paths()
-      end
+      if vim.api.nvim_get_current_win() == winnr then self:copy_paths() end
     end)
   then
     return
   end
-  if not pane.tree.view then
-    return
-  end
+  if not pane.tree.view then return end
   local paths = {}
   return pane.tree.view
     :range_action(function(frame, first, last, visual)
       for _, key in ipairs(action_keys(pane.tree, frame, first, last, visual)) do
         local data = pane.tree:data(key, frame)
-        if data then
-          paths[#paths + 1] = data.filepath
-        end
+        if data then paths[#paths + 1] = data.filepath end
       end
       return stl.c.Future.resolve({ kind = "NoChange" })
     end)
@@ -981,9 +885,7 @@ end
 ---@return nil
 function M:browse(action)
   local pane, key, data = self:current()
-  if not data then
-    return
-  end
+  if not data then return end
   if action == "quickfix" then
     local keys = pane.tree:has_selected() and pane.tree:selected_keys(true) or { key }
     local items = {}

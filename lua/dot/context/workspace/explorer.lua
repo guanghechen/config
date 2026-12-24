@@ -43,26 +43,16 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.explorer.data
   if type(data) == "table" then
-    if type(data.flag_foldempty) == "boolean" then
-      resolved.flag_foldempty = data.flag_foldempty
-    end
-    if type(data.flag_selected) == "boolean" then
-      resolved.flag_selected = data.flag_selected
-    end
-    if type(data.flag_show_hidden) == "boolean" then
-      resolved.flag_show_hidden = data.flag_show_hidden
-    end
+    if type(data.flag_foldempty) == "boolean" then resolved.flag_foldempty = data.flag_foldempty end
+    if type(data.flag_selected) == "boolean" then resolved.flag_selected = data.flag_selected end
+    if type(data.flag_show_hidden) == "boolean" then resolved.flag_show_hidden = data.flag_show_hidden end
     if type(data.flag_viewtype) == "string" then
       if data.flag_viewtype == "tree" or data.flag_viewtype == "list" then
         resolved.flag_viewtype = data.flag_viewtype
       end
     end
-    if type(data.trash) == "boolean" then
-      resolved.trash = data.trash
-    end
-    if type(data.width) == "number" and data.width > 0 then
-      resolved.width = math.floor(data.width)
-    end
+    if type(data.trash) == "boolean" then resolved.trash = data.trash end
+    if type(data.width) == "number" and data.width > 0 then resolved.width = math.floor(data.width) end
   end
 
   ---@type dot.context.explorer.data

@@ -33,9 +33,7 @@ local function fixture(names, status)
       return self.disposed
     end,
     request_refresh = function(self)
-      if not self.disposed then
-        self.refreshed = self.refreshed + 1
-      end
+      if not self.disposed then self.refreshed = self.refreshed + 1 end
     end,
   }
   return {
@@ -154,9 +152,7 @@ t:test("discard does not recursively remove an ordinary directory", function()
 end)
 
 t:test("discard removes a directory symlink without following it", function()
-  if stl.env.IS_WIN then
-    t.skip("needs Unix directory symlinks")
-  end
+  if stl.env.IS_WIN then t.skip("needs Unix directory symlinks") end
   local f = fixture({ "link" })
   fs.write(f.directory .. "/target/child.txt", { "keep" })
   assert(vim.uv.fs_symlink("target", f.path))
@@ -262,21 +258,13 @@ for _, case in ipairs({
     end)
     local ok, result = t.settle(action.reset(f.context))
     t.assert_true(ok, result)
-    if case.success ~= nil then
-      t.assert_eq(case.success, result.success, result.error)
-    end
-    if case.cancelled then
-      t.assert_true(result.status.cancelled)
-    end
+    if case.success ~= nil then t.assert_eq(case.success, result.success, result.error) end
+    if case.cancelled then t.assert_true(result.status.cancelled) end
     t.assert_nil(vim.uv.fs_lstat(f.path))
     t.assert_eq(1, f.state.refreshed)
     t.assert_eq(case.error and 1 or 0, #f.reports)
-    if case.error then
-      t.assert_eq(case.error, f.reports[1].details.error)
-    end
-    if case.message then
-      t.assert_true(f.reports[1].message:find(case.message, 1, true) ~= nil)
-    end
+    if case.error then t.assert_eq(case.error, f.reports[1].details.error) end
+    if case.message then t.assert_true(f.reports[1].message:find(case.message, 1, true) ~= nil) end
   end)
 end
 

@@ -34,9 +34,7 @@ t:test("refresh updates history without readonly warnings and restores buffer pr
   local bufnr = vim.api.nvim_get_current_buf()
   local refresh
   for _, mapping in ipairs(vim.api.nvim_buf_get_keymap(bufnr, "n")) do
-    if mapping.lhs == "r" then
-      refresh = mapping.callback
-    end
+    if mapping.lhs == "r" then refresh = mapping.callback end
   end
   t.assert_eq("function", type(refresh), "refresh mapping")
 

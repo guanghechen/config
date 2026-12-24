@@ -29,25 +29,17 @@ local function sources(session, view, range)
     value = Session.await(session:inspect_range(range))
     source = value.source
   else
-    if session.preparing then
-      error("Explorer already has an active operation", 0)
-    end
+    if session.preparing then error("Explorer already has an active operation", 0) end
     local cursor = session:cursor(view)
     value = Session.await(require("era.m.explorer.jobs").resolve_selection(session))
-    if not value or session._disposed or view._closed then
-      return nil
-    end
+    if not value or session._disposed or view._closed then return nil end
     local summary = value.summary
-    if summary.known_roots == 0 and summary.known_self_only == 0 then
-      return cursor and { cursor } or {}
-    end
+    if summary.known_roots == 0 and summary.known_self_only == 0 then return cursor and { cursor } or {} end
     source = value.source
   end
   local result = {}
   for first = 1, value.subtree_roots:len(), 128 do
-    if session._disposed or view._closed then
-      return nil
-    end
+    if session._disposed or view._closed then return nil end
     for _, node in ipairs(value.subtree_roots:slice(first, math.min(first + 127, value.subtree_roots:len()))) do
       result[#result + 1] = data:inspect(source, node)
     end
@@ -61,9 +53,7 @@ end
 ---@param paths                         string[]
 ---@return nil
 local function open_paths(strategy, paths)
-  if #paths == 0 then
-    return
-  end
+  if #paths == 0 then return end
   local original = vim.api.nvim_get_current_win()
   local winnr
   if strategy == "tab" then
@@ -72,13 +62,9 @@ local function open_paths(strategy, paths)
     vim.t[vim.api.nvim_get_current_tabpage()].tabtype = stl.e.TabTypeEnum.NORMAL
   else
     local candidate
-    if not strategy then
-      candidate = dot.tab.retrieve_winnr_sourcefile(vim.api.nvim_get_current_tabpage())
-    end
+    if not strategy then candidate = dot.tab.retrieve_winnr_sourcefile(vim.api.nvim_get_current_tabpage()) end
     winnr = dot.win.pick_sourcefile(candidate)
-    if not winnr then
-      return
-    end
+    if not winnr then return end
     if strategy == "split" or strategy == "vsplit" then
       vim.api.nvim_set_current_win(winnr)
       vim.cmd(strategy)
@@ -88,9 +74,7 @@ local function open_paths(strategy, paths)
   local last
   local started = vim.uv.hrtime()
   for _, path in ipairs(paths) do
-    if not vim.api.nvim_win_is_valid(winnr) then
-      return
-    end
+    if not vim.api.nvim_win_is_valid(winnr) then return end
     local bufnr = dot.buf.loadfile(path)
     if bufnr then
       last = bufnr
@@ -118,9 +102,7 @@ function M:open(strategy, resource)
   local frame = view:frame()
   return async.run_future(function()
     local resources = resource and { resource } or sources(session, view)
-    if not resources or view._closed then
-      return
-    end
+    if not resources or view._closed then return end
     if not strategy and not session:mode() and #resources == 1 and resources[1]:info().directory then
       if frame and frame:header().mode == "tree" then
         Session.await(session:fold(frame, resources[1]:node(), "toggle"))
@@ -130,9 +112,7 @@ function M:open(strategy, resource)
     local paths = {}
     for _, resource in ipairs(resources) do
       local info = resource:info()
-      if info.kind == "file" or info.target_kind == "file" then
-        paths[#paths + 1] = resource:path()
-      end
+      if info.kind == "file" or info.target_kind == "file" then paths[#paths + 1] = resource:path() end
     end
     open_paths(strategy, paths)
   end)
@@ -143,9 +123,7 @@ end
 function M:_cursor_expandable()
   local _, view = self._widget:context()
   local frame = view:frame()
-  if not frame or frame:header().mode ~= "tree" then
-    return false
-  end
+  if not frame or frame:header().mode ~= "tree" then return false end
   local row = vim.api.nvim_win_get_cursor(view.winnr)[1]
   return frame:node_at(row) ~= nil and frame:rows(row, row).can_expand[1] == true
 end
@@ -154,9 +132,7 @@ end
 ---@param kind                          "toggle"|"expand"
 ---@return stl.c.Future|nil
 function M:_activate(kind)
-  if self:_cursor_expandable() then
-    return self:_fold(kind)
-  end
+  if self:_cursor_expandable() then return self:_fold(kind) end
   local _, view = self._widget:context()
   view:activate()
 end
@@ -183,9 +159,7 @@ end
 ---@return stl.c.Future
 function M:cancel_transfer_or_clear_selection()
   local session, view = self._widget:context()
-  if view:_visual_mode() then
-    vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
-  end
+  if view:_visual_mode() then vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true }) end
   return session:cancel_transfer_or_clear_selection()
 end
 
@@ -194,29 +168,19 @@ end
 function M:transfer(mark)
   local session, view = self._widget:context()
   local frame = view:frame()
-  if not frame then
-    return nil
-  end
-  if session:mode(frame) then
-    return self:mark(mark)
-  end
+  if not frame then return nil end
+  if session:mode(frame) then return self:mark(mark) end
   local resource = session:cursor(view)
-  if not resource then
-    return nil
-  end
+  if not resource then return nil end
   local path = resource:path()
   local directory = resource:info().directory
   if mark == "copy" then
     local name = filepath.basename(path)
     local extension = directory and "" or filepath.extname(name)
-    if #extension == #name then
-      extension = ""
-    end
+    if #extension == #name then extension = "" end
     path = path:sub(1, #path - #extension) .. "-copy" .. extension
   end
-  if directory then
-    path = path .. "/"
-  end
+  if directory then path = path .. "/" end
   return session:operate(view, {
     kind = mark == "copy" and "copy_to_path" or "move_to_path",
     default_path = filepath.relative(filepath.from_os(dot.path.cwd()), path),
@@ -240,9 +204,7 @@ function M:_fold(kind)
     return
   end
   local node = frame:node_at(vim.api.nvim_win_get_cursor(view.winnr)[1])
-  if node then
-    return session:fold(frame, node, kind)
-  end
+  if node then return session:fold(frame, node, kind) end
 end
 
 ---@return stl.c.Future|nil
@@ -257,9 +219,7 @@ end
 
 ---@return stl.c.Future|nil
 function M:expand_recursive()
-  if self:_cursor_expandable() then
-    return self:_fold("expand_recursive")
-  end
+  if self:_cursor_expandable() then return self:_fold("expand_recursive") end
 end
 
 ---@param action                        fun(session: era.m.explorer.Session, view: ux.filetree.View): stl.c.Future|nil
@@ -274,9 +234,7 @@ function M:_navigate(action)
   end
   local previous = queue.tail
   local future = async.run_future(function()
-    if previous then
-      pcall(previous.await, previous)
-    end
+    if previous then pcall(previous.await, previous) end
     if
       self._navigation ~= queue
       or not view:_valid()
@@ -291,9 +249,7 @@ function M:_navigate(action)
   end)
   queue.tail = future
   future:finally(function()
-    if self._navigation == queue and queue.tail == future then
-      self._navigation = nil
-    end
+    if self._navigation == queue and queue.tail == future then self._navigation = nil end
   end)
   return future
 end
@@ -302,9 +258,7 @@ end
 ---@return stl.c.Future
 function M:root(target)
   return self:_navigate(function(session, view)
-    if target == "cwd" then
-      return session:navigate_path(filepath.from_os(dot.path.cwd()), false)
-    end
+    if target == "cwd" then return session:navigate_path(filepath.from_os(dot.path.cwd()), false) end
     local node
     if target == "workspace" then
       return session:navigate_path(session.native:workspace_path(), false)
@@ -316,15 +270,11 @@ function M:root(target)
       local frame = session.state:snapshot()
       local root = assert(frame:header().root.node, "Explorer requires a directory display root")
       local entry = frame:source():node(root)
-      if not entry then
-        return session:navigate_path(filepath.dirname(self._widget:get_root_filepath()), false)
-      end
+      if not entry then return session:navigate_path(filepath.dirname(self._widget:get_root_filepath()), false) end
       -- Resolve relative intent on the owner; even native snapshots can lag its last commit.
       return session:navigate_parent()
     end
-    if node then
-      return session:navigate(node, false)
-    end
+    if node then return session:navigate(node, false) end
   end)
 end
 
@@ -335,9 +285,7 @@ function M:annotation(kind, forward)
   return self:_navigate(function(session, view)
     return async.run_future(function()
       local frame = view:frame()
-      if not frame then
-        return
-      end
+      if not frame then return end
       -- _navigate starts this action synchronously while its queue is current.
       local queue = assert(self._navigation, "Explorer navigation queue is missing")
       local row = vim.api.nvim_win_get_cursor(view.winnr)[1]
@@ -351,9 +299,7 @@ function M:annotation(kind, forward)
         or current:header().layout_revision ~= frame:header().layout_revision
         or vim.api.nvim_win_get_cursor(view.winnr)[1] ~= row
       then
-        if self._navigation == queue then
-          self._navigation = nil
-        end
+        if self._navigation == queue then self._navigation = nil end
         return
       end
       if target == 0 then
@@ -380,13 +326,9 @@ function M:create(directory)
     kind = "create",
     directory = directory,
     on_complete = function(status, results)
-      if status.error or status.cancelled or view._closed then
-        return
-      end
+      if status.error or status.cancelled or view._closed then return end
       local item = results[#results]
-      if not item then
-        return
-      end
+      if not item then return end
       if not item.target then
         session:navigate(item.node, true):catch(Session.report)
         Session.report("Created " .. item.target_label .. "; its path cannot be represented by Neovim")
@@ -396,13 +338,9 @@ function M:create(directory)
         .run_future(function()
           -- Creation already published this occurrence; retain its logical path without resolving it again.
           Session.await(session:navigate(item.node, true))
-          if view._closed then
-            return
-          end
+          if view._closed then return end
           local resource = session.data:inspect(session.data:source(), item.node)
-          if resource:info().kind == "file" then
-            open_paths(nil, { resource:path() })
-          end
+          if resource:info().kind == "file" then open_paths(nil, { resource:path() }) end
         end)
         :catch(Session.report)
     end,
@@ -451,9 +389,7 @@ function M:auxiliary(kind)
       })
     end
     return async.run_future(function()
-      if not resource then
-        return { kind = "NoChange" }
-      end
+      if not resource then return { kind = "NoChange" } end
       local ok, details = pcall(function()
         return Session.await(session.data:details(resource))
       end)
@@ -467,9 +403,7 @@ function M:auxiliary(kind)
       then
         return { kind = "NoChange" }
       end
-      if not ok then
-        error(details, 0)
-      end
+      if not ok then error(details, 0) end
       local info = resource:info()
       require("era.view.fileinfo").new({ filepath = resource:path(), kind = info.kind, details = details }):open()
       return { kind = "NoChange" }
@@ -493,9 +427,7 @@ function M:auxiliary(kind)
       return
     end
     local resources = sources(session, view, range)
-    if not resources or view._closed then
-      return
-    end
+    if not resources or view._closed then return end
     local paths = {}
     for _, resource in ipairs(resources) do
       paths[#paths + 1] = resource:path()
@@ -538,9 +470,7 @@ function M:menu()
   local entries = session:busy() and { "Progress", "Cancel operation" }
     or { "Clear selection", "Copy to path", "Move to path", "Copy to directory", "Move to directory", "Last results" }
   vim.ui.select(entries, { prompt = "Explorer actions" }, function(choice)
-    if session._disposed or view._closed then
-      return
-    end
+    if session._disposed or view._closed then return end
     if choice == "Clear selection" then
       session.state:clear_selection():catch(Session.report)
     elseif choice == "Cancel operation" then
@@ -552,20 +482,14 @@ function M:menu()
       end
       local progress = session.progress
       local lines = { session:result_text() }
-      if session:busy() then
-        lines[#lines + 1] = session:status_text()
-      end
+      if session:busy() then lines[#lines + 1] = session:status_text() end
       for _, item in ipairs(#session.issues > 0 and session.issues or session.results) do
         lines[#lines + 1] = item.status
           .. ": "
           .. item.source_label
           .. (item.target_label and " → " .. item.target_label or "")
-        if item.error then
-          lines[#lines + 1] = "  " .. item.error.message
-        end
-        if item.sync_error then
-          lines[#lines + 1] = "  Synchronization: " .. item.sync_error.message
-        end
+        if item.error then lines[#lines + 1] = "  " .. item.error.message end
+        if item.sync_error then lines[#lines + 1] = "  Synchronization: " .. item.sync_error.message end
         if item.editor_error then
           lines[#lines + 1] = "  Editor synchronization: " .. item.editor_error.message
           if item.editor_error.failures > 1 then
@@ -577,9 +501,7 @@ function M:menu()
       if session.issues_omitted > 0 then
         lines[#lines + 1] = string.format("%d additional issues omitted from retained history.", session.issues_omitted)
       end
-      if progress and progress.error then
-        lines[#lines + 1] = progress.error.message
-      end
+      if progress and progress.error then lines[#lines + 1] = progress.error.message end
       if progress and type(progress.cleanup) == "table" then
         lines[#lines + 1] = "Selection cleanup: " .. progress.cleanup.message
       end

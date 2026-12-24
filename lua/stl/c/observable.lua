@@ -60,9 +60,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self:isdisposed() then
-    return
-  end
+  if self:isdisposed() then return end
 
   stl.c.BatchDisposable.dispose(self)
 
@@ -74,9 +72,7 @@ end
 ---@param options                       ?stl.c.observable.INextOptions
 ---@return boolean Indicate whether if the value changed.
 function M:next(value, options)
-  if self._readonly then
-    return false
-  end
+  if self._readonly then return false end
 
   options = options or {} ---@type stl.c.observable.INextOptions
   if self:isdisposed() then
@@ -99,9 +95,7 @@ function M:next(value, options)
     self._value = value
 
     local silent = not not options.silent ---@type boolean
-    if not silent then
-      self:__notify__()
-    end
+    if not silent then self:__notify__() end
     return true
   end
   return false
@@ -111,9 +105,7 @@ end
 ---@param ignoreInitial                 ?boolean
 ---@return stl.c.IUnsubscribable
 function M:subscribe(subscriber, ignoreInitial)
-  if subscriber:isdisposed() then
-    return noop_unsubscribable
-  end
+  if subscriber:isdisposed() then return noop_unsubscribable end
 
   if not ignoreInitial then
     local value_prev = self._value_last_notified ---@type stl.t.T | nil

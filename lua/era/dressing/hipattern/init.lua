@@ -67,14 +67,10 @@ end
 ---@param bufnr                         integer
 ---@return boolean
 local function is_eligible(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then return false end
 
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if DISABLED_BUFTYPES[buftype] then
-    return false
-  end
+  if DISABLED_BUFTYPES[buftype] then return false end
 
   local value = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
   return DISABLED_FILETYPES[value] ~= true
@@ -114,9 +110,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
   get_buffer().setup(is_eligible)
 end

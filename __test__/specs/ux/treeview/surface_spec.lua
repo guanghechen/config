@@ -186,9 +186,7 @@ t:test("partial buffer failure disables input and resynchronizes the complete fr
     if bufnr == view.bufnr then
       writes = writes + 1
       blocked = view:select("select_node", true):get_result()
-      if writes == 2 then
-        error("injected second-splice failure")
-      end
+      if writes == 2 then error("injected second-splice failure") end
     end
     return set_lines(bufnr, first, last, strict, text)
   end)

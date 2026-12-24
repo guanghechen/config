@@ -26,9 +26,7 @@ vim.api.nvim_create_autocmd("VimResized", {
 
 ---@return era.m.image.terminal.Dim
 function M.size()
-  if _size then
-    return _size
-  end
+  if _size then return _size end
 
   local ffi = require("ffi")
   ffi.cdef([[
@@ -63,9 +61,7 @@ function M.size()
   pcall(function()
     ---@type { row: integer, col: integer, xpixel: integer, ypixel: integer }
     local sz = ffi.new("winsize")
-    if ffi.C.ioctl(1, TIOCGWINSZ, sz) ~= 0 or sz.col == 0 or sz.row == 0 then
-      return
-    end
+    if ffi.C.ioctl(1, TIOCGWINSZ, sz) ~= 0 or sz.col == 0 or sz.row == 0 then return end
     _size = {
       width = sz.xpixel,
       height = sz.ypixel,
@@ -86,9 +82,7 @@ function M.request(opts)
   opts.q = opts.q ~= false and (opts.q or 2) or nil
   local msg = {} ---@type string[]
   for k, v in pairs(opts) do
-    if k ~= "data" then
-      table.insert(msg, string.format("%s=%s", k, v))
-    end
+    if k ~= "data" then table.insert(msg, string.format("%s=%s", k, v)) end
   end
   msg = { table.concat(msg, ",") }
   if opts.data then

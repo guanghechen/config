@@ -25,12 +25,8 @@ local conform ---@type table
 ---Loads conform.nvim with this configuration once, and skips the case when it is not installed.
 ---@return nil
 local function load_conform()
-  if conform ~= nil then
-    return
-  end
-  if vim.uv.fs_stat(CONFORM) == nil then
-    t.skip("conform.nvim is not installed: " .. CONFORM)
-  end
+  if conform ~= nil then return end
+  if vim.uv.fs_stat(CONFORM) == nil then t.skip("conform.nvim is not installed: " .. CONFORM) end
   vim.opt.runtimepath:prepend(CONFORM)
   conform = require("conform")
   conform.setup(plugin.opts)
@@ -95,9 +91,7 @@ t:test("missing Biome executable falls back to Prettier", function()
   local _, bufnr = project({ "biome.json" })
   local executable = vim.fn.executable
   t:patch_table(vim.fn, "executable", function(command)
-    if command == "biome" then
-      return 0
-    end
+    if command == "biome" then return 0 end
     return executable(command)
   end)
   local formatters = conform.list_formatters_to_run(bufnr)

@@ -40,9 +40,7 @@ function M.server(options)
         return true, message_id
       end,
       notify = function(method, params)
-        if options.on_notify ~= nil then
-          options.on_notify(method, params, dispatchers)
-        end
+        if options.on_notify ~= nil then options.on_notify(method, params, dispatchers) end
         return true
       end,
       is_closing = function()
@@ -65,9 +63,7 @@ function M.start(t, bufnr, config)
   local client_id = assert(vim.lsp.start(config, { bufnr = bufnr }), "client started")
   t:defer(function()
     local client = vim.lsp.get_client_by_id(client_id)
-    if client ~= nil then
-      client:stop(true)
-    end
+    if client ~= nil then client:stop(true) end
   end)
   return client_id
 end
@@ -143,9 +139,7 @@ function M.install_typescript(root, version)
     root .. "/node_modules/typescript/package.json",
     { vim.json.encode({ name = "typescript", version = version }) }
   )
-  if tonumber(version:match("^(%d+)")) < 7 then
-    fs.write(root .. "/node_modules/typescript/lib/tsserver.js", {})
-  end
+  if tonumber(version:match("^(%d+)")) < 7 then fs.write(root .. "/node_modules/typescript/lib/tsserver.js", {}) end
   return M.install_node_bin(root, "tsc")
 end
 

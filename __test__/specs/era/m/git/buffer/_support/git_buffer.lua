@@ -34,12 +34,8 @@ end
 function M.cache(buffer)
   for index = 1, 50 do
     local name, value = debug.getupvalue(buffer.reset_hunk, index)
-    if not name then
-      break
-    end
-    if name == "cache" then
-      return value
-    end
+    if not name then break end
+    if name == "cache" then return value end
   end
   error("missing upvalue: cache")
 end

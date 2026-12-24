@@ -95,9 +95,7 @@ end
 ---@param changedtick                   integer
 ---@return nil
 local function redraw_scope(scope, changedtick)
-  if scope == nil or not vim.api.nvim_win_is_valid(scope.winnr) then
-    return
-  end
+  if scope == nil or not vim.api.nvim_win_is_valid(scope.winnr) then return end
 
   -- Only an idle command line needs an explicit flush; elsewhere it would push intermediate frames.
   local flush = vim.api.nvim_get_mode().mode:sub(1, 1) == "c" ---@type boolean
@@ -116,9 +114,7 @@ end
 ---@param to_distance                   integer
 ---@return nil
 local function redraw_distances(scope, indicator, from_distance, to_distance)
-  if not vim.api.nvim_win_is_valid(scope.winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(scope.winnr) then return end
 
   local ranges = {} ---@type integer[][]
   local upper_first = math.max(indicator.origin_index - to_distance, 1) ---@type integer
@@ -145,14 +141,10 @@ end
 ---@param bufnr                         integer
 ---@return boolean
 function M.is_enabled(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return false end
 
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if DISABLED_BUFTYPES[buftype] then
-    return false
-  end
+  if DISABLED_BUFTYPES[buftype] then return false end
 
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
   return DISABLED_FILETYPES[filetype] ~= true
@@ -171,19 +163,13 @@ end
 local function draw_row(winnr, bufnr, row)
   local scope = state.scope
   local indicator = state.indicator
-  if scope == nil or indicator == nil or scope.winnr ~= winnr or scope.bufnr ~= bufnr then
-    return
-  end
+  if scope == nil or indicator == nil or scope.winnr ~= winnr or scope.bufnr ~= bufnr then return end
   local lnum = row + 1 ---@type integer
-  if lnum < scope.body.top or lnum > scope.body.bottom then
-    return
-  end
+  if lnum < scope.body.top or lnum > scope.body.bottom then return end
 
   if state.status == "drawing" then
     local index = indicator.row_indexes[lnum] ---@type integer|nil
-    if index == nil or math.abs(index - indicator.origin_index) > state.drawn_distance then
-      return
-    end
+    if index == nil or math.abs(index - indicator.origin_index) > state.drawn_distance then return end
   end
   pcall(vim.api.nvim_buf_set_extmark, bufnr, namespace, row, 0, indicator.extmark_options)
 end
@@ -236,12 +222,8 @@ end
 ---@return era.dressing.indentscope.draw.IIndicator|nil
 local function make_indicator(scope, options)
   local draw_col = Scope.get_draw_col(scope) ---@type integer
-  if draw_col < 0 or not vim.api.nvim_win_is_valid(scope.winnr) then
-    return nil
-  end
-  if vim.api.nvim_win_get_buf(scope.winnr) ~= scope.bufnr then
-    return nil
-  end
+  if draw_col < 0 or not vim.api.nvim_win_is_valid(scope.winnr) then return nil end
+  if vim.api.nvim_win_get_buf(scope.winnr) ~= scope.bufnr then return nil end
 
   ---@type table
   local view = vim.api.nvim_win_call(scope.winnr, function()
@@ -258,9 +240,7 @@ local function make_indicator(scope, options)
         rows[#rows + 1] = lnum
         lnum = lnum + 1
       else
-        if fold_start >= scope_top then
-          rows[#rows + 1] = fold_start
-        end
+        if fold_start >= scope_top then rows[#rows + 1] = fold_start end
         lnum = math.max(vim.fn.foldclosedend(lnum) + 1, lnum + 1)
       end
     end
@@ -270,9 +250,7 @@ local function make_indicator(scope, options)
     }
   end)
   local screen_col = draw_col - view.leftcol ---@type integer
-  if screen_col < 0 or #view.rows == 0 then
-    return nil
-  end
+  if screen_col < 0 or #view.rows == 0 then return nil end
 
   local origin_index = 1 ---@type integer
   local origin_distance = math.abs(view.rows[1] - scope.reference.line) ---@type integer
@@ -285,9 +263,7 @@ local function make_indicator(scope, options)
   end
 
   local shiftwidth = vim.api.nvim_get_option_value("shiftwidth", { buf = scope.bufnr }) ---@type integer
-  if shiftwidth == 0 then
-    shiftwidth = vim.api.nvim_get_option_value("tabstop", { buf = scope.bufnr })
-  end
+  if shiftwidth == 0 then shiftwidth = vim.api.nvim_get_option_value("tabstop", { buf = scope.bufnr }) end
   shiftwidth = math.max(shiftwidth, 1)
 
   local highlight_index = math.floor(draw_col / shiftwidth) % #options.highlights + 1 ---@type integer
@@ -304,9 +280,7 @@ local function make_indicator(scope, options)
 
   local breakindent = vim.api.nvim_get_option_value("breakindent", { win = scope.winnr }) ---@type boolean
   local showbreak = vim.api.nvim_get_option_value("showbreak", { win = scope.winnr }) ---@type string
-  if breakindent and showbreak == "" then
-    extmark_options.virt_text_repeat_linebreak = true
-  end
+  if breakindent and showbreak == "" then extmark_options.virt_text_repeat_linebreak = true end
 
   local row_indexes = {} ---@type table<integer, integer>
   for index, lnum in ipairs(view.rows) do
@@ -326,9 +300,7 @@ end
 ---@param generation                    integer
 ---@return nil
 local function start_drawing(scope, options, generation)
-  if generation ~= state.generation then
-    return
-  end
+  if generation ~= state.generation then return end
   if not M.is_enabled(scope.bufnr) then
     M.undraw()
     return
@@ -392,9 +364,7 @@ local function start_drawing(scope, options, generation)
         end
       end
 
-      if state.drawn_distance >= maximum_distance then
-        clear_animation_timer()
-      end
+      if state.drawn_distance >= maximum_distance then clear_animation_timer() end
     end)
   )
 end
@@ -424,9 +394,7 @@ local function schedule_drawing(scope, options, delay)
   end
 
   state.delay_timer = vim.defer_fn(function()
-    if generation ~= state.generation then
-      return
-    end
+    if generation ~= state.generation then return end
     state.delay_timer = nil
     start_drawing(scope, options, generation)
   end, delay)
@@ -491,9 +459,7 @@ end
 function M.relayout()
   local scope = state.scope ---@type era.dressing.indentscope.IScope|nil
   local options = state.options ---@type era.dressing.indentscope.IDrawOptions|nil
-  if scope == nil or options == nil then
-    return false
-  end
+  if scope == nil or options == nil then return false end
   if not M.is_enabled(scope.bufnr) then
     M.undraw()
     return true

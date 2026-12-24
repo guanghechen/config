@@ -276,9 +276,7 @@ t:test("a timed out LSP request releases fallback and cannot block its latest qu
   local timers = {} ---@type { callback: function|nil }[]
   local new_timer = vim.uv.new_timer
   t:patch_table(vim.uv, "new_timer", function()
-    if not debug.getinfo(2, "S").source:match("cmp[/\\]source[/\\]lsp%.lua$") then
-      return new_timer()
-    end
+    if not debug.getinfo(2, "S").source:match("cmp[/\\]source[/\\]lsp%.lua$") then return new_timer() end
     local timer = {}
     timers[#timers + 1] = timer
     function timer:start(_, _, callback)

@@ -21,9 +21,7 @@ ui.on_notification = function(method, args)
 end
 local cursor_row = 1
 local grid = require("__test__.support.ui_grid").new(ui, function(screen)
-  if not active or active.first or not active.started then
-    return
-  end
+  if not active or active.first or not active.started then return end
   local kind = active.kind
   if kind == "selection" or kind == "visual_selection" then
     local target = active.marker and screen:find(active.marker)
@@ -36,9 +34,7 @@ local grid = require("__test__.support.ui_grid").new(ui, function(screen)
           break
         end
       end
-      if marked == active.marked then
-        active.first = vim.uv.hrtime()
-      end
+      if marked == active.marked then active.first = vim.uv.hrtime() end
     end
     return
   end
@@ -49,9 +45,7 @@ local grid = require("__test__.support.ui_grid").new(ui, function(screen)
     or kind == "collapse" and not screen:find("inside-") and screen:find("file-")
     or kind == "cursor" and screen.cursor and screen.cursor[2] == active.screen_row
     or target and screen.cursor and screen.cursor[1] == target.grid and screen.cursor[2] == target.row
-  if visible then
-    active.first = vim.uv.hrtime()
-  end
+  if visible then active.first = vim.uv.hrtime() end
 end)
 
 ---@param kind                          string
@@ -116,9 +110,7 @@ local function measure(kind, rows, next_cursor, selected)
   if not finished then
     error("timed out: " .. kind .. ": " .. vim.inspect(ui:rpc("nvim_exec_lua", "return bench.status()", {})))
   end
-  if next_cursor then
-    cursor_row = next_cursor
-  end
+  if next_cursor then cursor_row = next_cursor end
   active = nil
   return completed
 end
@@ -206,7 +198,5 @@ local ok, result = xpcall(function()
   return output
 end, debug.traceback)
 ui:close()
-if not ok then
-  error(result, 0)
-end
+if not ok then error(result, 0) end
 io.stdout:write(vim.json.encode(result), "\n")

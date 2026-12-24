@@ -138,9 +138,7 @@ local function count_desc(bufnr, desc)
   local count = 0 ---@type integer
   for _, mode in ipairs({ "n", "x", "i", "s" }) do
     for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-      if keymap.desc == desc then
-        count = count + 1
-      end
+      if keymap.desc == desc then count = count + 1 end
     end
   end
   return count

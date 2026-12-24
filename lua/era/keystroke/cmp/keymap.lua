@@ -27,29 +27,21 @@ end
 local function fallback(mode, key, saved, mappings_only)
   local mapping = saved or mapping_for(mode, key)
   if mapping == nil then
-    if not mappings_only then
-      vim.api.nvim_feedkeys(vim.keycode(key), "ni", false)
-    end
+    if not mappings_only then vim.api.nvim_feedkeys(vim.keycode(key), "ni", false) end
     return
   end
   local value
   if type(mapping.callback) == "function" then
     value = mapping.callback()
-    if mapping.expr ~= 1 then
-      return
-    end
+    if mapping.expr ~= 1 then return end
   elseif mapping.expr == 1 then
     value = vim.api.nvim_eval(mapping.rhs)
   else
     value = mapping.rhs
   end
-  if type(value) ~= "string" then
-    return
-  end
+  if type(value) ~= "string" then return end
   value = value:gsub("<SID>", "<SNR>" .. tostring(mapping.sid) .. "_")
-  if mapping.expr ~= 1 or mapping.replace_keycodes == 1 then
-    value = vim.keycode(value)
-  end
+  if mapping.expr ~= 1 or mapping.replace_keycodes == 1 then value = vim.keycode(value) end
   vim.api.nvim_feedkeys(value, mapping.noremap == 1 and "ni" or "mi", false)
 end
 
@@ -73,9 +65,7 @@ end
 ---@return nil
 function M.bind_insert(bufnr, get_session)
   -- A buffer variable goes with the maps: :bdelete and :edit reusing an empty buffer clear both, not the number.
-  if vim.b[bufnr].era_cmp_keymaps then
-    return
-  end
+  if vim.b[bufnr].era_cmp_keymaps then return end
   vim.b[bufnr].era_cmp_keymaps = true
   local actions = {
     ["<CR>"] = function(session)
@@ -112,9 +102,7 @@ function M.bind_insert(bufnr, get_session)
       return session.documentation:scroll(1)
     end,
     ["<C-space>"] = function(session)
-      if not session:is_visible() then
-        return session:show()
-      end
+      if not session:is_visible() then return session:show() end
       if session.documentation:is_visible() then
         session:cancel_documentation()
         session.documentation:hide()
@@ -138,16 +126,12 @@ function M.bind_insert(bufnr, get_session)
   }
   for _, direction in ipairs({ 1, -1 }) do
     actions[direction == 1 and "<Tab>" or "<S-Tab>"] = function(session)
-      if session:select(direction) then
-        return true
-      end
+      if session:select(direction) then return true end
       if vim.snippet.active({ direction = direction }) then
         vim.snippet.jump(direction)
         return true
       end
-      if direction == 1 and vim.lsp.inline_completion.get() then
-        return true
-      end
+      if direction == 1 and vim.lsp.inline_completion.get() then return true end
       return false
     end
   end
@@ -176,9 +160,7 @@ end
 
 ---@return nil
 function M.bind_cmdline()
-  if cmdline_bound then
-    return
-  end
+  if cmdline_bound then return end
   cmdline_bound = true
   local actions = {
     ["<Tab>"] = function()

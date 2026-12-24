@@ -106,9 +106,7 @@ local function advance()
     return
   end
   frames = 0
-  if step.action then
-    step.action()
-  end
+  if step.action then step.action() end
   local sync_frames = frames
   local deadline = vim.uv.hrtime() + 5000e6
   ---@return nil

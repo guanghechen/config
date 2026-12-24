@@ -97,9 +97,7 @@ function M.measure(functions, iterations)
       local start = vim.uv.hrtime()
       outputs[name] = functions[name]()
       local elapsed = (vim.uv.hrtime() - start) / 1e6
-      if sample > 5 then
-        values[name][#values[name] + 1] = elapsed
-      end
+      if sample > 5 then values[name][#values[name] + 1] = elapsed end
     end
   end
   local result = {}

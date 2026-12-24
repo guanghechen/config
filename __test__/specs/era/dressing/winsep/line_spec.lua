@@ -24,9 +24,7 @@ t:test("a line shown in another tab opens there and leaves the tab it was in", f
   vim.cmd("tabnew")
   local second = vim.api.nvim_get_current_tabpage()
   t:defer(function()
-    if vim.api.nvim_tabpage_is_valid(second) then
-      vim.cmd("tabclose " .. vim.api.nvim_tabpage_get_number(second))
-    end
+    if vim.api.nvim_tabpage_is_valid(second) then vim.cmd("tabclose " .. vim.api.nvim_tabpage_get_number(second)) end
   end)
   line:move(0, 20, 3)
   line:show()

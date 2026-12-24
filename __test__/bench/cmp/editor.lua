@@ -30,9 +30,7 @@ function M.setup(options)
   vim.opt.runtimepath:prepend(options.root)
   local Runtime = require("__test__.specs.era.keystroke.cmp._support.runtime")
   Runtime.setup(options.baseline)
-  if not options.frecency then
-    dot.context.frecency.completions = nil
-  end
+  if not options.frecency then dot.context.frecency.completions = nil end
   vim.api.nvim_set_option_value("filetype", "lua", { buf = 0 })
   vim.api.nvim_set_option_value("swapfile", false, { buf = 0 })
   vim.api.nvim_set_option_value("shortmess", "filnxtToOFWIcC", {})
@@ -60,9 +58,7 @@ function M.setup(options)
       M.requests[index] = (M.requests[index] or 0) + 1
       local id = M.requests[index]
       local raw = assert(M.responses[index][id], "response pool exhausted")
-      if M.active ~= nil then
-        M.active.requests = M.active.requests + 1
-      end
+      if M.active ~= nil then M.active.requests = M.active.requests + 1 end
       local defaults = options.defaults
           and {
             editRange = { start = { line = params.position.line, character = 0 }, ["end"] = params.position },
@@ -78,9 +74,7 @@ function M.setup(options)
     clients[index] = client
   end
   vim.lsp.get_clients = function(filter)
-    if filter == nil or filter.method == nil or filter.method == "textDocument/completion" then
-      return clients
-    end
+    if filter == nil or filter.method == nil or filter.method == "textDocument/completion" then return clients end
     return {}
   end
   vim.lsp.get_client_by_id = function(id)
@@ -146,9 +140,7 @@ end
 ---@return nil
 function M.menu_event(line, count, _items)
   local active = M.active
-  if active == nil or line ~= active.query or count == 0 or not M.cmp.is_menu_visible() then
-    return
-  end
+  if active == nil or line ~= active.query or count == 0 or not M.cmp.is_menu_visible() then return end
   active.renders = active.renders + 1
   vim.rpcnotify(1, "cmp_bench_menu", {
     sequence = active.sequence,

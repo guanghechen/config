@@ -36,12 +36,8 @@ local function setup(opts)
     },
   })
   t:patch_table(vim.fn, "expand", function(expr)
-    if expr == "%" then
-      return opts.filedir .. "/file.lua"
-    end
-    if expr == "%:p:h" then
-      return opts.filedir
-    end
+    if expr == "%" then return opts.filedir .. "/file.lua" end
+    if expr == "%:p:h" then return opts.filedir end
     error("unexpected expand expression: " .. expr)
   end)
   t:patch_table(vim.fn, "getcwd", function()
@@ -51,9 +47,7 @@ local function setup(opts)
     return opts.initial_cwd
   end)
   t:patch_table(vim.api, "nvim_set_current_dir", function(dirpath)
-    if dirpath == opts.rejected_dir then
-      error("directory change failed")
-    end
+    if dirpath == opts.rejected_dir then error("directory change failed") end
     runtime.cwd = dirpath
   end)
   t:patch_table(vim, "schedule", function() end)

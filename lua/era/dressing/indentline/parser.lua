@@ -73,14 +73,10 @@ function M.get_options(bufnr)
   if vartabstop ~= "" then
     for value in vartabstop:gmatch("[^,]+") do
       local width = tonumber(value) ---@type integer|nil
-      if width ~= nil and width > 0 then
-        vartabstops[#vartabstops + 1] = width
-      end
+      if width ~= nil and width > 0 then vartabstops[#vartabstops + 1] = width end
     end
   end
-  if shiftwidth == 0 then
-    shiftwidth = vartabstops[1] or tabstop
-  end
+  if shiftwidth == 0 then shiftwidth = vartabstops[1] or tabstop end
 
   return {
     shiftwidth = math.max(shiftwidth, 1),
@@ -94,16 +90,12 @@ end
 ---@return integer
 function M.get_next_tabstop(col, options)
   local vartabstops = options.vartabstops ---@type integer[]
-  if #vartabstops == 0 then
-    return col + options.tabstop - (col % options.tabstop)
-  end
+  if #vartabstops == 0 then return col + options.tabstop - (col % options.tabstop) end
 
   local offset = 0 ---@type integer
   for _, width in ipairs(vartabstops) do
     local next_offset = offset + width ---@type integer
-    if col < next_offset then
-      return next_offset
-    end
+    if col < next_offset then return next_offset end
     offset = next_offset
   end
 

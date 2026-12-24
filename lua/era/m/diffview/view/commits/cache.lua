@@ -20,9 +20,7 @@ function M:reset(commits)
   end
   for _, values in ipairs({ self._recent, self._closed }) do
     for hash in pairs(values) do
-      if not present[hash] then
-        values[hash] = nil
-      end
+      if not present[hash] then values[hash] = nil end
     end
   end
 end
@@ -56,14 +54,10 @@ end
 
 ---@return nil
 function M:schedule()
-  if self._disposed or not self._owner or self._scheduled or self._trimming or self._pending > 0 then
-    return
-  end
+  if self._disposed or not self._owner or self._scheduled or self._trimming or self._pending > 0 then return end
   self._scheduled = true
   vim.schedule(function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     self._owner:ready():finally(function(ok, reply)
       self._scheduled = false
       if not self._disposed and ok and reply.kind == "Applied" and not self._trimming and self._pending == 0 then
@@ -94,18 +88,14 @@ function M:_trim(requested)
       end
     end
   end
-  if count <= LIMIT then
-    return
-  end
+  if count <= LIMIT then return end
   table.sort(candidates, function(left, right)
     local a, b = self._recent[left.hash] or 0, self._recent[right.hash] or 0
     return a < b or a == b and left.hash < right.hash
   end)
   local omitted, checkpoints = {}, {}
   for _, candidate in ipairs(candidates) do
-    if count <= LIMIT then
-      break
-    end
+    if count <= LIMIT then break end
     omitted[candidate.hash] = true
     count = count - candidate.nodes
     local closed = {}
@@ -113,9 +103,7 @@ function M:_trim(requested)
       if data.item and data.item.type == "directory" then
         local id = source:id(key)
         local flags = id and frame:flags(id)
-        if flags and not flags.expanded then
-          closed[key] = id
-        end
+        if flags and not flags.expanded then closed[key] = id end
       end
     end)
     checkpoints[candidate.hash] = closed
@@ -129,14 +117,10 @@ function M:_trim(requested)
     stl.reporter.error({ from = __module_name__, subject = "cache", message = tostring(future) })
     return
   end
-  if not future then
-    return
-  end
+  if not future then return end
   self._trimming = future
   future:finally(function(applied, reply)
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     self._trimming = nil
     local current_source = owner._data:source()
     local present = {}
@@ -146,13 +130,9 @@ function M:_trim(requested)
     for hash, closed in pairs(checkpoints) do
       local lost = {}
       for key, id in pairs(closed) do
-        if current_source:id(key) ~= id then
-          lost[key] = id
-        end
+        if current_source:id(key) ~= id then lost[key] = id end
       end
-      if present[hash] and next(lost) then
-        self._closed[hash] = lost
-      end
+      if present[hash] and next(lost) then self._closed[hash] = lost end
     end
     if applied and reply.kind == "Applied" then
       self:schedule()
@@ -169,9 +149,7 @@ end
 ---@param requested                     ?string Preserve the incoming commit while reclaiming an over-budget cache first.
 ---@return nil
 function M:run(callback, requested)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._pending = self._pending + 1
   local ok, failure = pcall(function()
     if self._trimming then
@@ -182,20 +160,14 @@ function M:run(callback, requested)
       local ready = self._owner:ready():await()
       if ready.kind == "Applied" and not self._disposed then
         self:_trim(requested)
-        if self._trimming then
-          pcall(self._trimming.await, self._trimming)
-        end
+        if self._trimming then pcall(self._trimming.await, self._trimming) end
       end
     end
-    if not self._disposed then
-      callback()
-    end
+    if not self._disposed then callback() end
   end)
   self._pending = self._pending - 1
   self:schedule()
-  if not ok and not self._disposed then
-    error(failure, 0)
-  end
+  if not ok and not self._disposed then error(failure, 0) end
 end
 
 ---@async
@@ -204,21 +176,15 @@ end
 ---@return nil
 function M:restore(owner, hash)
   local closed = self._closed[hash]
-  if not closed then
-    return
-  end
+  if not closed then return end
   local source, nodes = owner:frame():source(), {}
   for key, previous in pairs(closed) do
     local id = source:id(key)
-    if id and id ~= previous then
-      nodes[#nodes + 1] = id
-    end
+    if id and id ~= previous then nodes[#nodes + 1] = id end
   end
   if #nodes > 0 then
     local reply = owner.state:set_expanded(nodes, false, false):await()
-    if reply.kind == "Rejected" then
-      error(reply.error.message, 0)
-    end
+    if reply.kind == "Rejected" then error(reply.error.message, 0) end
   end
   self._closed[hash] = nil
 end

@@ -73,9 +73,7 @@ for _, case in ipairs({
       diagnostic_scope = case.diagnostic_scope,
       relative_number = case.relative_number,
       draw = function()
-        if fail_draw then
-          error("draw failure")
-        end
+        if fail_draw then error("draw failure") end
         return vim.deepcopy(case.result)
       end,
     })

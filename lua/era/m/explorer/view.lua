@@ -10,36 +10,16 @@ local M = {}
 ---@param value                         ?yoz.ux.filetree.IAnnotation
 ---@return string|nil
 local function git_highlight(value)
-  if not value then
-    return nil
-  end
-  if bit.band(value.git, 256) ~= 0 then
-    return "m_ft_git_ignored"
-  end
-  if bit.band(value.git, 1) ~= 0 then
-    return "m_ft_git_unmerged"
-  end
-  if bit.band(value.git, 8) ~= 0 then
-    return "m_ft_git_delete"
-  end
-  if bit.band(value.git, 2) ~= 0 then
-    return "m_ft_git_untracked"
-  end
-  if value.unstaged then
-    return "m_ft_git_unstaged"
-  end
-  if value.staged then
-    return "m_ft_git_staged"
-  end
-  if bit.band(value.git, 16) ~= 0 then
-    return "m_ft_git_add"
-  end
-  if bit.band(value.git, 96) ~= 0 then
-    return "m_ft_git_rename"
-  end
-  if bit.band(value.git, 132) ~= 0 then
-    return "m_ft_git_change"
-  end
+  if not value then return nil end
+  if bit.band(value.git, 256) ~= 0 then return "m_ft_git_ignored" end
+  if bit.band(value.git, 1) ~= 0 then return "m_ft_git_unmerged" end
+  if bit.band(value.git, 8) ~= 0 then return "m_ft_git_delete" end
+  if bit.band(value.git, 2) ~= 0 then return "m_ft_git_untracked" end
+  if value.unstaged then return "m_ft_git_unstaged" end
+  if value.staged then return "m_ft_git_staged" end
+  if bit.band(value.git, 16) ~= 0 then return "m_ft_git_add" end
+  if bit.band(value.git, 96) ~= 0 then return "m_ft_git_rename" end
+  if bit.band(value.git, 132) ~= 0 then return "m_ft_git_change" end
   return nil
 end
 
@@ -47,18 +27,10 @@ end
 ---@param git_group                     ?string
 ---@return string
 local function highlight(value, git_group)
-  if not value then
-    return "m_ft_filename"
-  end
-  if bit.band(value.git, 256) ~= 0 then
-    return "m_ex_ignored"
-  end
-  if value.diagnostics[1] > 0 then
-    return "DiagnosticError"
-  end
-  if value.diagnostics[2] > 0 then
-    return "DiagnosticWarn"
-  end
+  if not value then return "m_ft_filename" end
+  if bit.band(value.git, 256) ~= 0 then return "m_ex_ignored" end
+  if value.diagnostics[1] > 0 then return "DiagnosticError" end
+  if value.diagnostics[2] > 0 then return "DiagnosticWarn" end
   return git_group or "m_ft_filename"
 end
 
@@ -99,9 +71,7 @@ function M.attach(session, view)
       prepared_frame,
       prepared_icons,
     }):map(function(prepared)
-      if not prepared[1] or not prepared[2] or view._closed or entry.generation ~= generation then
-        return false
-      end
+      if not prepared[1] or not prepared[2] or view._closed or entry.generation ~= generation then return false end
       return function(published)
         local unchanged = prepared[1](published)
         local value = prepared[2]
@@ -114,21 +84,15 @@ function M.attach(session, view)
   local on_frame = view._options.on_frame
   view._options.on_frame = function(frame)
     local header = frame:header()
-    if header.row_count == 0 then
-      clear_cache(entry)
-    end
-    if on_frame then
-      on_frame(frame)
-    end
+    if header.row_count == 0 then clear_cache(entry) end
+    if on_frame then on_frame(frame) end
   end
   local decorate_row = view._options.decorate_row
   view._options.decorate_row = function(current, frame, row, node, col, label, expanded)
     ---@cast current ux.filetree.View
     local chunks = decorate_row and decorate_row(current, frame, row, node, col, label, expanded)
     local id = current._decorations.frame
-    if entry.key ~= id or not entry.links or not entry.links[row - entry.first + 1] then
-      return chunks
-    end
+    if entry.key ~= id or not entry.links or not entry.links[row - entry.first + 1] then return chunks end
     local annotations = current._filetree_annotations
     local value = annotations and annotations.frame == id and annotations.rows[row - annotations.first + 2] or nil
     local git_group = git_highlight(value)
@@ -159,20 +123,12 @@ vim.api.nvim_set_decoration_provider(namespace, {
   on_win = function(_, winnr, bufnr, first, last)
     local entry = views[bufnr]
     local view = entry and entry.view
-    if not view or view.winnr ~= winnr or view._closed or view._publishing or view._desynced then
-      return false
-    end
+    if not view or view.winnr ~= winnr or view._closed or view._publishing or view._desynced then return false end
     local frame = view:frame()
-    if not frame then
-      return false
-    end
+    if not frame then return false end
     first, last = math.max(0, first), math.min(last + 1, frame:header().row_count)
-    if first >= last then
-      return false
-    end
-    if entry.key ~= frame:id() or not entry.rows then
-      return false
-    end
+    if first >= last then return false end
+    if entry.key ~= frame:id() or not entry.rows then return false end
     local header = view._header
     local visible_key =
       table.concat({ header.data_revision, header.layout_revision, first, last, Ignore.o_invalidated:snapshot() }, ":")
@@ -197,25 +153,17 @@ vim.api.nvim_set_decoration_provider(namespace, {
   end,
   on_range = function(_, winnr, bufnr, first, _, last, end_col)
     local entry = views[bufnr]
-    if not entry or not entry.rows then
-      return
-    end
+    if not entry or not entry.rows then return end
     local view, rows = entry.view, entry.rows
-    if view.winnr ~= winnr or view._closed or view._publishing or view._desynced then
-      return false
-    end
+    if view.winnr ~= winnr or view._closed or view._publishing or view._desynced then return false end
     local frame = view:frame()
-    if not frame or entry.key ~= frame:id() then
-      return false
-    end
+    if not frame or entry.key ~= frame:id() then return false end
     -- Neovim can split a row into several ranges; a row decorated earlier in this redraw keeps its marks.
     first, last =
       math.max(first, entry.painted or 0, entry.first), math.min(last + (end_col > 0 and 1 or 0), entry.last)
     entry.painted = math.max(entry.painted or 0, last)
     local annotations = view._filetree_annotations
-    if annotations and annotations.frame ~= frame:id() then
-      annotations = nil
-    end
+    if annotations and annotations.frame ~= frame:id() then annotations = nil end
     local depth = view._header.mode == "tree" and 1 or 0
     local indent, slots = view._context.indent, view._context.slots
     for row = first, last - 1 do

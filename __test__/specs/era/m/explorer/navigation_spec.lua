@@ -26,9 +26,7 @@ t:test("fold input preserves parent steps queued behind a pending navigation", f
   t:patch_table(session, "navigate_parent", function(self)
     calls = calls + 1
     local pending = navigate_parent(self)
-    if calls ~= 1 then
-      return pending
-    end
+    if calls ~= 1 then return pending end
     return pending:then_(function(result)
       applied = true
       return held:map(function()
@@ -115,9 +113,7 @@ t:test("new cursor input and closing a pane discard delayed annotation steps", f
     await(first)
     await(second)
     t.assert_eq(1, queries, "superseded queued input must not start another query")
-    if not close then
-      t.assert_eq(path .. "/d", widget:get_cursor_filepath())
-    end
+    if not close then t.assert_eq(path .. "/d", widget:get_cursor_filepath()) end
   end
 end)
 
@@ -131,9 +127,7 @@ t:test("fixture cursor movement cannot replay over a newer reveal before publica
   local surface = require("ux.treeview.surface")
   local request = surface.request
   local release = t:patch_table(surface, "request", function(current, ...)
-    if current ~= view then
-      return request(current, ...)
-    end
+    if current ~= view then return request(current, ...) end
   end)
   fixture.cursor(widget, path .. "/a")
   await(widget:reveal(path .. "/sub/file"))
@@ -161,9 +155,7 @@ t:test("read-only navigation reobserves a path after overlapping publications", 
   local attempts = 0
   t:patch_table(session.data, "resolve", function(data, target)
     attempts = attempts + 1
-    if attempts <= 2 then
-      return Future.resolve(native_async.rejected("Stale", "overlapping publication"))
-    end
+    if attempts <= 2 then return Future.resolve(native_async.rejected("Stale", "overlapping publication")) end
     return resolve(data, target)
   end)
   local result = await(widget:reveal(path .. "/b"))

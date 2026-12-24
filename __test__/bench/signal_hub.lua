@@ -58,9 +58,7 @@ local function measure_delivery(name, unrelated, fanout, targeted)
     end
     local elapsed = os.clock() - started
     assert(calls - before == count * fanout, "Callback count mismatch")
-    if round > 0 then
-      samples[#samples + 1] = elapsed * 1e3 / count
-    end
+    if round > 0 then samples[#samples + 1] = elapsed * 1e3 / count end
   end
   hub:dispose()
   table.insert(results.delivery, {
@@ -101,9 +99,7 @@ local function measure_cleanup(count, operation, role_count, scope_count)
     else
       hub:dispose()
     end
-    if round > 0 then
-      samples[#samples + 1] = (os.clock() - started) * 1e3
-    end
+    if round > 0 then samples[#samples + 1] = (os.clock() - started) * 1e3 end
     hub:dispose()
   end
   table.insert(results.cleanup, {

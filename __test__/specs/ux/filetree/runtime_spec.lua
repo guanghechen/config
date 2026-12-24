@@ -111,9 +111,7 @@ t:test("hidden task deadlines deliver failure without another request and then s
     local failures = {}
     local data = await(filetree.open(t:tempdir(), {
       on_effect = function(effect)
-        if effect.kind == "TaskFailed" then
-          failures[#failures + 1] = effect
-        end
+        if effect.kind == "TaskFailed" then failures[#failures + 1] = effect end
       end,
     }))
     local state = await(data:create_state())
@@ -138,9 +136,7 @@ t:test("a deadline callback can retry with an already completed native ticket", 
     on_effect = function(effect)
       if effect.kind == "TaskFailed" then
         failures[#failures + 1] = effect.lock
-        if #failures == 1 then
-          retry = state:lock_selection(100)
-        end
+        if #failures == 1 then retry = state:lock_selection(100) end
       end
     end,
   }))
@@ -175,9 +171,7 @@ t:test("prepared and unlocked hidden tasks release deadline polling demand", fun
   local failures = 0
   local data = await(filetree.open(t:tempdir(), {
     on_effect = function(effect)
-      if effect.kind == "TaskFailed" then
-        failures = failures + 1
-      end
+      if effect.kind == "TaskFailed" then failures = failures + 1 end
     end,
   }))
   local state = await(data:create_state())

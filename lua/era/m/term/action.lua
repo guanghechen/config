@@ -50,9 +50,7 @@ local function open_yazi(name, cwd, filepath)
           return vim.fn.filereadable(p) == 1
         end, filepaths)
 
-        if #filepaths > 0 then
-          dot.win.open_filepaths(nil, filepaths)
-        end
+        if #filepaths > 0 then dot.win.open_filepaths(nil, filepaths) end
       end)
     end,
   })
@@ -93,19 +91,13 @@ function M.destroy()
     row = 3,
     col = math.floor((vim.o.columns - 40) / 2),
   }, function(answer)
-    if answer == nil then
-      return
-    end
+    if answer == nil then return end
 
     answer = vim.trim(answer:lower()) ---@type string
-    if answer:sub(1, 1) ~= "y" then
-      return
-    end
+    if answer:sub(1, 1) ~= "y" then return end
 
     local next_termmeta = S.state.pick_next_term(termmeta.uuid) ---@type era.m.term.IMeta|nil
-    if next_termmeta ~= nil then
-      S.state.o_termuuid:next(next_termmeta.uuid)
-    end
+    if next_termmeta ~= nil then S.state.o_termuuid:next(next_termmeta.uuid) end
 
     vim.defer_fn(function()
       S.event.on_closed(termmeta)
@@ -120,9 +112,7 @@ function M.focus_left(step)
   local N = S.state.size() ---@type integer
   local termuuid = S.state.o_termuuid:snapshot() ---@type string
   local index_current = S.state.indexof(termuuid) ---@type integer
-  if index_current < 0 then
-    return
-  end
+  if index_current < 0 then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local index_next = stl.fn.navigate_circular(index_current, -step, N) ---@type integer
@@ -135,9 +125,7 @@ function M.focus_right(step)
   local N = S.state.size() ---@type integer
   local termuuid = S.state.o_termuuid:snapshot() ---@type string
   local index_current = S.state.indexof(termuuid) ---@type integer
-  if index_current < 0 then
-    return
-  end
+  if index_current < 0 then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local index_next = stl.fn.navigate_circular(index_current, step, N) ---@type integer
@@ -186,9 +174,7 @@ function M.rename()
       available_width = width_value
     else
       local ok_cfg, cfg = pcall(vim.api.nvim_win_get_config, winnr)
-      if ok_cfg and type(cfg) == "table" and type(cfg.width) == "number" then
-        available_width = cfg.width
-      end
+      if ok_cfg and type(cfg) == "table" and type(cfg.width) == "number" then available_width = cfg.width end
     end
 
     if type(available_width) == "number" and available_width > 0 then
@@ -211,13 +197,9 @@ function M.rename()
   end
 
   vim.ui.input(input_opts, function(new_name)
-    if new_name == nil or #new_name == 0 then
-      return
-    end
+    if new_name == nil or #new_name == 0 then return end
 
-    if new_name == termmeta.name then
-      return
-    end
+    if new_name == termmeta.name then return end
 
     S.state.update(termmeta, { name = new_name })
     dot.state.status.dirtier_termline:mark_dirty()
@@ -228,18 +210,14 @@ end
 ---@return nil
 function M.swap_left(step)
   local index_current, termuuid_current = S.state.current() ---@type integer, string|nil
-  if termuuid_current == nil then
-    return
-  end
+  if termuuid_current == nil then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local N = S.state.size() ---@type integer
   local index_next = stl.fn.navigate_circular(index_current, -step, N) ---@type integer
   local termuuid_next = S.state.at(index_next) ---@type string|nil
 
-  if termuuid_next == nil or termuuid_next == termuuid_current then
-    return
-  end
+  if termuuid_next == nil or termuuid_next == termuuid_current then return end
 
   S.state.put(index_current, termuuid_next)
   S.state.put(index_next, termuuid_current)
@@ -250,18 +228,14 @@ end
 ---@return nil
 function M.swap_right(step)
   local index_current, termuuid_current = S.state.current() ---@type integer, string|nil
-  if termuuid_current == nil then
-    return
-  end
+  if termuuid_current == nil then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local N = S.state.size() ---@type integer
   local index_next = stl.fn.navigate_circular(index_current, step, N) ---@type integer
   local termuuid_next = S.state.at(index_next) ---@type string|nil
 
-  if termuuid_next == nil or termuuid_next == termuuid_current then
-    return
-  end
+  if termuuid_next == nil or termuuid_next == termuuid_current then return end
 
   S.state.put(index_current, termuuid_next)
   S.state.put(index_next, termuuid_current)
@@ -282,9 +256,7 @@ function M.toggle()
     end
   else
     S.widget:focus()
-    if is_shell_or_runner then
-      return
-    end
+    if is_shell_or_runner then return end
   end
 
   local _, termmeta_shell = S.state.find_index_by_type("shell") ---@type integer, era.m.term.IMeta|nil

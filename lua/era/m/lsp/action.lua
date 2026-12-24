@@ -37,20 +37,14 @@ local providers = {
             break
           end
         end
-        if not offer then
-          return
-        end
+        if not offer then return end
       end
 
       local word_context = era.m.lint.word_context(ctx.bufnr, ctx.lnum, ctx.cursor.col)
-      if word_context == nil then
-        return
-      end
+      if word_context == nil then return end
 
       local diagnostic = era.m.lint.find_cspell_diagnostic(ctx.bufnr, ctx.lnum, word_context)
-      if diagnostic == nil then
-        return
-      end
+      if diagnostic == nil then return end
 
       local actions = {} ---@type era.m.lsp.action.IProviderAction[]
 
@@ -72,9 +66,7 @@ local providers = {
               end,
             }
             collected = collected + 1
-            if collected >= limit then
-              break
-            end
+            if collected >= limit then break end
           end
         end
       end
@@ -129,9 +121,7 @@ end
 ---@param ctx                           era.m.lsp.action.IProviderContext
 ---@return { action: lsp.CodeAction, spec: era.m.lsp.action.IProviderAction, provider: era.m.lsp.action.IProviderSpec, ctx: era.m.lsp.action.IProviderContext }[]
 local function collect_provider_actions(ctx)
-  if #providers < 1 then
-    return {}
-  end
+  if #providers < 1 then return {} end
 
   local actions = {} ---@type { action: lsp.CodeAction, spec: era.m.lsp.action.IProviderAction, provider: era.m.lsp.action.IProviderSpec, ctx: era.m.lsp.action.IProviderContext }[]
   for _, provider in ipairs(providers) do
@@ -224,9 +214,7 @@ function M.code_action(opts)
   local context = opts.context and vim.deepcopy(opts.context) or {} ---@type lsp.CodeActionContext
   local has_external_diagnostics = context.diagnostics ~= nil
   context.diagnostics = context.diagnostics or {}
-  if not context.triggerKind then
-    context.triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoked
-  end
+  if not context.triggerKind then context.triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoked end
 
   local bufnr = api.nvim_get_current_buf()
   local winnr = api.nvim_get_current_win()
@@ -280,9 +268,7 @@ function M.code_action(opts)
   end
 
   local function apply_action(action, client, ctx)
-    if action.edit then
-      vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
-    end
+    if action.edit then vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding) end
     local a_cmd = action.command
     if a_cmd then
       local command = type(a_cmd) == "table" and a_cmd or action
@@ -303,25 +289,17 @@ function M.code_action(opts)
     local clients_for_buf = vim.lsp.get_clients({ bufnr = item.ctx.bufnr })
     local title = item.action.title:gsub("\r\n", "\\r\\n"):gsub("\n", "\\n")
 
-    if item.action.disabled then
-      title = title .. " (disabled)"
-    end
+    if item.action.disabled then title = title .. " (disabled)" end
 
-    if #clients_for_buf == 1 then
-      return title
-    end
+    if #clients_for_buf == 1 then return title end
 
     local source = vim.lsp.get_client_by_id(item.ctx.client_id)
-    if source == nil then
-      return title
-    end
+    if source == nil then return title end
     return ("%s [%s]"):format(title, source.name)
   end
 
   local function on_user_choice(choice)
-    if not choice then
-      return
-    end
+    if not choice then return end
 
     if choice.__provider_action ~= nil then
       local spec = choice.__provider_action.spec ---@type era.m.lsp.action.IProviderAction
@@ -392,9 +370,7 @@ function M.code_action(opts)
     local function action_filter(action, client_id)
       if opts and opts.context then
         if opts.context.only then
-          if not action.kind then
-            return false
-          end
+          if not action.kind then return false end
           local found = false
           for _, only_kind in ipairs(opts.context.only) do
             if action.kind == only_kind or vim.startswith(action.kind, only_kind .. ".") then
@@ -402,17 +378,13 @@ function M.code_action(opts)
               break
             end
           end
-          if not found then
-            return false
-          end
+          if not found then return false end
         end
         if action.disabled and opts.context.triggerKind ~= vim.lsp.protocol.CodeActionTriggerKind.Invoked then
           return false
         end
       end
-      if opts and opts.filter and not opts.filter(action, client_id) then
-        return false
-      end
+      if opts and opts.filter and not opts.filter(action, client_id) then return false end
       return true
     end
 
@@ -469,9 +441,7 @@ function M.code_action(opts)
   end
 
   request_code_actions():finally(function(resolved, results)
-    if resolved and results then
-      process_results(results)
-    end
+    if resolved and results then process_results(results) end
   end)
 end
 

@@ -9,9 +9,7 @@ local current_owner = nil ---@type era.m.git.visual.IOwner|nil
 
 ---@param owner                         era.m.git.visual.IOwner
 local function stop_tracking(owner)
-  if current_owner == owner then
-    current_owner = nil
-  end
+  if current_owner == owner then current_owner = nil end
   if owner.autocmd_id then
     pcall(vim.api.nvim_del_autocmd, owner.autocmd_id)
     owner.autocmd_id = nil
@@ -38,9 +36,7 @@ function M.leave_on_success(future)
     buf = bufnr,
     callback = function()
       owner.valid = false
-      if current_owner == owner then
-        current_owner = nil
-      end
+      if current_owner == owner then current_owner = nil end
       owner.autocmd_id = nil
       return true
     end,
@@ -49,9 +45,7 @@ function M.leave_on_success(future)
   future:finally(function(resolved, result)
     local owns_selection = owner.valid and current_owner == owner
     stop_tracking(owner)
-    if not owns_selection or not resolved or type(result) ~= "table" or not result.ok then
-      return
-    end
+    if not owns_selection or not resolved or type(result) ~= "table" or not result.ok then return end
     if
       not vim.api.nvim_win_is_valid(winnr)
       or vim.api.nvim_get_current_win() ~= winnr

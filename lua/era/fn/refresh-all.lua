@@ -16,9 +16,7 @@ local function refresh_all()
   pcall(function()
     if bufnr_sourcefile ~= nil then
       local parser = vim.treesitter.get_parser(bufnr_sourcefile)
-      if parser ~= nil then
-        parser:invalidate()
-      end
+      if parser ~= nil then parser:invalidate() end
     end
   end)
 
@@ -37,9 +35,7 @@ local function refresh_all()
 
   local names = {} ---@type string[]
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr_sourcefile })) do
-    if not vim.list_contains(names, client.name) then
-      names[#names + 1] = client.name
-    end
+    if not vim.list_contains(names, client.name) then names[#names + 1] = client.name end
   end
   if #names > 0 then
     -- Each client is started again once its server exits, attached to the buffers it had.

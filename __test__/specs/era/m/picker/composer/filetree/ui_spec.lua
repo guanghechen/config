@@ -293,9 +293,7 @@ t:test("opening and reopening a file picker never writes a readonly native surfa
       if event[1] == "msg_show" then
         for index = 2, #event do
           for _, chunk in ipairs(event[index][2]) do
-            if chunk[2]:find("W10:", 1, true) then
-              warnings[#warnings + 1] = chunk[2]
-            end
+            if chunk[2]:find("W10:", 1, true) then warnings[#warnings + 1] = chunk[2] end
           end
         end
       end

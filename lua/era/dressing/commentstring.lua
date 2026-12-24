@@ -87,26 +87,20 @@ end
 ---@return string[]
 local function get_comments(filetype)
   local comments_option = native_get_option(filetype, "comments")
-  if type(comments_option) ~= "string" then
-    return {}
-  end
+  if type(comments_option) ~= "string" then return {} end
 
   ---@type vim.api.keyset.get_option_info
   local option_info = vim.api.nvim_get_option_info2("comments", {
     buf = vim.api.nvim_get_current_buf(),
     scope = "local",
   })
-  if comments_option == option_info.default then
-    return {}
-  end
+  if comments_option == option_info.default then return {} end
 
   local comments = {} ---@type string[]
   local pieces = vim.split(comments_option, ",", { plain = true }) or {} ---@type string[]
   for _, piece in ipairs(pieces) do
     local flags, str = piece:match("^(.-):(.*)$")
-    if flags and not flags:match("[fsme]") then
-      comments[#comments + 1] = str .. " %s"
-    end
+    if flags and not flags:match("[fsme]") then comments[#comments + 1] = str .. " %s" end
   end
   return comments
 end
@@ -124,9 +118,7 @@ local function resolve_ts(spec)
 
   -- set position to the first non whitespace character
   local indent = line:match("^%s*()")
-  if indent and pos[2] < indent - 1 then
-    pos[2] = indent - 1
-  end
+  if indent and pos[2] < indent - 1 then pos[2] = indent - 1 end
 
   local ok, node = pcall(vim.treesitter.get_node, {
     ignore_injections = false, -- include injected languages
@@ -167,9 +159,7 @@ local function resolve_commentstring(filetype)
     end
   end
 
-  if type(spec) == "table" and not vim.islist(spec) then
-    add(resolve_ts(spec))
-  end
+  if type(spec) == "table" and not vim.islist(spec) then add(resolve_ts(spec)) end
 
   add(spec) -- always add all found patterns
   ---@diagnostic disable-next-line: param-type-mismatch
@@ -210,9 +200,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
 
   ---@param filetype                    string
   ---@param option                      string
@@ -224,9 +212,7 @@ function M.dressing()
       filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr })
     end
 
-    if option == "commentstring" then
-      return prettier_get_option(filetype)
-    end
+    if option == "commentstring" then return prettier_get_option(filetype) end
 
     return native_get_option(filetype, option)
   end

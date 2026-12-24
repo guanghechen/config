@@ -58,9 +58,7 @@ end
 ---@return string[]
 local function read_lines(filepath)
   local bufnr = stl.nvim.buf.locate_bufnr(filepath)
-  if bufnr ~= nil and vim.api.nvim_buf_is_loaded(bufnr) then
-    return vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_loaded(bufnr) then return vim.api.nvim_buf_get_lines(bufnr, 0, -1, false) end
   return stl.fs.read_file_as_lines({ filepath = filepath, silent = true }) or {}
 end
 
@@ -95,9 +93,7 @@ local function collapse_lua_field_values(items, definitions)
             local node = root:named_descendant_for_range(item.lnum - 1, col, item.lnum - 1, col)
             if node ~= nil then
               local row_start, col_start = node:start()
-              if row_start == item.lnum - 1 and col_start == col then
-                nodes[item] = node
-              end
+              if row_start == item.lnum - 1 and col_start == col then nodes[item] = node end
             end
           end
         end
@@ -106,9 +102,7 @@ local function collapse_lua_field_values(items, definitions)
           local name = lua_field_name(node)
           if name ~= nil then
             local row, col = name:start()
-            if positions[row + 1] ~= nil and positions[row + 1][col] then
-              redundant[item] = true
-            end
+            if positions[row + 1] ~= nil and positions[row + 1][col] then redundant[item] = true end
           end
         end
       end
@@ -162,9 +156,7 @@ local function fetch_data(method, additional_params, token)
     local is_definition = method == "textDocument/definition"
 
     vim.lsp.buf_request_all(bufnr_sourcefile, method, params_for, function(results_per_client)
-      if token and token:is_cancelled() then
-        return
-      end
+      if token and token:is_cancelled() then return end
 
       local errors = {} ---@type string[]
       local items = {} ---@type era.m.lsp.reference.IItem[]
@@ -179,9 +171,7 @@ local function fetch_data(method, additional_params, token)
       ---@param encoding                lsp.PositionEncodingKind
       ---@return integer
       local function byte_col(filepath, lnum, character, encoding)
-        if encoding == "utf-8" then
-          return character
-        end
+        if encoding == "utf-8" then return character end
         local lines = lines_by_filepath[filepath] or read_lines(filepath)
         lines_by_filepath[filepath] = lines
         local line = lines[lnum] ---@type string|nil
@@ -204,17 +194,13 @@ local function fetch_data(method, additional_params, token)
               for _, location in ipairs(result) do
                 local uri = location.targetUri or location.uri
                 local range = location.targetSelectionRange or location.range
-                if uri ~= uri_cur or range.start.line ~= line_cur then
-                  locations[#locations + 1] = location
-                end
+                if uri ~= uri_cur or range.start.line ~= line_cur then locations[#locations + 1] = location end
               end
             else
               local location = result
               local uri = location.targetUri or location.uri
               local range = location.targetSelectionRange or location.range
-              if uri ~= uri_cur or range.start.line ~= line_cur then
-                locations[#locations + 1] = location
-              end
+              if uri ~= uri_cur or range.start.line ~= line_cur then locations[#locations + 1] = location end
             end
 
             for _, location in ipairs(locations) do
@@ -239,9 +225,7 @@ local function fetch_data(method, additional_params, token)
                     col_end = lnum == lnum_end and byte_col(filepath, lnum, range["end"].character, encoding) or -1,
                   }
                   items[#items + 1] = item
-                  if is_definition then
-                    definitions[item] = true
-                  end
+                  if is_definition then definitions[item] = true end
                 end
               end
             end
@@ -260,9 +244,7 @@ local function fetch_data(method, additional_params, token)
         return
       end
 
-      if is_definition and #items > 1 then
-        items = collapse_lua_field_values(items, definitions)
-      end
+      if is_definition and #items > 1 then items = collapse_lua_field_values(items, definitions) end
 
       if #items <= 0 then
         resolve({ ok = true, items = {} })
@@ -287,9 +269,7 @@ end
 ---@return nil
 local function focus(title, method, additional_params)
   fetch_data(method, additional_params):finally(function(resolved, result)
-    if not resolved or not result or not result.ok or result.items == nil then
-      return
-    end
+    if not resolved or not result or not result.ok or result.items == nil then return end
 
     local items = result.items ---@type era.m.lsp.reference.IItem[]
 
@@ -303,9 +283,7 @@ local function focus(title, method, additional_params)
       return
     end
 
-    if #items == 1 then
-      return
-    end
+    if #items == 1 then return end
 
     local rootdir = dot.path.cwd() ---@type string
     local filepaths = {} ---@type string[]
@@ -316,9 +294,7 @@ local function focus(title, method, additional_params)
       if string.sub(filepath, 1, #rootdir) ~= rootdir then
         while true do
           local parent = dot.path.dirname(rootdir) ---@type string
-          if parent == rootdir then
-            break
-          end
+          if parent == rootdir then break end
           rootdir = parent
         end
       end

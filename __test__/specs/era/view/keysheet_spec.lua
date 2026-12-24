@@ -141,9 +141,7 @@ t:test("a buffer keysheet leaves out its own mappings not in effect, which still
   end
   for _, group in ipairs(sheet._more[1].groups) do
     for _, keymap in ipairs(group.keymaps) do
-      if vim.startswith(keymap.key, "zy") then
-        keys[#keys + 1] = group.title .. " " .. keymap.key
-      end
+      if vim.startswith(keymap.key, "zy") then keys[#keys + 1] = group.title .. " " .. keymap.key end
     end
   end
   t.assert_same({ "zyb" }, keys)

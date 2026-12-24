@@ -9,12 +9,8 @@ local t = harness.new()
 ---@return nil
 local function register_popup(winnr, bufnr)
   t:defer(function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
 end
 

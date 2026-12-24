@@ -43,21 +43,15 @@ end
 ---@return string
 local function get_document_format(object)
   local relpath = object:match("^:%d:(.*)$") or object:match("^[^:]*:(.*)$") ---@type string|nil
-  if not relpath or relpath == "" then
-    return "utf-8", "\n"
-  end
+  if not relpath or relpath == "" then return "utf-8", "\n" end
 
   local filepath = util.workspace_path(relpath) ---@type string
   local local_bufnr = stl.nvim.buf.locate_bufnr(filepath) ---@type integer|nil
   if vim.fn.filereadable(filepath) == 1 then
     local_bufnr = local_bufnr or vim.fn.bufadd(filepath)
-    if not vim.api.nvim_buf_is_loaded(local_bufnr) then
-      vim.fn.bufload(local_bufnr)
-    end
+    if not vim.api.nvim_buf_is_loaded(local_bufnr) then vim.fn.bufload(local_bufnr) end
   end
-  if not local_bufnr or not vim.api.nvim_buf_is_loaded(local_bufnr) then
-    return "utf-8", "\n"
-  end
+  if not local_bufnr or not vim.api.nvim_buf_is_loaded(local_bufnr) then return "utf-8", "\n" end
 
   local encoding = vim.api.nvim_get_option_value("fileencoding", { buf = local_bufnr }) ---@type string
   local fileformat = vim.api.nvim_get_option_value("fileformat", { buf = local_bufnr }) ---@type string
@@ -75,9 +69,7 @@ function Loader:load(object, bufnr, opts)
   opts = opts or {}
   local token, is_current, object_name = opts.token, opts.is_current, opts.object_name
   local git = self._git
-  if not is_request_current(token, is_current) then
-    return false, false
-  end
+  if not is_request_current(token, is_current) then return false, false end
 
   -- Keep the index snapshot separate: partial unstage consumes it, while every resolved Git object
   -- may own the content cache identity.
@@ -94,9 +86,7 @@ function Loader:load(object, bufnr, opts)
       index_object_name = object_name
     else
       local info_result = git.get_file_info(dot.path.workspace(), index_path, token):await()
-      if not is_request_current(token, is_current) then
-        return false, false
-      end
+      if not is_request_current(token, is_current) then return false, false end
       if
         type(info_result) ~= "table"
         or not info_result.ok
@@ -123,9 +113,7 @@ function Loader:load(object, bufnr, opts)
       blob_object = content_object_name
     else
       local name_result = git.get_object_name(dot.path.workspace(), object, token):await()
-      if not is_request_current(token, is_current) then
-        return false, false
-      end
+      if not is_request_current(token, is_current) then return false, false end
       if type(name_result) ~= "table" or not name_result.ok or not name_result.object_name then
         if type(name_result) == "table" and name_result.missing then
           object_missing = true
@@ -149,14 +137,10 @@ function Loader:load(object, bufnr, opts)
   if content_object_name then
     stl.async.scheduler()
 
-    if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then
-      return false, false
-    end
+    if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then return false, false end
 
     source_encoding, source_default_eol = get_document_format(object)
-    if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then
-      return false, false
-    end
+    if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then return false, false end
     if
       vim.b[bufnr].git_content_object_name == content_object_name
       and vim.b[bufnr].git_source_encoding == source_encoding
@@ -170,9 +154,7 @@ function Loader:load(object, bufnr, opts)
   local bytes = object_missing and "" or nil ---@type string|nil
   if not object_missing then
     local result = git.get_show_blob(dot.path.workspace(), blob_object, token):await()
-    if not is_request_current(token, is_current) then
-      return false, false
-    end
+    if not is_request_current(token, is_current) then return false, false end
 
     if type(result) ~= "table" then
       stl.reporter.error({
@@ -210,14 +192,10 @@ function Loader:load(object, bufnr, opts)
 
   stl.async.scheduler()
 
-  if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false, false
-  end
+  if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then return false, false end
 
   local encoding, default_eol = get_document_format(object) ---@type string, string
-  if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false, false
-  end
+  if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then return false, false end
   local document, decode_err = staging.from_blob(bytes, encoding, default_eol)
   if not document then
     stl.reporter.error({
@@ -228,12 +206,8 @@ function Loader:load(object, bufnr, opts)
     return false, false
   end
 
-  if opts.before_write then
-    opts.before_write()
-  end
-  if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false, false
-  end
+  if opts.before_write then opts.before_write() end
+  if not is_request_current(token, is_current) or not vim.api.nvim_buf_is_valid(bufnr) then return false, false end
 
   vim.b[bufnr].git_object_name = nil
   vim.b[bufnr].git_content_object_name = nil

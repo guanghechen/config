@@ -65,9 +65,7 @@ t:test("adjacent navigation reads only its target after a metadata publication",
   end)
   local writes, set_lines = 0, vim.api.nvim_buf_set_lines
   t:patch_table(vim.api, "nvim_buf_set_lines", function(bufnr, ...)
-    if bufnr == panel.bufnr then
-      writes = writes + 1
-    end
+    if bufnr == panel.bufnr then writes = writes + 1 end
     return set_lines(bufnr, ...)
   end)
   action.goto_next_entry(ctx)

@@ -10,9 +10,7 @@ local initialized = false ---@type boolean
 
 ---@return nil
 function M.setup()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   local by_key, all = Rule.build()

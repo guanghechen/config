@@ -16,9 +16,7 @@ era.dressing.setup({
 })
 require("era.command")
 
-if dot.path.is_git_repo() then
-  era.m.git.setup()
-end
+if dot.path.is_git_repo() then era.m.git.setup() end
 
 require("era.plugin")
 pcall(require, "ark.vendor.neovide.plugin")

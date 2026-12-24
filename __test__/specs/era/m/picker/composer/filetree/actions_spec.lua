@@ -249,9 +249,7 @@ t:test("a creates from the result window, and oi shows the details of the cursor
   local function effective(keymaps, key)
     local found = nil ---@type stl.t.IKeymap|nil
     for _, keymap in ipairs(keymaps) do
-      if keymap.key == key then
-        found = keymap
-      end
+      if keymap.key == key then found = keymap end
     end
     return found
   end
@@ -550,9 +548,7 @@ t:test("Tab toggles the selection from the finder while a filter is being typed"
   local composer = picker.filetree_composer(t, "finder-tab")
   local tab ---@type stl.t.IKeymap|nil
   for _, keymap in ipairs(composer.finder.keymaps) do
-    if keymap.key == "<Tab>" then
-      tab = keymap
-    end
+    if keymap.key == "<Tab>" then tab = keymap end
   end
   t.assert_eq("filetree: toggle selection", tab and tab.desc, "finder Tab")
   t.assert_true(vim.list_contains(tab and tab.modes or {}, "i"), "Insert mode, like Normal mode and the result pane")

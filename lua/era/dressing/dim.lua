@@ -38,9 +38,7 @@ local listener = nil ---@type era.dressing.dim.IListener|nil
 ---@param bufnr                         integer
 ---@return boolean
 local function is_buf_enabled(bufnr)
-  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return false end
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
   return buftype == "" and era.dressing.indentscope.is_enabled(bufnr)
 end
@@ -48,23 +46,17 @@ end
 ---@param winnr                         integer
 ---@return era.dressing.dim.IScope|nil
 local function get_scope(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return nil
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return nil end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr)
-  if not is_buf_enabled(bufnr) then
-    return nil
-  end
+  if not is_buf_enabled(bufnr) then return nil end
 
   local scope = nil ---@type era.dressing.indentscope.IScope|nil
   vim.api.nvim_win_call(winnr, function()
     scope = era.dressing.indentscope.get_scope()
   end)
 
-  if scope and scope.body then
-    return { bufnr = bufnr, from = scope.body.top, to = scope.body.bottom }
-  end
+  if scope and scope.body then return { bufnr = bufnr, from = scope.body.top, to = scope.body.bottom } end
   return nil
 end
 
@@ -74,14 +66,10 @@ end
 ---@param bottom                        integer
 ---@return nil
 local function on_win(winnr, bufnr, top, bottom)
-  if not listener then
-    return
-  end
+  if not listener then return end
 
   local scope = listener.scopes[winnr]
-  if not scope then
-    return
-  end
+  if not scope then return end
 
   local anim = listener.scopes_anim[winnr]
   local from = config.animate and anim and anim.from or scope.from
@@ -109,9 +97,7 @@ end
 ---@param winnr                         integer
 ---@return nil
 local function check_scope(winnr)
-  if not listener then
-    return
-  end
+  if not listener then return end
 
   local scope = get_scope(winnr)
   if not scope then
@@ -121,9 +107,7 @@ local function check_scope(winnr)
   end
 
   local prev = listener.scopes[winnr]
-  if prev and prev.from == scope.from and prev.to == scope.to and prev.bufnr == scope.bufnr then
-    return
-  end
+  if prev and prev.from == scope.from and prev.to == scope.to and prev.bufnr == scope.bufnr then return end
 
   listener.scopes[winnr] = scope
 
@@ -151,9 +135,7 @@ local function check_scope(winnr)
   end
 
   local timer = vim.uv.new_timer()
-  if not timer then
-    return
-  end
+  if not timer then return end
   listener.timer = timer
 
   timer:start(0, config.step, function()
@@ -170,15 +152,11 @@ local function check_scope(winnr)
       anim.from = math.floor(from_start + (scope.from - from_start) * eased)
       anim.to = math.floor(to_start + (scope.to - to_start) * eased)
 
-      if vim.api.nvim_win_is_valid(winnr) then
-        vim.cmd("redraw!")
-      end
+      if vim.api.nvim_win_is_valid(winnr) then vim.cmd("redraw!") end
 
       if progress >= 1 then
         stl.timer.clear_timer(timer)
-        if listener and listener.timer == timer then
-          listener.timer = nil
-        end
+        if listener and listener.timer == timer then listener.timer = nil end
       end
     end)
   end)
@@ -187,30 +165,22 @@ end
 ---@param winnr                         integer
 ---@return nil
 local function update(winnr)
-  if not listener then
-    return
-  end
+  if not listener then return end
   vim.defer_fn(function()
-    if listener and vim.api.nvim_win_is_valid(winnr) then
-      check_scope(winnr)
-    end
+    if listener and vim.api.nvim_win_is_valid(winnr) then check_scope(winnr) end
   end, 30)
 end
 
 ---@return nil
 local function enable()
-  if enabled then
-    return
-  end
+  if enabled then return end
   enabled = true
 
   listener = { scopes = {}, scopes_anim = {}, timer = nil }
 
   vim.api.nvim_set_decoration_provider(ns, {
     on_win = function(_, winnr, bufnr, top, bottom)
-      if enabled and is_buf_enabled(bufnr) then
-        on_win(winnr, bufnr, top + 1, bottom + 1)
-      end
+      if enabled and is_buf_enabled(bufnr) then on_win(winnr, bufnr, top + 1, bottom + 1) end
     end,
   })
 
@@ -240,15 +210,11 @@ end
 
 ---@return nil
 local function disable()
-  if not enabled then
-    return
-  end
+  if not enabled then return end
   enabled = false
 
   if listener then
-    if listener.timer then
-      stl.timer.clear_timer(listener.timer)
-    end
+    if listener.timer then stl.timer.clear_timer(listener.timer) end
     listener = nil
   end
 
@@ -258,9 +224,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   stl.fn.observe({ dot.context.flight.dressing_dim }, function()

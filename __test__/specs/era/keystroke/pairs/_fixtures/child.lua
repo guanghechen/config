@@ -39,9 +39,7 @@ end
 ---@return nil
 local function blink_attach(bufnr)
   local rust = require("blink.pairs.rust")
-  if not rust.supports_filetype(vim.bo[bufnr].filetype) then
-    return
-  end
+  if not rust.supports_filetype(vim.bo[bufnr].filetype) then return end
   ---@return nil
   local function parse()
     local width = require("blink.pairs.utils").get_tab_width(bufnr)
@@ -62,12 +60,8 @@ function M.run(case)
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, case.lines)
   vim.api.nvim_win_set_buf(0, bufnr)
   vim.bo[bufnr].filetype = case.filetype
-  if pcall(vim.treesitter.start, bufnr) then
-    vim.treesitter.get_parser(bufnr):parse(true)
-  end
-  if variant == "blink" then
-    blink_attach(bufnr)
-  end
+  if pcall(vim.treesitter.start, bufnr) then vim.treesitter.get_parser(bufnr):parse(true) end
+  if variant == "blink" then blink_attach(bufnr) end
   captured = nil
   if case.cmdline then
     vim.api.nvim_feedkeys(vim.keycode(":" .. case.keys .. "<F12><C-c>"), "tx", false)

@@ -191,9 +191,7 @@ t:test("external command lines anchor native menu text, selection and closure to
           for _, cell in ipairs(cells) do
             text[#text + 1] = cell[1]
           end
-          if table.concat(text):find("alpha", 1, true) then
-            return gridnr
-          end
+          if table.concat(text):find("alpha", 1, true) then return gridnr end
         end
       end
     end
@@ -207,15 +205,11 @@ t:test("external command lines anchor native menu text, selection and closure to
   local previous_flushes = grid.flushes
   ui:rpc("nvim_input", "<Tab>")
   t.wait_until(function()
-    if grid.flushes <= previous_flushes then
-      return false
-    end
+    if grid.flushes <= previous_flushes then return false end
     for _, cells in ipairs(grid.grids[menu_grid].rows) do
       for _, cell in ipairs(cells) do
         local highlight = grid.highlights[cell[2]] or {}
-        if cell[1] == "a" and highlight.foreground == 0xffffff and highlight.background == 0x0078d4 then
-          return true
-        end
+        if cell[1] == "a" and highlight.foreground == 0xffffff and highlight.background == 0x0078d4 then return true end
       end
     end
     return false
@@ -224,9 +218,7 @@ t:test("external command lines anchor native menu text, selection and closure to
   local function thumb_row()
     for index, cells in ipairs(grid.grids[menu_grid].rows) do
       for _, cell in ipairs(cells) do
-        if (grid.highlights[cell[2]] or {}).background == 0x2b2b2b then
-          return index
-        end
+        if (grid.highlights[cell[2]] or {}).background == 0x2b2b2b then return index end
       end
     end
   end

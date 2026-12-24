@@ -19,9 +19,7 @@ local function await_menu(ui, recorder, sequence, start)
           result.menus[#result.menus + 1] = event.args[1]
         elseif event.method == "redraw" and #result.menus > 0 then
           for _, updates in ipairs(event.args) do
-            if updates[1] == "flush" then
-              result.flush_ms = (event.time - start) / 1e6
-            end
+            if updates[1] == "flush" then result.flush_ms = (event.time - start) / 1e6 end
           end
         end
       end
@@ -115,9 +113,7 @@ function M.run(options)
         assert(
           vim.wait(2000, function()
             for _, event in ipairs(recorder.events) do
-              if event.method == "cmp_bench_select" and event.args[1] == sequence then
-                select_ms = event.args[2]
-              end
+              if event.method == "cmp_bench_select" and event.args[1] == sequence then select_ms = event.args[2] end
             end
             return select_ms ~= nil
           end, 1),
@@ -132,20 +128,14 @@ function M.run(options)
         assert(
           vim.wait(2000, function()
             for _, event in ipairs(recorder.events) do
-              if event.method == "cmp_bench_accept" and event.args[1] == sequence then
-                accept_ms = event.args[2]
-              end
+              if event.method == "cmp_bench_accept" and event.args[1] == sequence then accept_ms = event.args[2] end
             end
             return accept_ms ~= nil
           end, 1),
           "accept timeout: " .. vim.inspect(ui:lua("return require('__test__.bench.cmp.editor').snapshot()"))
         )
-        if sample > 5 then
-          samples[#samples + 1] = { steps = steps, select_ms = select_ms, accept_ms = accept_ms }
-        end
-        if sample == 1 then
-          cold = { steps = steps, select_ms = select_ms, accept_ms = accept_ms }
-        end
+        if sample > 5 then samples[#samples + 1] = { steps = steps, select_ms = select_ms, accept_ms = accept_ms } end
+        if sample == 1 then cold = { steps = steps, select_ms = select_ms, accept_ms = accept_ms } end
         vim.wait(15)
       end
       local summary = {}

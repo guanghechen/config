@@ -51,9 +51,7 @@ end
 ---@param snapshot                      any
 ---@return boolean
 local function will_change(definition, context, prev_context, snapshot)
-  if definition.will_change == nil then
-    return true
-  end
+  if definition.will_change == nil then return true end
   local changed = definition.will_change(context, prev_context, snapshot)
   assert(type(changed) == "boolean", "Expected will_change to return a boolean")
   return changed
@@ -83,9 +81,7 @@ end
 ---@param force                         ?boolean
 ---@return nil
 function M:request(context, force)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   local definition = self.definition
   local snapshot = self.snapshot
@@ -100,26 +96,18 @@ function M:request(context, force)
     local ok, changed = pcall(will_change, definition, context, snapshot.context, snapshot.data)
     if not ok then
       local token = self:prepare_cancel()
-      if token then
-        token:cancel()
-      end
+      if token then token:cancel() end
       self._context = context
       self:__fail__(changed)
       return
     end
-    if not changed then
-      return
-    end
+    if not changed then return end
   end
 
   self.requested_version = self.requested_version + 1
   self._context = context
-  if force then
-    self._force_refresh = true
-  end
-  if self.status ~= "running" then
-    self:__enqueue__()
-  end
+  if force then self._force_refresh = true end
+  if self.status ~= "running" then self:__enqueue__() end
 end
 
 ---@param error                         any
@@ -141,14 +129,10 @@ end
 ---@return nil
 function M:__enqueue__()
   self.status = "queued"
-  if self._queued then
-    return
-  end
+  if self._queued then return end
   self._queued = queue.add(function()
     self._queued = nil
-    if not self._disposed and self.status == "queued" then
-      self:__run__()
-    end
+    if not self._disposed and self.status == "queued" then self:__run__() end
   end, self.snapshot ~= nil)
 end
 
@@ -164,15 +148,11 @@ function M:__run__()
 
   ---@return nil
   local function complete(ok, data)
-    if self._disposed or self._active ~= active then
-      return
-    end
+    if self._disposed or self._active ~= active then return end
     self._active = nil
     queue.unwatch(active)
     active.token:cancel()
-    if self._disposed or self.status ~= "running" then
-      return
-    end
+    if self._disposed or self.status ~= "running" then return end
 
     local pending = active.version ~= self.requested_version
     if pending and (not ok or self._force_refresh or not same_scope(context, self._context)) then
@@ -186,9 +166,7 @@ function M:__run__()
     elseif not current then
       self.status = "idle"
       self._context = nil
-      if self._on_stale then
-        self._on_stale()
-      end
+      if self._on_stale then self._on_stale() end
     elseif not ok then
       self:__fail__(data)
     else
@@ -212,9 +190,7 @@ function M:__run__()
   end
 
   local ok, result = xpcall(function()
-    if not self._is_current(context) then
-      return nil
-    end
+    if not self._is_current(context) then return nil end
     local definition = self.definition
     if definition == nil then
       definition = assert(self._factory)()
@@ -223,9 +199,7 @@ function M:__run__()
       self._factory = nil
     end
     timeout = definition.timeout or 3000
-    if definition.condition and not definition.condition(context) then
-      return nil
-    end
+    if definition.condition and not definition.condition(context) then return nil end
     return definition.refresh(context, active.token)
   end, debug.traceback)
 
@@ -289,9 +263,7 @@ end
 ---@return nil
 function M:cancel()
   local token = self:prepare_cancel()
-  if token then
-    token:cancel()
-  end
+  if token then token:cancel() end
 end
 
 --- Commit cancellation before callers dispatch cleanup that may request new work.
@@ -305,9 +277,7 @@ function M:prepare_cancel()
   self.status = "idle"
   self._context = nil
   self._force_refresh = false
-  if queued then
-    queue.cancel(queued)
-  end
+  if queued then queue.cancel(queued) end
   if active then
     queue.unwatch(active)
     return active.token
@@ -316,9 +286,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self:cancel()
   self.snapshot = nil

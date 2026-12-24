@@ -45,21 +45,11 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.search_buffer.data
   if type(data) == "table" then
-    if type(data.flag_fuzzy) == "boolean" then
-      resolved.flag_fuzzy = data.flag_fuzzy
-    end
-    if type(data.flag_regex) == "boolean" then
-      resolved.flag_regex = data.flag_regex
-    end
-    if type(data.flag_replace) == "boolean" then
-      resolved.flag_replace = data.flag_replace
-    end
-    if type(data.flag_case_sensitive) == "boolean" then
-      resolved.flag_case_sensitive = data.flag_case_sensitive
-    end
-    if type(data.search_pattern) == "string" then
-      resolved.search_pattern = data.search_pattern
-    end
+    if type(data.flag_fuzzy) == "boolean" then resolved.flag_fuzzy = data.flag_fuzzy end
+    if type(data.flag_regex) == "boolean" then resolved.flag_regex = data.flag_regex end
+    if type(data.flag_replace) == "boolean" then resolved.flag_replace = data.flag_replace end
+    if type(data.flag_case_sensitive) == "boolean" then resolved.flag_case_sensitive = data.flag_case_sensitive end
+    if type(data.search_pattern) == "string" then resolved.search_pattern = data.search_pattern end
     if type(data.search_pattern_history) == "table" then
       if type(data.search_pattern_history.present) == "number" then
         resolved.search_pattern_history.present = data.search_pattern_history.present
@@ -68,9 +58,7 @@ function M.normalize(data)
         resolved.search_pattern_history.stack = data.search_pattern_history.stack
       end
     end
-    if type(data.replace_pattern) == "string" then
-      resolved.replace_pattern = data.replace_pattern
-    end
+    if type(data.replace_pattern) == "string" then resolved.replace_pattern = data.replace_pattern end
     if type(data.replace_pattern_history) == "table" then
       if type(data.replace_pattern_history.present) == "number" then
         resolved.replace_pattern_history.present = data.replace_pattern_history.present

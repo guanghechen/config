@@ -33,9 +33,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   self._disposed = true
   self._on_dispose()

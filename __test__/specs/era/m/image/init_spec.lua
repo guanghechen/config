@@ -159,9 +159,7 @@ t:test("reading an image buffer again replaces its placements", function()
     end,
   })
   t:patch_table(vim.api, "nvim_create_autocmd", function(event, opts)
-    if event == "BufReadCmd" then
-      read = opts.callback
-    end
+    if event == "BufReadCmd" then read = opts.callback end
     return 1
   end)
   t:patch_table(vim.api, "nvim_list_bufs", function()

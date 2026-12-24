@@ -32,9 +32,7 @@ ui.on_notification = function(method, args)
   end
 end
 local grid = require("__test__.support.ui_grid").new(ui, function(screen)
-  if active and not visible and screen:find("file-00001.txt") then
-    visible = vim.uv.hrtime()
-  end
+  if active and not visible and screen:find("file-00001.txt") then visible = vim.uv.hrtime() end
 end)
 
 local ok, result = xpcall(function()

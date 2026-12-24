@@ -6,9 +6,7 @@ local M = {}
 ---@return nil
 function M.write(path, content)
   vim.fn.mkdir(vim.fs.dirname(path), "p")
-  if type(content) == "table" then
-    content = #content == 0 and "" or table.concat(content, "\n") .. "\n"
-  end
+  if type(content) == "table" then content = #content == 0 and "" or table.concat(content, "\n") .. "\n" end
   local fd = assert(vim.uv.fs_open(path, "w", 420))
   local written, err = vim.uv.fs_write(fd, content, 0)
   vim.uv.fs_close(fd)
@@ -33,9 +31,7 @@ end
 ---@return string|nil error
 function M.realpath(path)
   local realpath, err = vim.uv.fs_realpath(path)
-  if realpath == nil then
-    return nil, err
-  end
+  if realpath == nil then return nil, err end
   return vim.fn.has("win32") == 1 and (realpath:gsub("\\", "/")) or realpath
 end
 
@@ -48,9 +44,7 @@ end
 ---@return nil
 function M.symlink(t, target, path, flags)
   local linked, err, name = vim.uv.fs_symlink(target, path, flags)
-  if name == "EPERM" then
-    t.skip("needs permission to create symbolic links")
-  end
+  if name == "EPERM" then t.skip("needs permission to create symbolic links") end
   assert(linked, err)
 end
 

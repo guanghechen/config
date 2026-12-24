@@ -67,9 +67,7 @@ t:test("an installed global tsc never enables native LSP without project TypeScr
   local root = project()
   local original_executable = vim.fn.executable
   t:patch_table(vim.fn, "executable", function(path)
-    if path == "tsc" or path == "tsc.cmd" then
-      error("global tsc must not be queried")
-    end
+    if path == "tsc" or path == "tsc.cmd" then error("global tsc must not be queried") end
     return original_executable(path)
   end)
   local global = root .. "/global"
@@ -184,9 +182,7 @@ t:test("a transient metadata read failure is retried and the recovered version i
   local read_json = stl.fs.read_json
   t:patch_table(stl.fs, "read_json", function(opts)
     reads = reads + 1
-    if reads == 1 then
-      return nil
-    end
+    if reads == 1 then return nil end
     return read_json(opts)
   end)
 
@@ -246,9 +242,7 @@ t:test("metadata cache follows edits, replacement, deletion and recreation", fun
 end)
 
 t:test("cached versions do not cache root decisions or executable permissions", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix executable permissions")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix executable permissions") end
   local root = project()
   local binpath = lsp.install_typescript(root, "7.0.2")
   local nested = root .. "/packages/app"

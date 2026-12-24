@@ -7,20 +7,14 @@ local email = nil ---@type string|nil
 
 ---@return nil
 function M.refresh()
-  if not dot.path.is_git_repo() then
-    return
-  end
+  if not dot.path.is_git_repo() then return end
 
   local workspace = dot.path.workspace() ---@type string
   stl.git.exec.exec({ "config", "user.name" }, { cwd = workspace }):finally(function(resolved, result)
-    if resolved and result and result.lines and #result.lines > 0 then
-      name = result.lines[1]
-    end
+    if resolved and result and result.lines and #result.lines > 0 then name = result.lines[1] end
   end)
   stl.git.exec.exec({ "config", "user.email" }, { cwd = workspace }):finally(function(resolved, result)
-    if resolved and result and result.lines and #result.lines > 0 then
-      email = result.lines[1]
-    end
+    if resolved and result and result.lines and #result.lines > 0 then email = result.lines[1] end
   end)
 end
 

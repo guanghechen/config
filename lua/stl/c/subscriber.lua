@@ -39,9 +39,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   local on_dispose = self._on_dispose ---@type stl.c.subscriber.IOnDispose
 

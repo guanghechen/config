@@ -24,9 +24,7 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.module.data
   if type(data) == "table" then
-    if type(data.paste_image_filepath) == "string" then
-      resolved.paste_image_filepath = data.paste_image_filepath
-    end
+    if type(data.paste_image_filepath) == "string" then resolved.paste_image_filepath = data.paste_image_filepath end
   end
 
   ---@type dot.context.module.data

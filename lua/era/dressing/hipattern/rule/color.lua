@@ -46,9 +46,7 @@ function M.match(line, filetype)
     append(decorations, match, "#" .. r .. r .. g .. g .. b .. b)
   end
 
-  if not css_filetypes[filetype] then
-    return decorations
-  end
+  if not css_filetypes[filetype] then return decorations end
 
   for _, match in ipairs(scan.collect(line, "rgba?%(%d+,%s*%d+,%s*%d+[^%)]*%)")) do
     local r, g, b = match.full_match:match("rgba?%((%d+),%s*(%d+),%s*(%d+)")

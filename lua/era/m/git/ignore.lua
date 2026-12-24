@@ -21,9 +21,7 @@ end
 
 ---@return nil
 function M.clear()
-  if cache then
-    cache:clear()
-  end
+  if cache then cache:clear() end
   M.o_invalidated:next(M.o_invalidated:snapshot() + 1)
 end
 
@@ -42,9 +40,7 @@ end
 ---@param token                         ?stl.c.CancellationToken
 ---@return stl.c.Future                 Resolves with nil, including cancellation; native failures reject.
 function M.preload(filepaths, token)
-  if not dot.path.is_git_repo() or (token and token:is_cancelled()) then
-    return stl.c.Future.resolve(nil)
-  end
+  if not dot.path.is_git_repo() or (token and token:is_cancelled()) then return stl.c.Future.resolve(nil) end
   local owner = nil ---@type yoz.git.IgnoreCache|nil
   return jobs
     .run(function()
@@ -52,9 +48,7 @@ function M.preload(filepaths, token)
       return owner:start(filepaths)
     end, token)
     :then_(function(report)
-      if owner ~= cache or workspace ~= dot.path.workspace() then
-        return
-      end
+      if owner ~= cache or workspace ~= dot.path.workspace() then return end
       if report.warning then
         stl.reporter.warn({
           from = __module_name__,
@@ -68,9 +62,7 @@ function M.preload(filepaths, token)
         M.o_refreshed:next(report.changed, { force = true })
       end
     end, function(err)
-      if err == "Operation cancelled" then
-        return
-      end
+      if err == "Operation cancelled" then return end
       stl.reporter.warn({ from = __module_name__, subject = "preload", message = tostring(err) })
       error(err, 0)
     end)

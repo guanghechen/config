@@ -112,9 +112,7 @@ for _, case in ipairs({
 }) do
   t:test(case.name, function()
     use_buffer("/workspace/lua/test.lua")
-    if case.cursor ~= nil then
-      vim.api.nvim_win_set_cursor(0, case.cursor)
-    end
+    if case.cursor ~= nil then vim.api.nvim_win_set_cursor(0, case.cursor) end
     copied = nil
     local options = nil ---@type table|nil
     local on_choice = nil ---@type (fun(choice: string|nil): nil)|nil
@@ -124,14 +122,10 @@ for _, case in ipairs({
       on_choice = callback
     end)
 
-    if case.keys ~= nil then
-      vim.cmd("normal! " .. case.keys)
-    end
+    if case.keys ~= nil then vim.cmd("normal! " .. case.keys) end
     copy.copy_filepath_location()
 
-    if case.title ~= nil then
-      t.assert_eq(case.title, assert(options).prompt, "picker title")
-    end
+    if case.title ~= nil then t.assert_eq(case.title, assert(options).prompt, "picker title") end
     assert(on_choice)(case.choice)
     t.assert_eq(case.copied, copied, "clipboard content")
   end)

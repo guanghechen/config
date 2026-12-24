@@ -176,9 +176,7 @@ function M:await()
       callback(ok, result)
     end)
   end)
-  if not resolved then
-    error(result or "Future rejected", 0)
-  end
+  if not resolved then error(result or "Future rejected", 0) end
   return result
 end
 
@@ -283,9 +281,7 @@ function M.all(futures, token)
 
   for i, future in ipairs(futures) do
     future:finally(function(ok, result)
-      if settled then
-        return
-      end
+      if settled then return end
 
       if not ok then
         settled = true
@@ -313,9 +309,7 @@ end
 ---@param result                        any
 ---@return nil
 function M:__resolve__(result)
-  if self._state ~= "pending" then
-    return
-  end
+  if self._state ~= "pending" then return end
   self._state = "resolved"
   self._result = result
   self:__cleanup__()
@@ -327,9 +321,7 @@ end
 ---@param err                           string
 ---@return nil
 function M:__reject__(err)
-  if self._state ~= "pending" then
-    return
-  end
+  if self._state ~= "pending" then return end
   self._state = "rejected"
   self._error = err
   self:__cleanup__()
@@ -340,9 +332,7 @@ end
 ---@protected
 ---@return nil
 function M:__cancel__()
-  if self._state ~= "pending" then
-    return
-  end
+  if self._state ~= "pending" then return end
   self._state = "cancelled"
   self._error = "Operation cancelled"
   self:__cleanup__()

@@ -18,9 +18,7 @@ M.__index = M
 ---@param path                          string
 ---@return string
 function M.key(path)
-  if path:find("\\", 1, true) then
-    path = yoz.canonical_path.from_os_path(path, false)
-  end
+  if path:find("\\", 1, true) then path = yoz.canonical_path.from_os_path(path, false) end
   assert(yoz.canonical_path.is_absolute(path), "result path must be absolute")
   -- Frecency storage uses these keys; native identities remain session-local.
   return yoz.fn.md5(path)
@@ -80,9 +78,7 @@ function M:children(key)
     local records = self.records
     table.sort(children, function(left, right)
       local a, b = records[left].data, records[right].data
-      if a.filetype ~= b.filetype then
-        return a.filetype == "directory"
-      end
+      if a.filetype ~= b.filetype then return a.filetype == "directory" end
       return a.basename < b.basename
     end)
     self._sorted[key] = self.revision
@@ -94,14 +90,10 @@ end
 ---@param kind                          "directory"|"file"
 ---@return string
 function M:_insert_path(path, kind)
-  if path:find("\\", 1, true) then
-    path = yoz.canonical_path.from_os_path(path, false)
-  end
+  if path:find("\\", 1, true) then path = yoz.canonical_path.from_os_path(path, false) end
   assert(yoz.canonical_path.is_absolute(path), "result path must be absolute")
   local existing = self._paths[path]
-  if existing and self:contains(existing) then
-    return existing
-  end
+  if existing and self:contains(existing) then return existing end
   local pending, current = {}, path
   while not (self._paths[current] and self:contains(self._paths[current])) do
     pending[#pending + 1] = current
@@ -155,9 +147,7 @@ function M:matches(cwd, paths, with_locations)
         break
       end
     end
-    if same then
-      return true
-    end
+    if same then return true end
   end
   return false
 end
@@ -167,18 +157,12 @@ end
 ---@param with_locations                boolean
 ---@return nil
 function M:reset(cwd, paths, with_locations)
-  if self:matches(cwd, paths, with_locations) then
-    return
-  end
+  if self:matches(cwd, paths, with_locations) then return end
   self:clear()
   self:insert_directory_absolute(cwd)
   for _, path in ipairs(paths) do
-    if with_locations then
-      path = stl.string.parse_filepath_with_location(path)
-    end
-    if not yoz.canonical_path.is_absolute(path) then
-      path = yoz.canonical_path.join(cwd, path, false)
-    end
+    if with_locations then path = stl.string.parse_filepath_with_location(path) end
+    if not yoz.canonical_path.is_absolute(path) then path = yoz.canonical_path.join(cwd, path, false) end
     self:insert_file_absolute(path)
   end
   self._reset = { cwd = cwd, paths = vim.list_slice(paths), with_locations = with_locations, revision = self.revision }
@@ -190,15 +174,11 @@ end
 ---@param checkpoint                    fun(): nil
 ---@return era.view.ResultPaths
 function M:prepare(cwd, paths, checkpoint)
-  if self:matches(cwd, paths, false) then
-    return self
-  end
+  if self:matches(cwd, paths, false) then return self end
   local prepared = M.new()
   prepared:insert_directory_absolute(cwd)
   for _, path in ipairs(paths) do
-    if not yoz.canonical_path.is_absolute(path) then
-      path = yoz.canonical_path.join(cwd, path, false)
-    end
+    if not yoz.canonical_path.is_absolute(path) then path = yoz.canonical_path.join(cwd, path, false) end
     prepared:insert_file_absolute(path)
     checkpoint()
   end
@@ -208,9 +188,7 @@ function M:prepare(cwd, paths, checkpoint)
     if record.children and #record.children > 1 then
       record.children = order.sort(record.children, function(left, right)
         local a, b = records[left].data, records[right].data
-        if a.filetype ~= b.filetype then
-          return a.filetype == "directory"
-        end
+        if a.filetype ~= b.filetype then return a.filetype == "directory" end
         return a.basename < b.basename
       end, checkpoint)
       prepared._sorted[key] = prepared.revision

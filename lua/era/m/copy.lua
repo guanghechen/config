@@ -3,9 +3,7 @@ local __module_name__ = "era.m.copy" ---@type string
 ---@param filepath                      string
 ---@return string
 local function resolve_filepath(filepath)
-  if filepath:sub(1, 9) == "diffview:" then
-    return era.m.diffview.util.resolve_index_filepath(filepath) or filepath
-  end
+  if filepath:sub(1, 9) == "diffview:" then return era.m.diffview.util.resolve_index_filepath(filepath) or filepath end
   return filepath
 end
 
@@ -66,9 +64,7 @@ local function retrieve_location(bufnr_sourcefile, winnr_sourcefile)
     lnum_end = lnum_start
   end
 
-  if lnum_start == lnum_end then
-    return string.format("#L%d", lnum_start)
-  end
+  if lnum_start == lnum_end then return string.format("#L%d", lnum_start) end
   return string.format("#L%d-L%d", lnum_start, lnum_end)
 end
 
@@ -87,9 +83,7 @@ end
 function M.copy_filepath(arg)
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local bufnr_sourcefile = dot.tab.retrieve_bufnr_sourcefile(tabnr) ---@type integer|nil
-  if bufnr_sourcefile == nil then
-    return
-  end
+  if bufnr_sourcefile == nil then return end
 
   local filepath = vim.api.nvim_buf_get_name(bufnr_sourcefile) ---@type string
   local scopes = dot.command.definitions.copy.filepath.candidates ---@type string[]|nil
@@ -106,9 +100,7 @@ function M.copy_filepath(arg)
         width = 20,
       },
     }, function(choice)
-      if choice then
-        copy_current_filepath(choice, filepath)
-      end
+      if choice then copy_current_filepath(choice, filepath) end
     end)
   end
 end
@@ -144,9 +136,7 @@ function M.copy_filepath_location(arg)
         width = math.max(30, #location + 18),
       },
     }, function(choice)
-      if choice then
-        copy_current_filepath(choice, filepath, location)
-      end
+      if choice then copy_current_filepath(choice, filepath, location) end
     end)
   end
 end
@@ -155,9 +145,7 @@ end
 function M.copy_filepath_absolute()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local bufnr_sourcefile = dot.tab.retrieve_bufnr_sourcefile(tabnr) ---@type integer|nil
-  if bufnr_sourcefile == nil then
-    return
-  end
+  if bufnr_sourcefile == nil then return end
 
   local filepath = vim.api.nvim_buf_get_name(bufnr_sourcefile) ---@type string
   copy_current_filepath("absolute", filepath)
@@ -167,9 +155,7 @@ end
 function M.copy_filepath_relative()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local bufnr_sourcefile = dot.tab.retrieve_bufnr_sourcefile(tabnr) ---@type integer|nil
-  if bufnr_sourcefile == nil then
-    return
-  end
+  if bufnr_sourcefile == nil then return end
 
   local filepath = vim.api.nvim_buf_get_name(bufnr_sourcefile) ---@type string
   copy_current_filepath("relative", filepath)

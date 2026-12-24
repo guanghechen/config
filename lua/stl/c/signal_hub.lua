@@ -132,9 +132,7 @@ local function remove(index, subscription, node)
     scopes.buckets[subscription._scope] = nil
     -- Avoid rescanning cleared hash slots when removing many different scopes.
     scopes.count = scopes.count - 1
-    if scopes.count == 0 then
-      index[subscription._signal] = nil
-    end
+    if scopes.count == 0 then index[subscription._signal] = nil end
   end
 end
 
@@ -165,9 +163,7 @@ end
 ---@return nil
 local function unsubscribe(subscription)
   local hub = subscription._hub
-  if hub == nil then
-    return
-  end
+  if hub == nil then return end
   local role = assert(subscription._role)
   remove(hub._subscriptions, subscription, assert(subscription._global_node))
   remove(hub._roles[role], subscription, assert(subscription._role_node))
@@ -188,15 +184,11 @@ local function dispatch(hub, message)
   local index = hub._subscriptions
   if message.track.to ~= nil then
     index = hub._roles[message.track.to]
-    if index == nil then
-      return 0, nil
-    end
+    if index == nil then return 0, nil end
   end
   local exact = index[message.signal]
   local wildcard = index[ANY]
-  if exact == nil and wildcard == nil then
-    return 0, nil
-  end
+  if exact == nil and wildcard == nil then return 0, nil end
 
   -- Snapshot recipients before invoking callbacks; removals still take effect immediately.
   local subscriptions = {}
@@ -209,9 +201,7 @@ local function dispatch(hub, message)
   local delivered = 0
   local errors = nil ---@type stl.c.signal_hub.IDeliveryError[]|nil
   for _, subscription in ipairs(subscriptions) do
-    if hub._disposed or hub._signals[message.signal] ~= registration then
-      break
-    end
+    if hub._disposed or hub._signals[message.signal] ~= registration then break end
     local callback, role = subscription._callback, subscription._role
     if subscription._hub == hub and callback and role then
       local ok, err = pcall(callback, message)
@@ -245,9 +235,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   for _, subscription in ipairs(collect(self._subscriptions)) do
     unsubscribe(subscription)
@@ -303,9 +291,7 @@ function M:unregister_role(role)
   check_alive(self)
   check_role(self, role, false)
   local index = self._roles[role]
-  if index == nil then
-    return
-  end
+  if index == nil then return end
   for _, subscription in ipairs(collect(index)) do
     unsubscribe(subscription)
   end
@@ -353,9 +339,7 @@ function M:emit(role, emission)
   local track = emission.track
   assert(track == nil or type(track) == "table", "Invalid track")
   local target = track and track.to
-  if target ~= nil then
-    check_role(self, target, false)
-  end
+  if target ~= nil then check_role(self, target, false) end
   return dispatch(self, {
     signal = emission.signal,
     scope = emission.scope,
@@ -379,13 +363,9 @@ function M:forward(role, message, route)
   check_role(self, message.track.original, false)
   assert(type(route) == "table", "Expected a forwarding route")
   local scope = route.scope
-  if scope == nil then
-    scope = message.scope
-  end
+  if scope == nil then scope = message.scope end
   assert(type(scope) == "string" and scope ~= "", "Invalid scope")
-  if route.to ~= nil then
-    check_role(self, route.to, false)
-  end
+  if route.to ~= nil then check_role(self, route.to, false) end
   return dispatch(self, {
     signal = message.signal,
     scope = scope,

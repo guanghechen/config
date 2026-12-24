@@ -33,9 +33,7 @@ function M.normalize(data)
         if type(data_frecency.MAX_TIMESTAMPS) == "number" then
           frecency.MAX_TIMESTAMPS = data_frecency.MAX_TIMESTAMPS
         end
-        if type(data_frecency.items) == "table" then
-          frecency.items = data_frecency.items
-        end
+        if type(data_frecency.items) == "table" then frecency.items = data_frecency.items end
       end
     end
   end

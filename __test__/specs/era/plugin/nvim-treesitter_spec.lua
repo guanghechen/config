@@ -39,9 +39,7 @@ local function injected_languages(query)
   local languages = {} ---@type table<string, true>
   for _, pattern in pairs(query.info.patterns) do
     for _, step in ipairs(pattern) do
-      if step[1] == "set!" and step[2] == "injection.language" then
-        languages[step[3]] = true
-      end
+      if step[1] == "set!" and step[2] == "injection.language" then languages[step[3]] = true end
     end
   end
   return languages
@@ -117,21 +115,13 @@ local function setup(buffers, windows, winnrs, start, active_languages, parser_a
   -- The runtimepath is real: loading the plugin puts the installed parsers on it.
   local get_option, set_option = vim.api.nvim_get_option_value, vim.api.nvim_set_option_value
   t:patch_table(vim.api, "nvim_get_option_value", function(name, opts)
-    if name == "filetype" then
-      return buffers[opts.buf].filetype
-    end
-    if name == "foldexpr" then
-      return windows[opts.win].foldexpr
-    end
-    if name == "runtimepath" then
-      return get_option(name, opts or {})
-    end
+    if name == "filetype" then return buffers[opts.buf].filetype end
+    if name == "foldexpr" then return windows[opts.win].foldexpr end
+    if name == "runtimepath" then return get_option(name, opts or {}) end
     error("unexpected option read: " .. name)
   end)
   t:patch_table(vim.api, "nvim_set_option_value", function(name, value, opts)
-    if name == "runtimepath" then
-      return set_option(name, value, opts or {})
-    end
+    if name == "runtimepath" then return set_option(name, value, opts or {}) end
     if name == "indentexpr" then
       buffers[opts.buf].indentexpr = value
       return
@@ -162,9 +152,7 @@ local function setup(buffers, windows, winnrs, start, active_languages, parser_a
   )
   t:patch_table(vim.treesitter, "start", function(bufnr, lang)
     started[#started + 1] = bufnr
-    if start then
-      start(bufnr, lang)
-    end
+    if start then start(bufnr, lang) end
     active[bufnr] = highlighter(lang)
   end)
   t:patch_table(vim.treesitter, "stop", function(bufnr)
@@ -418,9 +406,7 @@ t:test("repeated configuration does not rewrite the Tree-sitter expression", fun
   local writes = 0 ---@type integer
   local set_option = vim.api.nvim_set_option_value
   t:patch_table(vim.api, "nvim_set_option_value", function(name, ...)
-    if name == "foldexpr" then
-      writes = writes + 1
-    end
+    if name == "foldexpr" then writes = writes + 1 end
     return set_option(name, ...)
   end)
   callbacks.BufWinEnter({ buf = 11 })

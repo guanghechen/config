@@ -28,9 +28,7 @@ end
 ---@param token                         ?stl.c.CancellationToken
 ---@return stl.c.Future                 Resolves with yoz.git.StatusSnapshot
 function M.collect(opts, token)
-  if not dot.path.is_git_repo() or (token and token:is_cancelled()) then
-    return stl.c.Future.resolve(M.empty())
-  end
+  if not dot.path.is_git_repo() or (token and token:is_cancelled()) then return stl.c.Future.resolve(M.empty()) end
   return jobs.run(function()
     return yoz.git.start_status({
       cwd = dot.path.workspace(),
@@ -45,18 +43,10 @@ end
 ---@return string|nil
 local function resolve_highlight(info)
   local flags = yoz.git.codes
-  if bit.band(info.codes, flags.D) ~= 0 then
-    return GIT_STATUS_HIGHLIGHT.D
-  end
-  if bit.band(info.codes, flags.U) ~= 0 then
-    return GIT_STATUS_HIGHLIGHT.U
-  end
-  if info.stage == "unstaged" or info.stage == "mixed" then
-    return "m_ft_git_unstaged"
-  end
-  if info.stage == "staged" then
-    return "m_ft_git_staged"
-  end
+  if bit.band(info.codes, flags.D) ~= 0 then return GIT_STATUS_HIGHLIGHT.D end
+  if bit.band(info.codes, flags.U) ~= 0 then return GIT_STATUS_HIGHLIGHT.U end
+  if info.stage == "unstaged" or info.stage == "mixed" then return "m_ft_git_unstaged" end
+  if info.stage == "staged" then return "m_ft_git_staged" end
   return info.summary and GIT_STATUS_HIGHLIGHT[info.summary] or nil
 end
 
@@ -69,13 +59,9 @@ end
 ---@return string
 ---@return string|nil
 function M.calc_info(snapshot, filepath, filetype, offset, highlights)
-  if type(highlights) ~= "table" or type(filepath) ~= "string" or filepath == "" then
-    return "", nil
-  end
+  if type(highlights) ~= "table" or type(filepath) ~= "string" or filepath == "" then return "", nil end
   local info = snapshot:lookup(filepath, filetype == "directory")
-  if not info or info.display == "" then
-    return "", nil
-  end
+  if not info or info.display == "" then return "", nil end
 
   highlights[#highlights + 1] = { coll = offset, colr = offset + 1, hlname = DEFAULT_GIT_STATUS_HL }
   local is_untracked = bit.band(info.codes, yoz.git.codes["?"]) ~= 0

@@ -46,9 +46,7 @@ end
 ---@return boolean|nil
 local function parse_tmux_pane_zoomed(status)
   local window_panes, window_zoomed_flag = status:match("^(%d+):([01])%s*$")
-  if window_panes == nil or window_zoomed_flag == nil then
-    return nil
-  end
+  if window_panes == nil or window_zoomed_flag == nil then return nil end
   return tonumber(window_panes) == 1 or window_zoomed_flag == "1"
 end
 
@@ -84,18 +82,10 @@ if vim.env.TMUX ~= nil then
   ---@param direction                   "p"|"n"|"h"|"j"|"k"|"l"
   ---@return boolean
   function M.is_tmux_pane_corner(direction)
-    if direction == "h" then
-      return is_tmux_pane_leftest()
-    end
-    if direction == "j" then
-      return is_tmux_pane_bottommost()
-    end
-    if direction == "k" then
-      return is_tmux_pane_topmost()
-    end
-    if direction == "l" then
-      return is_tmux_pane_rightest()
-    end
+    if direction == "h" then return is_tmux_pane_leftest() end
+    if direction == "j" then return is_tmux_pane_bottommost() end
+    if direction == "k" then return is_tmux_pane_topmost() end
+    if direction == "l" then return is_tmux_pane_rightest() end
     return false
   end
 
@@ -130,18 +120,14 @@ if vim.env.TMUX ~= nil then
       { text = true, timeout = TMUX_QUERY_TIMEOUT_MS },
       on_exit
     )
-    if not ok then
-      resolve(nil)
-    end
+    if not ok then resolve(nil) end
   end
 
   -- whether tmux should take control over the navigation
   ---@param disable_nav_when_zoomed     boolean
   ---@return boolean
   function M.should_tmux_control(disable_nav_when_zoomed)
-    if disable_nav_when_zoomed and M.is_tmux_pane_zoomed() then
-      return false
-    end
+    if disable_nav_when_zoomed and M.is_tmux_pane_zoomed() then return false end
     return true
   end
 

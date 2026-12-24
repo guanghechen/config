@@ -131,9 +131,7 @@ function M.typed_path(term)
     top = term:match("^%a:[/\\][^/\\]+")
     term = windows_path(term)
   end
-  if top and yoz.path.is_exist_directory(top) then
-    return term
-  end
+  if top and yoz.path.is_exist_directory(top) then return term end
   return nil
 end
 
@@ -153,15 +151,11 @@ end
 
 ---@return boolean
 function M.is_repo_personal_public()
-  if not IS_GIT_REPO then
-    return false
-  end
+  if not IS_GIT_REPO then return false end
 
   local workspace = M.workspace() ---@type string
   local pieces = yoz.path.split(workspace, false) ---@type string[]
-  if #pieces <= 2 then
-    return false
-  end
+  if #pieces <= 2 then return false end
 
   local reposcope = pieces[#pieces - 1] ---@type string
   local reponame = pieces[#pieces] ---@type string

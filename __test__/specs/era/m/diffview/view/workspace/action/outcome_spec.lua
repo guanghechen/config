@@ -69,9 +69,7 @@ for _, case in ipairs({
     for path, lines in pairs(case.edited) do
       fs.write(root .. "/" .. path, lines)
     end
-    if #case.staged > 0 then
-      git.run(root, vim.list_extend({ "add" }, case.staged))
-    end
+    if #case.staged > 0 then git.run(root, vim.list_extend({ "add" }, case.staged)) end
     local session = diffview.open_workspace(t)
     local refreshes = diffview.count_refreshes(t, session.state)
 
@@ -227,9 +225,7 @@ t:test("discard reports a tracked failure without refreshing", function()
   local refreshes = diffview.count_refreshes(t, session.state)
   local reports = bootstrap.with_reporter(t).error
   diffview.record_git(t, function(args)
-    if args[1] == "checkout" then
-      return 128, "fatal: checkout failed\n"
-    end
+    if args[1] == "checkout" then return 128, "fatal: checkout failed\n" end
   end)
 
   diffview.cursor_on(session, "unstaged", "conflicted.txt")

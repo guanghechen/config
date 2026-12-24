@@ -179,9 +179,7 @@ end
 ---@param action                         era.m.diffview.view.commits.action
 function M.setup_commits(ctx, action)
   local lyt = ctx.layout
-  if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then
-    return
-  end
+  if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then return end
 
   local keymaps = M.gen_commits(ctx, action)
   apply_keymaps(lyt.commits_bufnr, keymaps)
@@ -192,9 +190,7 @@ end
 ---@param action                         era.m.diffview.view.commits.action
 function M.setup_filetree(ctx, action)
   local lyt = ctx.layout
-  if not lyt.filetree_bufnr or not vim.api.nvim_buf_is_valid(lyt.filetree_bufnr) then
-    return
-  end
+  if not lyt.filetree_bufnr or not vim.api.nvim_buf_is_valid(lyt.filetree_bufnr) then return end
 
   local keymaps = M.gen_filetree(ctx, action)
   apply_keymaps(lyt.filetree_bufnr, keymaps)

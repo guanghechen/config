@@ -12,9 +12,7 @@ local M = {}
 ---@param history_action                 era.m.diffview.view.commits.action
 ---@param history_name                   string
 local function dispatch_preview(ctx, workspace_callback, history_action, history_name)
-  if ctx.layout.preview_source == "history" then
-    return history_action[history_name](ctx.history)
-  end
+  if ctx.layout.preview_source == "history" then return history_action[history_name](ctx.history) end
   return workspace_callback(ctx)
 end
 
@@ -188,9 +186,7 @@ end
 function M.setup_changes(ctx, action)
   local keymaps = M.gen_changes(ctx, action)
   for _, pane in ipairs({ ctx.layout.changes.staged, ctx.layout.changes.unstaged }) do
-    if pane.bufnr and vim.api.nvim_buf_is_valid(pane.bufnr) then
-      apply_keymaps(pane.bufnr, keymaps)
-    end
+    if pane.bufnr and vim.api.nvim_buf_is_valid(pane.bufnr) then apply_keymaps(pane.bufnr, keymaps) end
   end
 end
 
@@ -199,9 +195,7 @@ end
 ---@param history_action                 era.m.diffview.view.commits.action
 function M.setup_history(ctx, action, history_action)
   local bufnr = ctx.layout.history.commits_bufnr ---@type integer|nil
-  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return end
   apply_keymaps(bufnr, M.gen_history(ctx, action, history_action))
 end
 

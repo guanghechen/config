@@ -275,9 +275,7 @@ t:test("shared side-by-side mappings keep counts for handled and fallback keys",
   local session = diffview.open_workspace(t)
   local handled_count = nil ---@type integer|nil
   t:patch_table(require("era.m.diffview.view.workspace.keymap"), "gen_sbs", function(ctx)
-    if ctx.layout.preview_source == "history" then
-      return {}
-    end
+    if ctx.layout.preview_source == "history" then return {} end
     -- stylua: ignore
     return { { modes = { "n" }, key = "P", desc = "count probe", callback = function() handled_count = vim.v.count end } }
   end)
@@ -360,9 +358,7 @@ t:test("a working-tree file has the side-by-side mappings only while the cursor 
   vim.cmd.edit({ root .. "/a.txt", magic = { file = false } })
   local home, bufnr = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   local session = diffview.open_workspace(t)
   local right = assert(session.layout.sbs_right_winnr)
@@ -389,9 +385,7 @@ t:test("a working-tree file keeps its own mappings through the preview", functio
   vim.cmd.edit({ root .. "/a.txt", magic = { file = false } })
   local bufnr = vim.api.nvim_get_current_buf()
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   vim.keymap.set("n", "<C-j>", "<Nop>", { buf = bufnr, desc = "mine" })
   local session = diffview.open_workspace(t)
@@ -410,9 +404,7 @@ t:test("a working-tree file leaves the preview with its own window options", fun
   vim.cmd.edit({ root .. "/a.txt", magic = { file = false } })
   local bufnr = vim.api.nvim_get_current_buf()
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   local own = winopts(vim.api.nvim_get_current_win())
   local session = diffview.open_workspace(t)
@@ -457,9 +449,7 @@ t:test("a session closing in the last tab leaves a window that shows other buffe
   end
   t:defer(function()
     local in_place = dot.state.maximized.get_in_place()
-    if in_place ~= nil then
-      dot.state.maximized.dispose_in_place(in_place)
-    end
+    if in_place ~= nil then dot.state.maximized.dispose_in_place(in_place) end
   end)
   for _, case in ipairs({
     {

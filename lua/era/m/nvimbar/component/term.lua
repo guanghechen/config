@@ -7,9 +7,7 @@ local K = dot.command.definitions ---@type table<string, any>
 local fn_switch_term = dot.G.register_anonymous_fn(function(encoded)
   local argv = decode_btn_args(tostring(encoded)) ---@type integer[]
   local index = argv[1] ---@type integer|nil
-  if index ~= nil then
-    era.m.term.state.focus(index)
-  end
+  if index ~= nil then era.m.term.state.focus(index) end
 end) or "dot.G.noop"
 
 ---@type string
@@ -34,12 +32,8 @@ local M = {}
 ---@return string
 local function format_name(termmeta)
   local name = vim.trim(termmeta.name or "") ---@type string
-  if #name == 0 then
-    name = "Terminal"
-  end
-  if #name > 12 then
-    name = name:sub(1, 9) .. "..."
-  end
+  if #name == 0 then name = "Terminal" end
+  if #name > 12 then name = name:sub(1, 9) .. "..." end
   return name
 end
 
@@ -111,20 +105,14 @@ function M.items(position)
       local total_terms = era.m.term.state.size() ---@type integer
       for idx = 1, total_terms do
         local termuuid, termmeta = era.m.term.state.at(idx) ---@type string|nil, era.m.term.IMeta|nil
-        if termuuid ~= nil and termmeta ~= nil then
-          entries[#entries + 1] = { term = termmeta, index = idx }
-        end
+        if termuuid ~= nil and termmeta ~= nil then entries[#entries + 1] = { term = termmeta, index = idx } end
       end
 
       local total = #entries ---@type integer
-      if total == 0 then
-        return nil
-      end
+      if total == 0 then return nil end
 
       local active_index = era.m.term.state.current() ---@type integer
-      if active_index < 1 or active_index > total_terms then
-        active_index = entries[1].index
-      end
+      if active_index < 1 or active_index > total_terms then active_index = entries[1].index end
 
       local active_display_index = nil ---@type integer|nil
       for display_index, entry in ipairs(entries) do
@@ -154,14 +142,10 @@ function M.items(position)
     render = function(snapshot, _, remain_width)
       local segments, active_display_index, total = snapshot.segments, snapshot.active, snapshot.total
       local center = segments[active_display_index]
-      if center == nil then
-        return "", ""
-      end
+      if center == nil then return "", "" end
 
       remain_width = remain_width - center.width
-      if remain_width < 0 then
-        return "", ""
-      end
+      if remain_width < 0 then return "", "" end
 
       local left_reserved_width = active_display_index > 1 and arrow_reserved_width or 0
       local right_reserved_width = active_display_index < total and arrow_reserved_width or 0
@@ -184,9 +168,7 @@ function M.items(position)
           break
         end
 
-        if remain_width < width then
-          break
-        end
+        if remain_width < width then break end
 
         text = segment.text .. text
         hl_text = segment.hl .. hl_text
@@ -208,9 +190,7 @@ function M.items(position)
           break
         end
 
-        if remain_width < width then
-          break
-        end
+        if remain_width < width then break end
 
         text = text .. segment.text
         hl_text = hl_text .. segment.hl

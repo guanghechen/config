@@ -23,9 +23,7 @@ for _, vendor in ipairs({ "common", "neovim", "neovide", "vscode", "yozvim", "yu
     end
     for _, mode in ipairs({ "n", "x", "i" }) do
       for _, key in ipairs(quit_keys) do
-        if get_mapping(mode, key) then
-          vim.keymap.del(mode, key)
-        end
+        if get_mapping(mode, key) then vim.keymap.del(mode, key) end
       end
     end
 

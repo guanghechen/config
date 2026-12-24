@@ -12,9 +12,7 @@ local Methods = vim.lsp.protocol.Methods
 ---@return nil
 local function root_dir(bufnr, on_dir)
   local project = TypeScript.select_for_buffer(bufnr, "vtsls")
-  if project.server == "vtsls" then
-    on_dir(project.root_dir)
-  end
+  if project.server == "vtsls" then on_dir(project.root_dir) end
 end
 
 ---@param _                             lsp.InitializeParams

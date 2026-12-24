@@ -11,9 +11,7 @@ local M = {}
 ---@return table|nil
 local function read_json(path)
   local file = io.open(path, "r")
-  if file == nil then
-    return nil
-  end
+  if file == nil then return nil end
   local content = file:read("*a")
   file:close()
   local ok, value = pcall(vim.json.decode, content)
@@ -26,16 +24,12 @@ end
 
 ---@return table<string, string[]>
 local function get_registry()
-  if registry ~= nil then
-    return registry
-  end
+  if registry ~= nil then return registry end
   era.m.plugin.load("friendly-snippets")
   registry = {}
   local roots = { dot.path.join(vim.fn.stdpath("config"), "snippets") }
   for _, path in ipairs(vim.api.nvim_list_runtime_paths()) do
-    if path:match("friendly.snippets$") then
-      roots[#roots + 1] = path
-    end
+    if path:match("friendly.snippets$") then roots[#roots + 1] = path end
   end
   for _, root in ipairs(roots) do
     local package = read_json(dot.path.join(root, "package.json"))
@@ -64,9 +58,7 @@ end
 ---@param filetype                      string
 ---@return table[]
 local function snippets_for(filetype)
-  if loaded[filetype] ~= nil then
-    return loaded[filetype]
-  end
+  if loaded[filetype] ~= nil then return loaded[filetype] end
   local snippets = {}
   for _, path in ipairs(get_registry()[filetype] or {}) do
     for name, value in pairs(read_json(path) or {}) do

@@ -38,12 +38,8 @@ function M.sorted_entries(entries)
     for index = 1, math.min(#left.parts, #right.parts) do
       local a, b = left.parts[index], right.parts[index]
       local adir, bdir = index < #left.parts, index < #right.parts
-      if adir ~= bdir then
-        return adir
-      end
-      if a ~= b then
-        return a < b
-      end
+      if adir ~= bdir then return adir end
+      if a ~= b then return a < b end
     end
     return #left.parts < #right.parts
   end)
@@ -60,9 +56,7 @@ function M.plan(options)
   options = options or {}
   local mode = options.viewtype or dot.context.diffview.flag_panel_viewtype:snapshot()
   local compress = options.foldempty
-  if compress == nil then
-    compress = dot.context.diffview.flag_foldempty:snapshot()
-  end
+  if compress == nil then compress = dot.context.diffview.flag_foldempty:snapshot() end
   return {
     source = Source.new(M.root),
     entries = { [M.root] = { nodetype = "container", foldable = false } },
@@ -102,12 +96,8 @@ function M.files(plan, files, scope, commit)
     end
     local key = M.key(scope, filepath, false)
     local right = {}
-    if entry.insertions and entry.insertions > 0 then
-      right[#right + 1] = "+" .. entry.insertions
-    end
-    if entry.deletions and entry.deletions > 0 then
-      right[#right + 1] = "-" .. entry.deletions
-    end
+    if entry.insertions and entry.insertions > 0 then right[#right + 1] = "+" .. entry.insertions end
+    if entry.deletions and entry.deletions > 0 then right[#right + 1] = "-" .. entry.deletions end
     right[#right + 1] = entry.status or ""
     local name = vim.fn.strtrans(parts[#parts])
     plan.source:insert(owner, key, {
@@ -166,9 +156,7 @@ function M.apply(bufnr, plan, owner, on_frame, on_attach)
       orders = plan.orders,
     })
     :then_(function(reply)
-      if reply.kind == "Rejected" then
-        error(reply.error)
-      end
+      if reply.kind == "Rejected" then error(reply.error) end
       return owner:ready()
     end)
 end
@@ -190,9 +178,7 @@ function M.after_expansion(callback)
     if
       owner
       and owner:after_collapse(function()
-        if vim.api.nvim_get_current_win() == winnr then
-          gated()
-        end
+        if vim.api.nvim_get_current_win() == winnr then gated() end
       end)
     then
       return
@@ -237,9 +223,7 @@ end
 ---@return nil
 function M.navigate(direction)
   local owner = owners[vim.api.nvim_get_current_buf()]
-  if owner and owner.view then
-    owner.view:navigate(direction)
-  end
+  if owner and owner.view then owner.view:navigate(direction) end
 end
 
 return M

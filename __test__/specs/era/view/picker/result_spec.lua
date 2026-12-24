@@ -117,9 +117,7 @@ t:test("status and diagnostic policies survive a failed publication", function()
       return "READY", "picker_result_limit"
     end,
     draw = function()
-      if fail then
-        error("draw failure")
-      end
+      if fail then error("draw failure") end
       return owner:publish({ mode = "list", rootuuid = "root" })
     end,
   })
@@ -198,9 +196,7 @@ t:test("Result publishes native counts and preserves state through hide and reop
   local writes = 0
   local set_lines = vim.api.nvim_buf_set_lines
   t:patch_table(vim.api, "nvim_buf_set_lines", function(bufnr, ...)
-    if bufnr == old_bufnr then
-      writes = writes + 1
-    end
+    if bufnr == old_bufnr then writes = writes + 1 end
     return set_lines(bufnr, ...)
   end)
   value:hide()

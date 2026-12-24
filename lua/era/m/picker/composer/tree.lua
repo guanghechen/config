@@ -230,12 +230,8 @@ function M.new(props)
       end,
       snapshot = function()
         local viewtype = o_flag_viewtype:snapshot() ---@type era.view.result_tree.Viewtype
-        if viewtype == "tree" then
-          return stl.icon.symbols.flag_tree, "picker_flag_aqua"
-        end
-        if viewtype == "list" then
-          return stl.icon.symbols.flag_list, "picker_flag_aqua"
-        end
+        if viewtype == "tree" then return stl.icon.symbols.flag_tree, "picker_flag_aqua" end
+        if viewtype == "list" then return stl.icon.symbols.flag_list, "picker_flag_aqua" end
 
         local message = string.format("[%s#%s] Unknown viewtype: %s", __module_name__, name, viewtype)
         error(message)
@@ -310,15 +306,11 @@ function M.new(props)
   local actions = {
     attach_node = function()
       local frame = treeview:frame()
-      if frame == nil then
-        return
-      end
+      if frame == nil then return end
       local nodeuuid = self:__retrieve_nodeuuid__(frame) ---@type string|nil
       if nodeuuid ~= nil then
         local nodestate = treeview:retrieve(nodeuuid, frame) ---@type era.view.result_tree.IEntry|nil
-        if nodestate == nil then
-          return
-        end
+        if nodestate == nil then return end
 
         if nodestate.nodetype == "container" then
           self._uuid_root = nodeuuid ---@type string
@@ -328,9 +320,7 @@ function M.new(props)
         end
 
         local leafuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid ---@type string
-        if not frame:source():id(leafuuid) then
-          return
-        end
+        if not frame:source():id(leafuuid) then return end
 
         self._uuid_root = leafuuid ---@type string
         self:mark_result_dirty()
@@ -351,9 +341,7 @@ function M.new(props)
       local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
       if nodeuuid ~= nil then
         local lnum_lastchild = retriever:retrieve_lastchild_lnum(lnum) ---@type integer|nil
-        if lnum_lastchild ~= nil then
-          self._composer.result:set_lnum_current(lnum_lastchild)
-        end
+        if lnum_lastchild ~= nil then self._composer.result:set_lnum_current(lnum_lastchild) end
       end
     end,
     goto_lnum_parent = function()
@@ -381,15 +369,11 @@ function M.new(props)
     end,
     open_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__advance_node__(nodeuuid, true)
-      end
+      if nodeuuid ~= nil then self:__advance_node__(nodeuuid, true) end
     end,
     advance_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__advance_node__(nodeuuid, false)
-      end
+      if nodeuuid ~= nil then self:__advance_node__(nodeuuid, false) end
     end,
     collapse_node = function()
       self:__collapse_node__(false)
@@ -407,9 +391,7 @@ function M.new(props)
     end,
     toggle_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__toggle_node__(nodeuuid, false)
-      end
+      if nodeuuid ~= nil then self:__toggle_node__(nodeuuid, false) end
     end,
     toggle_selection = function()
       treeview:toggle_selection()
@@ -422,9 +404,7 @@ function M.new(props)
   -- it do not change a deferred action.
   ---@return nil
   local function settle()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     self._composer.finder:sync()
     local matched = self._matched_input ---@type string|nil
     if scheduler_match:pending() or matched and matched ~= o_search_pattern:snapshot() then
@@ -441,19 +421,13 @@ function M.new(props)
     if key == "toggle_selection" then
       actions[key] = function()
         settle()
-        if not self._disposed then
-          action()
-        end
+        if not self._disposed then action() end
       end
     else
       -- A deferred action checks again: an action deferred before it may have submitted a new change.
       local function gated()
-        if self._disposed then
-          return
-        end
-        if treeview:after_selection(gated) or treeview:after_collapse(gated) then
-          return
-        end
+        if self._disposed then return end
+        if treeview:after_selection(gated) or treeview:after_collapse(gated) then return end
         action()
       end
       actions[key] = function()
@@ -603,9 +577,7 @@ function M.new(props)
         local result_winnr = self._composer.result:get_winnr() ---@type integer|nil
         if result_winnr ~= nil and vim.api.nvim_win_is_valid(result_winnr) then
           local cursor = vim.fn.getmousepos()
-          if cursor.winid == result_winnr then
-            actions.toggle_node()
-          end
+          if cursor.winid == result_winnr then actions.toggle_node() end
         end
       end,
     },
@@ -692,9 +664,7 @@ function M.new(props)
     render_preview = render_preview,
 
     on_cancel = function()
-      if on_confirm ~= nil then
-        on_confirm(self, nil)
-      end
+      if on_confirm ~= nil then on_confirm(self, nil) end
     end,
     on_closed = function()
       on_closed(self)
@@ -773,9 +743,7 @@ function M.new(props)
   observer_unsubs[#observer_unsubs + 1] = stl.fn.observe({ composer.result.lnum_current }, function()
     local lnum = composer.result.lnum_current:snapshot() ---@type integer
     local uuid = retriever:retrieve_uuid(lnum) ---@type string|nil
-    if uuid ~= nil then
-      self._uuid_current = uuid
-    end
+    if uuid ~= nil then self._uuid_current = uuid end
   end)
   self._observer_unsubs = observer_unsubs
 
@@ -784,9 +752,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self._node_sorter = nil
 
@@ -936,9 +902,7 @@ end
 ---@return era.m.picker.TreeComposer
 function M:attach(rootuuid)
   self:__health__()
-  if self._uuid_root == rootuuid then
-    return self
-  end
+  if self._uuid_root == rootuuid then return self end
 
   if not self._tree:contains(rootuuid) then
     stl.reporter.error({
@@ -991,9 +955,7 @@ function M:__resolve_insert_index__(parentuuid, candidate)
   local sorter = self._node_sorter ---@type era.m.picker.composer.tree.INodeSorter
   for index, childuuid in ipairs(children) do
     local child = tree:get(childuuid) --[[@as table]]
-    if sorter(candidate, child) then
-      return index
-    end
+    if sorter(candidate, child) then return index end
   end
   return #children + 1
 end
@@ -1047,9 +1009,7 @@ end
 ---@return nil
 function M:__collapse_node__(recursive)
   local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
-  if nodeuuid == nil then
-    return
-  end
+  if nodeuuid == nil then return end
   local lnum_parent = self._treeview:collapse_or_parent(nodeuuid, recursive) ---@type integer|nil
   self._composer:mark_result_dirty()
   self._composer.result:set_lnum_current(lnum_parent or lnum)
@@ -1086,9 +1046,7 @@ end
 ---@return integer
 function M:__retrieve_nodeuuid__(frame)
   local lnum = self.result.lnum_current:snapshot() ---@type integer
-  if lnum < 1 then
-    return nil, lnum
-  end
+  if lnum < 1 then return nil, lnum end
 
   local nodeuuid = self._treeview:retrieve_uuid(lnum, frame) ---@type string|nil
   return nodeuuid, lnum
@@ -1107,13 +1065,9 @@ end
 function M:__toggle_node__(nodeuuid, open)
   local treeview = self._treeview
   local frame = treeview:frame()
-  if not frame then
-    return
-  end
+  if not frame then return end
   local nodestate = treeview:retrieve(nodeuuid, frame) ---@type era.view.result_tree.IEntry|nil
-  if nodestate == nil then
-    error(string.format("Cannot retrieve nodestate by the given uuid(%s)", nodeuuid))
-  end
+  if nodestate == nil then error(string.format("Cannot retrieve nodestate by the given uuid(%s)", nodeuuid)) end
 
   local treeuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid ---@type string
   if not frame:source():id(treeuuid) then
@@ -1133,9 +1087,7 @@ function M:__toggle_node__(nodeuuid, open)
     return
   end
 
-  if not open then
-    return
-  end
+  if not open then return end
 
   composer:close()
   self._on_confirm(self, { nodeuuid })

@@ -87,9 +87,7 @@ end
 function State:find_entry(filepath, stage_type)
   local entries = self:get_entries()
   for _, entry in ipairs(entries) do
-    if entry.filepath == filepath and entry.stage_type == stage_type then
-      return entry
-    end
+    if entry.filepath == filepath and entry.stage_type == stage_type then return entry end
   end
   return nil
 end
@@ -166,26 +164,20 @@ end
 ---@param refresh                        era.m.diffview.view.workspace.Refresh
 function State:set_refresh(refresh)
   assert(not self._disposed, "Workspace state is disposed")
-  if self._refresh then
-    self._refresh:dispose()
-  end
+  if self._refresh then self._refresh:dispose() end
   self._refresh = refresh
 end
 
 ---Request a workspace refresh.
 ---@param callback                       ?fun(): nil
 function State:request_refresh(callback)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   assert(self._refresh, "Workspace refresh owner is not initialized"):request(callback)
 end
 
 ---Request a workspace refresh when Git state no longer matches the view.
 function State:request_refresh_if_stale()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   assert(self._refresh, "Workspace refresh owner is not initialized"):request_if_stale()
 end
 
@@ -200,9 +192,7 @@ end
 
 ---Dispose all subscriptions and resources
 function State:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
 
   if self._refresh then

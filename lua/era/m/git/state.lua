@@ -72,9 +72,7 @@ end
 
 ---@return nil
 function State:__collect__()
-  if self._disposed or self._refreshing or not self._pending then
-    return
-  end
+  if self._disposed or self._refreshing or not self._pending then return end
 
   local change_scope = self._pending_unknown and "unknown" or "index" ---@type era.m.git.StatusChangeScope
   self._pending = false
@@ -94,9 +92,7 @@ function State:__collect__()
 
     if resolved and result and not self._disposed and not token:is_cancelled() then
       -- An unchanged status keeps its snapshot, so consumers can compare identities.
-      if not self._snapshot:equals(result) then
-        self._snapshot = result
-      end
+      if not self._snapshot:equals(result) then self._snapshot = result end
       self._generation = self._generation + 1
       self.o_refreshed:next({ change_scope = change_scope, generation = self._generation })
     elseif not self._disposed and not token:is_cancelled() then
@@ -113,9 +109,7 @@ function State:__collect__()
     self._active_callbacks = {}
     run_callbacks(callbacks)
 
-    if self._pending and not self._disposed then
-      self._refresh_throttled()
-    end
+    if self._pending and not self._disposed then self._refresh_throttled() end
   end)
 end
 
@@ -134,13 +128,9 @@ function State:__request__(change_scope, token)
     end
     -- Only an exclusively index-triggered collection can be compared with raw blob identities.
     -- Any coalesced request with broader or unknown provenance keeps the published event conservative.
-    if change_scope ~= "index" then
-      self._pending_unknown = true
-    end
+    if change_scope ~= "index" then self._pending_unknown = true end
     self._pending = true
-    if not self._refreshing then
-      self._refresh_throttled()
-    end
+    if not self._refreshing then self._refresh_throttled() end
   end)
 end
 
@@ -167,16 +157,12 @@ end
 ---Cancels the running collection and settles every waiting caller; later requests settle at once.
 ---@return nil
 function State:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   self._disposed = true
   self._pending = false
   self._refresh_throttled:dispose()
-  if self._collect_token then
-    self._collect_token:cancel()
-  end
+  if self._collect_token then self._collect_token:cancel() end
   local callbacks = self._active_callbacks
   vim.list_extend(callbacks, self._queued_callbacks)
   self._active_callbacks = {}
@@ -241,9 +227,7 @@ function M.setup()
       end
       -- The event path is the written target, which can differ from the buffer name.
       local filepath = dot.path.normalize(args.match)
-      if yoz.path.is_descendant(dot.path.workspace(), filepath) then
-        M.refresh()
-      end
+      if yoz.path.is_descendant(dot.path.workspace(), filepath) then M.refresh() end
     end,
   })
 end

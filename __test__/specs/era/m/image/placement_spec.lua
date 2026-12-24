@@ -56,9 +56,7 @@ t:test("a placement draws again when its image goes under another id", function(
   local Placement = support.load_placement(t, image)
   local placed = {} ---@type integer[]
   t:patch_table(package.loaded["era.m.image.terminal"], "request", function(opts)
-    if opts.a == "p" then
-      placed[#placed + 1] = opts.i
-    end
+    if opts.a == "p" then placed[#placed + 1] = opts.i end
   end)
   local bufnr = support.shown_buf(t)
   local placement = Placement.new(bufnr, image.src, { conceal = true })

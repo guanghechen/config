@@ -15,9 +15,7 @@ end
 ---@return string|nil
 local function format_search_path(folder)
   local resolved_path = vim.fn.expand(folder) ---@type string
-  if #resolved_path < 1 or vim.fn.isdirectory(resolved_path) == 0 then
-    return nil
-  end
+  if #resolved_path < 1 or vim.fn.isdirectory(resolved_path) == 0 then return nil end
 
   resolved_path = resolved_path:gsub(" ", "\\ ")
   if folder == stl.lang.python.paths.Hatch then
@@ -153,9 +151,7 @@ local function fetch_data()
       if vim.list_contains({ "basedpyright", "pyright", "pylance" }, client.name) then
         for _, folder in pairs(client.workspace_folders or {}) do
           local search_path = format_search_path(folder.name) ---@type string|nil
-          if search_path ~= nil then
-            table.insert(lsp_workspace_paths, search_path)
-          end
+          if search_path ~= nil then table.insert(lsp_workspace_paths, search_path) end
         end
       end
     end
@@ -225,9 +221,7 @@ local function fetch_data()
     local search_paths = {} ---@type string[]
     for _, folder in ipairs(venv_manager_paths) do
       local search_path = format_search_path(folder)
-      if search_path then
-        table.insert(search_paths, search_path)
-      end
+      if search_path then table.insert(search_paths, search_path) end
     end
 
     if #search_paths > 0 then
@@ -370,9 +364,7 @@ local M = {}
 ---@return nil
 function M.activate_venv(venv_path)
   local venv_python, bin_path = dot.context.lsp.get_python_bin_path() ---@type string|nil, string|nil
-  if venv_python == nil or bin_path == nil then
-    return
-  end
+  if venv_python == nil or bin_path == nil then return end
 
   -- Make sure our python exists on disk before activating it, in case paths are wrong
   if vim.fn.executable(venv_python) == 0 then
@@ -441,9 +433,7 @@ local function __setup__()
   if not initialized then
     stl.fn.observe({ dot.context.lsp.python_venv_path }, function()
       local venv_path = dot.context.lsp.python_venv_path:snapshot() ---@type string
-      if venv_path ~= nil and vim.fn.isdirectory(venv_path) ~= 0 then
-        M.activate_venv(venv_path)
-      end
+      if venv_path ~= nil and vim.fn.isdirectory(venv_path) ~= 0 then M.activate_venv(venv_path) end
     end, true)
 
     -- Commit the state only after registration succeeds, so a later FileType can retry on failure.

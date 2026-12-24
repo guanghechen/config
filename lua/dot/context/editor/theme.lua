@@ -91,12 +91,8 @@ function M.normalize(data)
     if type(data.theme) == "string" and vim.list_contains(dot.var.themes, data.theme) then
       resolved.theme = data.theme
     end
-    if type(data.transparency) == "boolean" then
-      resolved.transparency = data.transparency
-    end
-    if type(data.username) == "boolean" then
-      resolved.username = data.username
-    end
+    if type(data.transparency) == "boolean" then resolved.transparency = data.transparency end
+    if type(data.username) == "boolean" then resolved.username = data.username end
   end
 
   ---@type dot.context.theme.data

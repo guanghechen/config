@@ -50,9 +50,7 @@ local function capture_starts()
   lsp.record_starts(t)
   t:patch_table(vim.lsp, "start", function(config)
     starts[#starts + 1] = config.name
-    if type(config.cmd) == "function" then
-      config.cmd({}, config)
-    end
+    if type(config.cmd) == "function" then config.cmd({}, config) end
     return nil
   end)
   return starts
@@ -89,9 +87,7 @@ t:test("native selection and startup do not repeat the metadata stat", function(
   t:patch_table(vim.uv, "fs_stat", function(path, ...)
     if path == root .. "/node_modules/typescript/package.json" then
       stats = stats + 1
-      if stats == 2 then
-        return nil, "EIO"
-      end
+      if stats == 2 then return nil, "EIO" end
     end
     return fs_stat(path, ...)
   end)
@@ -129,9 +125,7 @@ for _, expected in ipairs({ "tsc", "vtsls" }) do
             end
           end,
           on_notify = function(method)
-            if method == "textDocument/didClose" then
-              closed[name] = true
-            end
+            if method == "textDocument/didClose" then closed[name] = true end
           end,
         })(dispatchers)
       end)
@@ -141,9 +135,7 @@ for _, expected in ipairs({ "tsc", "vtsls" }) do
       local read_json = stl.fs.read_json
       t:patch_table(stl.fs, "read_json", function(opts)
         reads = reads + 1
-        if expected == "tsc" and reads == 1 then
-          return nil
-        end
+        if expected == "tsc" and reads == 1 then return nil end
         return read_json(opts)
       end)
       vim.api.nvim_set_option_value("filetype", "typescript", { buf = bufnr })

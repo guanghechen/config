@@ -47,9 +47,7 @@ end
 ---Apply panel window options
 ---@param winnr                         integer
 function M.apply_winopts(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   for opt, val in pairs(config.WINOPTS_PANEL) do
     vim.api.nvim_set_option_value(opt, val, { win = winnr, scope = "local" })
@@ -67,9 +65,7 @@ end
 function M.apply_to_buffer(bufnr, plan, owner, on_frame)
   return tree.apply(bufnr, plan, owner, on_frame, function(view)
     local tabnr = vim.api.nvim_win_get_tabpage(view.winnr)
-    if vim.t[tabnr].tabtype ~= stl.e.TabTypeEnum.DIFFVIEW_WORKSPACE then
-      M.apply_winopts(view.winnr)
-    end
+    if vim.t[tabnr].tabtype ~= stl.e.TabTypeEnum.DIFFVIEW_WORKSPACE then M.apply_winopts(view.winnr) end
   end)
 end
 
@@ -81,9 +77,7 @@ end
 ---@param bufnr                         integer
 ---@param lnum_present                  integer                         1-indexed line number
 function M.update_sign_present(bufnr, lnum_present)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local group = dot.var.sign.GROUP_DIFFVIEW_COMMITS ---@type string
 
@@ -99,9 +93,7 @@ end
 ---Clear all signs from commits buffer
 ---@param bufnr                         integer
 function M.clear_signs(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   vim.fn.sign_unplace(dot.var.sign.GROUP_DIFFVIEW_COMMITS, { buffer = bufnr })
 end
@@ -146,9 +138,7 @@ end
 ---@param col                            integer
 ---@return integer
 local function append_graph(parts, highlights, graph, lnum, col)
-  if not graph or graph == "" then
-    return col
-  end
+  if not graph or graph == "" then return col end
   parts[#parts + 1] = graph
   highlights[#highlights + 1] = {
     hlname = "m_dv_cm_graph",
@@ -381,9 +371,7 @@ function M.render(commits, opts)
     if not include_files then
       local copy = {}
       for key, value in pairs(commit) do
-        if key ~= "files" then
-          copy[key] = value
-        end
+        if key ~= "files" then copy[key] = value end
       end
       metadata = copy
     end
@@ -406,9 +394,7 @@ function M.render(commits, opts)
     plan.entries[key] = { nodetype = "container", foldable = false }
     plan.orders[#plan.orders + 1] = key
     plan.default_closed[#plan.default_closed + 1] = key
-    if include_files then
-      plan.source:get(key).file_nodes = tree.files(plan, commit.files, key, commit)
-    end
+    if include_files then plan.source:get(key).file_nodes = tree.files(plan, commit.files, key, commit) end
   end
   return plan
 end

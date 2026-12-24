@@ -88,9 +88,7 @@ M.cmdline_block = { lines = {}, highlights = {} } ---@type era.dressing.ui_attac
 function M.get_active_cmdline()
   local active = nil ---@type era.dressing.ui_attach.cmdline.IState|nil
   for _, candidate in pairs(M.cmdline) do
-    if active == nil or candidate.level > active.level then
-      active = candidate
-    end
+    if active == nil or candidate.level > active.level then active = candidate end
   end
   return active
 end

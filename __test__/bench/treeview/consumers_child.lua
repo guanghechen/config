@@ -29,9 +29,7 @@ local function read_job(job, request)
   return stl.c.Future.new(function(resolve, reject)
     local poll
     poll = function()
-      if request.is_cancelled() then
-        job:cancel()
-      end
+      if request.is_cancelled() then job:cancel() end
       local started = vim.uv.hrtime()
       local status, value, err = job:poll()
       M.pending.native_poll_ns = M.pending.native_poll_ns + vim.uv.hrtime() - started
@@ -95,9 +93,7 @@ local function search_page()
   M.pending.extract_ns = M.pending.extract_ns + vim.uv.hrtime() - started
   M.pending.nodes = M.pending.nodes + #records
   M.pending.pages = M.pending.pages + 1
-  if done then
-    M.found = nil
-  end
+  if done then M.found = nil end
   return { records = records, done = done }
 end
 
@@ -105,9 +101,7 @@ end
 ---@return table|stl.c.Future
 local function query_page(request)
   if M.mode == "searcher" then
-    if M.found then
-      return search_page()
-    end
+    if M.found then return search_page() end
     M.pending.io_started = vim.uv.hrtime()
     local job = yoz.search.start_search_in_files({
       cwd = M.root .. "/rust/yoz/src/ux/treeview",
@@ -263,9 +257,7 @@ function M.setup(root, mode)
   await(M.data:import({ { key = "root", label = mode, can_expand = true } }))
   local root_id = M.data:source():id("root")
   M.scope = { kind = "descendants", node = root_id }
-  if mode == "filetree" then
-    await(M.data:import(listing(), M.scope))
-  end
+  if mode == "filetree" then await(M.data:import(listing(), M.scope)) end
   M.state =
     await(M.data:create_state({ kind = "children_of", node = root_id }, { mode = mode == "lsp" and "list" or "tree" }))
   await(M.state:set_expanded({ root_id }, true, true))
@@ -287,9 +279,7 @@ function M.setup(root, mode)
           M.errors[#M.errors + 1] = err
           return
         end
-        if not M.waiting_watch then
-          return
-        end
+        if not M.waiting_watch then return end
         M.waiting_watch = false
         local p = M.pending
         p.io_started = vim.uv.hrtime()
@@ -312,16 +302,12 @@ function M.setup(root, mode)
         end
       end
       return function(_, ...)
-        if M.pending then
-          M.pending.plan_requested = vim.uv.hrtime()
-        end
+        if M.pending then M.pending.plan_requested = vim.uv.hrtime() end
         local ticket = native:plan(...)
         return {
           poll = function()
             local done, value = ticket:poll()
-            if done and M.pending then
-              M.pending.plan_ready = vim.uv.hrtime()
-            end
+            if done and M.pending then M.pending.plan_ready = vim.uv.hrtime() end
             return done, value
           end,
         }
@@ -336,9 +322,7 @@ function M.setup(root, mode)
       M.pending.stage_heap_bytes = math.max(M.pending.stage_heap_bytes or 0, collectgarbage("count") * 1024)
     end
     set_lines(...)
-    if M.pending then
-      M.pending.buffer_ns = M.pending.buffer_ns + vim.uv.hrtime() - started
-    end
+    if M.pending then M.pending.buffer_ns = M.pending.buffer_ns + vim.uv.hrtime() - started end
   end
   local redraw = vim.api.nvim__redraw
   vim.api.nvim__redraw = function(options)
@@ -356,9 +340,7 @@ function M.setup(root, mode)
       if applicable then
         local now = vim.uv.hrtime()
         p.first = p.first or now
-        if complete then
-          p.published = now
-        end
+        if complete then p.published = now end
         p.stage_heap_bytes = math.max(p.stage_heap_bytes or 0, collectgarbage("count") * 1024)
       end
     end

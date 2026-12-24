@@ -46,9 +46,7 @@ local function settled(action)
       end, 1)
     end
     -- The wait runs pending events, which may close the picker.
-    if not picker:isdisposed() then
-      action()
-    end
+    if not picker:isdisposed() then action() end
   end
 end
 
@@ -99,9 +97,7 @@ end
 ---@param input                         ?string
 ---@return string|nil
 local function entry_name(input)
-  if input == nil then
-    return nil
-  end
+  if input == nil then return nil end
   input = vim.trim(input)
   if input == "" or input == "." or input == ".." then
     report("Invalid name")
@@ -123,9 +119,7 @@ end
 local function show_outcome(target, observed_root, position)
   local displayed = root()
   if displayed and displayed:node() == observed_root:node() then
-    if surface.state:navigation_sequence() == position.sequence then
-      surface:focus_path(target, position.row)
-    end
+    if surface.state:navigation_sequence() == position.sequence then surface:focus_path(target, position.row) end
     surface:refresh():catch(report)
     picker:mark_preview_dirty()
   end
@@ -137,9 +131,7 @@ end
 ---@param position                      {row: integer, sequence: integer}
 ---@return nil
 local function run(plan, target, observed_root, position)
-  if picker:isdisposed() then
-    return
-  end
+  if picker:isdisposed() then return end
   if operation then
     report("A file operation is already running")
     return
@@ -153,14 +145,10 @@ local function run(plan, target, observed_root, position)
     end
     local item = result.items[1]
     if not result.success then
-      if not result.status.cancelled then
-        report(result.error or "Target already exists or operation was skipped")
-      end
+      if not result.status.cancelled then report(result.error or "Target already exists or operation was skipped") end
       return
     end
-    if item.sync_error then
-      report(item.sync_error.message)
-    end
+    if item.sync_error then report(item.sync_error.message) end
     stl.reporter.info({
       from = __module_name__,
       message = (plan.kind or "create") .. ": " .. (target or item.source or "done"),
@@ -173,9 +161,7 @@ end
 local function create_entry()
   local selected, parent = current()
   local displayed = root()
-  if not displayed then
-    return
-  end
+  if not displayed then return end
   local destination = displayed
   local position = { row = picker.result.lnum_current:snapshot(), sequence = surface.state:navigation_sequence() }
   if selected and not parent then
@@ -183,9 +169,7 @@ local function create_entry()
       or surface.data:inspect(selected:source(), selected:source():node(selected:node()).parent)
   end
   prompt({ prompt = "Create: " }, function(input)
-    if input == nil then
-      return
-    end
+    if input == nil then return end
     input = vim.trim(input)
     local is_directory = input:sub(-1) == "/"
     local name = entry_name(is_directory and input:sub(1, -2) or input)
@@ -204,9 +188,7 @@ end
 local function delete_entry()
   local selected, parent = current()
   local displayed = root()
-  if not selected or not displayed then
-    return
-  end
+  if not selected or not displayed then return end
   if parent then
     report("Cannot delete parent entry ../")
     return
@@ -225,9 +207,7 @@ end
 local function copy_entry()
   local selected, parent = current()
   local displayed = root()
-  if not selected or not displayed then
-    return
-  end
+  if not selected or not displayed then return end
   if parent then
     report("Cannot copy parent entry ../")
     return
@@ -253,9 +233,7 @@ end
 local function rename_entry()
   local selected, parent = current()
   local displayed = root()
-  if not selected or not displayed then
-    return
-  end
+  if not selected or not displayed then return end
   if parent then
     report("Cannot rename parent entry ../")
     return
@@ -282,9 +260,7 @@ end
 ---@return nil
 local function confirm()
   local selected = current()
-  if not selected then
-    return
-  end
+  if not selected then return end
   local path, info = selected:path(), selected:info()
   if info.directory then
     open_directory(path)
@@ -310,17 +286,13 @@ end
 ---@return nil
 local function add_to_ai()
   local selected = current()
-  if selected then
-    era.fn.add_locations_to_ai({ { filepath = selected:path() } })
-  end
+  if selected then era.fn.add_locations_to_ai({ { filepath = selected:path() } }) end
 end
 
 ---@return nil
 local function show_info()
   local selected = current()
-  if selected then
-    Jobs.show_info(selected:path()):catch(report)
-  end
+  if selected then Jobs.show_info(selected:path()):catch(report) end
 end
 
 ---@param bufnr                         integer
@@ -410,9 +382,7 @@ picker = era.m.picker.BasicComposer.new({
       key = "<2-LeftMouse>",
       desc = "filetree: open",
       callback = function()
-        if vim.fn.getmousepos().winid == picker.result:get_winnr() then
-          settled(confirm)()
-        end
+        if vim.fn.getmousepos().winid == picker.result:get_winnr() then settled(confirm)() end
       end,
     },
   },
@@ -460,9 +430,7 @@ scheduler = stl.c.Scheduler.new({
   end,
 })
 observer = stl.fn.observe({ search_pattern, flag_fuzzy, flag_regex, flag_case_sensitive }, function()
-  if not picker:isdisposed() then
-    scheduler:schedule()
-  end
+  if not picker:isdisposed() then scheduler:schedule() end
 end)
 
 ---@param specified_filepath            ?string

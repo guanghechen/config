@@ -33,14 +33,10 @@ local function diff_pair(left_bufnr, right_bufnr, side, cursorbind)
     vim.api.nvim_set_option_value("diff", false, { win = right_winnr, scope = "local" })
   end)
   vim.cmd("diffthis")
-  if cursorbind then
-    vim.api.nvim_set_option_value("cursorbind", true, { win = right_winnr, scope = "local" })
-  end
+  if cursorbind then vim.api.nvim_set_option_value("cursorbind", true, { win = right_winnr, scope = "local" }) end
   vim.api.nvim_set_current_win(left_winnr)
   vim.cmd("diffthis")
-  if cursorbind then
-    vim.api.nvim_set_option_value("cursorbind", true, { win = left_winnr, scope = "local" })
-  end
+  if cursorbind then vim.api.nvim_set_option_value("cursorbind", true, { win = left_winnr, scope = "local" }) end
   return left_winnr, right_winnr
 end
 

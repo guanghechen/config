@@ -95,9 +95,7 @@ t:test("setup stops on failure and preserves completed timings for an explicit r
         clock = clock + 5e6
         if name == "ui_attach" then
           attempts = attempts + 1
-          if attempts == 1 then
-            error(failure)
-          end
+          if attempts == 1 then error(failure) end
         end
       end,
     })

@@ -30,9 +30,7 @@ local function hidden_selection(path, conflicts)
   assert(vim.uv.fs_mkdir(path .. "/dst", 448))
   for index = 1, 520 do
     write(string.format("%s/file-%03d", path, index))
-    if conflicts then
-      assert(vim.uv.fs_mkdir(string.format("%s/dst/file-%03d", path, index), 448))
-    end
+    if conflicts then assert(vim.uv.fs_mkdir(string.format("%s/dst/file-%03d", path, index), 448)) end
   end
   local widget = fixture.widget(path)
   local session, view = widget:context()
@@ -341,9 +339,7 @@ for _, large in ipairs({ false, true }) do
               return method == "workspace/didRenameFiles"
             end,
             notify = function()
-              if large then
-                error(string.rep("notification failure 文😀 ", 256), 0)
-              end
+              if large then error(string.rep("notification failure 文😀 ", 256), 0) end
               return false
             end,
           },
@@ -367,9 +363,7 @@ for _, large in ipairs({ false, true }) do
         t.assert_eq("success", item.status)
         t.assert_eq(1, item.editor_error.failures)
         t.assert_true(#item.editor_error.message <= 4096)
-        if large then
-          t.assert_eq("...", item.editor_error.message:sub(-3))
-        end
+        if large then t.assert_eq("...", item.editor_error.message:sub(-3)) end
       end
       t:patch_table(vim.ui, "select", function(_, _, done)
         done("Last results")

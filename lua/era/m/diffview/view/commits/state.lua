@@ -285,9 +285,7 @@ end
 
 ---@return integer|nil
 function State:begin_content_request()
-  if self._disposed then
-    return nil
-  end
+  if self._disposed then return nil end
   self._content_generation = self._content_generation + 1
   return self._content_generation
 end
@@ -337,9 +335,7 @@ end
 
 ---Schedule present sign update
 function State:schedule_sign_present()
-  if self._scheduler_lnum_present then
-    self._scheduler_lnum_present:schedule()
-  end
+  if self._scheduler_lnum_present then self._scheduler_lnum_present:schedule() end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -348,9 +344,7 @@ end
 
 ---Dispose all subscriptions and resources
 function State:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self._content_generation = self._content_generation + 1
 

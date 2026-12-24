@@ -10,9 +10,7 @@ function M.pick_hex(line, cursor_col)
   local init = 1
   while init <= #line do
     local start_col, end_col, hex_part = line:find("#(%x+)", init)
-    if not start_col then
-      break
-    end
+    if not start_col then break end
 
     if start_col <= cursor_col and cursor_col <= end_col then
       local r, g, b, a
@@ -62,9 +60,7 @@ function M.pick_css_rgb(line, cursor_col)
   local init = 1
   while init <= #line do
     local s, e, inner = line:find("rgb%s*%((.-)%)", init)
-    if not s then
-      break
-    end
+    if not s then break end
 
     if s <= cursor_col and cursor_col <= e then
       local r, g, b, a, is_percent
@@ -87,9 +83,7 @@ function M.pick_css_rgb(line, cursor_col)
 
       if r and g and b then
         local an = nil
-        if a then
-          an = is_percent and S.convert.round(tonumber(a) or 0) or S.convert.round((tonumber(a) or 0) * 100)
-        end
+        if a then an = is_percent and S.convert.round(tonumber(a) or 0) or S.convert.round((tonumber(a) or 0) * 100) end
 
         return {
           start_col = s,
@@ -115,9 +109,7 @@ function M.pick_css_hsl(line, cursor_col)
   local init = 1
   while init <= #line do
     local s, e, inner = line:find("hsl%s*%((.-)%)", init)
-    if not s then
-      break
-    end
+    if not s then break end
 
     if s <= cursor_col and cursor_col <= e then
       local h, s_pct, l_pct, a, is_percent
@@ -141,9 +133,7 @@ function M.pick_css_hsl(line, cursor_col)
       if h and s_pct and l_pct then
         local hn, sn, ln = tonumber(h) or 0, tonumber(s_pct) or 0, tonumber(l_pct) or 0
         local an = nil
-        if a then
-          an = is_percent and S.convert.round(tonumber(a) or 0) or S.convert.round((tonumber(a) or 0) * 100)
-        end
+        if a then an = is_percent and S.convert.round(tonumber(a) or 0) or S.convert.round((tonumber(a) or 0) * 100) end
 
         local r, g, b = S.convert.hsl2rgb(hn, sn, ln)
         return {

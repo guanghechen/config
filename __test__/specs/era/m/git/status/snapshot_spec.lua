@@ -110,9 +110,7 @@ local function assert_snapshot_parity(processes, include_untracked)
       summary = entry.summary,
     }, snapshot:lookup(path, path:sub(-1) == "/"), "lookup parity " .. path)
     local paths = { path }
-    if entry.codes["?"] then
-      paths[#paths + 1] = path .. "/descendant"
-    end
+    if entry.codes["?"] then paths[#paths + 1] = path .. "/descendant" end
     for _, query in ipairs(paths) do
       for _, kind in ipairs({ "file", "directory" }) do
         local expected_hl, actual_hl = {}, {}
@@ -206,9 +204,7 @@ t:test("snapshot preserves mixed changes, renames, and deletes", function()
 end)
 
 t:test("snapshot preserves tabs and line breaks in renamed and untracked pathnames", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("Windows forbids tabs and line breaks in filenames")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("Windows forbids tabs and line breaks in filenames") end
   local root = new_repo()
   fs.write(root .. "/source", { "source" })
   git.commit(root, "fixture")

@@ -68,9 +68,7 @@ function M.reveal(filepath)
   if filepath == nil or #filepath == 0 then
     local bufnr = vim.api.nvim_get_current_buf() ---@type integer
     filepath = vim.api.nvim_buf_get_name(bufnr)
-    if #filepath == 0 then
-      return
-    end
+    if #filepath == 0 then return end
   end
 
   filepath = paths.from_os(filepath)
@@ -82,9 +80,7 @@ end
 ---@param root                          string|nil
 ---@return nil
 function M.set_root(root)
-  if root == nil then
-    root = dot.path.cwd()
-  end
+  if root == nil then root = dot.path.cwd() end
 
   root = paths.from_os(root)
   local filepath = root:sub(-1) == "/" and root or (root .. "/") ---@type string

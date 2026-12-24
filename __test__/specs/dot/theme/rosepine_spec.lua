@@ -256,9 +256,7 @@ t:test("LSP follows transparent keyword colors while preserving official semanti
         local color = transparency and point.kind == "keyword" and point.color == "pine" and "iris" or point.color
         t.assert_eq(tonumber(c[color]:sub(2), 16), attr.foreground, variant .. ": " .. point.token)
         for _, name in ipairs({ "bold", "italic", "strikethrough" }) do
-          if point[name] ~= nil then
-            t.assert_eq(point[name], attr[name] or false, point.token .. ": " .. name)
-          end
+          if point[name] ~= nil then t.assert_eq(point[name], attr[name] or false, point.token .. ": " .. name) end
         end
       end
     end

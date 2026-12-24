@@ -145,9 +145,7 @@ local function fake_jobs(bufnr)
     end
     t.wait_until(function()
       for _, job in ipairs(jobs) do
-        if not job.disposed then
-          return false
-        end
+        if not job.disposed then return false end
       end
       return true
     end, 5000, "fake native jobs did not dispose")
@@ -210,9 +208,7 @@ t:test("disabling inline blame cancels and rejects an inflight publish", functio
 
   local disabled = false ---@type boolean
   t:defer(function()
-    if disabled then
-      blame.inline_toggle()
-    end
+    if disabled then blame.inline_toggle() end
   end)
   blame.inline_toggle()
   disabled = true

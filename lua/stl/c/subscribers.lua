@@ -46,9 +46,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
 
   local handler = stl.c.BatchHandler.new()
@@ -60,6 +58,7 @@ function M:dispose()
     local subscriber = item.subscriber
     item.unsubscribed = true
     item.subscriber = nil
+    -- stylua: ignore
     if subscriber and not subscriber:isdisposed() then
       handler:run(function()
         subscriber:dispose()
@@ -78,9 +77,7 @@ end
 ---@param value_prev                    any
 ---@return nil
 function M:notify(value, value_prev)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   local handler = stl.c.BatchHandler.new()
   local items = self._items
@@ -105,9 +102,7 @@ end
 ---@param subscriber                    stl.c.ISubscriber
 ---@return stl.c.IUnsubscribable
 function M:subscribe(subscriber)
-  if subscriber:isdisposed() then
-    return noop_unsubscribable
-  end
+  if subscriber:isdisposed() then return noop_unsubscribable end
 
   if self._disposed then
     subscriber:dispose()
@@ -123,9 +118,7 @@ function M:subscribe(subscriber)
   ---@type stl.c.IUnsubscribable
   local unsubscribe = {
     unsubscribe = function()
-      if item.unsubscribed then
-        return
-      end
+      if item.unsubscribed then return end
 
       item.unsubscribed = true
       -- Compaction is lazy; callback owners must be released immediately.
@@ -150,9 +143,7 @@ function M:__arrange__()
     local i = 1
     while i <= #items do
       local item = items[i]
-      if item.subscriber and not item.subscriber:isdisposed() then
-        table.insert(next_items, item)
-      end
+      if item.subscriber and not item.subscriber:isdisposed() then table.insert(next_items, item) end
       i = i + 1
     end
 

@@ -12,9 +12,7 @@ local function observe(kind, interval, ready)
   local checks = 0
   ---@return nil
   local function check()
-    if active ~= timer then
-      return
-    end
+    if active ~= timer then return end
     checks = checks + 1
     local ok, done = pcall(ready)
     if not ok or done then
@@ -71,9 +69,7 @@ function M.dispose()
     active:close()
     active = nil
   end
-  if M.widget then
-    M.widget:dispose()
-  end
+  if M.widget then M.widget:dispose() end
 end
 
 return M

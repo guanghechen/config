@@ -22,12 +22,8 @@ end
 
 ---@return yoz.im|nil
 local function setup_backend()
-  if stl.env.IS_OSX or stl.env.IS_WIN then
-    return yoz.im
-  end
-  if not stl.env.IS_WSL then
-    return nil
-  end
+  if stl.env.IS_OSX or stl.env.IS_WIN then return yoz.im end
+  if not stl.env.IS_WSL then return nil end
 
   local im = yoz.im
   if im == nil then
@@ -93,9 +89,7 @@ end
 local function capture_and_select_english(subject)
   local im = backend
   can_skip_english_restore = false
-  if im == nil or not can_retry(capture_retry) then
-    return nil
-  end
+  if im == nil or not can_retry(capture_retry) then return nil end
 
   if not can_retry(selection_retry) then
     -- Selection can fail while capture remains healthy; keep observing the Insert source.
@@ -133,17 +127,13 @@ end
 local function restore_snapshot(snapshot, subject)
   local im = backend
   can_skip_english_restore = false
-  if im == nil then
-    return
-  end
+  if im == nil then return end
 
   if restore_target ~= snapshot then
     restore_target = snapshot
     reset_retry(restore_retry)
   end
-  if not can_retry(restore_retry) then
-    return
-  end
+  if not can_retry(restore_retry) then return end
 
   local restored, err = im.restore(snapshot)
   if restored then
@@ -159,13 +149,9 @@ end
 ---@return nil
 local function restore_insert_snapshot_if_needed(subject)
   local im = backend
-  if not dot.context.behavior.auto_im:snapshot() or insert_snapshot == nil or im == nil then
-    return
-  end
+  if not dot.context.behavior.auto_im:snapshot() or insert_snapshot == nil or im == nil then return end
   -- A read-only capture does not rule out an earlier conflicting selection still taking effect.
-  if can_skip_english_restore and im.is_english(insert_snapshot) then
-    return
-  end
+  if can_skip_english_restore and im.is_english(insert_snapshot) then return end
   restore_snapshot(insert_snapshot, subject)
 end
 
@@ -184,9 +170,7 @@ end
 ---@param subject                       string
 ---@return nil
 local function reconcile_focused_source(subject)
-  if not focused or not dot.context.behavior.auto_im:snapshot() then
-    return
-  end
+  if not focused or not dot.context.behavior.auto_im:snapshot() then return end
 
   local mode = vim.api.nvim_get_mode().mode ---@type string
   if is_command_mode(mode) then
@@ -230,9 +214,7 @@ end
 
 ---@return integer|nil
 local function acquire_focus()
-  if focused then
-    return nil
-  end
+  if focused then return nil end
   focus_generation = focus_generation + 1
   focused = true
   return focus_generation
@@ -240,34 +222,24 @@ end
 
 ---@return nil
 local function on_focus_gained()
-  if acquire_focus() == nil then
-    return
-  end
+  if acquire_focus() == nil then return end
   reconcile_focused_source("FocusGained")
 end
 
 ---@return nil
 local function on_vim_resume()
   -- Resuming a headless process does not establish its host's focus.
-  if #vim.api.nvim_list_uis() > 0 then
-    on_focus_gained()
-  end
+  if #vim.api.nvim_list_uis() > 0 then on_focus_gained() end
 end
 
 ---@return nil
 local function on_ui_enter()
-  if #vim.api.nvim_list_uis() == 0 then
-    return
-  end
+  if #vim.api.nvim_list_uis() == 0 then return end
   local generation = acquire_focus()
-  if generation == nil then
-    return
-  end
+  if generation == nil then return end
 
   vim.schedule(function()
-    if generation ~= focus_generation then
-      return
-    end
+    if generation ~= focus_generation then return end
     reconcile_focused_source("UIEnter")
   end)
 end
@@ -275,30 +247,22 @@ end
 ---@return nil
 local function on_focus_lost()
   can_skip_english_restore = false
-  if not focused then
-    return
-  end
+  if not focused then return end
   focus_generation = focus_generation + 1
   focused = false
 end
 
 ---@return nil
 local function on_ui_leave()
-  if #vim.api.nvim_list_uis() == 0 then
-    on_focus_lost()
-  end
+  if #vim.api.nvim_list_uis() == 0 then on_focus_lost() end
 end
 
 ---@return nil
 function M.dressing()
-  if backend == nil then
-    return
-  end
+  if backend == nil then return end
 
   local augroup = stl.nvim.fn.augroup("era.im_auto_toggle")
-  if auto_im_subscription ~= nil then
-    auto_im_subscription:unsubscribe()
-  end
+  if auto_im_subscription ~= nil then auto_im_subscription:unsubscribe() end
   local subscriber = stl.c.Subscriber.new({ on_next = on_auto_im_changed })
   auto_im_subscription = dot.context.behavior.auto_im:subscribe(subscriber, true)
 

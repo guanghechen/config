@@ -44,9 +44,7 @@ local resolutions = setmetatable({}, { __mode = "k" })
 ---@return boolean handled
 function M.dispatch(resolve, mode, key)
   local keymap = resolve(mode, key)
-  if not keymap then
-    return false
-  end
+  if not keymap then return false end
   keymap.callback()
   return true
 end
@@ -91,9 +89,7 @@ local function install(keymaps, bufnr, resolve, skip)
         if not (skip and skip(mode, key)) then
           ---@return string
           local function expr()
-            if resolve(mode, canonical_key) then
-              return plug
-            end
+            if resolve(mode, canonical_key) then return plug end
             return key
           end
           resolutions[expr] = { resolve = resolve, mode = mode, key = canonical_key }
@@ -129,9 +125,7 @@ end
 ---@param resolve                        era.m.diffview.view.sbs_keymap.IResolve
 ---@return nil
 function M.setup(keymaps, bufnr, resolve)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
   install(keymaps, bufnr, resolve)
 end
 
@@ -154,9 +148,7 @@ function M.attach(keymaps, bufnr, resolve)
       -- `vim.keycode` gives the simplified form of a key such as <C-j>, which `lhsrawalt` holds.
       for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
         own[mode][keymap.lhsraw] = true
-        if keymap.lhsrawalt then
-          own[mode][keymap.lhsrawalt] = true
-        end
+        if keymap.lhsrawalt then own[mode][keymap.lhsrawalt] = true end
       end
     end
     return own[mode][vim.keycode(lhs)] == true
@@ -168,9 +160,7 @@ end
 ---@param binding                        era.m.diffview.view.sbs_keymap.IBinding
 ---@return nil
 function M.detach(binding)
-  if not vim.api.nvim_buf_is_valid(binding.bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(binding.bufnr) then return end
   for _, map in ipairs(binding.installed) do
     -- The user may have cleared a mapping meanwhile, as `:mapclear <buffer>` does.
     pcall(vim.api.nvim_buf_del_keymap, binding.bufnr, map.mode, map.lhs)

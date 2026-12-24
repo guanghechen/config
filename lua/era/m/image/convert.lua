@@ -136,15 +136,11 @@ local commands = {
     },
     on_done = function(step)
       local pdf = assert(step.meta.pdf, "No pdf file") --[[@as string]]
-      if uv.fs_stat(pdf) then
-        uv.fs_rename(pdf, step.file)
-      end
+      if uv.fs_stat(pdf) then uv.fs_rename(pdf, step.file) end
     end,
     on_error = function(step)
       local pdf = assert(step.meta.pdf, "No pdf file") --[[@as string]]
-      if step.meta.pdf and vim.fn.getfsize(pdf) > 0 then
-        return true
-      end
+      if step.meta.pdf and vim.fn.getfsize(pdf) > 0 then return true end
     end,
   },
   mmd = {
@@ -185,9 +181,7 @@ local commands = {
       local info = vim.trim(fd:read("*a"))
       fd:close()
       local format, w, h, x, y = info:match("^(%w+)%s+(%d+)x(%d+)%s+(%d+%.?%d*)x(%d+%.?%d*)$")
-      if not format then
-        return
-      end
+      if not format then return end
       step.meta.info = {
         format = format:lower(),
         size = { width = tonumber(w) or 0, height = tonumber(h) or 0 },
@@ -205,14 +199,10 @@ local commands = {
       -- default white page background and may fall back to pdftoppm.
       local is_math = step.meta.kind == "math"
       local args = { "-png", "-r", 192, "-f", "{page1}", "-l", "{page1}", "-singlefile" }
-      if is_math then
-        args[#args + 1] = "-transp"
-      end
+      if is_math then args[#args + 1] = "-transp" end
       vim.list_extend(args, { "{src}", "{stem}" })
       local cmds = { { cmd = "pdftocairo", args = args } }
-      if not is_math then
-        cmds[#cmds + 1] = { cmd = "pdftoppm", args = vim.deepcopy(args) }
-      end
+      if not is_math then cmds[#cmds + 1] = { cmd = "pdftoppm", args = vim.deepcopy(args) } end
       return cmds
     end,
   },
@@ -283,9 +273,7 @@ local commands = {
       local format = info and info.format or vim.fs.ext(step.meta.src)
 
       local vector = vim.list_contains({ "pdf", "svg" }, format)
-      if vector then
-        args = formats.vector or args
-      end
+      if vector then args = formats.vector or args end
 
       local fts = { vim.fs.basename(step.file):match("%.([^%.]+)%.png") } ---@type string[]
       fts[#fts + 1] = format
@@ -345,12 +333,8 @@ local function get_cmd(step)
   local cmds = cmd.cmd and { cmd } or cmd
   ---@cast cmds era.m.image.Proc[]
   for _, c in ipairs(cmds) do
-    if have[c.cmd] == nil then
-      have[c.cmd] = vim.fn.executable(c.cmd) == 1
-    end
-    if have[c.cmd] then
-      return c
-    end
+    if have[c.cmd] == nil then have[c.cmd] = vim.fn.executable(c.cmd) == 1 end
+    if have[c.cmd] then return c end
   end
 end
 
@@ -366,9 +350,7 @@ local cache_prepared = false
 ---@param dir                           string
 ---@return nil
 local function prepare_cache(dir)
-  if cache_prepared then
-    return
-  end
+  if cache_prepared then return end
   cache_prepared = true
   stl.env.mkdirs(dir, true)
   uv.fs_chmod(dir, tonumber("700", 8))
@@ -377,9 +359,7 @@ local function prepare_cache(dir)
     if kind == "file" and name:find("^%x%x%x%x%x%x%x%x") then
       local path = dir .. "/" .. name ---@type string
       local stat = uv.fs_stat(path)
-      if stat ~= nil and stat.mtime.sec < expired then
-        uv.fs_unlink(path)
-      end
+      if stat ~= nil and stat.mtime.sec < expired then uv.fs_unlink(path) end
     end
   end
 end
@@ -435,9 +415,7 @@ function Convert.new(opts)
   local src = opts.source.path ---@type string
   self.page = opts.source.page
 
-  if yoz.uri.is_data_uri(src) then
-    src = self:__decode_data_uri__(src, s.tmpdir)
-  end
+  if yoz.uri.is_data_uri(src) then src = self:__decode_data_uri__(src, s.tmpdir) end
 
   self.opts = opts
   self.src = src
@@ -467,9 +445,7 @@ function Convert.new(opts)
     color = self.color,
   }
   self:__resolve__()
-  if self._cached then
-    self:__touch__()
-  end
+  if self._cached then self:__touch__() end
   return self
 end
 
@@ -524,9 +500,7 @@ end
 
 ---@return nil
 function Convert:run()
-  if #self.steps == 0 then
-    return self:__on_done__()
-  end
+  if #self.steps == 0 then return self:__on_done__() end
 
   if vim.fn.filereadable(self.src) == 0 then
     self._err = ("File not found\n- `%s`"):format(vim.fn.fnamemodify(self.src, ":p:~"))
@@ -544,31 +518,21 @@ end
 
 ---@return nil
 function Convert:abort()
-  if self.aborted then
-    return
-  end
-  if self:done() then
-    return
-  end
+  if self.aborted then return end
+  if self:done() then return end
   self.aborted = true
   self._err = "Aborted"
   for _, step in ipairs(self.steps) do
-    if step.proc then
-      step.proc:close()
-    end
+    if step.proc then step.proc:close() end
   end
 end
 
 ---Abort the conversion and delete the files it wrote once no step is writing them.
 ---@return nil
 function Convert:discard()
-  if self.discarded then
-    return
-  end
+  if self.discarded then return end
   self.discarded = true
-  if self:done() then
-    return self:__clean__()
-  end
+  if self:done() then return self:__clean__() end
   self:abort()
 end
 
@@ -583,9 +547,7 @@ function Convert:__clean__()
     files[#files + 1] = step.file
   end
   for _, file in ipairs(files) do
-    if file ~= self.src and file == tmpdir .. "/" .. vim.fs.basename(file) then
-      uv.fs_unlink(file)
-    end
+    if file ~= self.src and file == tmpdir .. "/" .. vim.fs.basename(file) then uv.fs_unlink(file) end
   end
 end
 
@@ -594,9 +556,7 @@ end
 ---@return string
 function Convert:__decode_data_uri__(data_uri, tmpdir)
   local mime, encoding, data = data_uri:match("^data:([^;,]+);?([^,]*),(.+)$")
-  if not mime or not data then
-    return data_uri
-  end
+  if not mime or not data then return data_uri end
 
   local ext = "png"
   if mime:find("^image/") then
@@ -615,9 +575,7 @@ function Convert:__decode_data_uri__(data_uri, tmpdir)
   local hash = vim.fn.sha256(data):sub(1, 12)
   local filepath = tmpdir .. "/" .. hash .. "." .. ext
 
-  if vim.fn.filereadable(filepath) == 1 then
-    return filepath
-  end
+  if vim.fn.filereadable(filepath) == 1 then return filepath end
 
   local decoded ---@type string|nil
   -- `base64` is the last parameter, after any others such as `charset=utf-8`.
@@ -631,9 +589,7 @@ function Convert:__decode_data_uri__(data_uri, tmpdir)
     decoded = yoz.uri.decode(data)
   end
   -- Undecodable data fails its own conversion, like any URI that is not a file, rather than raising.
-  if decoded == nil then
-    return data_uri
-  end
+  if decoded == nil then return data_uri end
 
   local fd = io.open(filepath, "wb")
   if fd then
@@ -654,9 +610,7 @@ function Convert:__resolve_target__(target)
   end
   local file = cmd.file and cmd.file(self, self.meta) or self:tmpfile(cmd.ft)
   local done = self._cached ---@type boolean
-  if cmd.atomic then
-    done = uv.fs_stat(file) ~= nil
-  end
+  if cmd.atomic then done = uv.fs_stat(file) ~= nil end
   ---@type era.m.image.step
   local step = {
     name = target,
@@ -666,9 +620,7 @@ function Convert:__resolve_target__(target)
     done = done,
     cmd = cmd,
   }
-  if cmd.pipe ~= false then
-    self.meta = setmetatable({ src = file }, { __index = self.meta })
-  end
+  if cmd.pipe ~= false then self.meta = setmetatable({ src = file }, { __index = self.meta }) end
   table.insert(self.steps, step)
 end
 
@@ -677,21 +629,13 @@ function Convert:__resolve__()
   local from_pdf = false
   while self:ft() ~= "png" do
     local ft = self:ft()
-    if ft == "pdf" then
-      from_pdf = true
-    end
+    if ft == "pdf" then from_pdf = true end
     local target = commands[ft] and ft or "convert"
-    if self:__resolve_target__(target) then
-      break
-    end
+    if self:__resolve_target__(target) then break end
   end
-  if from_pdf then
-    self:__resolve_target__("trim")
-  end
+  if from_pdf then self:__resolve_target__("trim") end
   self:__resolve_target__("identify")
-  if self.color then
-    self:__resolve_target__("tint")
-  end
+  if self.color then self:__resolve_target__("tint") end
   self.file = self.meta.src
 end
 
@@ -701,18 +645,14 @@ function Convert:__on_step__(err)
   local step = assert(self:current(), "No current step")
   step.done = true
   step.err = err
-  if self.aborted then
-    return self:__on_done__()
-  end
+  if self.aborted then return self:__on_done__() end
   if step and err and step.cmd.on_error and step.cmd.on_error(step) then
     -- keep going
   elseif err then
     self._err = err
     return self:__on_done__()
   end
-  if step and step.cmd.on_done then
-    step.cmd.on_done(step)
-  end
+  if step and step.cmd.on_done then step.cmd.on_done(step) end
 
   if self._step < #self.steps then
     self:__step__()
@@ -729,9 +669,7 @@ function Convert:__on_done__()
     self:__clean__()
   elseif not self._err and not self._cached then
     local fd = io.open(self.marker, "w")
-    if fd then
-      fd:close()
-    end
+    if fd then fd:close() end
   end
   if self._err and config.notify then
     local title = step and ("Conversion failed at step `%s`"):format(step.name) or "Conversion failed"
@@ -761,14 +699,10 @@ function Convert:__step__()
     local written = stat ~= nil and not (before and same_file(before, stat))
     step.done = step.done or written or (uv.fs_stat(self.marker) ~= nil)
   end
-  if step.done then
-    return self:__on_step__()
-  end
+  if step.done then return self:__on_step__() end
 
   local cmd = get_cmd(step)
-  if not cmd then
-    return self:__on_step__("No command available")
-  end
+  if not cmd then return self:__on_step__("No command available") end
 
   local args = type(cmd.args) == "function" and cmd.args(self) or cmd.args
   ---@cast args (number|string)[]
@@ -812,25 +746,19 @@ function Convert:__step__()
   local function on_exit(result)
     -- vim.system calls back in a fast context, where neither the next process nor the next step can start.
     vim.schedule(function()
-      if deadline ~= nil and not deadline:is_closing() then
-        deadline:close()
-      end
+      if deadline ~= nil and not deadline:is_closing() then deadline:close() end
       schedule()
       step.result = result
       local failed = result.code ~= 0 or result.signal ~= 0 ---@type boolean
       local out = vim.trim((result.stdout or "") .. "\n" .. (result.stderr or ""))
-      if failed and timed_out then
-        out = vim.trim(("%s timed out after %d ms\n%s"):format(cmd.cmd, timeout, out))
-      end
+      if failed and timed_out then out = vim.trim(("%s timed out after %d ms\n%s"):format(cmd.cmd, timeout, out)) end
       self:__on_step__(failed and out or nil)
     end)
   end
 
   schedule(function()
     -- An abort while the step waited for a slot leaves no process to stop.
-    if self.aborted then
-      return on_exit({ code = 1, signal = 0, stdout = "", stderr = "" })
-    end
+    if self.aborted then return on_exit({ code = 1, signal = 0, stdout = "", stderr = "" }) end
     local ok, proc = pcall(vim.system, argv, { cwd = cwd, text = true }, on_exit)
     if not ok then
       return on_exit({ code = 1, signal = 0, stdout = "", stderr = ("Failed to spawn %s: %s"):format(cmd.cmd, proc) })

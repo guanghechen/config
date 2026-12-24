@@ -434,9 +434,7 @@ local ok, failure = xpcall(function()
 end, debug.traceback)
 local diagnostic
 if not ok and ui and ui.exit_code == nil then
-  if grid and grid.grids[1] then
-    screen("failure")
-  end
+  if grid and grid.grids[1] then screen("failure") end
   local captured, value = pcall(
     execute,
     [[
@@ -451,12 +449,8 @@ if not ok and ui and ui.exit_code == nil then
   diagnostic = captured and value or tostring(value)
   io.stderr:write("Failure state: ", diagnostic, "\n")
 end
-if ui then
-  ui:close()
-end
-if directory then
-  assert(vim.fn.delete(directory, "rf") == 0)
-end
+if ui then ui:close() end
+if directory then assert(vim.fn.delete(directory, "rf") == 0) end
 io.stdout:write(
   vim.json.encode({
     conditions = "Full init.lua and installed native, real keymaps/input/select UI; RPC places the cursor and fills path prompts. "
@@ -472,6 +466,4 @@ io.stdout:write(
   }),
   "\n"
 )
-if not ok then
-  error(failure)
-end
+if not ok then error(failure) end

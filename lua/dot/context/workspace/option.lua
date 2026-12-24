@@ -27,12 +27,8 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.option.data
   if type(data) == "table" then
-    if type(data.expandtab) == "boolean" then
-      resolved.expandtab = data.expandtab
-    end
-    if type(data.relativenumber) == "boolean" then
-      resolved.relativenumber = data.relativenumber
-    end
+    if type(data.expandtab) == "boolean" then resolved.expandtab = data.expandtab end
+    if type(data.relativenumber) == "boolean" then resolved.relativenumber = data.relativenumber end
   end
 
   ---@type dot.context.option.data

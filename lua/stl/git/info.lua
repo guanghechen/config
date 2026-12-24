@@ -45,9 +45,7 @@ local M = {}
 ---@return string|nil
 local function read_all(path)
   local f = io.open(yoz.canonical_path.to_os_path(path), "r")
-  if not f then
-    return nil
-  end
+  if not f then return nil end
   local content = f:read("*a") ---@type string
   f:close()
   return content
@@ -57,9 +55,7 @@ end
 ---@return string|nil
 local function read_first_line(path)
   local f = io.open(yoz.canonical_path.to_os_path(path), "r")
-  if not f then
-    return nil
-  end
+  if not f then return nil end
   local line = f:read("*l") ---@type string|nil
   f:close()
   return line
@@ -91,15 +87,11 @@ end
 ---@return string|nil
 function M.packed_ref(repo, ref)
   local content = read_all(repo .. "/.git/packed-refs")
-  if not content then
-    return nil
-  end
+  if not content then return nil end
 
   for line in content:gmatch("[^\n]+") do
     local commit, name = line:match("^(%x+) refs/(.*)$")
-    if name == ref then
-      return commit
-    end
+    if name == ref then return commit end
   end
   return nil
 end
@@ -109,9 +101,7 @@ end
 ---@return stl.git.IGitInfo|nil
 function M.info(repo)
   local line = M.head(repo)
-  if not line then
-    return nil
-  end
+  if not line then return nil end
 
   local ref, branch = line:match("ref: refs/(heads/(.*))")
   if ref then
@@ -142,9 +132,7 @@ end
 ---@return string|nil
 function M.get_branch(repo)
   local line = M.head(repo)
-  if line then
-    return line:match("ref: refs/heads/(.*)")
-  end
+  if line then return line:match("ref: refs/heads/(.*)") end
   return nil
 end
 
@@ -169,9 +157,7 @@ end
 local function start_short_head(cwd, token, callback)
   return vim.system(exec.command({ "rev-parse", "--short", "HEAD" }, cwd), { text = true }, function(obj)
     vim.schedule(function()
-      if token and token:is_cancelled() then
-        return
-      end
+      if token and token:is_cancelled() then return end
       callback(obj.code == 0 and vim.trim(obj.stdout or "") or "")
     end)
   end)
@@ -186,9 +172,7 @@ end
 ---@return string
 local function git_error(message, obj)
   local stderr = vim.trim(obj.stderr or "") ---@type string
-  if stderr ~= "" then
-    return message .. ": " .. stderr
-  end
+  if stderr ~= "" then return message .. ": " .. stderr end
   return string.format("%s (exit %s)", message, tostring(obj.code))
 end
 
@@ -204,13 +188,9 @@ function M.get_object_name(cwd, object, token)
 
     ---@param result                    stl.git.IObjectNameResult
     local function finish(result)
-      if finished then
-        return
-      end
+      if finished then return end
       finished = true
-      if cancel_sub then
-        cancel_sub:unsubscribe()
-      end
+      if cancel_sub then cancel_sub:unsubscribe() end
       resolve(result)
     end
 
@@ -225,9 +205,7 @@ function M.get_object_name(cwd, object, token)
 
     proc = vim.system(exec.command({ "rev-parse", "--verify", "--quiet", object }, cwd), { text = true }, function(obj)
       vim.schedule(function()
-        if finished then
-          return
-        end
+        if finished then return end
         if obj.code == 1 then
           finish({ ok = false, missing = true, err = "Git object does not exist: " .. object })
           return
@@ -252,9 +230,7 @@ function M.get_object_name(cwd, object, token)
 
     if token then
       cancel_sub = token:on_cancel(function()
-        if proc then
-          proc:kill(9)
-        end
+        if proc then proc:kill(9) end
         finish({ ok = false, missing = false, err = "Operation cancelled" })
       end)
     end
@@ -273,13 +249,9 @@ function M.get_show_blob(cwd, object, token)
 
     ---@param result                    stl.git.IBlobResult
     local function finish(result)
-      if finished then
-        return
-      end
+      if finished then return end
       finished = true
-      if cancel_sub then
-        cancel_sub:unsubscribe()
-      end
+      if cancel_sub then cancel_sub:unsubscribe() end
       resolve(result)
     end
 
@@ -294,9 +266,7 @@ function M.get_show_blob(cwd, object, token)
 
     proc = vim.system(exec.command({ "cat-file", "-p", object }, cwd), { text = false }, function(obj)
       vim.schedule(function()
-        if finished then
-          return
-        end
+        if finished then return end
         if obj.code == 0 then
           finish({ ok = true, missing = false, bytes = obj.stdout or "" })
           return
@@ -305,18 +275,14 @@ function M.get_show_blob(cwd, object, token)
         local read_err = git_error("Failed to read Git object " .. object, obj) ---@type string
         local index_stage, staged_path = object:match("^:(%d):(.*)$")
         local index_path = object:match("^:(.*)$") ---@type string|nil
-        if staged_path then
-          index_path = staged_path
-        end
+        if staged_path then index_path = staged_path end
 
         if index_path then
           local inspect_args = index_stage and { "ls-files", "--stage", "-z", "--", index_path }
             or { "ls-files", "--error-unmatch", "--", index_path }
           proc = vim.system(exec.command(inspect_args, cwd), { text = false }, function(index_obj)
             vim.schedule(function()
-              if finished then
-                return
-              end
+              if finished then return end
               if index_obj.code == 1 then
                 finish({ ok = false, missing = true, err = "Git index path does not exist: " .. index_path })
               elseif index_obj.code == 0 then
@@ -357,9 +323,7 @@ function M.get_show_blob(cwd, object, token)
             { text = false },
             function(tree_obj)
               vim.schedule(function()
-                if finished then
-                  return
-                end
+                if finished then return end
                 if tree_obj.code ~= 0 then
                   local tree_err = git_error("Failed to inspect Git tree " .. revision, tree_obj) ---@type string
                   proc = vim.system(
@@ -367,9 +331,7 @@ function M.get_show_blob(cwd, object, token)
                     { text = false },
                     function(revision_obj)
                       vim.schedule(function()
-                        if finished then
-                          return
-                        end
+                        if finished then return end
                         if revision_obj.code == 1 then
                           finish({
                             ok = false,
@@ -405,9 +367,7 @@ function M.get_show_blob(cwd, object, token)
 
     if token then
       cancel_sub = token:on_cancel(function()
-        if proc then
-          proc:kill(9)
-        end
+        if proc then proc:kill(9) end
         finish({ ok = false, missing = false, err = "Operation cancelled" })
       end)
     end
@@ -427,9 +387,7 @@ function M.get_abbrev_head(cwd, token)
     local proc ---@type vim.SystemObj|nil
     proc = vim.system(exec.command({ "rev-parse", "--abbrev-ref", "HEAD" }, cwd), { text = true }, function(obj)
       vim.schedule(function()
-        if token and token:is_cancelled() then
-          return
-        end
+        if token and token:is_cancelled() then return end
 
         if obj.code ~= 0 then
           resolve({ abbrev_head = "", detached = false })
@@ -447,6 +405,7 @@ function M.get_abbrev_head(cwd, token)
       end)
     end)
 
+    -- stylua: ignore
     if token then
       token:on_cancel(function()
         if proc then
@@ -469,13 +428,9 @@ function M.get_file_info(cwd, relpath, token)
 
     ---@param result                    stl.git.IFileInfoResult
     local function finish(result)
-      if finished then
-        return
-      end
+      if finished then return end
       finished = true
-      if cancel_sub then
-        cancel_sub:unsubscribe()
-      end
+      if cancel_sub then cancel_sub:unsubscribe() end
       resolve(result)
     end
 
@@ -486,9 +441,7 @@ function M.get_file_info(cwd, relpath, token)
 
     proc = vim.system(exec.command({ "ls-files", "--stage", "--", relpath }, cwd), { text = true }, function(obj)
       vim.schedule(function()
-        if finished then
-          return
-        end
+        if finished then return end
         if obj.code ~= 0 then
           finish({
             ok = false,
@@ -529,9 +482,7 @@ function M.get_file_info(cwd, relpath, token)
 
     if token then
       cancel_sub = token:on_cancel(function()
-        if proc then
-          proc:kill(9)
-        end
+        if proc then proc:kill(9) end
         finish({ ok = false, missing = false, err = "Operation cancelled" })
       end)
     end
@@ -550,13 +501,9 @@ function M.get_head_file_mode(cwd, relpath, token)
 
     ---@param result                    stl.git.IFileModeResult
     local function finish(result)
-      if finished then
-        return
-      end
+      if finished then return end
       finished = true
-      if cancel_sub then
-        cancel_sub:unsubscribe()
-      end
+      if cancel_sub then cancel_sub:unsubscribe() end
       resolve(result)
     end
 
@@ -567,9 +514,7 @@ function M.get_head_file_mode(cwd, relpath, token)
 
     proc = vim.system(exec.command({ "ls-tree", "HEAD", "--", relpath }, cwd), { text = true }, function(obj)
       vim.schedule(function()
-        if finished then
-          return
-        end
+        if finished then return end
         if obj.code ~= 0 then
           local tree_err = git_error("Failed to inspect HEAD path " .. relpath, obj) ---@type string
           proc = vim.system(
@@ -577,9 +522,7 @@ function M.get_head_file_mode(cwd, relpath, token)
             { text = false },
             function(head_obj)
               vim.schedule(function()
-                if finished then
-                  return
-                end
+                if finished then return end
                 if head_obj.code == 1 then
                   finish({ ok = false, missing = true })
                 elseif head_obj.code == 0 then
@@ -607,9 +550,7 @@ function M.get_head_file_mode(cwd, relpath, token)
 
     if token then
       cancel_sub = token:on_cancel(function()
-        if proc then
-          proc:kill(9)
-        end
+        if proc then proc:kill(9) end
         finish({ ok = false, missing = false, err = "Operation cancelled" })
       end)
     end
@@ -632,9 +573,7 @@ function M.get_repo_info(cwd, token)
       { text = true },
       function(obj)
         vim.schedule(function()
-          if token and token:is_cancelled() then
-            return
-          end
+          if token and token:is_cancelled() then return end
 
           local lines = vim.split(obj.stdout or "", "\n", { plain = true })
           if not lines[1] or lines[1] == "" or not lines[2] or lines[2] == "" then
@@ -672,6 +611,7 @@ function M.get_repo_info(cwd, token)
       end
     )
 
+    -- stylua: ignore
     if token then
       token:on_cancel(function()
         if proc then

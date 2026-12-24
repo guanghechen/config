@@ -72,9 +72,7 @@ t:test("real timer preserves an intermediate animation frame", function()
   local function guide_count()
     local count = 0 ---@type integer
     for lnum = 2, 8 do
-      if dressing.screen_char(winnr, lnum) == "╎" then
-        count = count + 1
-      end
+      if dressing.screen_char(winnr, lnum) == "╎" then count = count + 1 end
     end
     return count
   end

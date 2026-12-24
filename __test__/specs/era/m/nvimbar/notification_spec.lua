@@ -182,9 +182,7 @@ for _, throttled in ipairs({ false, true }) do
         name = "scope",
         refresh = function(ctx)
           -- Leave publication queued so a newer scope can request work in the next turn.
-          if not throttled and ctx.winnr == second then
-            clock.now = clock.now + 2
-          end
+          if not throttled and ctx.winnr == second then clock.now = clock.now + 2 end
           local text = ctx.winnr == first and "FIRST" or ctx.winnr == second and "SECOND" or "THIRD"
           return { text = text, hltext = text }
         end,
@@ -334,9 +332,7 @@ t:test("continuous same-scope refreshes cannot starve a queued publication", fun
     component = {
       name = "busy",
       refresh = function()
-        if value > 0 then
-          clock.now = clock.now + 2
-        end
+        if value > 0 then clock.now = clock.now + 2 end
         local text = tostring(value)
         return { text = text, hltext = text }
       end,

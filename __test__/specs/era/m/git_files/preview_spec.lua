@@ -36,9 +36,7 @@ end
 ---@return boolean
 local function contains(preview, line)
   for _, row in ipairs(preview._rows) do
-    if row.kind == "add" and row.text == line then
-      return true
-    end
+    if row.kind == "add" and row.text == line then return true end
   end
   return false
 end
@@ -48,9 +46,7 @@ t:test("disabled preview launches no diff and enabled preview follows the select
   local widget, count = state.widget, 0
   local system = vim.system
   t:patch_table(vim, "system", function(command, options, callback)
-    if is_preview(command) then
-      count = count + 1
-    end
+    if is_preview(command) then count = count + 1 end
     return system(command, options, callback)
   end)
   support.cursor(widget, "unstaged", "dir/mixed.lua")
@@ -153,9 +149,7 @@ t:test("late preview output cannot replace a newer target or write after closing
   local widget, requests, killed = state.widget, {}, 0
   local system = vim.system
   t:patch_table(vim, "system", function(command, options, callback)
-    if not is_preview(command) then
-      return system(command, options, callback)
-    end
+    if not is_preview(command) then return system(command, options, callback) end
     requests[#requests + 1] = { options = options, callback = callback }
     return {
       kill = function()

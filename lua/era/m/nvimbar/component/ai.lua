@@ -19,12 +19,8 @@ function M.status(position)
     will_change = function(_, _, snapshot)
       local state = package.loaded["era.m.ai.state"]
       local sources = state and state.get_attached() or {}
-      if snapshot == nil then
-        return #sources > 0
-      end
-      if #sources ~= #snapshot.sources then
-        return true
-      end
+      if snapshot == nil then return #sources > 0 end
+      if #sources ~= #snapshot.sources then return true end
       for index, source in ipairs(sources) do
         local previous = snapshot.sources[index]
         if
@@ -46,9 +42,7 @@ function M.status(position)
       local attached = era.m.ai.state.get_attached()
       local count = #attached
 
-      if count == 0 then
-        return { text = "", hltext = "", sources = {} }
-      end
+      if count == 0 then return { text = "", hltext = "", sources = {} } end
 
       local pane_ids = {} ---@type integer[]
       local agent_names = {} ---@type string[]
@@ -62,9 +56,7 @@ function M.status(position)
         }
         if source.type == "tmux" and source.tmux_pane then
           local num = tonumber(source.tmux_pane.pane_id:match("%%(%d+)"))
-          if num then
-            pane_ids[#pane_ids + 1] = num
-          end
+          if num then pane_ids[#pane_ids + 1] = num end
         else
           agent_names[#agent_names + 1] = era.m.ai.config.agent_labels[source.agent] or source.agent
         end

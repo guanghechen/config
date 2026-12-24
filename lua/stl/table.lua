@@ -29,15 +29,11 @@ end
 function M.find_index(elements, element)
   if type(element) == "function" then
     for i = 1, #elements, 1 do
-      if element(elements[i], i) then
-        return i
-      end
+      if element(elements[i], i) then return i end
     end
   else
     for i = 1, #elements, 1 do
-      if elements[i] == element then
-        return i
-      end
+      if elements[i] == element then return i end
     end
   end
 end
@@ -79,9 +75,7 @@ do
   ---@return nil
   function M.stable_sort(list, cmp)
     local n = #list
-    if n <= 1 then
-      return
-    end
+    if n <= 1 then return end
 
     -- Reuse or expand auxiliary array
     local aux = aux_pool

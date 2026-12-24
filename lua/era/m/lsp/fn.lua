@@ -25,9 +25,7 @@ local JS_PROJECT_FILENAMES = {
 function M.find_filepath(dirpath, config_filenames)
   for _, filename in ipairs(config_filenames) do
     local filepath = dirpath .. stl.env.PATH_SEP .. filename ---@type string
-    if yoz.path.is_exist(filepath) then
-      return filepath
-    end
+    if yoz.path.is_exist(filepath) then return filepath end
   end
 end
 
@@ -36,21 +34,15 @@ end
 ---@return string|nil
 ---@return string|nil
 function M.locate_lsp_root(filepath, config_filenames)
-  if filepath == "" then
-    return
-  end
+  if filepath == "" then return end
 
   local dirpath = vim.fs.dirname(filepath) ---@type string
   while true do
     local config_filepath = M.find_filepath(dirpath, config_filenames) ---@type string|nil
-    if config_filepath ~= nil then
-      return dirpath, config_filepath
-    end
+    if config_filepath ~= nil then return dirpath, config_filepath end
 
     local parent = vim.fs.dirname(dirpath) ---@type string
-    if parent == dirpath then
-      break
-    end
+    if parent == dirpath then break end
     dirpath = parent
   end
 end
@@ -63,14 +55,10 @@ function M.locate_node_bin(dirpath, bin)
   local binname = stl.env.IS_WIN and not bin:match("%.cmd$") and (bin .. ".cmd") or bin ---@type string
   while true do
     local filepath = dirpath .. "/node_modules/.bin/" .. binname ---@type string
-    if vim.fn.executable(filepath) == 1 then
-      return filepath, dirpath
-    end
+    if vim.fn.executable(filepath) == 1 then return filepath, dirpath end
 
     local parent = vim.fs.dirname(dirpath) ---@type string
-    if parent == dirpath then
-      return nil, nil
-    end
+    if parent == dirpath then return nil, nil end
     dirpath = parent
   end
 end
@@ -91,9 +79,7 @@ function M.locate_mason_bin_path(bin, silent)
   local resolved_binname = stl.env.IS_WIN and not bin:match("%.cmd$") and (bin .. ".cmd") or bin ---@type string
   local filepath = dot.path.normalize(root .. "/bin/" .. resolved_binname) ---@type string
 
-  if yoz.path.is_exist_file(filepath) then
-    return filepath
-  end
+  if yoz.path.is_exist_file(filepath) then return filepath end
 
   if not silent then
     stl.reporter.warn({

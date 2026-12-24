@@ -124,15 +124,11 @@ local function measure(ui)
   )
   local samples = {}
   for _, kind in ipairs(KINDS) do
-    if kind == "text_filtered" then
-      ui:rpc("nvim_exec_lua", 'bench_set_pattern("node-")', {})
-    end
+    if kind == "text_filtered" then ui:rpc("nvim_exec_lua", 'bench_set_pattern("node-")', {}) end
     for index = 1, ITERATIONS do
       -- Filter inputs alternate between narrowing to 100 matches and widening back to all 50,000 rows.
       local path = kind
-      if kind == "filter" or kind == "ranked" then
-        path = kind .. (index % 2 == 1 and "_narrow" or "_widen")
-      end
+      if kind == "filter" or kind == "ranked" then path = kind .. (index % 2 == 1 and "_narrow" or "_widen") end
       samples[path] = samples[path] or {}
       if kind == "text" or kind == "text_filtered" then
         -- Let the 8 ms pacing of data-only publications lapse, so each update is measured on its own.
@@ -209,9 +205,7 @@ for _ = 1, processes do
   local ui = require("__test__.support.ui").new()
   local ok, samples, memory = xpcall(measure, debug.traceback, ui)
   ui:close()
-  if not ok then
-    error(samples)
-  end
+  if not ok then error(samples) end
   local process = vim.tbl_extend("error", memory, { flush_p95 = {} })
   for path, metrics in pairs(samples) do
     process.flush_p95[path] = Stats.percentile(metrics.flush, 0.95)

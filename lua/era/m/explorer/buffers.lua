@@ -7,14 +7,10 @@ local M = {}
 ---@param path                          ?string
 ---@return string|nil
 local function filepath(path)
-  if not path then
-    return nil
-  end
+  if not path then return nil end
   if stl.env.IS_WIN then
     path = path:gsub("^//%?/UNC/", "//"):gsub("^//%?/([A-Za-z]:/)", "%1")
-    if path:sub(1, 4) == "//?/" then
-      return nil
-    end
+    if path:sub(1, 4) == "//?/" then return nil end
   end
   -- This editor boundary needs Neovim's UNC handling and byte-preserving Unix paths.
   local ok, value = pcall(vim.fs.normalize, path, { expand_env = false, win = stl.env.IS_WIN })
@@ -30,18 +26,14 @@ local function path_matcher()
   local function entry_path(path)
     if not entries[path] then
       local resolved, reason = yoz.fs.entry_path(paths.to_os(path))
-      if not resolved then
-        error("Cannot resolve buffer path " .. path .. ": " .. tostring(reason), 0)
-      end
+      if not resolved then error("Cannot resolve buffer path " .. path .. ": " .. tostring(reason), 0) end
       entries[path] = paths.from_os(resolved)
     end
     return entries[path]
   end
   return function(base, path)
     local suffix, reason = yoz.fs.path_suffix(paths.to_os(entry_path(base)), paths.to_os(entry_path(path)))
-    if reason then
-      error("Cannot compare buffer path " .. path .. " with " .. base .. ": " .. reason, 0)
-    end
+    if reason then error("Cannot compare buffer path " .. path .. " with " .. base .. ": " .. reason, 0) end
     return suffix and paths.from_os(suffix) or nil
   end
 end
@@ -53,9 +45,7 @@ local function buffer_names()
     if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == "" then
       local raw = paths.from_os(vim.api.nvim_buf_get_name(bufnr))
       local name = raw ~= "" and filepath(raw) or nil
-      if name then
-        names[name] = bufnr
-      end
+      if name then names[name] = bufnr end
     end
   end
   return names
@@ -75,13 +65,9 @@ end
 ---@param bufnr                         integer
 ---@return boolean
 local function discard_placeholder(bufnr)
-  if not can_discard(bufnr) then
-    return false
-  end
+  if not can_discard(bufnr) then return false end
   -- :file/nvim_buf_set_name retains the previous filename in an empty, unlisted buffer.
-  if vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_delete(bufnr, { force = false })
-  end
+  if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = false }) end
   return true
 end
 
@@ -117,9 +103,7 @@ local function check_targets(source, target)
     end)
     -- Check ownership only for conflicting or unreadable names; preparation never deletes buffers.
     if (not ok or conflict) and not can_discard(bufnr) then
-      if not ok then
-        error(conflict, 0)
-      end
+      if not ok then error(conflict, 0) end
       error("Move refused; target belongs to another buffer: " .. name, 0)
     end
   end
@@ -138,21 +122,13 @@ end
 ---@return stl.c.Future
 function M.prepare(job, confirmation)
   return async.run_future(function()
-    if not preparing(job, confirmation) then
-      return false
-    end
-    if not confirmation.source or not confirmation.target then
-      return true
-    end
+    if not preparing(job, confirmation) then return false end
+    if not confirmation.source or not confirmation.target then return true end
     local source, target = filepath(confirmation.source), filepath(confirmation.target)
-    if not source or not target then
-      return true
-    end
+    if not source or not target then return true end
     local changes
     for _, client in ipairs(vim.lsp.get_clients()) do
-      if not preparing(job, confirmation) then
-        return false
-      end
+      if not preparing(job, confirmation) then return false end
       if client:supports_method("workspace/willRenameFiles") then
         if not changes then
           check_targets(source, target)
@@ -168,9 +144,7 @@ function M.prepare(job, confirmation)
         local response = Future.new(function(resolve)
           local finished, timer = false, nil
           local accepted, id = client:request("workspace/willRenameFiles", changes, function(error, result)
-            if finished then
-              return
-            end
+            if finished then return end
             finished = true
             if timer then
               timer:stop()
@@ -184,28 +158,20 @@ function M.prepare(job, confirmation)
           elseif not finished then
             timer = vim.defer_fn(function()
               finished = true
-              if id then
-                client:cancel_request(id)
-              end
+              if id then client:cancel_request(id) end
               resolve(nil)
             end, 1000)
           end
         end):await()
-        if not preparing(job, confirmation) then
-          return false
-        end
-        if response and response.error then
-          error(response.error.message or "LSP rename preparation failed", 0)
-        end
+        if not preparing(job, confirmation) then return false end
+        if response and response.error then error(response.error.message or "LSP rename preparation failed", 0) end
         if response and response.result then
           vim.lsp.util.apply_workspace_edit(response.result, client.offset_encoding)
         end
       end
     end
     -- Workspace edits and asynchronous replies may introduce a destination buffer.
-    if not preparing(job, confirmation) then
-      return false
-    end
+    if not preparing(job, confirmation) then return false end
     check_targets(source, target)
     return preparing(job, confirmation)
   end)
@@ -232,23 +198,17 @@ local function sync_editor(item, report)
       ok, suffix = pcall(path_suffix, target, name)
     end
     -- A file moved to B can leave an empty B/child placeholder whose parent is no longer a directory.
-    if (not ok and not can_discard(bufnr)) or (ok and suffix ~= nil) then
-      targets[name] = bufnr
-    end
+    if (not ok and not can_discard(bufnr)) or (ok and suffix ~= nil) then targets[name] = bufnr end
   end
   for name, bufnr in pairs(names) do
     local renamed
     local ok, reason = pcall(function()
-      if not vim.api.nvim_buf_is_valid(bufnr) then
-        return
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) then return end
       local suffix, to = path_suffix(physical, name), destination
       if suffix == nil and physical ~= source then
         suffix, to = path_suffix(source, name), target
       end
-      if suffix == nil then
-        return
-      end
+      if suffix == nil then return end
       renamed = suffix == "" and to or to .. "/" .. suffix
       for other, current in pairs(targets) do
         if
@@ -288,9 +248,7 @@ end
 ---@param item                          yoz.ux.filetree.IItemResult
 ---@return era.m.explorer.IEditorSyncError|nil
 function M.sync(session, item)
-  if item.status ~= "success" or session.operation ~= "move" then
-    return nil
-  end
+  if item.status ~= "success" or session.operation ~= "move" then return nil end
   local issue ---@type era.m.explorer.IEditorSyncError|nil
   ---@param message                     any
   ---@return nil
@@ -313,9 +271,7 @@ function M.sync(session, item)
     session.report(message)
   end
   local ok, reason = pcall(sync_editor, item, report)
-  if not ok then
-    report(reason)
-  end
+  if not ok then report(reason) end
   return issue
 end
 
@@ -323,9 +279,7 @@ vim.api.nvim_create_autocmd({ "BufWritePre", "FileWritePre" }, {
   group = vim.api.nvim_create_augroup("ExplorerMoveBuffers", { clear = true }),
   callback = function(event)
     local target = vim.b[event.buf].filetree_move_target
-    if not target then
-      return
-    end
+    if not target then return end
     local path_suffix = path_matcher()
     local name = filepath(paths.from_os(vim.api.nvim_buf_get_name(event.buf)))
     local written = filepath(paths.from_os(event.match))
@@ -340,9 +294,7 @@ vim.api.nvim_create_autocmd({ "BufWritePre", "FileWritePre" }, {
       if not ok then
         local _, _, code = vim.uv.fs_lstat(paths.to_os(source))
         -- A resolvable destination cannot share the old parent now occupied by a file.
-        if code ~= "ENOTDIR" or not yoz.fs.entry_path(paths.to_os(path)) then
-          error(suffix, 0)
-        end
+        if code ~= "ENOTDIR" or not yoz.fs.entry_path(paths.to_os(path)) then error(suffix, 0) end
         return false
       end
       return suffix == ""

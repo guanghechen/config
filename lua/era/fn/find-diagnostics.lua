@@ -102,15 +102,11 @@ local function refresh(force)
     end
 
     table.sort(diagnostics, function(a, b)
-      if a.bufnr == b.bufnr then
-        return a.lnum < b.lnum or (a.lnum == b.lnum and a.col < b.col)
-      end
+      if a.bufnr == b.bufnr then return a.lnum < b.lnum or (a.lnum == b.lnum and a.col < b.col) end
 
       local a_filepath = vim.api.nvim_buf_get_name(a.bufnr) ---@type string
       local b_filepath = vim.api.nvim_buf_get_name(b.bufnr) ---@type string
-      if a_filepath == b_filepath then
-        return a.lnum < b.lnum or (a.lnum == b.lnum and a.col < b.col)
-      end
+      if a_filepath == b_filepath then return a.lnum < b.lnum or (a.lnum == b.lnum and a.col < b.col) end
       return a_filepath < b_filepath
     end)
   end
@@ -128,9 +124,7 @@ local function refresh(force)
 
     local leafuuid = require("era.view.result_paths").key(filepath) ---@type string
     local leafnodestate = treeview.entries[leafuuid] ---@type era.view.result_tree.IEntry|nil
-    if leafnodestate == nil then
-      goto continue
-    end
+    if leafnodestate == nil then goto continue end
 
     if leafnodestate.nodetype ~= "leaf" then
       stl.reporter.error({
@@ -262,14 +256,10 @@ picker = era.m.picker.FiletreeComposer.new({
   end,
 
   on_preview_rendered = function(_, bufnr, filedata)
-    if filedata == nil then
-      return
-    end
+    if filedata == nil then return end
 
     local bufnr_sourcefile = dot.buf.loadfile(filedata.filepath) ---@type integer|nil
-    if bufnr_sourcefile == nil then
-      return
-    end
+    if bufnr_sourcefile == nil then return end
 
     local diagnostics = vim.diagnostic.get(bufnr_sourcefile) ---@type vim.Diagnostic[]
     vim.diagnostic.set(dot.var.nsnr.diagnostic, bufnr, diagnostics, {

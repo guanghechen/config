@@ -53,9 +53,7 @@ local function facade()
       end,
       mark_result_flags_dirty = function() end,
       focus = function()
-        if props.on_focused then
-          props.on_focused()
-        end
+        if props.on_focused then props.on_focused() end
       end,
       prepare_filepaths = function(_, root, paths)
         local future, resolve = stl.c.Future.new_with_resolver()

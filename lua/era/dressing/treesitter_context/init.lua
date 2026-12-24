@@ -48,15 +48,11 @@ local function is_eligible(winnr)
   if not dot.win.is_sourcefile(winnr) or vim.api.nvim_get_option_value("previewwindow", { win = winnr }) then
     return false
   end
-  if vim.api.nvim_win_get_height(winnr) < MIN_WINDOW_HEIGHT then
-    return false
-  end
+  if vim.api.nvim_win_get_height(winnr) < MIN_WINDOW_HEIGHT then return false end
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   -- A float showing the buffer counts as a window of it, so leaving a changed buffer would skip E37, and closing the
   -- float later would then unload or wipe it with its changes.
-  if render.unloads_when_hidden(bufnr) then
-    return false
-  end
+  if render.unloads_when_hidden(bufnr) then return false end
   return vim.treesitter.highlighter.active[bufnr] ~= nil
 end
 
@@ -68,9 +64,7 @@ end
 ---@param row                           integer
 ---@return integer|nil
 local function screen_row(winnr, view, row)
-  if row == view.topline - 1 then
-    return view.skipcol == 0 and view.topfill or nil
-  end
+  if row == view.topline - 1 then return view.skipcol == 0 and view.topfill or nil end
   local height = vim.api.nvim_win_text_height(winnr, {
     start_row = view.topline - 1,
     start_vcol = view.skipcol,
@@ -190,9 +184,7 @@ end
 ---@param force                         ?boolean
 ---@return nil
 local function refresh(winnr, force)
-  if render.is_float(winnr) or vim.api.nvim_win_get_tabpage(winnr) ~= vim.api.nvim_get_current_tabpage() then
-    return
-  end
+  if render.is_float(winnr) or vim.api.nvim_win_get_tabpage(winnr) ~= vim.api.nvim_get_current_tabpage() then return end
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   -- Hidden floats still show the buffer, so an ineligible window closes them.
   if not is_eligible(winnr) then
@@ -208,9 +200,7 @@ local function refresh(winnr, force)
   local key = measured.layout .. ":" .. vim.api.nvim_buf_get_changedtick(bufnr) .. ":" .. view.col ---@type string
   cursor_lnums[winnr] = view.lnum
   layouts[winnr] = measured.layout
-  if not force and views[winnr] == key then
-    return
-  end
+  if not force and views[winnr] == key then return end
   views[winnr] = key
   updated[winnr] = true
 
@@ -222,9 +212,7 @@ local function refresh(winnr, force)
     end)
     for _, candidate in ipairs(candidates) do
       -- A first row above the topline, or one scrolled past its first character, is hidden.
-      if candidate.first + 1 >= view.topline then
-        candidate.srow = screen_row(winnr, view, candidate.first)
-      end
+      if candidate.first + 1 >= view.topline then candidate.srow = screen_row(winnr, view, candidate.first) end
     end
     rows = layout.select(candidates, max_height)
   end
@@ -235,9 +223,7 @@ local function refresh(winnr, force)
     leftcol = view.leftcol,
     gutter = #rows > 0 and info.textoff > 0 and gutter(winnr, rows, info.textoff) or nil,
   })
-  if #rows > 0 and info.textoff > 0 then
-    schedule_gutter(winnr)
-  end
+  if #rows > 0 and info.textoff > 0 then schedule_gutter(winnr) end
 end
 
 -- A failure would repeat on every cursor move, so it is reported once and the window's context closes.
@@ -245,9 +231,7 @@ end
 ---@param force                         ?boolean
 ---@return nil
 update = function(winnr, force)
-  if not enabled or vim.fn.getcmdtype() ~= "" or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not enabled or vim.fn.getcmdtype() ~= "" or not vim.api.nvim_win_is_valid(winnr) then return end
   local ok, err = xpcall(refresh, debug.traceback, winnr, force)
   if not ok then
     views[winnr] = nil
@@ -276,25 +260,17 @@ end
 ---@param key                           string
 ---@return string|nil
 local function on_key(key)
-  if key ~= LEFT_MOUSE or vim.api.nvim_get_mode().mode ~= "n" then
-    return nil
-  end
+  if key ~= LEFT_MOUSE or vim.api.nvim_get_mode().mode ~= "n" then return nil end
   local position = vim.fn.getmousepos()
   local winnr = position.winid ---@type integer
   local rows = render.rows(winnr) ---@type integer[]
-  if #rows == 0 then
-    return nil
-  end
+  if #rows == 0 then return nil end
   local info = vim.fn.getwininfo(winnr)[1] ---@type vim.fn.getwininfo.ret.item
   -- The separator to the right of the window reports the window as well, one column past its width.
-  if position.wincol < 1 or position.wincol > info.width then
-    return nil
-  end
+  if position.wincol < 1 or position.wincol > info.width then return nil end
   local index = position.screenrow - info.winrow - info.winbar ---@type integer
   local row = index >= 0 and rows[index + 1] or nil ---@type integer|nil
-  if row == nil then
-    return nil
-  end
+  if row == nil then return nil end
   vim.api.nvim_set_current_win(winnr)
   vim.cmd("normal! m'")
   vim.api.nvim_win_set_cursor(winnr, { row + 1, 0 })
@@ -316,9 +292,7 @@ local function enable()
     group = augroup,
     callback = function()
       local winnr = vim.api.nvim_get_current_win() ---@type integer
-      if vim.api.nvim_win_get_cursor(winnr)[1] ~= cursor_lnums[winnr] then
-        update(winnr)
-      end
+      if vim.api.nvim_win_get_cursor(winnr)[1] ~= cursor_lnums[winnr] then update(winnr) end
     end,
   })
   vim.api.nvim_create_autocmd("TextChanged", {
@@ -332,9 +306,7 @@ local function enable()
     callback = function()
       for key in pairs(vim.v.event) do
         local winnr = tonumber(key) ---@type integer|nil
-        if winnr ~= nil then
-          update(winnr)
-        end
+        if winnr ~= nil then update(winnr) end
       end
     end,
   })
@@ -376,9 +348,7 @@ local function enable()
     group = augroup,
     callback = function(event)
       for _, winnr in ipairs(vim.fn.win_findbuf(event.buf)) do
-        if #render.rows(winnr) > 0 then
-          schedule_gutter(winnr)
-        end
+        if #render.rows(winnr) > 0 then schedule_gutter(winnr) end
       end
     end,
   })
@@ -426,9 +396,7 @@ local function enable()
     group = augroup,
     callback = function(event)
       local winnr = tonumber(event.match) ---@type integer|nil
-      if winnr == nil then
-        return
-      end
+      if winnr == nil then return end
       if render.is_float(winnr) then
         render.forget(winnr)
         return
@@ -462,25 +430,19 @@ end
 --- Follow the toggle; the context shows in each eligible window of the current tab.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   -- A callback scheduled from a timer or another scheduled callback may still run before the redraw.
   vim.api.nvim_set_decoration_provider(REDRAW_NAMESPACE, {
     on_end = function()
-      if next(gutter_pending) ~= nil then
-        vim.schedule(flush_gutters)
-      end
+      if next(gutter_pending) ~= nil then vim.schedule(flush_gutters) end
     end,
   })
 
   stl.fn.observe({ dot.context.plugin.treesitter_context }, function()
     local flag = dot.context.plugin.treesitter_context:snapshot() == true ---@type boolean
-    if flag == enabled then
-      return
-    end
+    if flag == enabled then return end
     enabled = flag
     if flag then
       enable()

@@ -228,14 +228,10 @@ function M.new(props)
     winline_hl = "f_wl_picker",
     tree = props.result_tree,
     draw = function(bufnr)
-      if self:isdisposed() then
-        return {}
-      end
+      if self:isdisposed() then return {} end
       if search_pattern_history ~= nil then
         local keyword = search_pattern:snapshot() ---@type string
-        if keyword ~= nil and vim.trim(keyword) ~= "" then
-          search_pattern_history:push(keyword)
-        end
+        if keyword ~= nil and vim.trim(keyword) ~= "" then search_pattern_history:push(keyword) end
       end
       return render_result(bufnr)
     end,
@@ -243,9 +239,7 @@ function M.new(props)
     flags = flags,
     ---@type era.m.picker.result.IOnDrawed
     on_drawed = function(bufnr)
-      if self:isdisposed() then
-        return
-      end
+      if self:isdisposed() then return end
       self:mark_preview_dirty()
       on_result_rendered(self, bufnr)
     end,
@@ -261,9 +255,7 @@ function M.new(props)
       tree = props.preview_tree,
       relative_number = true,
       draw = function(bufnr, force)
-        if self:isdisposed() then
-          return { cursorline = false, number = false, title = "", wrap = false }
-        end
+        if self:isdisposed() then return { cursorline = false, number = false, title = "", wrap = false } end
         return render_preview(bufnr, force)
       end,
       keymaps = self:__resolve_keymaps_preview__(
@@ -272,9 +264,7 @@ function M.new(props)
       ),
       ---@type era.m.picker.preview.IOnDrawed
       on_drawed = function(bufnr)
-        if not self:isdisposed() then
-          on_preview_rendered(self, bufnr)
-        end
+        if not self:isdisposed() then on_preview_rendered(self, bufnr) end
       end,
     })
   end
@@ -287,9 +277,7 @@ function M.new(props)
 
   if preview ~= nil then
     self._preview_observer = stl.fn.observe({ result.lnum_current, result.lnum_total }, function()
-      if not self:isdisposed() then
-        self:mark_preview_dirty()
-      end
+      if not self:isdisposed() then self:mark_preview_dirty() end
     end, true)
   end
   return self
@@ -297,12 +285,8 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
-  if self:__holds_insert__() then
-    stl.nvim.fn.stop_insert_in_place()
-  end
+  if self._disposed then return end
+  if self:__holds_insert__() then stl.nvim.fn.stop_insert_in_place() end
   self._disposed = true
   if self._preview_observer then
     self._preview_observer:unsubscribe()
@@ -361,9 +345,7 @@ end
 
 ---@return nil
 function M:close()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   if not self.permanent then
     self:dispose()
@@ -372,9 +354,7 @@ function M:close()
 
   self:__hide__()
   vim.schedule(function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     local ok, error = pcall(self._on_closed, self)
     if not ok then
       stl.reporter.error({
@@ -406,9 +386,7 @@ function M:focus(pane)
   self:__focus_pane__(pane or pane_focused)
 
   vim.schedule(function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     local ok, error = pcall(self._on_focused, self)
     if not ok then
       stl.reporter.error({
@@ -423,15 +401,11 @@ end
 
 ---@return nil
 function M:hide()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   self:__hide__()
   vim.schedule(function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     local ok, error = pcall(self._on_hidden, self)
     if not ok then
       stl.reporter.error({
@@ -459,9 +433,7 @@ end
 
 ---@return boolean
 function M:isvisible()
-  if self._disposed then
-    return false
-  end
+  if self._disposed then return false end
   return self.finder:isvisible() or self.result:isvisible() or (self.preview ~= nil and self.preview:isvisible())
 end
 
@@ -475,9 +447,7 @@ end
 function M:mark_result_dirty()
   self:__health__()
   self.result:mark_content_dirty()
-  if self.preview ~= nil then
-    self.preview:mark_content_dirty()
-  end
+  if self.preview ~= nil then self.preview:mark_content_dirty() end
   return self
 end
 
@@ -490,9 +460,7 @@ end
 
 function M:mark_preview_dirty()
   self:__health__()
-  if self.preview ~= nil then
-    self.preview:mark_content_dirty()
-  end
+  if self.preview ~= nil then self.preview:mark_content_dirty() end
   return self
 end
 
@@ -500,9 +468,7 @@ end
 function M:resize()
   self:__health__()
 
-  if not self:isvisible() then
-    return
-  end
+  if not self:isvisible() then return end
 
   local has_new_created = self:__create_wins__() ---@type boolean
 
@@ -512,9 +478,7 @@ function M:resize()
   local finder_dimension, result_dimension, preview_dimension = self:__layout__() ---@type dot.t.IWinDimension, dot.t.IWinDimension, dot.t.IWinDimension|nil
   self.finder:resize(finder_dimension)
   self.result:resize(result_dimension)
-  if self.preview ~= nil and preview_dimension ~= nil then
-    self.preview:resize(preview_dimension)
-  end
+  if self.preview ~= nil and preview_dimension ~= nil then self.preview:resize(preview_dimension) end
 
   -- Update borders when layout changes
   local finder_winnr = self.finder:get_winnr() ---@type integer|nil
@@ -561,17 +525,11 @@ function M:__create_wins__()
   local result_winnr = result:get_winnr() ---@type integer|nil
   local preview_winnr = preview and preview:get_winnr() or nil ---@type integer|nil
 
-  if finder_winnr ~= nil and not vim.api.nvim_win_is_valid(finder_winnr) then
-    finder_winnr = nil
-  end
+  if finder_winnr ~= nil and not vim.api.nvim_win_is_valid(finder_winnr) then finder_winnr = nil end
 
-  if result_winnr ~= nil and not vim.api.nvim_win_is_valid(result_winnr) then
-    result_winnr = nil
-  end
+  if result_winnr ~= nil and not vim.api.nvim_win_is_valid(result_winnr) then result_winnr = nil end
 
-  if preview_winnr ~= nil and not vim.api.nvim_win_is_valid(preview_winnr) then
-    preview_winnr = nil
-  end
+  if preview_winnr ~= nil and not vim.api.nvim_win_is_valid(preview_winnr) then preview_winnr = nil end
 
   local preview_layout = self:__preview_layout__() ---@type "hidden"|"right"|"bottom"
   local should_show_preview = preview_layout ~= "hidden" ---@type boolean
@@ -624,9 +582,7 @@ end
 ---@param pane                          era.m.picker.composer.basic.PaneEnum|nil
 ---@return boolean
 function M:__is_pane_valid__(pane)
-  if pane == nil then
-    return false
-  end
+  if pane == nil then return false end
 
   if pane == "finder" then
     local winnr = self.finder:get_winnr() ---@type integer|nil
@@ -635,9 +591,7 @@ function M:__is_pane_valid__(pane)
     local winnr = self.result:get_winnr() ---@type integer|nil
     return winnr ~= nil and vim.api.nvim_win_is_valid(winnr)
   elseif pane == "preview" then
-    if self.preview == nil then
-      return false
-    end
+    if self.preview == nil then return false end
     local winnr = self.preview:get_winnr() ---@type integer|nil
     return winnr ~= nil and vim.api.nvim_win_is_valid(winnr)
   end
@@ -654,9 +608,7 @@ function M:__focus_pane__(pane_focused)
   elseif pane_focused == "result" then
     self.result:focus()
   elseif pane_focused == "preview" then
-    if self.preview ~= nil then
-      self.preview:focus()
-    end
+    if self.preview ~= nil then self.preview:focus() end
   else
     pane_focused = self._pane_focused
   end
@@ -695,9 +647,7 @@ end
 ---@protected
 ---@return boolean
 function M:__holds_insert__()
-  if self._opened_in_insert or vim.api.nvim_get_mode().mode:match("^[iR]") == nil then
-    return false
-  end
+  if self._opened_in_insert or vim.api.nvim_get_mode().mode:match("^[iR]") == nil then return false end
   return self:isfocused() or vim.api.nvim_get_current_win() == self._origin_winnr
 end
 
@@ -711,12 +661,8 @@ function M:__hide__()
   local holds_insert = self:__holds_insert__() ---@type boolean
   finder:hide()
   result:hide()
-  if preview ~= nil then
-    preview:hide()
-  end
-  if holds_insert then
-    stl.nvim.fn.stop_insert_in_place()
-  end
+  if preview ~= nil then preview:hide() end
+  if holds_insert then stl.nvim.fn.stop_insert_in_place() end
 end
 
 ---@return dot.t.IWinDimension
@@ -950,13 +896,9 @@ function M:__resolve_builtin_keymaps_finder__()
       key = "<C-i>",
       desc = "picker#finder: history backward",
       callback = function()
-        if self._search_pattern_history == nil then
-          return
-        end
+        if self._search_pattern_history == nil then return end
         local last_input = self._search_pattern_history:backward() ---@type string|nil
-        if last_input ~= nil then
-          self.finder:set_content(last_input)
-        end
+        if last_input ~= nil then self.finder:set_content(last_input) end
       end,
     },
     {
@@ -964,13 +906,9 @@ function M:__resolve_builtin_keymaps_finder__()
       key = "<C-o>",
       desc = "picker#finder: history forward",
       callback = function()
-        if self._search_pattern_history == nil then
-          return
-        end
+        if self._search_pattern_history == nil then return end
         local next_input = self._search_pattern_history:forward() ---@type string|nil
-        if next_input ~= nil then
-          self.finder:set_content(next_input)
-        end
+        if next_input ~= nil then self.finder:set_content(next_input) end
       end,
     },
     {
@@ -988,9 +926,7 @@ function M:__resolve_builtin_keymaps_finder__()
       aliases = { "<D-h>", "<M-h>" },
       desc = "picker#finder: focus left",
       callback = function()
-        if stl.env.IS_TMUX and not dot.state.status.tmux_zen_mode:snapshot() then
-          stl.tmux.change_pane("h")
-        end
+        if stl.env.IS_TMUX and not dot.state.status.tmux_zen_mode:snapshot() then stl.tmux.change_pane("h") end
       end,
     },
     {
@@ -1138,9 +1074,7 @@ function M:__resolve_builtin_keymaps_result__()
       aliases = { "<D-h>", "<M-h>" },
       desc = "picker#result: focus left",
       callback = function()
-        if stl.env.IS_TMUX and not dot.state.status.tmux_zen_mode:snapshot() then
-          stl.tmux.change_pane("h")
-        end
+        if stl.env.IS_TMUX and not dot.state.status.tmux_zen_mode:snapshot() then stl.tmux.change_pane("h") end
       end,
     },
     {
@@ -1262,9 +1196,7 @@ function M:__resolve_builtin_keymaps_preview__()
           self:__focus_pane__(pane_focused)
           return
         end
-        if stl.env.IS_TMUX and not dot.state.status.tmux_zen_mode:snapshot() then
-          stl.tmux.change_pane("h")
-        end
+        if stl.env.IS_TMUX and not dot.state.status.tmux_zen_mode:snapshot() then stl.tmux.change_pane("h") end
       end,
     },
     {
@@ -1352,13 +1284,9 @@ end
 ---@protected
 ---@return "hidden"|"right"|"bottom"
 function M:__preview_layout__()
-  if self.preview == nil then
-    return "hidden"
-  end
+  if self.preview == nil then return "hidden" end
 
-  if vim.o.columns > 140 then
-    return "right"
-  end
+  if vim.o.columns > 140 then return "right" end
 
   local lines = vim.o.lines ---@type integer
   local max_height = math.max(math.floor(lines * 0.9), lines - 10) ---@type integer
@@ -1368,9 +1296,7 @@ function M:__preview_layout__()
     or math.floor(self._recommended_height)
   local height = math.min(max_height, math.max(min_height, recommended_height)) ---@type integer
 
-  if height < 32 then
-    return "hidden"
-  end
+  if height < 32 then return "hidden" end
 
   return "bottom"
 end

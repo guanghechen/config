@@ -89,9 +89,7 @@ function M.build_fields(opts)
 
   local function run(args)
     local lines, code = S.exec.exec_sync(args, { cwd = cwd })
-    if code ~= 0 or type(lines) ~= "table" then
-      return nil
-    end
+    if code ~= 0 or type(lines) ~= "table" then return nil end
     return lines
   end
 
@@ -112,9 +110,7 @@ function M.build_fields(opts)
   end
 
   local commit = opts.commit
-  if commit and (#commit < 7 or not commit:match("^[a-fA-F0-9]+$")) then
-    commit = nil
-  end
+  if commit and (#commit < 7 or not commit:match("^[a-fA-F0-9]+$")) then commit = nil end
 
   local file = opts.file
   if file and #file > 0 then
@@ -127,22 +123,14 @@ function M.build_fields(opts)
   end
 
   local scope = opts.scope or "file"
-  if scope == "commit" and not commit then
-    scope = "file"
-  end
+  if scope == "commit" and not commit then scope = "file" end
   if scope == "permalink" and not commit and file then
     local lines = run({ "log", "-n", "1", "--pretty=format:%H", "--", file })
     commit = lines and lines[1] or nil
-    if not commit then
-      scope = "file"
-    end
+    if not commit then scope = "file" end
   end
-  if not file and scope ~= "commit" then
-    scope = "branch"
-  end
-  if not branch then
-    scope = "repo"
-  end
+  if not file and scope ~= "commit" then scope = "branch" end
+  if not branch then scope = "repo" end
 
   return {
     cwd = cwd,
@@ -159,18 +147,14 @@ end
 ---@return stl.git.browse.IRemote[]
 function M.get_remotes(fields)
   local lines, code = S.exec.exec_sync({ "remote", "-v" }, { cwd = fields.cwd })
-  if code ~= 0 or type(lines) ~= "table" then
-    return {}
-  end
+  if code ~= 0 or type(lines) ~= "table" then return {} end
 
   local function repo_url(remote)
     local url = remote
     for _, pattern in ipairs(REMOTE_PATTERNS) do
       url = url:gsub(pattern[1], pattern[2])
     end
-    if url:find("https://") == 1 then
-      return url
-    end
+    if url:find("https://") == 1 then return url end
     return "https://" .. url
   end
 
@@ -205,9 +189,7 @@ end
 ---@param remote                        ?stl.git.browse.IRemote
 ---@return nil
 function M.open_remote(remote)
-  if remote and remote.url then
-    vim.ui.open(remote.url)
-  end
+  if remote and remote.url then vim.ui.open(remote.url) end
 end
 
 ---@param opts                          stl.git.browse.IOpenOpts
@@ -238,9 +220,7 @@ function M.open(opts)
   local commit = opts.commit ---@type string|nil
   if not commit then
     local word = vim.fn.expand("<cword>") ---@type string
-    if word and #word >= 7 and word:match("^[a-fA-F0-9]+$") then
-      commit = word
-    end
+    if word and #word >= 7 and word:match("^[a-fA-F0-9]+$") then commit = word end
   end
 
   local fields = M.build_fields({
@@ -282,9 +262,7 @@ function M.open(opts)
       return padded_name .. " | " .. remote.url
     end,
   }, function(choice)
-    if choice then
-      M.open_remote(choice)
-    end
+    if choice then M.open_remote(choice) end
   end)
 end
 

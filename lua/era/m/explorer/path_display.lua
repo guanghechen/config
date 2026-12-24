@@ -9,9 +9,7 @@ local function display_path(path)
     path = path:gsub("^//%?/UNC/", "//"):gsub("^//%?/([A-Za-z]:/)", "%1")
     path = path:gsub("^%a:", string.upper)
   end
-  if path == "/" or path:match("^%a:/$") then
-    return path
-  end
+  if path == "/" or path:match("^%a:/$") then return path end
   return (path:gsub("/+$", ""))
 end
 
@@ -24,12 +22,8 @@ local HOME_USER = display_path(filepath.from_os(stl.env.HOME_USER)) ---@type str
 ---@param prefix                        string
 ---@return boolean
 local function has_path_prefix(path, prefix)
-  if prefix == "" then
-    return false
-  end
-  if path == prefix then
-    return true
-  end
+  if prefix == "" then return false end
+  if path == prefix then return true end
   local boundary = prefix:sub(-1) == "/" and prefix or prefix .. "/"
   return path:sub(1, #boundary) == boundary
 end
@@ -45,19 +39,13 @@ local M = {}
 ---@return string
 function M.fit_status(status, priority, width)
   local text = vim.fn.strtrans(status)
-  if vim.api.nvim_strwidth(text) <= width then
-    return text
-  end
+  if vim.api.nvim_strwidth(text) <= width then return text end
   if priority == "error" then
-    if width >= 9 then
-      return "error · R"
-    end
+    if width >= 9 then return "error · R" end
     return width >= 3 and "! R" or "!"
   end
   text = text:gsub(" items / ", " / ")
-  if vim.api.nvim_strwidth(text) <= width then
-    return text
-  end
+  if vim.api.nvim_strwidth(text) <= width then return text end
   text = vim.fn.strcharpart(text, 0, width - 1)
   while vim.api.nvim_strwidth(text) > width - 1 do
     text = vim.fn.strcharpart(text, 0, vim.fn.strchars(text) - 1)
@@ -82,16 +70,12 @@ function M.format(root_filepath, position, status)
     local separator = WORKSPACE_NAME:sub(-1) == "/" and "" or "/"
     display = CWD == WORKSPACE and WORKSPACE_NAME .. (relative == "" and "" or separator .. relative) or relative
   else
-    if has_path_prefix(path, HOME_USER) then
-      path = "~" .. path:sub(#HOME_USER + 1)
-    end
+    if has_path_prefix(path, HOME_USER) then path = "~" .. path:sub(#HOME_USER + 1) end
     display = dot.path.shorten(path)
   end
   local icon = is_cwd and stl.icon.filetype.FolderWithHeart or stl.icon.filetype.Folder
   local text = icon .. " " .. vim.fn.strtrans(display)
-  if status ~= "" then
-    text = text .. " [" .. vim.fn.strtrans(status) .. "]"
-  end
+  if status ~= "" then text = text .. " [" .. vim.fn.strtrans(status) .. "]" end
   local detached = is_cwd and "" or " " .. stl.icon.ui.CircleMedium
   local hlname = position .. (is_cwd and "_explorer_path" or "_explorer_path_detached")
   return text, txt(text, hlname), detached, txt(detached, position .. "_explorer_detached")

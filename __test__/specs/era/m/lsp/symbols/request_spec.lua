@@ -49,9 +49,7 @@ local function setup(lines)
   vim.b[bufnr].support_documentSymbol = 1
   t:defer(function()
     -- Only the fixture window stays open, and it gets its buffer back.
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_set_current_win(winnr)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_set_current_win(winnr) end
     vim.cmd("silent! only")
   end)
   fixture.bufnr = bufnr
@@ -78,9 +76,7 @@ local function setup(lines)
         return timer
       end,
       clear_timer = function(timer)
-        if timer ~= nil then
-          timer.cleared = true
-        end
+        if timer ~= nil then timer.cleared = true end
       end,
     },
   })
@@ -129,9 +125,7 @@ local function setup(lines)
     end
     local call = { handler = handler, ids = ids } ---@type era.m.lsp.symbols.test.ICall
     fixture.calls[#fixture.calls + 1] = call
-    if fixture.on_issue ~= nil then
-      fixture.on_issue(call)
-    end
+    if fixture.on_issue ~= nil then fixture.on_issue(call) end
     return ids, function()
       fixture.cancels = fixture.cancels + 1
     end
@@ -184,9 +178,7 @@ end
 ---@param symbols                       dot.t.ILspSymbol[]|nil
 ---@return string|nil
 local function names(symbols)
-  if symbols == nil then
-    return nil
-  end
+  if symbols == nil then return nil end
   local out = {} ---@type string[]
   for _, symbol in ipairs(symbols) do
     out[#out + 1] = string.format("%s:%s@%d:%d", symbol.kind, symbol.name, symbol.row, symbol.col)

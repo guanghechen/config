@@ -351,9 +351,7 @@ for _, scenario in ipairs(scenarios) do
           ui:rpc("nvim_exec_lua", PRELUDE, { variant == "baseline" and baseline or root, native })
           ui:rpc("nvim_exec_lua", scenario.setup, args)
           for _, state in ipairs(states) do
-            if state.apply then
-              ui:rpc("nvim_exec_lua", state.apply, {})
-            end
+            if state.apply then ui:rpc("nvim_exec_lua", state.apply, {}) end
             ui:wait_until(function()
               return ui:rpc("nvim_exec_lua", state.ready or "return true", {})
                 and ui:rpc("nvim_exec_lua", "return bench.settled(...)", { 200 })
@@ -371,14 +369,10 @@ for _, scenario in ipairs(scenarios) do
           end
         end, debug.traceback)
         ui:close()
-        if not ok then
-          error(failure)
-        end
+        if not ok then error(failure) end
       end
     end
-    if scenario.name == "git_files" then
-      vim.fn.delete(args[1], "rf")
-    end
+    if scenario.name == "git_files" then vim.fn.delete(args[1], "rf") end
     conditions.scenarios[scenario.name] = { ui = scenario.ui, data = scenario.data }
     results[scenario.name] = {}
     io.stdout:write(

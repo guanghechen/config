@@ -56,20 +56,14 @@ end
 ---@return nil
 local function collect_specs(dirpath, result)
   local scanner, err = vim.uv.fs_scandir(dirpath)
-  if scanner == nil then
-    error("cannot read test directory " .. dirpath .. ": " .. tostring(err), 0)
-  end
+  if scanner == nil then error("cannot read test directory " .. dirpath .. ": " .. tostring(err), 0) end
   while true do
     local name, kind = vim.uv.fs_scandir_next(scanner)
-    if name == nil then
-      break
-    end
+    if name == nil then break end
     local filepath = dirpath .. "/" .. name ---@type string
     if kind == nil or kind == "unknown" then
       local stat, stat_err = vim.uv.fs_lstat(filepath)
-      if stat == nil then
-        error("cannot inspect test path " .. filepath .. ": " .. tostring(stat_err), 0)
-      end
+      if stat == nil then error("cannot inspect test path " .. filepath .. ": " .. tostring(stat_err), 0) end
       kind = stat.type
     end
     if kind == "directory" then
@@ -86,22 +80,16 @@ end
 function M.discover(root, filter)
   root = vim.fs.abspath(root or (ROOT .. "/__test__/specs"))
   local stat = vim.uv.fs_stat(root)
-  if stat == nil or stat.type ~= "directory" then
-    error("test directory does not exist: " .. root, 0)
-  end
+  if stat == nil or stat.type ~= "directory" then error("test directory does not exist: " .. root, 0) end
 
   local suites = {} ---@type string[]
   collect_specs(root, suites)
   table.sort(suites)
-  if filter == nil or filter == "" then
-    return suites
-  end
+  if filter == nil or filter == "" then return suites end
 
   local filtered = {} ---@type string[]
   for _, suite in ipairs(suites) do
-    if suite:find(filter, 1, true) then
-      filtered[#filtered + 1] = suite
-    end
+    if suite:find(filter, 1, true) then filtered[#filtered + 1] = suite end
   end
   return filtered
 end
@@ -112,14 +100,10 @@ end
 ---@return integer|nil
 local function declared_timeout_ms(suite)
   local file = io.open(suite, "r")
-  if file == nil then
-    return nil
-  end
+  if file == nil then return nil end
   local declared = nil ---@type integer|nil
   for line in file:lines() do
-    if not line:match("^%-%-") then
-      break
-    end
+    if not line:match("^%-%-") then break end
     local value = line:match("^%-%-%-?%s*Timeout:%s*(%d+)%s*$")
     if value ~= nil then
       declared = tonumber(value)
@@ -168,14 +152,10 @@ local function start_suite(suite, timeout_ms, env, on_done)
     "--suite",
     suite,
   }, { cwd = ROOT, text = true, timeout = suite_timeout_ms, env = env, clear_env = true }, function(result)
-    if not killer:is_closing() then
-      killer:close()
-    end
+    if not killer:is_closing() then killer:close() end
     local parts = {} ---@type string[]
     for _, output in ipairs({ result.stdout, result.stderr }) do
-      if output ~= nil and output ~= "" then
-        parts[#parts + 1] = output:sub(-1) == "\n" and output or output .. "\n"
-      end
+      if output ~= nil and output ~= "" then parts[#parts + 1] = output:sub(-1) == "\n" and output or output .. "\n" end
     end
     local skipped = 0 ---@type integer
     for _ in ("\n" .. (result.stdout or "")):gmatch("\nSKIP ") do
@@ -198,9 +178,7 @@ local function start_suite(suite, timeout_ms, env, on_done)
   -- killed once the grace has passed, so it cannot hold up the run.
   killer:start(suite_timeout_ms + KILL_GRACE_MS, 0, function()
     killer:close()
-    if not process:is_closing() then
-      process:kill("sigkill")
-    end
+    if not process:is_closing() then process:kill("sigkill") end
   end)
 end
 
@@ -214,9 +192,7 @@ local function read_durations(path)
   local durations = {} ---@type table<string, integer>
   if ok and type(decoded) == "table" then
     for suite, duration_ms in pairs(decoded) do
-      if type(suite) == "string" and type(duration_ms) == "number" then
-        durations[suite] = duration_ms
-      end
+      if type(suite) == "string" and type(duration_ms) == "number" then durations[suite] = duration_ms end
     end
   end
   return durations
@@ -228,9 +204,7 @@ end
 ---@return nil
 local function write_durations(path, durations)
   for suite in pairs(durations) do
-    if vim.uv.fs_stat(suite) == nil then
-      durations[suite] = nil
-    end
+    if vim.uv.fs_stat(suite) == nil then durations[suite] = nil end
   end
   vim.fn.mkdir(vim.fs.dirname(path), "p")
   vim.fn.writefile({ vim.json.encode(durations) }, path)
@@ -245,14 +219,10 @@ function M.run_all(opts)
     error("suite timeout must be a positive integer in milliseconds", 0)
   end
   local jobs = opts.jobs or DEFAULT_JOBS ---@type integer
-  if type(jobs) ~= "number" or jobs <= 0 or jobs % 1 ~= 0 then
-    error("jobs must be a positive integer", 0)
-  end
+  if type(jobs) ~= "number" or jobs <= 0 or jobs % 1 ~= 0 then error("jobs must be a positive integer", 0) end
 
   local suites = M.discover(opts.root, opts.filter) ---@type string[]
-  if #suites == 0 then
-    error("no test suites matched" .. (opts.filter and (": " .. opts.filter) or ""), 0)
-  end
+  if #suites == 0 then error("no test suites matched" .. (opts.filter and (": " .. opts.filter) or ""), 0) end
   if opts.list then
     for _, suite in ipairs(suites) do
       io.write(display_path(suite) .. "\n")
@@ -269,9 +239,7 @@ function M.run_all(opts)
   end
   table.sort(order, function(a, b)
     local left, right = durations[suites[a]] or math.huge, durations[suites[b]] or math.huge
-    if left ~= right then
-      return left > right
-    end
+    if left ~= right then return left > right end
     return a < b
   end)
 
@@ -325,9 +293,7 @@ function M.run_all(opts)
       durations[suite] = results[index].duration_ms or durations[suite]
     end
     local ok, err = pcall(write_durations, opts.durations_path, durations)
-    if not ok then
-      io.stderr:write("suite durations not recorded: " .. tostring(err) .. "\n")
-    end
+    if not ok then io.stderr:write("suite durations not recorded: " .. tostring(err) .. "\n") end
   end
 
   local summary = string.format("\n%d suite(s), %d failed", #suites, failed) ---@type string
@@ -349,15 +315,11 @@ local function parse_args(args)
     elseif value == "--timeout" then
       index = index + 1
       opts.timeout_ms = tonumber(args[index])
-      if opts.timeout_ms == nil then
-        error("--timeout requires a positive integer in milliseconds", 0)
-      end
+      if opts.timeout_ms == nil then error("--timeout requires a positive integer in milliseconds", 0) end
     elseif value == "--jobs" then
       index = index + 1
       opts.jobs = tonumber(args[index])
-      if opts.jobs == nil then
-        error("--jobs requires a positive integer", 0)
-      end
+      if opts.jobs == nil then error("--jobs requires a positive integer", 0) end
     elseif value:sub(1, 1) == "-" then
       error("unknown option: " .. value, 0)
     elseif opts.filter ~= nil then
@@ -382,9 +344,7 @@ function M.main(args)
     opts.durations_path = vim.fs.joinpath(vim.fn.stdpath("cache") --[[@as string]], "test-suite-durations.json")
     return M.run_all(opts)
   end)
-  if not ok then
-    io.stderr:write(tostring(failed) .. "\n")
-  end
+  if not ok then io.stderr:write(tostring(failed) .. "\n") end
   -- Unlike os.exit, quitting runs Neovim's exit cleanup, which removes its server socket directory.
   vim.cmd(ok and failed == 0 and "qall!" or "cquit 1")
 end

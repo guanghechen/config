@@ -82,9 +82,7 @@ end
 
 ---@return nil
 function M:close()
-  if self._winnr ~= nil and vim.api.nvim_win_is_valid(self._winnr) then
-    vim.api.nvim_win_close(self._winnr, true)
-  end
+  if self._winnr ~= nil and vim.api.nvim_win_is_valid(self._winnr) then vim.api.nvim_win_close(self._winnr, true) end
 
   if self._bufnr ~= nil and vim.api.nvim_buf_is_valid(self._bufnr) then
     vim.api.nvim_buf_delete(self._bufnr, { force = true })
@@ -162,9 +160,7 @@ end
 ---@return nil
 function M:__render__()
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local winnr = self._winnr ---@type integer|nil
   local win_width = winnr and vim.api.nvim_win_get_width(winnr) or 100 ---@type integer
@@ -214,9 +210,7 @@ function M:__render__()
     lines[#lines + 1] = ""
   end
 
-  if #lines > 0 and lines[#lines] == "" then
-    lines[#lines] = nil
-  end
+  if #lines > 0 and lines[#lines] == "" then lines[#lines] = nil end
 
   self._task_line_map = task_line_map
 
@@ -239,9 +233,7 @@ end
 ---@return nil
 function M:__setup_keymaps__()
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   ---@type stl.t.IKeymap[]
   local keymaps = {
@@ -280,9 +272,7 @@ local __instance__ = nil ---@type era.dressing.notifier.view.View|nil
 
 ---@return nil
 local function open()
-  if __instance__ == nil then
-    __instance__ = M.new()
-  end
+  if __instance__ == nil then __instance__ = M.new() end
 
   if __instance__:isvisible() then
     __instance__:close()
@@ -293,9 +283,7 @@ end
 
 ---@return nil
 local function close()
-  if __instance__ ~= nil then
-    __instance__:close()
-  end
+  if __instance__ ~= nil then __instance__:close() end
 end
 
 return {

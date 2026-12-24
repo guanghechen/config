@@ -58,9 +58,7 @@ function M.new(ui, on_flush)
           self.cursor = value
         elseif name == "flush" then
           self.flushes = self.flushes + 1
-          if on_flush then
-            on_flush(self)
-          end
+          if on_flush then on_flush(self) end
         end
       end
     end

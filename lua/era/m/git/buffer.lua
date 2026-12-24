@@ -69,9 +69,7 @@ end
 ---@param bufnr                      integer
 ---@return boolean
 local function is_buf_visible(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return false end
   local winnrs = vim.fn.win_findbuf(bufnr) ---@type integer[]
   return #winnrs > 0
 end
@@ -80,16 +78,12 @@ end
 ---@return nil
 local function refresh_dirty_if_visible(bufnr)
   local buf_cache = cache[bufnr] ---@type era.m.git.buffer.ICache|nil
-  if not buf_cache or not buf_cache.dirty or not is_buf_visible(bufnr) then
-    return
-  end
+  if not buf_cache or not buf_cache.dirty or not is_buf_visible(bufnr) then return end
 
   -- Consume the deferred work before starting so duplicate enter events cannot start parallel queries.
   buf_cache.dirty = false
   M.refresh(bufnr, true):finally(function(resolved)
-    if not resolved and cache[bufnr] == buf_cache then
-      buf_cache.dirty = true
-    end
+    if not resolved and cache[bufnr] == buf_cache then buf_cache.dirty = true end
   end)
 end
 
@@ -105,28 +99,18 @@ local function batch_invalidate_and_refresh(opts)
 
   for bufnr, buf_cache in pairs(cache) do
     if buf_cache then
-      if opts.clear_head_document then
-        buf_cache.head_document = nil
-      end
-      if opts.clear_index_document then
-        buf_cache.index_document = nil
-      end
-      if opts.clear_object_name then
-        buf_cache.object_name = nil
-      end
+      if opts.clear_head_document then buf_cache.head_document = nil end
+      if opts.clear_index_document then buf_cache.index_document = nil end
+      if opts.clear_object_name then buf_cache.object_name = nil end
       buf_cache.dirty = true
       buf_cache.force_next_update = true
-      if is_buf_visible(bufnr) then
-        visible_buffers[#visible_buffers + 1] = bufnr
-      end
+      if is_buf_visible(bufnr) then visible_buffers[#visible_buffers + 1] = bufnr end
     end
   end
 
   for index, bufnr in ipairs(visible_buffers) do
     stl.timer.delay(function()
-      if cache[bufnr] then
-        M.refresh(bufnr, true)
-      end
+      if cache[bufnr] then M.refresh(bufnr, true) end
     end, index * opts.delay_interval)
   end
 end
@@ -147,18 +131,12 @@ end
 ---@return era.m.git.Document|nil
 ---@return string|nil
 local function document_from_blob_result(result, template, missing_is_empty)
-  if type(result) ~= "table" then
-    return nil, "Invalid Git blob result"
-  end
+  if type(result) ~= "table" then return nil, "Invalid Git blob result" end
   if result.ok then
-    if type(result.bytes) ~= "string" then
-      return nil, "Git blob result has no bytes"
-    end
+    if type(result.bytes) ~= "string" then return nil, "Git blob result has no bytes" end
     return era.m.git.staging.from_blob(result.bytes, template.encoding, template.eol)
   end
-  if result.missing and missing_is_empty then
-    return empty_document(template), nil
-  end
+  if result.missing and missing_is_empty then return empty_document(template), nil end
   return nil, result.err or "Failed to read Git blob"
 end
 
@@ -166,21 +144,13 @@ end
 ---@return stl.git.IFileInfo|nil
 ---@return string|nil
 local function file_info_from_result(result)
-  if type(result) ~= "table" then
-    return nil, "Invalid Git file info result"
-  end
+  if type(result) ~= "table" then return nil, "Invalid Git file info result" end
   if result.ok then
-    if not result.info then
-      return nil, "Git file info result has no entry"
-    end
-    if result.info.has_conflicts then
-      return nil, "Cannot operate on an unmerged index entry"
-    end
+    if not result.info then return nil, "Git file info result has no entry" end
+    if result.info.has_conflicts then return nil, "Cannot operate on an unmerged index entry" end
     return result.info, nil
   end
-  if result.missing then
-    return nil, nil
-  end
+  if result.missing then return nil, nil end
   return nil, result.err or "Failed to inspect Git index"
 end
 
@@ -237,9 +207,7 @@ local function update_hunks(buf_cache)
     local relpath = buf_cache.relpath ---@type string
 
     local function run_scheduled_update()
-      if not lock.scheduled then
-        return
-      end
+      if not lock.scheduled then return end
       lock.scheduled = false
       local pending = lock.pending ---@type era.m.git.buffer.IUpdateWaiter[]
       lock.pending = {}
@@ -348,9 +316,7 @@ local function update_hunks(buf_cache)
         buf_cache.hunks = hunks
 
         era.m.git.diff.run_diff_future(head_document.lines, buffer_document.lines):finally(function(ok_head, hunks_head)
-          if ok_head then
-            buf_cache.hunks_staged = era.m.git.diff.filter_secondary(buf_cache.hunks, hunks_head)
-          end
+          if ok_head then buf_cache.hunks_staged = era.m.git.diff.filter_secondary(buf_cache.hunks, hunks_head) end
           on_diff_complete()
         end)
       end)
@@ -424,18 +390,12 @@ end
 ---@param bufnr                      integer
 ---@return string|nil
 local function resolve_attach_file(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return nil
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return nil end
 
-  if vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ~= "" then
-    return nil
-  end
+  if vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ~= "" then return nil end
 
   local file = vim.api.nvim_buf_get_name(bufnr) ---@type string
-  if file == "" or not dot.path.is_git_repo() then
-    return nil
-  end
+  if file == "" or not dot.path.is_git_repo() then return nil end
 
   file = dot.path.normalize(file)
   local workspace = dot.path.normalize(dot.path.workspace()) ---@type string
@@ -445,9 +405,7 @@ end
 ---@param bufnr                      integer
 ---@return boolean
 local function ensure_buffer_listener(bufnr)
-  if buffer_listeners[bufnr] then
-    return true
-  end
+  if buffer_listeners[bufnr] then return true end
 
   local ok = vim.api.nvim_buf_attach(bufnr, false, {
     on_detach = function(_, buf)
@@ -456,9 +414,7 @@ local function ensure_buffer_listener(bufnr)
     end,
     on_lines = function(_, buf, _, first, last_orig, last_new)
       local buf_cache = cache[buf]
-      if not buf_cache then
-        return
-      end
+      if not buf_cache then return end
 
       era.m.git.sign.on_lines(buf, last_orig, last_new)
 
@@ -483,9 +439,7 @@ local function ensure_buffer_listener(bufnr)
     end,
     on_reload = function(_, buf)
       local buf_cache = cache[buf]
-      if not buf_cache then
-        return
-      end
+      if not buf_cache then return end
       buf_cache.force_next_update = true
       if is_buf_visible(buf) and buf_cache.update_throttled then
         buf_cache.update_throttled()
@@ -495,9 +449,7 @@ local function ensure_buffer_listener(bufnr)
     end,
   })
 
-  if ok then
-    buffer_listeners[bufnr] = true
-  end
+  if ok then buffer_listeners[bufnr] = true end
   return ok
 end
 
@@ -514,24 +466,16 @@ function M.attach(bufnr, opts)
   end
 
   local current = cache[bufnr] ---@type era.m.git.buffer.ICache|nil
-  if current and current.file == file and not opts.force then
-    return true
-  end
-  if current then
-    M.detach(bufnr)
-  end
+  if current and current.file == file and not opts.force then return true end
+  if current then M.detach(bufnr) end
   local owner = claim_attach(bufnr) ---@type table
 
   local function do_attach(r)
-    if attach_owners[bufnr] ~= owner then
-      return
-    end
+    if attach_owners[bufnr] ~= owner then return end
 
     ---@return nil
     local function abandon()
-      if attach_owners[bufnr] == owner then
-        attach_owners[bufnr] = nil
-      end
+      if attach_owners[bufnr] == owner then attach_owners[bufnr] = nil end
     end
 
     if not r then
@@ -594,9 +538,7 @@ function M.attach(bufnr, opts)
     }
 
     buf_cache.update_throttled = stl.timer.throttle(function()
-      if cache[bufnr] and buf_cache.attached then
-        update_hunks(buf_cache)
-      end
+      if cache[bufnr] and buf_cache.attached then update_hunks(buf_cache) end
     end, THROTTLE_MS)
 
     cache[bufnr] = buf_cache
@@ -612,9 +554,7 @@ function M.attach(bufnr, opts)
 
   local toplevel = dot.path.workspace() ---@type string
   era.m.git.repo.create(toplevel):finally(function(resolved, r)
-    if not resolved then
-      r = nil
-    end
+    if not resolved then r = nil end
     if r then
       repo = r
       era.m.git.state.o_branch:next(r.abbrev_head)
@@ -632,16 +572,12 @@ function M.detach(bufnr)
   attach_owners[bufnr] = nil
   ignored_bufnrs[bufnr] = nil
   local buf_cache = cache[bufnr]
-  if not buf_cache then
-    return
-  end
+  if not buf_cache then return end
 
   buf_cache.attached = false
   clear_update_lock(bufnr)
 
-  if buf_cache.update_throttled then
-    buf_cache.update_throttled:dispose()
-  end
+  if buf_cache.update_throttled then buf_cache.update_throttled:dispose() end
 
   era.m.git.sign.clear(bufnr)
   era.m.git.hunk.remove(bufnr)
@@ -661,9 +597,7 @@ end
 ---@return integer|nil
 function M.get_hunk_at(bufnr, lnum)
   local buf_cache = cache[bufnr]
-  if not buf_cache or not buf_cache.hunks then
-    return nil, nil
-  end
+  if not buf_cache or not buf_cache.hunks then return nil, nil end
   return era.m.git.hunk.find(lnum, buf_cache.hunks)
 end
 
@@ -771,9 +705,7 @@ function M.refresh(bufnr, invalidate_index)
         local new_object_name = file_info and file_info.object_name
         local old_object_name = buf_cache.object_name
 
-        if new_object_name ~= old_object_name then
-          buf_cache.index_document = nil
-        end
+        if new_object_name ~= old_object_name then buf_cache.index_document = nil end
 
         buf_cache.mode_bits = file_info and file_info.mode_bits
         buf_cache.object_name = new_object_name
@@ -815,9 +747,7 @@ local function protected_callback(on_error, callback)
     local ok, err = xpcall(function()
       callback(unpack(args, 1, args.n))
     end, debug.traceback)
-    if not ok then
-      on_error(tostring(err))
-    end
+    if not ok then on_error(tostring(err)) end
   end
 end
 
@@ -939,9 +869,7 @@ local function write_index_document(toplevel, relpath, document, mode_bits, add)
     local finished = false ---@type boolean
     ---@param result                    { ok: boolean, err: string|nil }
     local function finish(result)
-      if finished then
-        return
-      end
+      if finished then return end
       finished = true
       resolve(result)
     end
@@ -981,9 +909,7 @@ local function write_index_document(toplevel, relpath, document, mode_bits, add)
           end))
       end))
     end, debug.traceback)
-    if not ok then
-      fail(err)
-    end
+    if not ok then fail(err) end
   end)
 end
 
@@ -995,17 +921,13 @@ local function with_index_write(toplevel, task)
     local finished = false ---@type boolean
     ---@param result                    { ok: boolean, err: string|nil }
     local function finish(result)
-      if finished then
-        return
-      end
+      if finished then return end
       finished = true
       resolve(result)
     end
 
     local ok, err = pcall(task, finish)
-    if not ok then
-      finish({ ok = false, err = tostring(err) })
-    end
+    if not ok then finish({ ok = false, err = tostring(err) }) end
   end)
 end
 
@@ -1013,12 +935,8 @@ end
 ---@return boolean
 function M.reset_buffer(bufnr)
   local buf_cache = cache[bufnr]
-  if not buf_cache or not buf_cache.index_document then
-    return false
-  end
-  if buf_cache.untracked then
-    return false
-  end
+  if not buf_cache or not buf_cache.index_document then return false end
+  if buf_cache.untracked then return false end
 
   era.m.git.staging.replace_buffer_text(bufnr, buf_cache.index_document.text)
   return true
@@ -1033,12 +951,8 @@ local NO_GIT_STATE = "Not a Git-tracked buffer, or its Git state is still loadin
 ---@return string|nil
 function M.reset_hunk(bufnr, range)
   local buf_cache = cache[bufnr]
-  if not buf_cache or not buf_cache.index_document then
-    return false, NO_GIT_STATE
-  end
-  if buf_cache.untracked then
-    return false, "Untracked files have no index content to restore"
-  end
+  if not buf_cache or not buf_cache.index_document then return false, NO_GIT_STATE end
+  if buf_cache.untracked then return false, "Untracked files have no index content to restore" end
 
   local buffer_document = era.m.git.staging.from_buffer(bufnr) ---@type era.m.git.Document
   local index_document = buf_cache.index_document ---@type era.m.git.Document
@@ -1050,9 +964,7 @@ function M.reset_hunk(bufnr, range)
   end
 
   local text = era.m.git.staging.apply_selection(index_document, buffer_document, hunks, range[1], range[2], "reset")
-  if text == nil then
-    return false, selected and "No unstaged change in the selection" or "No hunk at cursor"
-  end
+  if text == nil then return false, selected and "No unstaged change in the selection" or "No hunk at cursor" end
 
   era.m.git.staging.replace_buffer_text(bufnr, text)
   return true, nil
@@ -1062,9 +974,7 @@ end
 ---@return stl.c.Future              Resolves with boolean (success)
 function M.stage_buffer(bufnr)
   local buf_cache = cache[bufnr]
-  if not buf_cache then
-    return stl.c.Future.resolve(false)
-  end
+  if not buf_cache then return stl.c.Future.resolve(false) end
 
   local toplevel = buf_cache.repo.toplevel ---@type string
   local relpath = buf_cache.relpath ---@type string
@@ -1072,9 +982,7 @@ function M.stage_buffer(bufnr)
     stl.git.act.stage_file(toplevel, relpath):finally(function(resolved, ok)
       local success = resolved and ok == true ---@type boolean
       local err = nil ---@type string|nil
-      if not success then
-        err = tostring(ok or "Failed to stage file")
-      end
+      if not success then err = tostring(ok or "Failed to stage file") end
       finish({ ok = success, err = err })
     end)
   end):map(function(result)
@@ -1169,9 +1077,7 @@ function M.stage_hunk(bufnr, range)
     toplevel = buf_cache.repo.toplevel,
   })
   return future:then_(function(result)
-    if not result.ok then
-      return result
-    end
+    if not result.ok then return result end
     return stl.c.Future.new(function(resolve)
       M.refresh(bufnr, true):finally(function()
         resolve(result)
@@ -1286,9 +1192,7 @@ function M.setup()
     group = augroup,
     callback = function(args)
       local current = cache[args.buf] ---@type era.m.git.buffer.ICache|nil
-      if M.attach(args.buf) and current and cache[args.buf] == current then
-        M.refresh(args.buf, true)
-      end
+      if M.attach(args.buf) and current and cache[args.buf] == current then M.refresh(args.buf, true) end
     end,
   })
 
@@ -1314,13 +1218,9 @@ function M.setup()
     callback = function()
       local bufnr = vim.api.nvim_get_current_buf() ---@type integer
       local buf_cache = cache[bufnr]
-      if not buf_cache then
-        return
-      end
+      if not buf_cache then return end
       buf_cache.force_next_update = true
-      if buf_cache.update_throttled then
-        buf_cache.update_throttled()
-      end
+      if buf_cache.update_throttled then buf_cache.update_throttled() end
     end,
   })
 
@@ -1337,9 +1237,7 @@ function M.setup()
   )
 
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.api.nvim_buf_is_valid(buf) then
-      M.attach(buf)
-    end
+    if vim.api.nvim_buf_is_loaded(buf) and vim.api.nvim_buf_is_valid(buf) then M.attach(buf) end
   end
 end
 

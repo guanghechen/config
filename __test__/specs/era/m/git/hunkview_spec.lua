@@ -78,17 +78,13 @@ t:test("real popup text, byte highlights and cleanup match the Lua renderer inpu
         results[index] = capture(popup_bufnr)
         local close_key
         for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(popup_bufnr, "n")) do
-          if keymap.lhs == "q" then
-            close_key = keymap.callback
-          end
+          if keymap.lhs == "q" then close_key = keymap.callback end
         end
         t.assert_true(type(close_key) == "function", "real close keymap installed")
         close_key()
         t.assert_false(view:isvisible(), "close key callback hides popup")
         t.assert_false(vim.api.nvim_buf_is_valid(popup_bufnr), "popup buffer released")
-        if restore then
-          restore()
-        end
+        if restore then restore() end
       end
       t.assert_same(results[1], results[2])
       t.assert_false(results[2].modifiable)

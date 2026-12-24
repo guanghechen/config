@@ -9,9 +9,7 @@ local exec = require("era.m.clipboard.exec")
 function M.get_image_as_base64()
   local cmd = { "pngpaste", "-b" } ---@type string[]
   local result = exec.run(__module_name__, "get_image_as_base64", cmd)
-  if result == nil then
-    return nil
-  end
+  if result == nil then return nil end
 
   local output = result.stdout or "" ---@type string
   local encoded = output:gsub("\r\n", ""):gsub("\n", ""):gsub("\r", "")

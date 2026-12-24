@@ -41,13 +41,9 @@ function M.show_info(path)
   return stl.async.run_future(function()
     local captured = M.capture(path):await()
     local details = checked(captured.data:details(captured.resource):await())
-    if vim.api.nvim_get_current_win() ~= winnr then
-      return
-    end
+    if vim.api.nvim_get_current_win() ~= winnr then return end
     -- A picker result window keeps Insert mode when focused from its finder; the view takes its keys in Normal mode.
-    if vim.api.nvim_get_mode().mode == "i" then
-      vim.cmd("stopinsert")
-    end
+    if vim.api.nvim_get_mode().mode == "i" then vim.cmd("stopinsert") end
     require("era.view.fileinfo")
       .new({ filepath = captured.resource:path(), kind = captured.resource:info().kind, details = details })
       :open()
@@ -68,9 +64,7 @@ function M.run(data, plan, overwrite)
   ---@param status                      yoz.ux.filetree.IJobStatus
   ---@return nil
   local function update(status)
-    if not active[job] then
-      return
-    end
+    if not active[job] then return end
     local confirmation = status.confirmation
     if confirmation and work.confirmation ~= confirmation.token then
       work.confirmation = confirmation.token
@@ -78,15 +72,11 @@ function M.run(data, plan, overwrite)
         or overwrite and overwrite(confirmation)
         or Future.resolve(false)
       decision:finally(function(ok, proceed)
-        if not ok then
-          report(proceed)
-        end
+        if not ok then report(proceed) end
         local current = job:status().confirmation
         if current and current.token == confirmation.token then
           local confirmed, error = pcall(job.confirm, job, confirmation.token, ok and proceed == true)
-          if not confirmed then
-            report(error)
-          end
+          if not confirmed then report(error) end
         end
       end)
     end
@@ -114,9 +104,7 @@ function M.run(data, plan, overwrite)
           failure = item.error and item.error.message or "File operation failed"
         end
       end
-      if #work.results > 0 then
-        require("era.m.git.state").refresh()
-      end
+      if #work.results > 0 then require("era.m.git.state").refresh() end
       resolve({ status = status, items = work.results, success = success, error = failure })
     end
   end
@@ -135,9 +123,7 @@ function M.create(data, target, path, directory)
   while path == ".." or path:sub(1, 3) == "../" do
     local source = target:source()
     local parent = source:node(target:node()).parent
-    if not parent then
-      return Future.reject("Creation path is outside the captured filesystem root")
-    end
+    if not parent then return Future.reject("Creation path is outside the captured filesystem root") end
     target = data:inspect(source, parent)
     path = path == ".." and "." or path:sub(4)
   end
@@ -158,9 +144,7 @@ function M.create(data, target, path, directory)
         return M.run(data, { target = value, path = table.concat(parts, "/"), directory = directory })
       end
       local ancestor = paths.dirname(parent)
-      if value.error.code ~= "NotFound" or ancestor == parent then
-        return checked(value)
-      end
+      if value.error.code ~= "NotFound" or ancestor == parent then return checked(value) end
       names[#names + 1] = paths.basename(parent)
       return resolve(ancestor)
     end)
@@ -182,9 +166,7 @@ local function transfer(data, source, path, overwrite, kind)
   local function target(directory)
     return data:resolve(directory):then_(function(value)
       if type(value) == "userdata" then
-        if #missing == 0 then
-          return value
-        end
+        if #missing == 0 then return value end
         return data:check_transfer_target(source, value):map(checked):then_(function()
           local names = {}
           for index = #missing, 1, -1 do
@@ -192,17 +174,13 @@ local function transfer(data, source, path, overwrite, kind)
           end
           return M.run(data, { target = value, path = table.concat(names, "/"), directory = true })
             :then_(function(result)
-              if not result.success then
-                error(result.error or "Target directory creation failed", 0)
-              end
+              if not result.success then error(result.error or "Target directory creation failed", 0) end
               return data:resolve(parent):map(checked)
             end)
         end)
       end
       local ancestor = paths.dirname(directory)
-      if value.error.code ~= "NotFound" or ancestor == directory then
-        return checked(value)
-      end
+      if value.error.code ~= "NotFound" or ancestor == directory then return checked(value) end
       missing[#missing + 1] = paths.basename(directory)
       return target(ancestor)
     end)
@@ -266,9 +244,7 @@ function M.copy_to_path(path, winnr)
     local directory = captured.resource:info().directory
     local name = paths.basename(path)
     local extension = directory and "" or paths.extname(name)
-    if #extension == #name then
-      extension = ""
-    end
+    if #extension == #name then extension = "" end
     local default = path:sub(1, #path - #extension) .. "-copy" .. extension
     local cwd = paths.from_os(dot.path.cwd())
     local input = Future.new(function(resolve)
@@ -287,21 +263,13 @@ function M.copy_to_path(path, winnr)
         ask()
       end
     end):await()
-    if not input or input == "" then
-      return nil
-    end
+    if not input or input == "" then return nil end
     local destination = paths.trim(paths.resolve(cwd, paths.from_os(input)))
     local result = M.copy(captured.data, captured.resource, destination, M.confirm_overwrite):await()
-    if result.error then
-      error(result.error, 0)
-    end
-    if not result.success then
-      return nil
-    end
+    if result.error then error(result.error, 0) end
+    if not result.success then return nil end
     local item = result.items[#result.items]
-    if item.sync_error then
-      stl.reporter.warn({ from = __module_name__, message = item.sync_error.message })
-    end
+    if item.sync_error then stl.reporter.warn({ from = __module_name__, message = item.sync_error.message }) end
     destination = item.target or destination
     stl.reporter.info({ from = __module_name__, message = "copy: " .. paths.relative(cwd, destination) })
     return destination

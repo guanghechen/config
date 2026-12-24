@@ -25,9 +25,7 @@ local function switch_source_header(bufnr, client)
   local params = vim.lsp.util.make_text_document_params(bufnr)
   ---@diagnostic disable-next-line:param-type-mismatch
   client:request(method_name, params, function(err, result)
-    if err then
-      error(tostring(err))
-    end
+    if err then error(tostring(err)) end
     if not result then
       stl.reporter.info({
         from = __module_name__,
@@ -91,9 +89,7 @@ end
 ---@param client                        vim.lsp.Client
 ---@param init_result                   lsp.clangd.InitializeResult
 local function on_init(client, init_result)
-  if init_result.offsetEncoding then
-    client.offset_encoding = init_result.offsetEncoding
-  end
+  if init_result.offsetEncoding then client.offset_encoding = init_result.offsetEncoding end
 end
 
 local capabilities = era.m.lsp.event.get_capabilities()

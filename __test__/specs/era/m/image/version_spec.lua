@@ -23,9 +23,7 @@ local function has_placeholder(bufnr, ns)
   local placeholder = vim.fn.nr2char(0x10EEEE) ---@type string
   for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(bufnr, ns, 0, -1, { details = true })) do
     for _, chunk in ipairs(mark[4].virt_text or {}) do
-      if chunk[1]:find(placeholder, 1, true) then
-        return true
-      end
+      if chunk[1]:find(placeholder, 1, true) then return true end
     end
   end
   return false

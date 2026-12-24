@@ -575,9 +575,7 @@ t:test("component separators are included in the priority width budget", functio
   bar:refresh()
   t.wait_until(function()
     for _, placed in ipairs(bar._components) do
-      if placed.runtime.status ~= "ready" then
-        return false
-      end
+      if placed.runtime.status ~= "ready" then return false end
     end
     return true
   end, 5000)

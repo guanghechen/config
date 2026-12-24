@@ -73,9 +73,7 @@ local function setup(opts)
     return { mode = opts.mode or "n" }
   end)
   t:patch_table(vim.api, "nvim_get_option_value", function(name)
-    if name == "modifiable" then
-      return opts.modifiable ~= false
-    end
+    if name == "modifiable" then return opts.modifiable ~= false end
     error("unexpected option read: " .. name)
   end)
 

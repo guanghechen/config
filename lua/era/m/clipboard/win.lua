@@ -16,9 +16,7 @@ function M.has_image()
   local cmd =
     powershell_command("Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetImage()")
   local result = exec.run(__module_name__, "has_image", cmd)
-  if result == nil then
-    return false
-  end
+  if result == nil then return false end
 
   return (result.stdout or ""):find("Width") ~= nil
 end
@@ -31,9 +29,7 @@ function M.get_image_as_base64()
       .. [[ [System.Convert]::ToBase64String($ms.ToArray())]]
   )
   local result = exec.run(__module_name__, "get_image_as_base64", cmd)
-  if result == nil then
-    return nil
-  end
+  if result == nil then return nil end
 
   local encoded = (result.stdout or ""):gsub("\r\n", ""):gsub("\n", ""):gsub("\r", "")
   return encoded

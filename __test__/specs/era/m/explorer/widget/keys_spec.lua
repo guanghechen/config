@@ -22,9 +22,7 @@ t:test("fold keys coexist with which-key and publish names and status together",
     height = 30,
     path = path,
     on_flush = function(screen)
-      if not tracking then
-        return
-      end
+      if not tracking then return end
       observed = observed + 1
       for name, value in pairs(expected) do
         local cell = screen:find(name)
@@ -86,9 +84,7 @@ t:test("fold keys coexist with which-key and publish names and status together",
   t.wait_until(function()
     for name, value in pairs(expected) do
       local cell = grid:find(name)
-      if not value.optional and (not cell or cell.highlight.foreground ~= value.color) then
-        return false
-      end
+      if not value.optional and (not cell or cell.highlight.foreground ~= value.color) then return false end
     end
     return true
   end, 10000)

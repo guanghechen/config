@@ -52,9 +52,7 @@ do
         added = true
       end
     end
-    if not added then
-      break
-    end
+    if not added then break end
     round = round + 1
   end
 end
@@ -81,9 +79,7 @@ local ui = require("__test__.support.ui").new({
 
 local events = {}
 ui.on_notification = function(method, args)
-  if method == "fuzzy_stage" then
-    events[#events + 1] = args[1]
-  end
+  if method == "fuzzy_stage" then events[#events + 1] = args[1] end
 end
 
 ---@param grid                          table
@@ -128,9 +124,7 @@ end)
 ---@return integer|nil
 local function first_shown(total, after)
   for _, item in ipairs(counts) do
-    if item.t >= after and item.totals[total] then
-      return item.t
-    end
+    if item.t >= after and item.totals[total] then return item.t end
   end
 end
 
@@ -155,13 +149,9 @@ end
 ---@return integer|nil rows
 local function visible_at(query, after)
   local published = find("published", query, after)
-  if not published then
-    return nil, false, nil
-  end
+  if not published then return nil, false, nil end
   local total = find("total", query, after)
-  if not total then
-    return published.t, true, nil
-  end
+  if not total then return published.t, true, nil end
   return first_shown(total.rows, total.t), false, total.rows
 end
 
@@ -241,9 +231,7 @@ local ok, result = xpcall(function()
     end
     local published = 0
     for _, event in ipairs(events) do
-      if event.stage == "published" and event.t >= opened then
-        published = event.t
-      end
+      if event.stage == "published" and event.t >= opened then published = event.t end
     end
     local shown = assert(first_shown(rows, opened))
     open = { published_ms = (published - opened) / 1e6, visible_ms = (shown - opened) / 1e6, rows = rows }

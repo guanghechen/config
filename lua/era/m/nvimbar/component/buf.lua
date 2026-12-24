@@ -39,9 +39,7 @@ local function cmp_rd_buf(x, y)
   local mx = x.meta ---@type dot.buf.IMeta
   local my = y.meta ---@type dot.buf.IMeta
 
-  if mx.filename ~= my.filename then
-    return mx.filename < my.filename
-  end
+  if mx.filename ~= my.filename then return mx.filename < my.filename end
 
   local dp1 = mx.dirpath_pieces ---@type string[]
   local dp2 = my.dirpath_pieces ---@type string[]
@@ -54,9 +52,7 @@ local function cmp_rd_buf(x, y)
   for _ = 1, D, 1 do
     local p1 = dp1[i1] ---@type string
     local p2 = dp2[i2] ---@type string
-    if p1 ~= p2 then
-      return p1 < p2
-    end
+    if p1 ~= p2 then return p1 < p2 end
 
     i1 = i1 - 1 ---@type integer
     i2 = i2 - 1 ---@type integer
@@ -69,9 +65,7 @@ end
 ---@return table<integer, string> -- Map from bufnr to disambiguated filename
 local function resolve_disambiguations(rd_bufs)
   local N = #rd_bufs ---@type integer
-  if N <= 1 then
-    return {}
-  end
+  if N <= 1 then return {} end
 
   table.sort(rd_bufs, cmp_rd_buf)
 
@@ -104,9 +98,7 @@ local function resolve_disambiguations(rd_bufs)
         while next_depth <= D do
           local p1 = dp1[i1] ---@type string
           local p2 = dp2[i2] ---@type string
-          if p1 ~= p2 then
-            break
-          end
+          if p1 ~= p2 then break end
 
           i1 = i1 - 1 ---@type integer
           i2 = i2 - 1 ---@type integer
@@ -162,9 +154,7 @@ function M.bufs(position)
   ---@return string
   ---@return string
   local function render_bufc(buf, index, total, disambiguated_paths)
-    if not buf then
-      return "", ""
-    end
+    if not buf then return "", "" end
 
     local bufnr = buf.bufnr ---@type integer
     local is_pinned = buf.pinned ---@type boolean
@@ -263,9 +253,7 @@ function M.bufs(position)
   ---@return string
   ---@return string
   local function render_buf(buf, index, order, marker, disambiguated_paths)
-    if not buf then
-      return "", ""
-    end
+    if not buf then return "", "" end
 
     local bufnr = buf.bufnr ---@type integer
     local is_pinned = buf.pinned ---@type boolean
@@ -360,16 +348,12 @@ function M.bufs(position)
     refresh = function(context)
       local tabnr = context.tabnr ---@type integer
       local meta_tab = dot.tab.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
-      if meta_tab == nil then
-        return nil
-      end
+      if meta_tab == nil then return nil end
 
       local bufs = meta_tab.bufs ---@type dot.tab.IBufItem[]
       dot.tab.refresh_bufs(bufs)
 
-      if #bufs < 1 then
-        return nil
-      end
+      if #bufs < 1 then return nil end
 
       local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
       local bufid_middle = bufid_sourcefile or 1 ---@type integer
@@ -404,9 +388,7 @@ function M.bufs(position)
           else
             if first then
               local first_meta = dot.buf.resolve(first, false) ---@type dot.buf.IMeta|nil
-              if first_meta then
-                rd_bufs[#rd_bufs + 1] = { bufnr = first, meta = first_meta }
-              end
+              if first_meta then rd_bufs[#rd_bufs + 1] = { bufnr = first, meta = first_meta } end
               first_by_filename[meta.filename] = false
             end
             rd_bufs[#rd_bufs + 1] = { bufnr = bufnr, meta = meta }
@@ -441,9 +423,7 @@ function M.bufs(position)
 
       local text, hl_text = render_item(bufid_middle)
       remain_width = remain_width - vim.api.nvim_strwidth(text) ---@type integer
-      if remain_width < 0 then
-        return "", ""
-      end
+      if remain_width < 0 then return "", "" end
 
       local left_remain_count = bufid_middle - 1 ---@type integer
       local right_remain_count = N - bufid_middle ---@type integer
@@ -465,9 +445,7 @@ function M.bufs(position)
           return true
         end
 
-        if remain_width < w then
-          return true
-        end
+        if remain_width < w then return true end
 
         text = t .. text
         hl_text = hl_t .. hl_text
@@ -490,9 +468,7 @@ function M.bufs(position)
           return true
         end
 
-        if remain_width < w then
-          return true
-        end
+        if remain_width < w then return true end
 
         text = text .. t
         hl_text = hl_text .. hl_t
@@ -513,9 +489,7 @@ function M.bufs(position)
           local bufid = bufid_middle + delta ---@type integer
           right_done = bufid > N or render_right(bufid) ---@type boolean
         end
-        if left_done and right_done then
-          break
-        end
+        if left_done and right_done then break end
       end
 
       ---! Render left omitter.

@@ -113,9 +113,7 @@ local picker = era.m.picker.ListComposer.new({
           local color_name = stl.color.int2hex(hlgroup.bg) ---@type string
           line = line .. " bg=" .. color_name
         end
-        if hlgroup.link ~= nil then
-          line = line .. " link=" .. hlgroup.link
-        end
+        if hlgroup.link ~= nil then line = line .. " link=" .. hlgroup.link end
         if hlgroup.cterm ~= nil then
           local flags = {} ---@type string[]
           for flag in pairs(hlgroup.cterm) do
@@ -126,9 +124,7 @@ local picker = era.m.picker.ListComposer.new({
 
         for key, val in pairs(hlgroup) do
           if key ~= "fg" and key ~= "bg" and key ~= "link" and key ~= "cterm" then
-            if type(val) ~= "string" then
-              val = vim.inspect(val)
-            end
+            if type(val) ~= "string" then val = vim.inspect(val) end
             line = line .. " " .. key .. "=" .. val
           end
         end

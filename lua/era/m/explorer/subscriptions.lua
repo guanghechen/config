@@ -106,9 +106,7 @@ end
 
 ---@return nil
 function M:_drain()
-  if self._running or self._disposed then
-    return
-  end
+  if self._running or self._disposed then return end
   self._running = true
   local data = self._data
   local retry = false
@@ -146,9 +144,7 @@ function M:_drain()
               end
             end
           end
-          if self._disposed then
-            return
-          end
+          if self._disposed then return end
           -- Preloading may invalidate this input again or complete another ignore query.
           if not self._git then
             revisions[data] = (revisions[data] or 0) + 1
@@ -176,18 +172,14 @@ function M:_drain()
             end
           end
           for namespace in pairs(namespaces) do
-            if self._disposed then
-              return
-            end
+            if self._disposed then return end
             if not accept(data:sync_diagnostics(namespace, bufnr)) then
               self._buffers[bufnr] = true
               break
             end
           end
           self._namespaces[bufnr] = vim.api.nvim_buf_is_valid(bufnr) and namespaces or nil
-          if retry then
-            break
-          end
+          if retry then break end
         end
       end
     end)
@@ -205,17 +197,13 @@ end
 
 ---@return nil
 function M:refresh()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._git = true
   for bufnr in pairs(self._namespaces) do
     self._buffers[bufnr] = true
   end
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-    if next(vim.diagnostic.count(bufnr)) then
-      self._buffers[bufnr] = true
-    end
+    if next(vim.diagnostic.count(bufnr)) then self._buffers[bufnr] = true end
   end
   self:_drain()
   Git.refresh()
@@ -238,17 +226,13 @@ function M:visible(frame, first, last)
       end)
       if ok then
         -- Slash-separated Resource paths preserve arbitrary filename bytes on Unix.
-        if path == workspace or path:sub(1, #prefix) == prefix then
-          paths[#paths + 1] = path
-        end
+        if path == workspace or path:sub(1, #prefix) == prefix then paths[#paths + 1] = path end
       else
         self._report(path)
       end
     end
   end
-  if #paths > 0 then
-    return Ignore.preload(paths)
-  end
+  if #paths > 0 then return Ignore.preload(paths) end
   return Future.resolve(nil)
 end
 
@@ -256,9 +240,7 @@ end
 ---@return nil
 function M:dispose(session)
   self._sessions[session] = nil
-  if next(self._sessions) then
-    return
-  end
+  if next(self._sessions) then return end
   self._disposed = true
   controllers[self._data] = nil
   vim.api.nvim_del_augroup_by_id(self._group)

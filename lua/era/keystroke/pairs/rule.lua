@@ -151,9 +151,7 @@ local function resolve_languages(rule)
   for _, name in ipairs(languages) do
     langs[name], filetypes[name] = true, true
     local lang = vim.treesitter.language.get_lang(name) ---@type string|nil
-    if lang then
-      langs[lang] = true
-    end
+    if lang then langs[lang] = true end
     for _, filetype in ipairs(LANG_FILETYPES[name] or {}) do
       filetypes[filetype] = true
     end
@@ -163,9 +161,7 @@ local function resolve_languages(rule)
   end
   for lang, names in pairs(LANG_FILETYPES) do
     for _, filetype in ipairs(names) do
-      if vim.tbl_contains(languages, filetype) then
-        langs[lang] = true
-      end
+      if vim.tbl_contains(languages, filetype) then langs[lang] = true end
     end
   end
   rule.langs, rule.filetypes = langs, filetypes
@@ -176,13 +172,9 @@ end
 ---@param rule                          era.keystroke.pairs.ILanguages
 ---@return boolean
 function M.is_language(ctx, rule)
-  if rule.langs == nil then
-    resolve_languages(rule)
-  end
+  if rule.langs == nil then resolve_languages(rule) end
   local lang = ctx.lang
-  if lang then
-    return rule.langs[lang] == true
-  end
+  if lang then return rule.langs[lang] == true end
   return rule.filetypes[ctx.filetype] == true
 end
 
@@ -192,19 +184,13 @@ end
 ---@param mode                          ?"enter"|"space"
 ---@return boolean
 function M.is_active(ctx, rule, mode)
-  if rule.languages and not M.is_language(ctx, rule) then
-    return false
-  end
-  if rule.when and not rule.when(ctx) then
-    return false
-  end
+  if rule.languages and not M.is_language(ctx, rule) then return false end
+  if rule.when and not rule.when(ctx) then return false end
   if mode == "enter" then
     return rule.enter
   elseif mode == "space" then
     local space = rule.space
-    if type(space) == "function" then
-      return space(ctx)
-    end
+    if type(space) == "function" then return space(ctx) end
     return space
   end
   return true
@@ -232,9 +218,7 @@ end
 ---@param b                             era.keystroke.pairs.Rule
 ---@return boolean
 local function by_priority(a, b)
-  if a.priority ~= b.priority then
-    return a.priority > b.priority
-  end
+  if a.priority ~= b.priority then return a.priority > b.priority end
   return a.order < b.order
 end
 

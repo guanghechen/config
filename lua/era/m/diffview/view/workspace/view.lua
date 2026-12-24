@@ -84,9 +84,7 @@ end
 local function first_valid_window(...)
   for index = 1, select("#", ...) do
     local winnr = select(index, ...) ---@type integer|nil
-    if winnr and vim.api.nvim_win_is_valid(winnr) then
-      return winnr
-    end
+    if winnr and vim.api.nvim_win_is_valid(winnr) then return winnr end
   end
 end
 
@@ -130,9 +128,7 @@ end
 local function attach_history(history, winnr)
   history.commits_winnr = winnr
   local bufnr = history.commits_bufnr ---@type integer|nil
-  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-    bufnr = create_history_buffer(history)
-  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then bufnr = create_history_buffer(history) end
   -- A reused pane window fixes its buffer until released.
   vim.api.nvim_set_option_value("winfixbuf", false, { win = winnr, scope = "local" })
   vim.api.nvim_win_set_buf(winnr, bufnr)
@@ -148,9 +144,7 @@ local function create_history_below(history, anchor_winnr)
     vim.cmd("belowright split")
     history_winnr = vim.api.nvim_get_current_win()
   end)
-  if history_winnr == nil then
-    return
-  end
+  if history_winnr == nil then return end
 
   attach_history(history, history_winnr)
   vim.api.nvim_win_resize(history_winnr, -1, HISTORY_HEIGHT)
@@ -195,9 +189,7 @@ local function create_changes_layout(anchor_winnr)
 
   for _, stage_type in ipairs({ "staged", "unstaged" }) do
     local winnr = result.winnrs[stage_type] ---@type integer|nil
-    if winnr then
-      attach_changes(changes, stage_type, winnr)
-    end
+    if winnr then attach_changes(changes, stage_type, winnr) end
   end
 
   return changes
@@ -221,9 +213,7 @@ end
 ---@return boolean
 function M.is_changes_buffer(lyt, bufnr)
   for _, pane in ipairs(M.get_changes_panes(lyt)) do
-    if pane.bufnr == bufnr then
-      return true
-    end
+    if pane.bufnr == bufnr then return true end
   end
   return false
 end
@@ -286,9 +276,7 @@ function M.__create_layout_full__(tabnr)
   local changes = create_changes_layout(changes_anchor_winnr)
   local history = create_empty_history_layout(tabnr)
   local history_anchor = changes.unstaged.winnr or changes.staged.winnr ---@type integer|nil
-  if history_anchor then
-    create_history_below(history, history_anchor)
-  end
+  if history_anchor then create_history_below(history, history_anchor) end
 
   -- Go back to pivot and create sbs windows
   vim.api.nvim_set_current_win(pivot_winnr)
@@ -314,9 +302,7 @@ function M.__create_layout_full__(tabnr)
   end
 
   -- Unstaged is the default work queue until the first rendered entry selects its owning pane.
-  if changes.unstaged.winnr then
-    vim.api.nvim_set_current_win(changes.unstaged.winnr)
-  end
+  if changes.unstaged.winnr then vim.api.nvim_set_current_win(changes.unstaged.winnr) end
 
   return {
     tabnr = tabnr,
@@ -337,13 +323,9 @@ function M.__create_layout_changes_only__(tabnr)
   local changes = create_changes_layout(vim.api.nvim_get_current_win())
   local history = create_empty_history_layout(tabnr)
   local history_anchor = changes.unstaged.winnr or changes.staged.winnr ---@type integer|nil
-  if history_anchor then
-    create_history_below(history, history_anchor)
-  end
+  if history_anchor then create_history_below(history, history_anchor) end
 
-  if changes.unstaged.winnr then
-    vim.api.nvim_set_current_win(changes.unstaged.winnr)
-  end
+  if changes.unstaged.winnr then vim.api.nvim_set_current_win(changes.unstaged.winnr) end
 
   return {
     tabnr = tabnr,
@@ -402,9 +384,7 @@ end
 ---@param name                           era.m.diffview.view.workspace.SidebarPane
 ---@return integer|nil
 local function sidebar_winnr(lyt, name)
-  if name == "history" then
-    return first_valid_window(lyt.history.commits_winnr)
-  end
+  if name == "history" then return first_valid_window(lyt.history.commits_winnr) end
   return first_valid_window(lyt.changes[name].winnr)
 end
 
@@ -459,18 +439,15 @@ local function show_alone(lyt, name)
       winnr = open_sidebar_pane(lyt, name, ref_winnr, "aboveleft split")
     else
       ref_winnr = first_valid_window(lyt.sbs_left_winnr, lyt.sbs_right_winnr)
-      if not ref_winnr then
-        return nil
-      end
+      if not ref_winnr then return nil end
       winnr = open_sidebar_pane(lyt, name, ref_winnr, "topleft vsplit")
       vim.api.nvim_win_resize(winnr, dot.context.diffview.panel_width:snapshot(), -1)
     end
   end
   for _, other in ipairs(SIDEBAR_PANES) do
-    if other ~= name then
-      hide_sidebar_pane(lyt, other)
-    end
+    if other ~= name then hide_sidebar_pane(lyt, other) end
   end
+  -- stylua: ignore
   if view then
     vim.api.nvim_win_call(winnr, function()
       vim.fn.winrestview(view)
@@ -509,9 +486,7 @@ function M.show_changes(lyt)
   -- Recreate Changes above History when it is visible; otherwise restore the left column from SBS.
   local history_winnr = first_valid_window(lyt.history.commits_winnr)
   local ref_winnr = first_valid_window(history_winnr, lyt.sbs_left_winnr, lyt.sbs_right_winnr)
-  if not ref_winnr then
-    return lyt
-  end
+  if not ref_winnr then return lyt end
 
   vim.api.nvim_set_current_win(ref_winnr)
   if history_winnr and vim.api.nvim_win_is_valid(history_winnr) then
@@ -525,9 +500,7 @@ function M.show_changes(lyt)
 
   for _, stage_type in ipairs({ "staged", "unstaged" }) do
     local winnr = result.winnrs[stage_type] ---@type integer|nil
-    if winnr then
-      attach_changes(lyt.changes, stage_type, winnr)
-    end
+    if winnr then attach_changes(lyt.changes, stage_type, winnr) end
   end
   M.sync_changes_heights(lyt)
 
@@ -541,9 +514,7 @@ function M.hide_changes(lyt)
   local has_reference = (lyt.sbs_left_winnr and vim.api.nvim_win_is_valid(lyt.sbs_left_winnr))
     or (lyt.sbs_right_winnr and vim.api.nvim_win_is_valid(lyt.sbs_right_winnr))
     or (lyt.history.commits_winnr and vim.api.nvim_win_is_valid(lyt.history.commits_winnr))
-  if not has_reference then
-    return lyt
-  end
+  if not has_reference then return lyt end
   hide_sidebar_pane(lyt, "unstaged")
   hide_sidebar_pane(lyt, "staged")
   return lyt
@@ -554,9 +525,7 @@ end
 ---@return era.m.diffview.view.workspace.ILayout
 function M.show_history(lyt)
   local history = lyt.history
-  if history.commits_winnr and vim.api.nvim_win_is_valid(history.commits_winnr) then
-    return lyt
-  end
+  if history.commits_winnr and vim.api.nvim_win_is_valid(history.commits_winnr) then return lyt end
 
   local changes_anchor = first_valid_window(lyt.changes.unstaged.winnr, lyt.changes.staged.winnr)
   if changes_anchor then
@@ -566,9 +535,7 @@ function M.show_history(lyt)
   end
 
   local ref_winnr = first_valid_window(lyt.sbs_left_winnr, lyt.sbs_right_winnr)
-  if not ref_winnr then
-    return lyt
-  end
+  if not ref_winnr then return lyt end
 
   vim.api.nvim_set_current_win(ref_winnr)
   vim.cmd("topleft vsplit")
@@ -587,9 +554,7 @@ function M.hide_history(lyt)
   for _, pane in ipairs(M.get_changes_panes(lyt)) do
     has_reference = has_reference or (pane.winnr ~= nil and vim.api.nvim_win_is_valid(pane.winnr))
   end
-  if not has_reference then
-    return lyt
-  end
+  if not has_reference then return lyt end
 
   hide_sidebar_pane(lyt, "history")
   M.sync_changes_heights(lyt)
@@ -611,9 +576,7 @@ end
 ---@return boolean visible
 function M.toggle_sidebar(lyt)
   if #M.sidebar_panes(lyt) > 0 then
-    if not first_valid_window(lyt.sbs_left_winnr, lyt.sbs_right_winnr) then
-      return lyt, true
-    end
+    if not first_valid_window(lyt.sbs_left_winnr, lyt.sbs_right_winnr) then return lyt, true end
     M.hide_changes(lyt)
     M.hide_history(lyt)
     return lyt, false
@@ -647,9 +610,7 @@ end
 function M.is_sidebar_maximized(lyt)
   for _, name in ipairs(SIDEBAR_PANES) do
     local winnr = sidebar_winnr(lyt, name)
-    if winnr and era.m.maximize.is_maximized(winnr) then
-      return true
-    end
+    if winnr and era.m.maximize.is_maximized(winnr) then return true end
   end
   return false
 end
@@ -659,9 +620,7 @@ end
 ---@return era.m.diffview.view.workspace.SidebarPane|nil
 function M.sidebar_pane_at(lyt, winnr)
   for _, name in ipairs(SIDEBAR_PANES) do
-    if sidebar_winnr(lyt, name) == winnr then
-      return name
-    end
+    if sidebar_winnr(lyt, name) == winnr then return name end
   end
   return nil
 end
@@ -689,9 +648,7 @@ function M.leave_immersive(lyt)
   local immersive = lyt.immersive
   lyt.immersive = nil
   local winnr = immersive and sidebar_winnr(lyt, immersive.active)
-  if not immersive or not winnr then
-    return
-  end
+  if not immersive or not winnr then return end
   local view = vim.api.nvim_win_call(winnr, vim.fn.winsaveview)
   local anchor, above = winnr, true
   for _, name in ipairs(immersive.panes) do
@@ -731,14 +688,10 @@ function M.cycle_sidebar(lyt, step)
   local current = M.sidebar_pane_at(lyt, vim.api.nvim_get_current_win())
   local panes = lyt.immersive and lyt.immersive.panes or M.sidebar_panes(lyt)
   local index = current and stl.table.find_index(panes, current)
-  if not index or #panes < 2 then
-    return nil
-  end
+  if not index or #panes < 2 then return nil end
   local name = panes[stl.fn.navigate_circular(index, step, #panes)]
   local winnr = lyt.immersive and M.show_immersive(lyt, name) or sidebar_winnr(lyt, name)
-  if winnr then
-    vim.api.nvim_set_current_win(winnr)
-  end
+  if winnr then vim.api.nvim_set_current_win(winnr) end
   return name
 end
 
@@ -786,19 +739,13 @@ function M.destroy(lyt)
   next_preview_generation(lyt)
 
   -- Give a previewed working-tree buffer its own window options back.
-  if lyt.sbs_left_winnr then
-    pane_sbs.restore_winopts(lyt.sbs_left_winnr)
-  end
-  if lyt.sbs_right_winnr then
-    pane_sbs.restore_winopts(lyt.sbs_right_winnr)
-  end
+  if lyt.sbs_left_winnr then pane_sbs.restore_winopts(lyt.sbs_left_winnr) end
+  if lyt.sbs_right_winnr then pane_sbs.restore_winopts(lyt.sbs_right_winnr) end
 
   -- A pane window outlives the session as the last window of the last tab.
   for _, name in ipairs(SIDEBAR_PANES) do
     local winnr = sidebar_winnr(lyt, name)
-    if winnr then
-      layout_util.release_pane_win(winnr)
-    end
+    if winnr then layout_util.release_pane_win(winnr) end
   end
 
   -- Clean up Changes buffers.
@@ -831,15 +778,11 @@ end
 ---@param entries                        era.m.diffview.IFileEntry[]
 ---@return era.m.diffview.IFileEntry[]
 function M.get_visible_entries(entries)
-  if dot.context.diffview.flag_untracked:snapshot() then
-    return entries
-  end
+  if dot.context.diffview.flag_untracked:snapshot() then return entries end
 
   local visible = {} ---@type era.m.diffview.IFileEntry[]
   for _, entry in ipairs(entries) do
-    if entry.status ~= "?" then
-      visible[#visible + 1] = entry
-    end
+    if entry.status ~= "?" then visible[#visible + 1] = entry end
   end
   return visible
 end
@@ -909,9 +852,7 @@ function M.changes_resize(previous, current)
   if current.winnrs == previous.winnrs and current.widths == previous.widths then
     return { render = false, sync_heights = current.lines ~= previous.lines }
   end
-  if current.winnrs == "" then
-    return { render = false, sync_heights = false }
-  end
+  if current.winnrs == "" then return { render = false, sync_heights = false } end
   -- A rebuilt pane inherits the preference; its clamped width is not a user resize.
   local chosen = current.winnrs == previous.winnrs and current.columns == previous.columns
   return { render = true, remember_width = chosen and current.width or nil, sync_heights = false }
@@ -933,22 +874,14 @@ function M.sync_changes_heights(lyt)
   end
 
   local history_winnr = lyt.history and lyt.history.commits_winnr or nil ---@type integer|nil
-  if history_winnr and not vim.api.nvim_win_is_valid(history_winnr) then
-    history_winnr = nil
-  end
+  if history_winnr and not vim.api.nvim_win_is_valid(history_winnr) then history_winnr = nil end
   -- A maximized pane holds the column until it is restored.
-  if M.is_sidebar_maximized(lyt) then
-    return
-  end
+  if M.is_sidebar_maximized(lyt) then return end
   local total_height = vim.api.nvim_win_get_height(staged_winnr) + vim.api.nvim_win_get_height(unstaged_winnr)
-  if history_winnr then
-    total_height = total_height + vim.api.nvim_win_get_height(history_winnr)
-  end
+  if history_winnr then total_height = total_height + vim.api.nvim_win_get_height(history_winnr) end
 
   local allocation = M.__allocate_changes_heights__(total_height, history_winnr ~= nil)
-  if history_winnr then
-    vim.api.nvim_win_resize(history_winnr, -1, allocation.history)
-  end
+  if history_winnr then vim.api.nvim_win_resize(history_winnr, -1, allocation.history) end
   vim.api.nvim_win_resize(staged_winnr, -1, allocation.staged)
 end
 
@@ -1000,12 +933,8 @@ end
 function M.open_entry(ctx, entry, token, opts)
   local lyt = ctx.layout
 
-  if not lyt.sbs_left_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) then
-    return
-  end
-  if not lyt.sbs_right_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then
-    return
-  end
+  if not lyt.sbs_left_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_left_winnr) then return end
+  if not lyt.sbs_right_winnr or not vim.api.nvim_win_is_valid(lyt.sbs_right_winnr) then return end
 
   local generation = M.begin_preview(lyt, "changes")
   local function is_current()
@@ -1028,9 +957,7 @@ function M.open_entry(ctx, entry, token, opts)
     end,
   })
 
-  if not is_current() then
-    return
-  end
+  if not is_current() then return end
 
   ctx:setup_sbs(vim.api.nvim_win_get_buf(lyt.sbs_left_winnr))
   ctx:setup_sbs(vim.api.nvim_win_get_buf(lyt.sbs_right_winnr))

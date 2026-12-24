@@ -9,12 +9,8 @@ local function get_upvalue(callback, name)
   local index = 1
   while true do
     local upvalue_name, value = debug.getupvalue(callback, index)
-    if upvalue_name == nil then
-      break
-    end
-    if upvalue_name == name then
-      return value, index
-    end
+    if upvalue_name == nil then break end
+    if upvalue_name == name then return value, index end
     index = index + 1
   end
   error("missing upvalue: " .. name)
@@ -127,12 +123,8 @@ t:test("caches live for one redraw", function()
   local option_reads = 0
   t:patch_table(vim.api, "nvim_get_option_value", function(name)
     option_reads = option_reads + 1
-    if name == "signcolumn" then
-      return "yes"
-    end
-    if name == "foldcolumn" then
-      return "0"
-    end
+    if name == "signcolumn" then return "yes" end
+    if name == "foldcolumn" then return "0" end
     return false
   end)
 
@@ -300,9 +292,7 @@ t:test("Git signs color the line number, except the untracked sign every line of
     local col = assert(result.str:find(text, 1, true), text) - 1 ---@type integer
     local group = nil ---@type string|nil
     for _, highlight in ipairs(result.highlights) do
-      if highlight.start <= col then
-        group = highlight.group
-      end
+      if highlight.start <= col then group = highlight.group end
     end
     return group
   end

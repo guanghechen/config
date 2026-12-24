@@ -36,9 +36,7 @@ vim.api.nvim_create_autocmd("CursorHold", {
     local winnr = vim.api.nvim_get_current_win() ---@type integer
     dot.state.status.dirtier_statusline:mark_dirty()
 
-    if dot.win.is_sourcefile(winnr) then
-      dot.state.status.dirty_winline_nr:next(winnr)
-    end
+    if dot.win.is_sourcefile(winnr) then dot.state.status.dirty_winline_nr:next(winnr) end
   end,
 })
 
@@ -82,9 +80,7 @@ local tmux_zen_refresh_pending = false
 
 ---@return nil
 local function refresh_tmux_zen_mode()
-  if not stl.env.IS_TMUX or not tmux_zen_refresh_active then
-    return
-  end
+  if not stl.env.IS_TMUX or not tmux_zen_refresh_active then return end
   if tmux_zen_refreshing then
     tmux_zen_refresh_pending = true
     return
@@ -102,9 +98,7 @@ local function refresh_tmux_zen_mode()
       refresh_tmux_zen_mode()
       return
     end
-    if is_zoomed ~= nil then
-      dot.state.status.tmux_zen_mode:next(is_zoomed)
-    end
+    if is_zoomed ~= nil then dot.state.status.tmux_zen_mode:next(is_zoomed) end
   end)
 end
 
@@ -228,14 +222,10 @@ vim.api.nvim_create_autocmd("WinEnter", {
 
       local meta = dot.tab.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
       if dot.win.is_sourcefile(winnr) then
-        if meta ~= nil then
-          meta.winnr_sourcefile:next(winnr)
-        end
+        if meta ~= nil then meta.winnr_sourcefile:next(winnr) end
       end
       if stl.nvim.win.is_fixed(winnr) then
-        if meta ~= nil then
-          meta.winnr_fixed:next(winnr)
-        end
+        if meta ~= nil then meta.winnr_fixed:next(winnr) end
       else
         if meta ~= nil then
           local winnr_float_last = meta.winnr_float:snapshot() ---@type integer|nil
@@ -266,9 +256,7 @@ vim.api.nvim_create_autocmd("WinResized", {
   group = stl.nvim.fn.augroup("bootstrap_on_WinResized"),
   callback = function()
     vim.schedule(function()
-      if dot.state.status.isdisposed() then
-        return
-      end
+      if dot.state.status.isdisposed() then return end
       local winnr = vim.api.nvim_get_current_win() ---@type integer
       dot.state.status.dirty_winline_nr:next(winnr)
       dot.state.status.dirtier_tabline:mark_dirty()
@@ -287,9 +275,7 @@ vim.api.nvim_create_autocmd("LspDetach", {
     if client_id then
       vim.schedule(function()
         local c = vim.lsp.get_client_by_id(client_id)
-        if c == nil or vim.tbl_isempty(c.attached_buffers) then
-          dot.state.status.lsp_symbol_ready[client_id] = nil
-        end
+        if c == nil or vim.tbl_isempty(c.attached_buffers) then dot.state.status.lsp_symbol_ready[client_id] = nil end
       end)
     end
   end,
@@ -310,9 +296,7 @@ vim.api.nvim_create_autocmd("LspProgress", {
     local msg_lsp = data.kind == "end" and "" or str ---@type string
     dot.state.status.msg_lsp:next(msg_lsp)
 
-    if data.kind == "end" then
-      dot.state.status.suppress_warning:next(false)
-    end
+    if data.kind == "end" then dot.state.status.suppress_warning:next(false) end
   end,
 })
 
@@ -329,9 +313,7 @@ if 1 == 0 then
       local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
 
       vim.schedule(function()
-        if not vim.api.nvim_win_is_valid(winnr) then
-          return
-        end
+        if not vim.api.nvim_win_is_valid(winnr) then return end
 
         local bufnr2 = vim.api.nvim_win_get_buf(winnr) ---@type integer
         local bufname2 = vim.api.nvim_buf_get_name(bufnr2) ---@type string

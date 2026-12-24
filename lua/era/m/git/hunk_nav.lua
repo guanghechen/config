@@ -37,9 +37,7 @@ local nav_indicator = nil ---@type era.m.git.hunk_nav.INavIndicator|nil
 
 ---@param winnr                         integer
 local function redraw_nav_winline(winnr)
-  if vim.api.nvim_win_is_valid(winnr) then
-    dot.state.status.dirty_winline_nr:next(winnr, { force = true })
-  end
+  if vim.api.nvim_win_is_valid(winnr) then dot.state.status.dirty_winline_nr:next(winnr, { force = true }) end
 end
 
 local function clear_nav_indicator()
@@ -49,9 +47,7 @@ local function clear_nav_indicator()
     nav_autocmd_id = nil
   end
   nav_indicator = nil
-  if winnr ~= nil then
-    redraw_nav_winline(winnr)
-  end
+  if winnr ~= nil then redraw_nav_winline(winnr) end
 end
 
 ---@param winnr                         integer
@@ -82,16 +78,12 @@ local function show_nav_indicator(winnr, bufnr, index, total)
 
   nav_autocmd_id = vim.api.nvim_create_autocmd({ "BufEnter", "WinClosed" }, {
     callback = function(args)
-      if nav_indicator ~= indicator then
-        return
-      end
+      if nav_indicator ~= indicator then return end
       if args.event == "WinClosed" and tonumber(args.match) == winnr then
         clear_nav_indicator()
         return
       end
-      if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then
-        clear_nav_indicator()
-      end
+      if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then clear_nav_indicator() end
     end,
   })
 end
@@ -110,9 +102,7 @@ local function get_diff_pair_winnrs(winnr)
       diff_winnrs[#diff_winnrs + 1] = candidate
     end
   end
-  if #diff_winnrs ~= 2 or (diff_winnrs[1] ~= winnr and diff_winnrs[2] ~= winnr) then
-    return nil, nil
-  end
+  if #diff_winnrs ~= 2 or (diff_winnrs[1] ~= winnr and diff_winnrs[2] ~= winnr) then return nil, nil end
 
   local winnr_a = diff_winnrs[1] ---@type integer
   local winnr_b = diff_winnrs[2] ---@type integer
@@ -148,18 +138,12 @@ end
 ---@return era.m.git.hunk_nav.IDiffNavCache|nil
 local function get_diff_nav_cache(winnr)
   local winnr_a, winnr_b = get_diff_pair_winnrs(winnr)
-  if winnr_a == nil or winnr_b == nil then
-    return nil
-  end
+  if winnr_a == nil or winnr_b == nil then return nil end
 
   local bufnr_a = vim.api.nvim_win_get_buf(winnr_a) ---@type integer
   local bufnr_b = vim.api.nvim_win_get_buf(winnr_b) ---@type integer
-  if bufnr_a == bufnr_b then
-    return nil
-  end
-  if not vim.api.nvim_buf_is_loaded(bufnr_a) or not vim.api.nvim_buf_is_loaded(bufnr_b) then
-    return nil
-  end
+  if bufnr_a == bufnr_b then return nil end
+  if not vim.api.nvim_buf_is_loaded(bufnr_a) or not vim.api.nvim_buf_is_loaded(bufnr_b) then return nil end
 
   local changedtick_a = vim.api.nvim_buf_get_changedtick(bufnr_a) ---@type integer
   local changedtick_b = vim.api.nvim_buf_get_changedtick(bufnr_b) ---@type integer
@@ -224,16 +208,12 @@ local function find_diff_nav_index(ranges, lnum)
       high = mid - 1
     end
   end
-  if candidate == nil then
-    return nil
-  end
+  if candidate == nil then return nil end
 
   local index = nil ---@type integer|nil
   for i = candidate, 1, -1 do
     local range = ranges[i] ---@type era.m.git.hunk_nav.IDiffNavRange
-    if range.last < lnum then
-      break
-    end
+    if range.last < lnum then break end
     index = range.index
   end
   return index
@@ -253,17 +233,13 @@ local function find_adjacent_diff_nav_index(ranges, lnum, direction, total)
 
   if direction == "next" then
     for _, range in ipairs(ranges) do
-      if range.first > lnum then
-        return range.index
-      end
+      if range.first > lnum then return range.index end
     end
     return ranges[#ranges] and ranges[#ranges].index or nil
   else
     for i = #ranges, 1, -1 do
       local range = ranges[i] ---@type era.m.git.hunk_nav.IDiffNavRange
-      if range.last < lnum then
-        return range.index
-      end
+      if range.last < lnum then return range.index end
     end
     return ranges[1] and ranges[1].index or nil
   end
@@ -285,24 +261,18 @@ end
 ---@return integer|nil
 local function resolve_diff_nav_source(ranges, lnum, direction)
   local current = find_diff_nav_index(ranges, lnum) ---@type integer|nil
-  if current ~= nil then
-    return current
-  end
+  if current ~= nil then return current end
 
   if direction == "next" then
     for i = #ranges, 1, -1 do
       local range = ranges[i] ---@type era.m.git.hunk_nav.IDiffNavRange
-      if range.last < lnum then
-        return range.index
-      end
+      if range.last < lnum then return range.index end
     end
     return ranges[1] and ranges[1].index or nil
   end
 
   for _, range in ipairs(ranges) do
-    if range.first > lnum then
-      return range.index
-    end
+    if range.first > lnum then return range.index end
   end
   return ranges[#ranges] and ranges[#ranges].index or nil
 end
@@ -319,12 +289,8 @@ local function resolve_shared_diff_nav_source(cache, lnums, direction)
   local exact_b = find_diff_nav_index(cache.ranges[bufnr_b], lnums[cache.winnr_b]) ~= nil ---@type boolean
   local index_a = resolve_diff_nav_source(cache.ranges[bufnr_a], lnums[cache.winnr_a], direction)
   local index_b = resolve_diff_nav_source(cache.ranges[bufnr_b], lnums[cache.winnr_b], direction)
-  if index_a == nil then
-    return index_b, exact_a or exact_b
-  end
-  if index_b == nil then
-    return index_a, exact_a or exact_b
-  end
+  if index_a == nil then return index_b, exact_a or exact_b end
+  if index_b == nil then return index_a, exact_a or exact_b end
   return direction == "next" and math.min(index_a, index_b) or math.max(index_a, index_b), exact_a or exact_b
 end
 
@@ -350,12 +316,8 @@ local function resolve_shared_diff_nav_target(cache, source_lnums, target_lnums,
     direction,
     cache.total
   )
-  if index_a == nil then
-    return index_b
-  end
-  if index_b == nil then
-    return index_a
-  end
+  if index_a == nil then return index_b end
+  if index_b == nil then return index_a end
   return direction == "next" and math.max(index_a, index_b) or math.min(index_a, index_b)
 end
 
@@ -385,14 +347,10 @@ local function navigate_shared_diff(cache, winnr, direction, keepjumps)
       [cache.winnr_a] = vim.api.nvim_win_get_cursor(cache.winnr_a)[1],
       [cache.winnr_b] = vim.api.nvim_win_get_cursor(cache.winnr_b)[1],
     }
-    if target_lnums[winnr] == source_lnums[winnr] then
-      return source_exact and source_index or nil
-    end
+    if target_lnums[winnr] == source_lnums[winnr] then return source_exact and source_index or nil end
 
     local target_index = resolve_shared_diff_nav_target(cache, source_lnums, target_lnums, direction)
-    if not source_exact then
-      return target_index or source_index
-    end
+    if not source_exact then return target_index or source_index end
     if target_index ~= nil and target_index ~= source_index and source_index ~= nil then
       local adjacent = source_index + (direction == "next" and 1 or -1) ---@type integer
       return adjacent >= 1 and adjacent <= cache.total and adjacent or source_index
@@ -411,9 +369,7 @@ end
 ---@param winnr                         integer
 ---@return integer[]
 local function get_native_diff_hunk_lnums(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return {}
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return {} end
 
   return vim.api.nvim_win_call(winnr, function()
     local view = vim.fn.winsaveview()
@@ -426,9 +382,7 @@ local function get_native_diff_hunk_lnums(winnr)
     vim.api.nvim_set_option_value("scrollbind", false, { win = winnr, scope = "local" })
     local ok, err = xpcall(function()
       vim.api.nvim_win_set_cursor(winnr, { 1, 0 })
-      if vim.fn.diff_hlID(1, 1) ~= 0 or vim.fn.diff_filler(1) > 0 then
-        hunk_lnums[#hunk_lnums + 1] = 1
-      end
+      if vim.fn.diff_hlID(1, 1) ~= 0 or vim.fn.diff_filler(1) > 0 then hunk_lnums[#hunk_lnums + 1] = 1 end
 
       while true do
         local lnum_before = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
@@ -449,9 +403,7 @@ local function get_native_diff_hunk_lnums(winnr)
     vim.fn.winrestview(view)
     vim.api.nvim_set_option_value("cursorbind", cursorbind, { win = winnr, scope = "local" })
     vim.api.nvim_set_option_value("scrollbind", scrollbind, { win = winnr, scope = "local" })
-    if not ok then
-      error(err, 0)
-    end
+    if not ok then error(err, 0) end
     return hunk_lnums
   end)
 end
@@ -462,9 +414,7 @@ end
 function M.nav_diff(direction, count)
   count = math.max(count or 1, 1)
   local winnr = vim.api.nvim_get_current_win() ---@type integer
-  if not vim.api.nvim_get_option_value("diff", { win = winnr }) then
-    return
-  end
+  if not vim.api.nvim_get_option_value("diff", { win = winnr }) then return end
 
   local cache = get_diff_nav_cache(winnr) ---@type era.m.git.hunk_nav.IDiffNavCache|nil
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
@@ -477,13 +427,9 @@ function M.nav_diff(direction, count)
     for step = 1, count do
       local lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
       index = navigate_shared_diff(cache, winnr, direction, step > 1) or index
-      if vim.api.nvim_win_get_cursor(winnr)[1] == lnum then
-        break
-      end
+      if vim.api.nvim_win_get_cursor(winnr)[1] == lnum then break end
     end
-    if index ~= nil then
-      show_nav_indicator(winnr, bufnr, index, cache.total)
-    end
+    if index ~= nil then show_nav_indicator(winnr, bufnr, index, cache.total) end
     return
   end
 
@@ -500,9 +446,7 @@ function M.nav_diff(direction, count)
       end
       index = resolve_diff_nav_candidate(cache.ranges[bufnr], source_lnum, target_lnum, direction, cache.total)
     end
-    if index ~= nil then
-      show_nav_indicator(winnr, bufnr, index, cache.total)
-    end
+    if index ~= nil then show_nav_indicator(winnr, bufnr, index, cache.total) end
     return
   end
 
@@ -540,9 +484,7 @@ local function nav_impl(direction, include_staged, count)
     hunks[#hunks + 1] = { lnum = start, vend = hunk.vend == 0 and 1 or hunk.vend }
   end
 
-  if #hunks == 0 then
-    return
-  end
+  if #hunks == 0 then return end
 
   table.sort(hunks, function(a, b)
     return a.lnum < b.lnum

@@ -63,9 +63,7 @@ end
 ---@return stl.c.Future
 function M:create_query(handler)
   return async.run(self._native:create_query()):map(function(result)
-    if type(result) ~= "userdata" then
-      return result
-    end
+    if type(result) ~= "userdata" then return result end
     local query = setmetatable({ _native = result, _provider = self, _handler = handler }, Query)
     self._data._queries[result:id()] = query
     return query

@@ -14,9 +14,7 @@ t:test("Yuivim starts the real minimal profile without taking over host features
   end)
   local errors = {} ---@type string[]
   t:patch_table(vim, "notify", function(message, level)
-    if level == vim.log.levels.ERROR then
-      errors[#errors + 1] = message
-    end
+    if level == vim.log.levels.ERROR then errors[#errors + 1] = message end
   end)
   for _, name in ipairs({ "ark.vendor.local.plugin", "ark.vendor.local.dressing" }) do
     t:patch_table(package.preload, name, function()

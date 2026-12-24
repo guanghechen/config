@@ -64,9 +64,7 @@ local function subsequence_score(tail, needle)
           if letter == #needle or positions[letter + 1] ~= positions[letter] + 1 then
             local length = letter - run_start + 1 ---@type integer
             longest = math.max(longest, length)
-            if length > 1 then
-              bonus = bonus + 50 * length
-            end
+            if length > 1 then bonus = bonus + 50 * length end
             if run_start == 1 then
               bonus = positions[1] == 1 and bonus + 120 or bonus
             else
@@ -106,16 +104,12 @@ local function search(entries, keyword)
     local init, matched = 1, false
     while true do
       local _, finish = tail:find(needle, init, true)
-      if finish == nil then
-        break
-      end
+      if finish == nil then break end
       candidates[#candidates + 1] = { 100 + round(finish / #tail * 30), index }
       init, matched = finish + 1, true
     end
     local score = matched and 0 or subsequence_score(tail, needle) ---@type integer
-    if score > 0 then
-      candidates[#candidates + 1] = { score, index }
-    end
+    if score > 0 then candidates[#candidates + 1] = { score, index } end
   end
   if #candidates == 0 then
     for index = first, last do
@@ -128,9 +122,7 @@ local function search(entries, keyword)
   -- A word with several literal occurrences can take several of the slots; adjacent ones offer it once.
   for position = 1, math.min(#candidates, MAX_ITEMS) do
     local index = candidates[position][2] ---@type integer
-    if index ~= indexes[#indexes] then
-      indexes[#indexes + 1] = index
-    end
+    if index ~= indexes[#indexes] then indexes[#indexes + 1] = index end
   end
   return indexes
 end

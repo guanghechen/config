@@ -22,9 +22,7 @@ local function root(path)
       or path:match("^(//%?/%a:/)")
       or path:match("^(//[^/]+/[^/]+)")
       or path:match("^(%a:/)")
-    if prefix then
-      return prefix
-    end
+    if prefix then return prefix end
   end
   return path:sub(1, 1) == "/" and "/" or ""
 end
@@ -48,9 +46,7 @@ end
 function M.dirname(path)
   path = M.trim(path)
   local prefix = root(path)
-  if #path <= #prefix then
-    return path
-  end
+  if #path <= #prefix then return path end
   local parent = path:match("^(.*)/[^/]+$")
   return parent and (#parent < #prefix and prefix or parent) or "."
 end
@@ -61,17 +57,11 @@ end
 function M.resolve(cwd, path)
   if root(path) ~= "" then
     -- Windows rooted paths inherit the current volume; fully qualified paths retain their prefix.
-    if env.IS_WIN and root(path) == "/" then
-      return root(cwd):gsub("/+$", "") .. path
-    end
+    if env.IS_WIN and root(path) == "/" then return root(cwd):gsub("/+$", "") .. path end
     return path
   end
-  if env.IS_WIN and path:match("^%a:") then
-    error("Use an absolute drive path, such as C:/path", 0)
-  end
-  if path == "" or path == "." then
-    return cwd
-  end
+  if env.IS_WIN and path:match("^%a:") then error("Use an absolute drive path, such as C:/path", 0) end
+  if path == "" or path == "." then return cwd end
   return cwd .. (cwd:sub(-1) == "/" and "" or "/") .. path
 end
 
@@ -81,9 +71,7 @@ end
 function M.relative(from, to)
   from, to = M.trim(from), M.trim(to)
   local prefix = root(from)
-  if prefix ~= root(to) then
-    return to
-  end
+  if prefix ~= root(to) then return to end
   local left, right = {}, {}
   for piece in from:sub(#prefix + 1):gmatch("[^/]+") do
     left[#left + 1] = piece

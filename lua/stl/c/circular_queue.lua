@@ -80,9 +80,7 @@ end
 ---@param index                         integer
 ---@return stl.t.T|nil
 function M:at(index)
-  if index < 1 or index > self._size then
-    return
-  end
+  if index < 1 or index > self._size then return end
 
   local idx = self._start + index - 1 ---@type integer
   idx = idx <= self._capacity and idx or idx - self._capacity ---@type integer
@@ -114,9 +112,7 @@ end
 
 ---@return stl.t.T|nil
 function M:dequeue()
-  if self._size < 1 then
-    return nil
-  end
+  if self._size < 1 then return nil end
 
   local target = self._elements[self._start] ---@type stl.t.T|nil
   if self._size == 1 then
@@ -132,9 +128,7 @@ end
 
 ---@return stl.t.T|nil
 function M:dequeue_back()
-  if self._size < 1 then
-    return nil
-  end
+  if self._size < 1 then return nil end
 
   local target = self._elements[self._end] ---@type stl.t.T|nil
   if self._size == 1 then
@@ -288,9 +282,7 @@ end
 ---@param value                         stl.t.T
 ---@return nil
 function M:update(index, value)
-  if index < 1 or index > self._size then
-    return
-  end
+  if index < 1 or index > self._size then return end
 
   local idx = self._start + index - 1 ---@type integer
   idx = idx <= self._capacity and idx or idx - self._capacity ---@type integer

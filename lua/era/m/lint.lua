@@ -12,9 +12,7 @@ local __module_name__ = "era.m.lint" ---@type string
 ---@return era.m.lint.IWordContext|nil
 local function resolve_word_context(bufnr, lnum, col)
   local line = vim.api.nvim_buf_get_lines(bufnr, lnum, lnum + 1, false)[1]
-  if type(line) ~= "string" then
-    return nil
-  end
+  if type(line) ~= "string" then return nil end
 
   local cursor_index = col + 1 ---@type integer
   for start_index, segment in line:gmatch("()([%a]+)") do
@@ -39,13 +37,9 @@ end
 ---@param suggestion                    string
 ---@return string
 local function adapt_casing(source, suggestion)
-  if type(suggestion) ~= "string" or #suggestion == 0 then
-    return ""
-  end
+  if type(suggestion) ~= "string" or #suggestion == 0 then return "" end
 
-  if source:match("^[A-Z]+$") then
-    return suggestion:upper()
-  end
+  if source:match("^[A-Z]+$") then return suggestion:upper() end
 
   if source:match("^[A-Z][a-z]*$") then
     local head = suggestion:sub(1, 1)
@@ -62,9 +56,7 @@ local function word_under_cursor()
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local cursor = vim.api.nvim_win_get_cursor(winnr)
   local context = resolve_word_context(bufnr, cursor[1] - 1, cursor[2])
-  if context ~= nil then
-    return context.normalized
-  end
+  if context ~= nil then return context.normalized end
   return nil
 end
 
@@ -84,26 +76,20 @@ end
 ---@param context                       era.m.lint.IWordContext|nil
 ---@return vim.Diagnostic|nil
 function M.find_cspell_diagnostic(bufnr, lnum, context)
-  if context == nil then
-    return nil
-  end
+  if context == nil then return nil end
 
   for _, diagnostic in ipairs(vim.diagnostic.get(bufnr, { lnum = lnum })) do
     if diagnostic.source == "cspell" then
       if type(diagnostic.message) == "string" then
         local message_word = diagnostic.message:match("%(([^)]+)%)") ---@type string|nil
-        if message_word ~= nil and message_word:lower() == context.normalized then
-          return diagnostic
-        end
+        if message_word ~= nil and message_word:lower() == context.normalized then return diagnostic end
       end
 
       local col = diagnostic.col ---@type integer|nil
       if col ~= nil then
         local end_col = diagnostic.end_col ---@type integer|nil
         if end_col ~= nil then
-          if context.start_col >= col and context.start_col < end_col then
-            return diagnostic
-          end
+          if context.start_col >= col and context.start_col < end_col then return diagnostic end
         elseif context.start_col == col then
           return diagnostic
         end
@@ -117,14 +103,10 @@ end
 ---@param diagnostic                    vim.Diagnostic|nil
 ---@return string[]
 function M.cspell_suggestions_from_diagnostic(diagnostic)
-  if diagnostic == nil or type(diagnostic.message) ~= "string" then
-    return {}
-  end
+  if diagnostic == nil or type(diagnostic.message) ~= "string" then return {} end
 
   local chunk = diagnostic.message:match("Suggestions:%s*%[([^%]]+)%]") ---@type string|nil
-  if chunk == nil then
-    return {}
-  end
+  if chunk == nil then return {} end
 
   return stl.string.parse_comma_list(chunk)
 end
@@ -133,9 +115,7 @@ end
 ---@param suggestion                    string
 ---@return string
 function M.preview_cspell_suggestion(context, suggestion)
-  if context == nil then
-    return ""
-  end
+  if context == nil then return "" end
   return adapt_casing(context.text, suggestion)
 end
 
@@ -145,19 +125,13 @@ end
 ---@param suggestion                    string
 ---@return nil
 function M.apply_cspell_suggestion(bufnr, lnum, col, suggestion)
-  if type(suggestion) ~= "string" or #suggestion == 0 then
-    return
-  end
+  if type(suggestion) ~= "string" or #suggestion == 0 then return end
 
   local context = resolve_word_context(bufnr, lnum, col)
-  if context == nil then
-    return
-  end
+  if context == nil then return end
 
   local replacement = adapt_casing(context.text, suggestion)
-  if replacement == "" or replacement == context.text then
-    return
-  end
+  if replacement == "" or replacement == context.text then return end
 
   vim.api.nvim_buf_set_text(bufnr, lnum, context.start_col, lnum, context.end_col, { replacement })
   vim.schedule(function()
@@ -173,9 +147,7 @@ end
 ---@return nil
 function M.spellcheck_register()
   local word = word_under_cursor()
-  if word == nil then
-    return
-  end
+  if word == nil then return end
 
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   vim.schedule(function()
@@ -215,14 +187,10 @@ function M.spellcheck_register()
   local key = string.lower(word) ---@type string
   local existing = {} ---@type table<string, boolean>
   for _, item in ipairs(data.words) do
-    if type(item) == "string" then
-      existing[string.lower(item)] = true
-    end
+    if type(item) == "string" then existing[string.lower(item)] = true end
   end
 
-  if existing[key] then
-    return
-  end
+  if existing[key] then return end
 
   table.insert(data.words, word)
   table.sort(data.words)

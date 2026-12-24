@@ -29,9 +29,7 @@ end
 ---@return boolean
 function M.is_attached(source)
   for _, attached in ipairs(_attached_sources) do
-    if attached.id == source.id then
-      return true
-    end
+    if attached.id == source.id then return true end
   end
   return false
 end
@@ -39,9 +37,7 @@ end
 ---@param source                        era.m.ai.ISource
 ---@return nil
 function M.attach(source)
-  if M.is_attached(source) then
-    return
-  end
+  if M.is_attached(source) then return end
 
   _attached_sources[#_attached_sources + 1] = vim.tbl_extend("force", source, { attached_at = vim.uv.now() })
   M.o_attached:next(#_attached_sources)
@@ -77,9 +73,7 @@ function M.detach(source_id, close_terminal)
     if close_terminal ~= false and detached_source.type == "tmux" and detached_source.tmux_pane then
       local term_uuid = string.format("ai:%s:%s", detached_source.agent, detached_source.tmux_pane.pane_id)
       local termmeta = S.term.get(term_uuid)
-      if termmeta then
-        S.term.on_closed(termmeta)
-      end
+      if termmeta then S.term.on_closed(termmeta) end
     end
   end
 end

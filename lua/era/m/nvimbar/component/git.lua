@@ -47,13 +47,9 @@ end
 ---@return string|nil hl_text
 function M.render_hunk_nav(winnr)
   local nav = package.loaded["era.m.git.hunk_nav"]
-  if nav == nil then
-    return nil, nil
-  end
+  if nav == nil then return nil, nil end
   local index, total = nav.get_nav_indicator(winnr) ---@type integer|nil, integer|nil
-  if index == nil or total == nil then
-    return nil, nil
-  end
+  if index == nil or total == nil then return nil, nil end
 
   local text = string.format("%s %d/%d", stl.icon.git.Git, index, total) ---@type string
   return text, txt(text, hln_hunk_nav)
@@ -72,9 +68,7 @@ function M.hunk_nav(_position)
     end,
     refresh = function(context)
       local text, hl_text = M.render_hunk_nav(context.winnr) ---@type string|nil, string|nil
-      if text == nil or hl_text == nil then
-        return { text = "", hltext = "" }
-      end
+      if text == nil or hl_text == nil then return { text = "", hltext = "" } end
       return { text = text, hltext = hl_text }
     end,
   }

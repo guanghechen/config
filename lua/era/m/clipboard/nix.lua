@@ -9,9 +9,7 @@ local exec = require("era.m.clipboard.exec")
 function M.has_image()
   local cmd = { "xclip", "-selection", "clipboard", "-t", "TARGETS", "-o" } ---@type string[]
   local result = exec.run(__module_name__, "has_image", cmd)
-  if result == nil then
-    return false
-  end
+  if result == nil then return false end
 
   return (result.stdout or ""):find("image/png") ~= nil
 end
@@ -20,9 +18,7 @@ end
 function M.get_image_as_base64()
   local cmd = { "xclip", "-selection", "clipboard", "-o", "-t", "image/png" } ---@type string[]
   local result = exec.run(__module_name__, "get_image_as_base64", cmd, { text = false })
-  if result == nil then
-    return nil
-  end
+  if result == nil then return nil end
 
   local image = result.stdout or "" ---@type string
   if image == "" then

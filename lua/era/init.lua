@@ -57,9 +57,7 @@ local fn = setmetatable({
 }, {
   __index = function(t, k)
     local m = __fn__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -123,9 +121,7 @@ local m = setmetatable({
 }, {
   __index = function(t, k)
     local mod = __m__mods[k] ---@type string|nil
-    if mod == nil then
-      return rawget(t, k)
-    end
+    if mod == nil then return rawget(t, k) end
     return require(mod)
   end,
 })
@@ -149,9 +145,7 @@ local nvim = setmetatable({
 }, {
   __index = function(t, k)
     local mod = __nvim__mods[k] ---@type string|nil
-    if mod == nil then
-      return rawget(t, k)
-    end
+    if mod == nil then return rawget(t, k) end
     return require(mod)
   end,
 })
@@ -183,9 +177,7 @@ local view = setmetatable({
 }, {
   __index = function(t, k)
     local mod = __view__mods[k] ---@type string|nil
-    if mod == nil then
-      return rawget(t, k)
-    end
+    if mod == nil then return rawget(t, k) end
     return require(mod)
   end,
 })
@@ -209,9 +201,7 @@ local widget = setmetatable({
 }, {
   __index = function(t, k)
     local mod = __widget__mods[k] ---@type string|nil
-    if mod == nil then
-      return rawget(t, k)
-    end
+    if mod == nil then return rawget(t, k) end
     return require(mod)
   end,
 })

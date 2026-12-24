@@ -45,9 +45,7 @@ end
 ---@param total                         integer
 ---@return integer|nil
 local function calc_size(size, total)
-  if not size then
-    return nil
-  end
+  if not size then return nil end
   return math.floor(total * size)
 end
 
@@ -73,9 +71,7 @@ local function create_node(node, winnr, result, is_first, dir, total_size)
 
   ---@cast node era.m.diffview.layout.ISplitNode
   local children = node.children
-  if #children == 0 then
-    return
-  end
+  if #children == 0 then return end
 
   local split_dir = node.dir
   local is_horizontal = split_dir == "horizontal"
@@ -188,20 +184,14 @@ end
 ---@param direction                     "down"|"up"
 function M.scroll_mouse(direction)
   local key = MOUSE_SCROLL_KEYS[direction]
-  if not key then
-    return
-  end
+  if not key then return end
 
   local winnr = vim.fn.getmousepos().winid ---@type integer
-  if winnr == 0 or not M.is_valid_win(winnr) then
-    return
-  end
+  if winnr == 0 or not M.is_valid_win(winnr) then return end
 
   local mousescroll = vim.api.nvim_get_option_value("mousescroll", { scope = "global" }) ---@type string
   local lines = tonumber(mousescroll:match("ver:(%d+)")) or 3 ---@type integer
-  if lines <= 0 then
-    return
-  end
+  if lines <= 0 then return end
 
   vim.api.nvim_win_call(winnr, function()
     vim.cmd(("normal! %d%s"):format(lines, key))

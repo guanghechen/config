@@ -32,9 +32,7 @@ local function hold_follow(session, target)
   local held, release = Future.new_with_resolver()
   t:patch_table(data, "resolve", function(self, requested)
     local pending = resolve(self, requested)
-    if requested ~= target then
-      return pending
-    end
+    if requested ~= target then return pending end
     return pending:then_(function(resource)
       follow.captured = resource
       return held
@@ -43,9 +41,7 @@ local function hold_follow(session, target)
   local navigate_path = session.navigate_path
   t:patch_table(session, "navigate_path", function(self, requested, reveal, valid)
     local pending = navigate_path(self, requested, reveal, valid)
-    if requested == target then
-      follow.navigation = pending
-    end
+    if requested == target then follow.navigation = pending end
     return pending
   end)
   return follow, release
@@ -240,9 +236,7 @@ for _, intent in ipairs({
       await(session.state:set_display(display))
     elseif intent == "widget_display" or intent == "widget_display_aba" then
       widget:toggle_flag(4)
-      if intent == "widget_display_aba" then
-        widget:toggle_flag(4)
-      end
+      if intent == "widget_display_aba" then widget:toggle_flag(4) end
     elseif intent == "flag_observable" then
       local schedule_display = widget._schedule_display
       t:patch_table(widget, "_schedule_display", function(self)
@@ -275,14 +269,10 @@ for _, intent in ipairs({
     else
       widget:dispose()
     end
-    if intent ~= "flag_observable" and intent ~= "display_ack" then
-      release(follow.captured)
-    end
+    if intent ~= "flag_observable" and intent ~= "display_ack" then release(follow.captured) end
     t.assert_eq(follows and "Applied" or "NoChange", await(follow.navigation).kind)
     t.assert_true(vim.uv.fs_stat(target) ~= nil)
-    if follows then
-      followed(widget, target)
-    end
+    if follows then followed(widget, target) end
     if intent == "pending_cursor" then
       t.assert_eq(expected, widget:get_cursor_filepath())
       vim.api.nvim_exec_autocmds("CursorMoved", { group = view._group, buf = view.bufnr, modeline = false })

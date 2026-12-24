@@ -83,6 +83,7 @@ function M.augroups(t)
   local augroups = { groups = {}, ids = {} } ---@type __test__.specs.era.dressing._support.dressing.Augroups
   function augroups.augroup(name)
     local group = nvim_fn.augroup(name) ---@type integer
+    -- stylua: ignore
     if augroups.groups[name] == nil then
       t:defer(function()
         vim.api.nvim_del_augroup_by_id(group)

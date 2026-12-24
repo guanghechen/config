@@ -54,28 +54,18 @@ local enabled = false ---@type boolean
 ---@param bufnr                         integer
 ---@return boolean
 local function is_enabled(bufnr)
-  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return false end
 
-  if vim.o.paste then
-    return false
-  end
+  if vim.o.paste then return false end
 
-  if vim.fn.reg_executing() ~= "" or vim.fn.reg_recording() ~= "" then
-    return false
-  end
+  if vim.fn.reg_executing() ~= "" or vim.fn.reg_recording() ~= "" then return false end
 
-  if vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == "terminal" then
-    return false
-  end
+  if vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == "terminal" then return false end
 
   -- A Treeview View publishes the cursor of a buffer it owns; animation positions would become navigation input. No
   -- View owns a buffer before Treeview loads.
   local treeview = package.loaded["ux.treeview"] ---@type ux.treeview|nil
-  if treeview and treeview.attached(bufnr) then
-    return false
-  end
+  if treeview and treeview.attached(bufnr) then return false end
 
   return true
 end
@@ -83,25 +73,15 @@ end
 ---@param state                         era.dressing.scroll.IState
 ---@return boolean
 local function is_state_valid(state)
-  if states[state.winnr] ~= state then
-    return false
-  end
+  if states[state.winnr] ~= state then return false end
 
-  if not vim.api.nvim_win_is_valid(state.winnr) then
-    return false
-  end
+  if not vim.api.nvim_win_is_valid(state.winnr) then return false end
 
-  if not vim.api.nvim_buf_is_valid(state.bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(state.bufnr) then return false end
 
-  if vim.api.nvim_win_get_buf(state.winnr) ~= state.bufnr then
-    return false
-  end
+  if vim.api.nvim_win_get_buf(state.winnr) ~= state.bufnr then return false end
 
-  if vim.api.nvim_buf_get_changedtick(state.bufnr) ~= state.changedtick then
-    return false
-  end
+  if vim.api.nvim_buf_get_changedtick(state.bufnr) ~= state.changedtick then return false end
 
   return true
 end
@@ -140,9 +120,7 @@ end
 ---@param to                            vim.fn.winsaveview.ret
 ---@return integer
 local function calc_scroll_lines(winnr, from, to)
-  if from.topline == to.topline then
-    return math.abs(from.topfill - to.topfill)
-  end
+  if from.topline == to.topline then return math.abs(from.topfill - to.topfill) end
 
   local f, t = from, to
   if to.topline < from.topline then
@@ -195,9 +173,7 @@ end
 local function get_state(winnr)
   local bufnr = vim.api.nvim_win_is_valid(winnr) and not is_context_float(winnr) and vim.api.nvim_win_get_buf(winnr)
   if not bufnr or not is_enabled(bufnr) then
-    if states[winnr] then
-      stop_animation(states[winnr])
-    end
+    if states[winnr] then stop_animation(states[winnr]) end
     states[winnr] = nil
     return nil
   end
@@ -206,9 +182,7 @@ local function get_state(winnr)
   local state = states[winnr] ---@type era.dressing.scroll.IState|nil
 
   if not (state and is_state_valid(state)) then
-    if state then
-      stop_animation(state)
-    end
+    if state then stop_animation(state) end
 
     ---@type era.dressing.scroll.IState
     state = {
@@ -234,9 +208,7 @@ end
 ---@return nil
 local function check_scroll(winnr)
   local state = get_state(winnr) ---@type era.dressing.scroll.IState|nil
-  if not state then
-    return
-  end
+  if not state then return end
 
   -- Scrollbind partners follow scroll commands but not a view an animation restores, and Select mode
   -- would take the keys of the frames as text, so both scroll directly.
@@ -313,9 +285,7 @@ local function check_scroll(winnr)
   local total_steps = math.ceil(duration / step) ---@type integer
 
   local timer = vim.uv.new_timer() ---@type uv.uv_timer_t|nil
-  if not timer then
-    return
-  end
+  if not timer then return end
   state.timer = timer
 
   timer:start(0, step, function()
@@ -349,9 +319,7 @@ local function check_scroll(winnr)
 
         local virtcol = math.floor(col_from + (col_to - col_from) * value / scrolls) ---@type integer
 
-        if scroll_cmd ~= "" then
-          vim.cmd(("keepjumps normal! %s"):format(scroll_cmd))
-        end
+        if scroll_cmd ~= "" then vim.cmd(("keepjumps normal! %s"):format(scroll_cmd)) end
         -- H lands on the topline at a count of 1, or at any count when the topline fills the window. A
         -- cursor moved onto the part of a smoothscroll topline that the view skips scrolls the window back
         -- to the start of that line, beyond the frames, so the frame keeps it on the first shown character.
@@ -365,9 +333,7 @@ local function check_scroll(winnr)
 
         -- <Ignore> takes a count and does nothing else, where zh would scroll a nowrap window. A leading 0
         -- would be the motion to the first column rather than a count.
-        if vim.v.count ~= count then
-          vim.cmd("keepjumps normal! " .. (count > 0 and count or "") .. IGNORE)
-        end
+        if vim.v.count ~= count then vim.cmd("keepjumps normal! " .. (count > 0 and count or "") .. IGNORE) end
 
         if progress >= 1 then
           local target = state.target ---@type vim.fn.winsaveview.ret
@@ -399,9 +365,7 @@ end
 
 ---@return nil
 local function enable()
-  if enabled then
-    return
-  end
+  if enabled then return end
   enabled = true
 
   states = {}
@@ -421,9 +385,7 @@ local function enable()
       mouse_scrolling = true
       return
     end
-    if name == "" or name == "<MouseMove>" then
-      return
-    end
+    if name == "" or name == "<MouseMove>" then return end
     local click = name:find("Mouse>$") or name:find("Drag>$") or name:find("Release>$")
     if click then
       local position = vim.fn.getmousepos()
@@ -433,16 +395,12 @@ local function enable()
         context_press = name:find("Release>$") == nil
         return
       end
-      if position.line == 0 then
-        return
-      end
+      if position.line == 0 then return end
     end
     for _, state in pairs(states) do
       if state.timer and click then
         stop_animation(state)
-        if is_state_valid(state) then
-          state.current = vim.api.nvim_win_call(state.winnr, vim.fn.winsaveview)
-        end
+        if is_state_valid(state) then state.current = vim.api.nvim_win_call(state.winnr, vim.fn.winsaveview) end
       elseif state.timer then
         finish_animation(state)
       end
@@ -454,9 +412,7 @@ local function enable()
     group = augroup,
     callback = function(ev)
       local state = states[vim.api.nvim_get_current_win()] ---@type era.dressing.scroll.IState|nil
-      if state ~= nil and state.timer ~= nil and state.bufnr == ev.buf then
-        finish_animation(state)
-      end
+      if state ~= nil and state.timer ~= nil and state.bufnr == ev.buf then finish_animation(state) end
     end,
   })
 
@@ -539,9 +495,7 @@ local function enable()
     callback = function()
       for winnr in pairs(pending_winnrs) do
         pending_winnrs[winnr] = nil
-        if vim.api.nvim_win_is_valid(winnr) then
-          check_scroll(winnr)
-        end
+        if vim.api.nvim_win_is_valid(winnr) then check_scroll(winnr) end
       end
       -- A wheel that scrolled no animated window must not turn the next scroll into a jump.
       mouse_scrolling = false
@@ -555,9 +509,7 @@ end
 
 ---@return nil
 local function disable()
-  if not enabled then
-    return
-  end
+  if not enabled then return end
   enabled = false
 
   for _, state in pairs(states) do
@@ -580,14 +532,10 @@ local M = {}
 ---@param winnr                         integer
 ---@return nil
 function M.accept_current_view(winnr)
-  if not enabled or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not enabled or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local state = get_state(winnr) ---@type era.dressing.scroll.IState|nil
-  if not state then
-    return
-  end
+  if not state then return end
 
   stop_animation(state)
 
@@ -601,9 +549,7 @@ end
 --- Register the observer once; workspace toggles control activation separately.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   stl.fn.observe({ dot.context.flight.dressing_scroll }, function()

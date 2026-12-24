@@ -52,9 +52,7 @@ end
 ---@return nil
 local function close_from_result(ui)
   press(ui, "<F5>", "vim.api.nvim_get_current_win() ~= source_winnr")
-  if ui:lua("return vim.api.nvim_get_mode().mode") ~= "i" then
-    press(ui, "i", "vim.api.nvim_get_mode().mode == 'i'")
-  end
+  if ui:lua("return vim.api.nvim_get_mode().mode") ~= "i" then press(ui, "i", "vim.api.nvim_get_mode().mode == 'i'") end
   press(ui, "<M-j>", "vim.api.nvim_get_current_win() == searcher.result:get_winnr()")
   press(ui, "<M-q>", "vim.api.nvim_get_current_win() == source_winnr")
 end

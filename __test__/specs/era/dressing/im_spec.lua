@@ -33,9 +33,7 @@ local function setup_lifecycle(options)
   local restore_count = 0 ---@type integer
   local english_switch_count = 0 ---@type integer
   local ui_count = options.ui_count or 1 ---@type integer
-  if options.with_ui == false then
-    ui_count = 0
-  end
+  if options.with_ui == false then ui_count = 0 end
   local mode = "n" ---@type string
   ---@type table<string, string|nil>
   local backend_errors = {
@@ -55,14 +53,10 @@ local function setup_lifecycle(options)
       local unsubscribed = false
       return {
         unsubscribe = function()
-          if unsubscribed then
-            return
-          end
+          if unsubscribed then return end
           unsubscribed = true
           unsubscribe_count = unsubscribe_count + 1
-          if active_subscriber == subscriber then
-            active_subscriber = nil
-          end
+          if active_subscriber == subscriber then active_subscriber = nil end
         end,
       }
     end,
@@ -71,17 +65,13 @@ local function setup_lifecycle(options)
   local backend = {
     setup = function(setup_options)
       setup_executables[#setup_executables + 1] = setup_options.executable
-      if options.setup_error ~= nil then
-        return nil, options.setup_error
-      end
+      if options.setup_error ~= nil then return nil, options.setup_error end
       return true, nil
     end,
     capture = function()
       capture_count = capture_count + 1
       local err = backend_errors.capture
-      if err ~= nil then
-        return nil, err
-      end
+      if err ~= nil then return nil, err end
       return current_snapshot, nil
     end,
     capture_and_select_english = function()
@@ -89,23 +79,17 @@ local function setup_lifecycle(options)
       local snapshot = current_snapshot
       local err = backend_errors.capture_and_select_english
       if err ~= nil then
-        if capture_and_select_failed then
-          return nil, false, err
-        end
+        if capture_and_select_failed then return nil, false, err end
         return snapshot, false, err
       end
-      if snapshot:match("^source%.english") == nil then
-        english_switch_count = english_switch_count + 1
-      end
+      if snapshot:match("^source%.english") == nil then english_switch_count = english_switch_count + 1 end
       current_snapshot = "source.english"
       return snapshot, true, nil
     end,
     restore = function(snapshot)
       restore_count = restore_count + 1
       local err = backend_errors.restore
-      if err ~= nil then
-        return nil, err
-      end
+      if err ~= nil then return nil, err end
       restored_snapshots[#restored_snapshots + 1] = snapshot
       current_snapshot = snapshot
       return true, nil
@@ -169,13 +153,9 @@ local function setup_lifecycle(options)
 
   local im = require("era.dressing.im")
   im.dressing()
-  if callbacks.UIEnter ~= nil then
-    callbacks.UIEnter()
-  end
+  if callbacks.UIEnter ~= nil then callbacks.UIEnter() end
 
-  if not options.defer_ui_enter then
-    schedule.drain()
-  end
+  if not options.defer_ui_enter then schedule.drain() end
 
   return {
     im = im,
@@ -214,15 +194,11 @@ local function setup_lifecycle(options)
     set_auto_im = function(enabled)
       local previous = auto_im
       auto_im = enabled
-      if active_subscriber ~= nil then
-        active_subscriber:next(enabled, previous)
-      end
+      if active_subscriber ~= nil then active_subscriber:next(enabled, previous) end
     end,
     set_backend_error = function(subject, err, capture_failed)
       backend_errors[subject] = err
-      if subject == "capture_and_select_english" then
-        capture_and_select_failed = capture_failed == true
-      end
+      if subject == "capture_and_select_english" then capture_and_select_failed = capture_failed == true end
     end,
     set_current_snapshot = function(snapshot)
       current_snapshot = snapshot

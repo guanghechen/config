@@ -106,9 +106,7 @@ local KIND_FILTER_BY_FT = {
 ---@param bufnr                         integer|nil
 ---@return table<string, boolean>
 local function get_kind_filter(bufnr)
-  if not bufnr then
-    return KIND_FILTER_DEFAULT
-  end
+  if not bufnr then return KIND_FILTER_DEFAULT end
   local ft = vim.api.nvim_get_option_value("filetype", { buf = bufnr })
   return KIND_FILTER_BY_FT[ft] or KIND_FILTER_DEFAULT
 end
@@ -154,20 +152,14 @@ local function request_document_symbols(bufnr, callback)
 
   for _, client in ipairs(supported) do
     local ok, request_id = client:request("textDocument/documentSymbol", params, function(err, result)
-      if not err and result then
-        responses[#responses + 1] = { client = client, result = result }
-      end
+      if not err and result then responses[#responses + 1] = { client = client, result = result } end
       pending = pending - 1
-      if pending == 0 then
-        callback(responses)
-      end
+      if pending == 0 then callback(responses) end
     end, bufnr)
 
     if not ok or not request_id then
       pending = pending - 1
-      if pending == 0 then
-        callback(responses)
-      end
+      if pending == 0 then callback(responses) end
     end
   end
 end
@@ -194,28 +186,18 @@ end
 ---@return integer
 local function fix_col_position(bufnr, lnum, col)
   local lines = vim.api.nvim_buf_get_lines(bufnr, lnum - 1, lnum, false)
-  if #lines == 0 then
-    return col
-  end
+  if #lines == 0 then return col end
   local line_len = #lines[1]
-  if col > line_len then
-    return line_len
-  end
+  if col > line_len then return line_len end
   return col
 end
 
 ---@param nodes                         table[]
 local function sort_by_position(nodes)
   table.sort(nodes, function(a, b)
-    if a.pos[1] ~= b.pos[1] then
-      return a.pos[1] < b.pos[1]
-    end
-    if a.pos[2] ~= b.pos[2] then
-      return a.pos[2] < b.pos[2]
-    end
-    if a.end_pos[1] ~= b.end_pos[1] then
-      return a.end_pos[1] < b.end_pos[1]
-    end
+    if a.pos[1] ~= b.pos[1] then return a.pos[1] < b.pos[1] end
+    if a.pos[2] ~= b.pos[2] then return a.pos[2] < b.pos[2] end
+    if a.end_pos[1] ~= b.end_pos[1] then return a.end_pos[1] < b.end_pos[1] end
     return a.end_pos[2] < b.end_pos[2]
   end)
 end
@@ -224,16 +206,12 @@ end
 ---@return table[]
 local function get_treesitter_locals(bufnr)
   local ok_parser, parser = pcall(vim.treesitter.get_parser, bufnr)
-  if not ok_parser or not parser then
-    return {}
-  end
+  if not ok_parser or not parser then return {} end
 
   parser:parse(true)
 
   local ok_query, query = pcall(vim.treesitter.query.get, parser:lang(), "locals")
-  if not ok_query or not query then
-    return {}
-  end
+  if not ok_query or not query then return {} end
 
   local defs = {} ---@type table[]
   local scopes = {} ---@type table<string, table>
@@ -266,9 +244,7 @@ local function get_treesitter_locals(bufnr)
   local function find_scope(node)
     local n = node:parent()
     while n do
-      if scopes[n:id()] then
-        return scopes[n:id()]
-      end
+      if scopes[n:id()] then return scopes[n:id()] end
       n = n:parent()
     end
   end
@@ -345,9 +321,7 @@ local function fetch_symbols(tree, callback)
     -- Check for duplicate symbols at same position (handles C++ macros, etc.)
     local pos_key = string.format("%d:%d", data.lnum, data.col)
     local full_key = string.format("%s:%s:%s", data.kind, data.name, pos_key)
-    if seen[full_key] or seen[pos_key .. ":" .. data.kind] then
-      return nil
-    end
+    if seen[full_key] or seen[pos_key .. ":" .. data.kind] then return nil end
     local uuid = make_uuid(parent_uuid)
     picker:insert(parent_uuid, uuid, data)
     seen[full_key] = true
@@ -387,9 +361,7 @@ local function fetch_symbols(tree, callback)
 
       local sel_lnum = sel_start and (sel_start.line + 1) or nil
       local sel_col = sel_start and lsp_position_to_col(bufnr, sel_start, encoding) or nil
-      if sel_lnum and sel_col then
-        sel_col = fix_col_position(bufnr, sel_lnum, sel_col)
-      end
+      if sel_lnum and sel_col then sel_col = fix_col_position(bufnr, sel_lnum, sel_col) end
 
       ---@type era.fn.find_lsp_symbols.ISymbolData
       local data = {
@@ -422,14 +394,10 @@ local function fetch_symbols(tree, callback)
   local function handle_symbol_information(symbol, parent_uuid, encoding)
     local sel_range, whole_range = resolve_ranges(symbol)
     local range = whole_range or sel_range
-    if not range or not range.start or not range["end"] then
-      return
-    end
+    if not range or not range.start or not range["end"] then return end
 
     local kindname = vim.lsp.protocol.SymbolKind[symbol.kind] or "Unknown"
-    if not kind_filter[kindname] then
-      return
-    end
+    if not kind_filter[kindname] then return end
 
     local symbol_name = clean_symbol_name(symbol.name or "Unknown")
     if symbol.containerName and symbol.containerName ~= "" then
@@ -443,9 +411,7 @@ local function fetch_symbols(tree, callback)
 
     local sel_lnum = sel_range and (sel_range.start.line + 1) or nil
     local sel_col = sel_range and lsp_position_to_col(bufnr, sel_range.start, encoding) or nil
-    if sel_lnum and sel_col then
-      sel_col = fix_col_position(bufnr, sel_lnum, sel_col)
-    end
+    if sel_lnum and sel_col then sel_col = fix_col_position(bufnr, sel_lnum, sel_col) end
 
     ---@type era.fn.find_lsp_symbols.ISymbolData
     local data = {
@@ -461,9 +427,7 @@ local function fetch_symbols(tree, callback)
       selection_col = sel_col,
     }
 
-    if insert_node(parent_uuid, data) then
-      inserted = inserted + 1
-    end
+    if insert_node(parent_uuid, data) then inserted = inserted + 1 end
   end
 
   ---@param responses                   { client:vim.lsp.Client, result:lsp.DocumentSymbol[]|lsp.SymbolInformation[] }[]
@@ -528,13 +492,9 @@ local function fetch_symbols(tree, callback)
   end
 
   request_document_symbols(bufnr, function(responses)
-    if tick_refresh ~= _tick_refresh then
-      return
-    end
+    if tick_refresh ~= _tick_refresh then return end
     populate_from_lsp(responses)
-    if inserted == 0 then
-      populate_from_treesitter()
-    end
+    if inserted == 0 then populate_from_treesitter() end
     callback()
   end)
 end
@@ -551,9 +511,7 @@ local function refresh()
   treeview:clear()
 
   fetch_symbols(tree, function()
-    if _tick_refresh ~= tick_refresh then
-      return
-    end
+    if _tick_refresh ~= tick_refresh then return end
     tree:walk(tree.root, function(uuid)
       local children = tree:children(uuid)
       local data = tree:get(uuid) --[[@as era.fn.find_lsp_symbols.ISymbolData|nil]]
@@ -651,16 +609,12 @@ end
 ---@return nil
 local function goto_symbol(nodeuuid)
   local symbol_data = picker._treeview:data(nodeuuid) --[[@as era.fn.find_lsp_symbols.ISymbolData|nil]]
-  if symbol_data == nil or filepath_sourcefile == nil then
-    return
-  end
+  if symbol_data == nil or filepath_sourcefile == nil then return end
 
   picker:close()
 
   local target_bufnr = dot.buf.loadfile(filepath_sourcefile)
-  if not target_bufnr then
-    return
-  end
+  if not target_bufnr then return end
 
   local target_winid = vim.api.nvim_get_current_win()
   for _, winid in ipairs(vim.api.nvim_list_wins()) do
@@ -700,9 +654,7 @@ picker = era.m.picker.TreeComposer.new({
       if a_col == b_col then
         local a_name = ad.name or ""
         local b_name = bd.name or ""
-        if a_name == b_name then
-          return (ad.kind or "") < (bd.kind or "")
-        end
+        if a_name == b_name then return (ad.kind or "") < (bd.kind or "") end
         return a_name < b_name
       end
       return a_col < b_col
@@ -721,9 +673,7 @@ picker = era.m.picker.TreeComposer.new({
   render_preview = render_preview,
 
   on_confirm = function(_, selected_uuids)
-    if not selected_uuids or #selected_uuids == 0 then
-      return
-    end
+    if not selected_uuids or #selected_uuids == 0 then return end
     goto_symbol(selected_uuids[1])
   end,
 
@@ -745,9 +695,7 @@ local function find_lsp_symbols()
     local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
     if buftype == "" or buftype == "nowrite" then
       filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
-      if filepath == "" then
-        filepath = nil
-      end
+      if filepath == "" then filepath = nil end
     end
   end
 
@@ -756,9 +704,7 @@ local function find_lsp_symbols()
 
   picker:focus()
 
-  if dirty then
-    refresh()
-  end
+  if dirty then refresh() end
 end
 
 return find_lsp_symbols

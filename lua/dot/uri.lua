@@ -12,14 +12,10 @@ end
 ---@return string|nil label
 ---@return string|nil err
 function M.file_location(location)
-  if type(location) ~= "table" then
-    return nil, "Location must be a table."
-  end
+  if type(location) ~= "table" then return nil, "Location must be a table." end
 
   local filepath = dot.path.normalize(location.filepath, false, "/")
-  if type(filepath) ~= "string" or #vim.trim(filepath) == 0 then
-    return nil, "Invalid filepath."
-  end
+  if type(filepath) ~= "string" or #vim.trim(filepath) == 0 then return nil, "Invalid filepath." end
 
   ---@type string
   local relpath = (
@@ -35,9 +31,7 @@ function M.file_location(location)
 
   local label = string.format("@%s", relpath)
 
-  if start_lnum == nil then
-    return label
-  end
+  if start_lnum == nil then return label end
 
   local resolved_end_lnum = end_lnum or start_lnum ---@type integer
   local resolved_start_col = start_col or 1 ---@type integer
@@ -46,17 +40,13 @@ function M.file_location(location)
   local has_explicit_end_col = location.end_col ~= nil and end_col ~= nil ---@type boolean
 
   label = label .. string.format(" :L%d", start_lnum)
-  if has_explicit_start_col then
-    label = label .. string.format(":C%d", resolved_start_col)
-  end
+  if has_explicit_start_col then label = label .. string.format(":C%d", resolved_start_col) end
 
   if resolved_end_lnum ~= start_lnum then
     label = label .. string.format("-L%d", resolved_end_lnum)
     local should_show_end_col = has_explicit_end_col
       or (has_explicit_start_col and resolved_end_col ~= resolved_start_col)
-    if should_show_end_col then
-      label = label .. string.format(":C%d", resolved_end_col)
-    end
+    if should_show_end_col then label = label .. string.format(":C%d", resolved_end_col) end
   elseif has_explicit_start_col and has_explicit_end_col and resolved_end_col ~= resolved_start_col then
     label = label .. string.format("-C%d", resolved_end_col)
   end

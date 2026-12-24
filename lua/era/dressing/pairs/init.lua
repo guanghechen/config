@@ -17,9 +17,7 @@ local initialized = false ---@type boolean
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   vim.api.nvim_set_decoration_provider(namespace, {
@@ -29,9 +27,7 @@ function M.dressing()
     end,
     -- One range per buffer line drawn; on a long line, only its drawn columns.
     on_range = function(_, _, bufnr, begin_row, begin_col, end_row, end_col)
-      if drawn == nil then
-        return
-      end
+      if drawn == nil then return end
       local data = drawn:highlights(begin_row, begin_col, end_row, end_col)
       local set_extmark = vim.api.nvim_buf_set_extmark
       for at = 1, #data, 4 do

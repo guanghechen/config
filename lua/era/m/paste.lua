@@ -13,9 +13,7 @@ local active_handler = nil ---@type function|nil
 ---@return nil
 local function notify_settled(bufnr)
   vim.schedule(function()
-    if not vim.api.nvim_buf_is_valid(bufnr) then
-      return
-    end
+    if not vim.api.nvim_buf_is_valid(bufnr) then return end
     vim.api.nvim_exec_autocmds("User", {
       pattern = EVENT_PASTE_SETTLED,
       modeline = false,
@@ -32,18 +30,12 @@ end
 
 ---@return boolean
 local function should_buffer()
-  if vim.fn.getcmdtype() ~= "" then
-    return false
-  end
+  if vim.fn.getcmdtype() ~= "" then return false end
 
   local mode = vim.api.nvim_get_mode().mode ---@type string
-  if mode:find("^n?t") then
-    return false
-  end
+  if mode:find("^n?t") then return false end
 
-  if not mode:find("^i") and not mode:find("^[nvV\22sS\19]") then
-    return false
-  end
+  if not mode:find("^i") and not mode:find("^[nvV\22sS\19]") then return false end
 
   return vim.api.nvim_get_option_value("modifiable", { buf = 0 })
 end
@@ -62,9 +54,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if vim.paste == active_handler then
-    return
-  end
+  if vim.paste == active_handler then return end
 
   local default_paste = vim.paste
   local state = "idle" ---@type era.m.paste.State
@@ -77,9 +67,7 @@ function M.dressing()
 
   ---@param next_state                   era.m.paste.State|nil
   local function reset(next_state)
-    if idle_flush ~= nil then
-      idle_flush:cancel()
-    end
+    if idle_flush ~= nil then idle_flush:cancel() end
     state = next_state or "idle"
     buffered_chunks = {}
     buffered_bytes = 0
@@ -118,9 +106,7 @@ function M.dressing()
   end
 
   idle_flush = stl.timer.debounce(function()
-    if flush_stream() == true then
-      notify_if_needed()
-    end
+    if flush_stream() == true then notify_if_needed() end
   end, IDLE_MS)
 
   active_handler = function(lines, phase)
@@ -129,9 +115,7 @@ function M.dressing()
       local bufnr = notify and vim.api.nvim_get_current_buf() or nil ---@type integer|nil
       reset()
       local result = default_paste(lines, phase)
-      if result == true and bufnr ~= nil and has_content(lines) then
-        notify_settled(bufnr)
-      end
+      if result == true and bufnr ~= nil and has_content(lines) then notify_settled(bufnr) end
       return result
     end
 
@@ -140,9 +124,7 @@ function M.dressing()
       if not should_buffer() then
         state = "passthrough"
         local result = default_paste(lines, phase)
-        if result ~= true then
-          reset("cancelled")
-        end
+        if result ~= true then reset("cancelled") end
         return result
       end
       state = "buffering"
@@ -153,18 +135,14 @@ function M.dressing()
 
       if buffered_bytes >= BATCH_BYTES then
         local result = flush_stream()
-        if result == true then
-          idle_flush()
-        end
+        if result == true then idle_flush() end
         return result
       end
       idle_flush()
       return true
     end
 
-    if state == "cancelled" then
-      return false
-    end
+    if state == "cancelled" then return false end
 
     if state == "passthrough" then
       local result = default_paste(lines, phase)
@@ -176,9 +154,7 @@ function M.dressing()
       return result
     end
 
-    if state ~= "buffering" then
-      return default_paste(lines, phase)
-    end
+    if state ~= "buffering" then return default_paste(lines, phase) end
 
     local chunk = encode(lines) ---@type string
     buffered_chunks[#buffered_chunks + 1] = chunk
@@ -193,9 +169,7 @@ function M.dressing()
       local notify = pending_notify or buffered
       reset()
       local result = default_paste(lines_all, downstream_phase)
-      if result == true and notify then
-        notify_settled(bufnr)
-      end
+      if result == true and notify then notify_settled(bufnr) end
       return result
     end
 
@@ -205,9 +179,7 @@ function M.dressing()
     end
 
     local result = flush_stream()
-    if result == true then
-      idle_flush()
-    end
+    if result == true then idle_flush() end
     return result
   end
   vim.paste = active_handler

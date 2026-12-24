@@ -32,9 +32,7 @@ for index = 1, count do
     status = "M",
   }
 end
-if directories then
-  entries[#entries + 1] = { filepath = "z.lua", stage_type = "unstaged", status = "M" }
-end
+if directories then entries[#entries + 1] = { filepath = "z.lua", stage_type = "unstaged", status = "M" } end
 local bufnr = changes.create_buffer("unstaged")
 vim.api.nvim_win_set_buf(0, bufnr)
 local owner = tree.new()

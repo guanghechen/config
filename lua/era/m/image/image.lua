@@ -48,9 +48,7 @@ local lru_fsize = 0
 ---@param img                            era.m.image.Image
 ---@return nil
 local function use(img)
-  if img.fsize == 0 then
-    return
-  end
+  if img.fsize == 0 then return end
   local now = os.time()
   for _, v in ipairs(lru) do
     if v.img == img then
@@ -82,9 +80,7 @@ end
 function M.new(src)
   local source = require("era.m.image.convert").source(src)
   local current = images[source.id]
-  if current and current.source.version == source.version then
-    return current
-  end
+  if current and current.source.version == source.version then return current end
   local self = setmetatable({}, M)
   self.src = src
   self.source = source
@@ -92,14 +88,10 @@ function M.new(src)
   self.file = self:__convert__()
   images[source.id] = self
   self.id = new_id()
-  if current then
-    current:__retire__()
-  end
+  if current then current:__retire__() end
 
   self:run()
-  if self:ready() then
-    self:__on_ready__()
-  end
+  if self:ready() then self:__on_ready__() end
 
   return self
 end
@@ -107,9 +99,7 @@ end
 ---This image while its source is unchanged on disk, otherwise the image of the source's current version.
 ---@return era.m.image.Image
 function M:latest()
-  if require("era.m.image.convert").version(self.source.path) == self.source.version then
-    return self
-  end
+  if require("era.m.image.convert").version(self.source.path) == self.source.version then return self end
   return M.new(self.src)
 end
 
@@ -132,37 +122,27 @@ end
 ---@return nil
 function M.recolor()
   for _, img in pairs(images) do
-    if next(img.placements) and img:ready() and img:__discolored__() then
-      img:__recolor__()
-    end
+    if next(img.placements) and img:ready() and img:__discolored__() then img:__recolor__() end
   end
 end
 
 ---@return boolean
 function M:failed()
-  if self.convert and not self.convert:done() then
-    return false
-  end
-  if self.convert and self.convert:error() then
-    return true
-  end
+  if self.convert and not self.convert:done() then return false end
+  if self.convert and self.convert:error() then return true end
   return self.file and vim.fn.filereadable(self.file) == 0
 end
 
 ---@return boolean
 function M:ready()
   -- A failed conversion of a source that needs none leaves the readable source as its file.
-  if self.convert and (not self.convert:done() or self.convert:error()) then
-    return false
-  end
+  if self.convert and (not self.convert:done() or self.convert:error()) then return false end
   return self.file and vim.fn.filereadable(self.file) == 1
 end
 
 ---@return nil
 function M:run()
-  if not self.convert then
-    return
-  end
+  if not self.convert then return end
   self.convert:run()
 end
 
@@ -210,14 +190,10 @@ function M:__convert__()
   local conversion = require("era.m.image.convert").convert({ source = self.source, color = math_color() })
   self.convert = conversion
   conversion:future():finally(function(resolved)
-    if not resolved then
-      return
-    end
+    if not resolved then return end
     vim.schedule(function()
       -- `__recolor__` replaced it.
-      if self.convert ~= conversion then
-        return
-      end
+      if self.convert ~= conversion then return end
       if conversion:error() then
         for _, p in pairs(self.placements) do
           p:error()
@@ -233,15 +209,11 @@ end
 ---@return nil
 function M:__on_ready__()
   -- A replaced version that nothing shows any more has been freed.
-  if self.retired and not next(self.placements) then
-    return
-  end
+  if self.retired and not next(self.placements) then return end
   if not self.sent then
     self.fsize = vim.fn.getfsize(self.file)
     self.info = self.convert and self.convert.meta.info or nil
-    if self.info and self.info.size then
-      self.fsize = (self.info.size.width * 4 + 1) * self.info.size.height
-    end
+    if self.info and self.info.size then self.fsize = (self.info.size.width * 4 + 1) * self.info.size.height end
     self:__send__()
   end
 end
@@ -260,9 +232,7 @@ end
 function M:__send__()
   local terminal = require("era.m.image.terminal")
   assert(not self.sent, "Image already sent")
-  if self:__discolored__() then
-    return self:__recolor__()
-  end
+  if self:__discolored__() then return self:__recolor__() end
   self.sent = true
   if require("era.m.image.env").direct then
     self:__send_direct__(terminal)
@@ -302,9 +272,7 @@ end
 ---@return boolean
 function M:__discolored__()
   local c = self.convert
-  if c == nil then
-    return false
-  end
+  if c == nil then return false end
   return (c.color ~= nil and c.color ~= math_color()) or (c.background ~= nil and c.background ~= vim.o.background)
 end
 
@@ -323,18 +291,14 @@ function M:__recolor__()
   self.file = self:__convert__()
   self.sent = false
   self:run()
-  if self:ready() then
-    self:__on_ready__()
-  end
+  if self:ready() then self:__on_ready__() end
 end
 
 ---A newer version of the source replaced this image; it is freed once no placement shows it.
 ---@return nil
 function M:__retire__()
   self.retired = true
-  if not next(self.placements) then
-    self:__free__()
-  end
+  if not next(self.placements) then self:__free__() end
 end
 
 ---Releases the image data the terminal holds once no placement shows the image; a placement showing it again sends it
@@ -368,9 +332,7 @@ end
 function M:__free__()
   self:__release__()
   ids[self.id] = nil
-  if self.convert then
-    self.convert:discard()
-  end
+  if self.convert then self.convert:discard() end
 end
 
 return M

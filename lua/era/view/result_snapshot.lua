@@ -58,9 +58,7 @@ local function retain(value, previous, copies, retained)
     end
   end
   for key in pairs(previous) do
-    if rawget(value, key) == nil then
-      return
-    end
+    if rawget(value, key) == nil then return end
   end
   copies[value], retained[previous] = previous, value
 end
@@ -69,19 +67,11 @@ end
 ---@param work                          table
 ---@return any
 local function copy(value, work)
-  if value == vim.NIL then
-    return value
-  end
+  if value == vim.NIL then return value end
   local kind = type(value)
-  if kind == "userdata" or kind == "thread" then
-    error("Cannot deepcopy object of type " .. kind)
-  end
-  if kind ~= "table" then
-    return value
-  end
-  if work.copies[value] then
-    return work.copies[value]
-  end
+  if kind == "userdata" or kind == "thread" then error("Cannot deepcopy object of type " .. kind) end
+  if kind ~= "table" then return value end
+  if work.copies[value] then return work.copies[value] end
   local target = {}
   work.copies[value] = target
   for key, item in pairs(value) do
@@ -150,9 +140,7 @@ function M.new(source, entries, hidden, present, previous, metadata)
       item.hidden = hidden[key] == true
       coroutine.yield(item)
       for _, location in ipairs(entry.locations or {}) do
-        if metadata then
-          retain(location, metadata.entries[location.locationuuid], self._copies, retained)
-        end
+        if metadata then retain(location, metadata.entries[location.locationuuid], self._copies, retained) end
         local row = present(location.locationuuid, data, location)
         row.key, row.parent = location.locationuuid, key
         row.hidden = hidden[row.key] == true
@@ -160,9 +148,7 @@ function M.new(source, entries, hidden, present, previous, metadata)
       end
     end)
   end
-  if not self._list then
-    self._produce = coroutine.create(self._produce_records)
-  end
+  if not self._list then self._produce = coroutine.create(self._produce_records) end
   return self
 end
 
@@ -200,9 +186,7 @@ function M:step()
       else
         local ok
         ok, record = coroutine.resume(self._produce)
-        if not ok then
-          error(record)
-        end
+        if not ok then error(record) end
         finished = coroutine.status(self._produce) == "dead"
       end
       if finished then
@@ -211,9 +195,7 @@ function M:step()
           return false
         end
         self._produce, self._produce_records, self._signature = nil, nil, nil
-        if self._immutable then
-          return true
-        end
+        if self._immutable then return true end
         self._copy = coroutine.create(function()
           return copy({ entries = self.snapshot.entries, data = self.snapshot.data }, {
             copies = self._copies,
@@ -282,16 +264,12 @@ function M:step()
           end
         end
       end
-      if vim.uv.hrtime() >= deadline then
-        return false
-      end
+      if vim.uv.hrtime() >= deadline then return false end
     end
     return false
   end
   local ok, payload = coroutine.resume(self._copy)
-  if not ok then
-    error(payload)
-  end
+  if not ok then error(payload) end
   if coroutine.status(self._copy) == "dead" then
     self.snapshot.entries, self.snapshot.data = payload.entries, payload.data
     self._copy, self._copies = nil, nil

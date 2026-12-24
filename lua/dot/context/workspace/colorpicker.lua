@@ -70,12 +70,8 @@ function M.normalize(data)
         end
       end
     end
-    if type(data.input_mode) == "string" then
-      resolved.input_mode = data.input_mode
-    end
-    if type(data.output_mode) == "string" then
-      resolved.output_mode = data.output_mode
-    end
+    if type(data.input_mode) == "string" then resolved.input_mode = data.input_mode end
+    if type(data.output_mode) == "string" then resolved.output_mode = data.output_mode end
     if type(data.last_color) == "table" and type(data.last_color.hex) == "string" then
       resolved.last_color = {
         hex = data.last_color.hex,
@@ -121,9 +117,7 @@ function M.push(hex, alpha)
   for _, item in ipairs(history) do
     if item.hex ~= hex then
       table.insert(new_history, item)
-      if #new_history >= MAX_HISTORY then
-        break
-      end
+      if #new_history >= MAX_HISTORY then break end
     end
   end
 

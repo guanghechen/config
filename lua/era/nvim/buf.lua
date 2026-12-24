@@ -36,9 +36,7 @@ end
 ---@return nil
 local function __close__(tabnr, bufnrs)
   bufnrs = without_unsaved(bufnrs)
-  if #bufnrs < 1 then
-    return
-  end
+  if #bufnrs < 1 then return end
 
   dot.tab.on_bufs_close(tabnr, bufnrs)
 
@@ -54,26 +52,20 @@ function M.close()
   local winnr = dot.tab.retrieve_winnr_sourcefile(tabnr) ---@type integer|nil
   if winnr == nil then
     local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-    if #without_unsaved({ bufnr }) > 0 then
-      stl.nvim.buf.close(bufnr)
-    end
+    if #without_unsaved({ bufnr }) > 0 then stl.nvim.buf.close(bufnr) end
     return
   end
 
   local meta = dot.win.resolve(winnr, false) ---@type dot.win.IMeta|nil
   if meta == nil then
     local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-    if #without_unsaved({ bufnr }) > 0 then
-      stl.nvim.buf.close(bufnr)
-    end
+    if #without_unsaved({ bufnr }) > 0 then stl.nvim.buf.close(bufnr) end
     return
   end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   -- Stay on a buffer with unsaved changes instead of switching away from it.
-  if #without_unsaved({ bufnr }) < 1 then
-    return
-  end
+  if #without_unsaved({ bufnr }) < 1 then return end
 
   local history = meta.history ---@type stl.c.History|nil
   if history == nil then
@@ -97,9 +89,7 @@ function M.close()
       ---@cast item dot.win.IFilepathHistoryItem|nil
       ---@cast is_bot boolean
 
-      if item == nil then
-        break
-      end
+      if item == nil then break end
 
       if item.bufnr ~= nil and vim.api.nvim_buf_is_valid(item.bufnr) then
         bufnr_target = item.bufnr ---@type integer
@@ -113,15 +103,11 @@ function M.close()
         break
       end
 
-      if is_bot then
-        break
-      end
+      if is_bot then break end
     end
   end
 
-  if bufnr_target ~= nil then
-    vim.api.nvim_win_set_buf(winnr, bufnr_target)
-  end
+  if bufnr_target ~= nil then vim.api.nvim_win_set_buf(winnr, bufnr_target) end
 
   __close__(tabnr, { bufnr })
 end
@@ -144,9 +130,7 @@ function M.close_others()
   local bufnrs_visible = stl.nvim.tab.list_visible_bufnrs(tabnr) ---@type table<integer, boolean>
 
   for _, buf in ipairs(meta.bufs) do
-    if not buf.pinned and not bufnrs_visible[buf.bufnr] then
-      table.insert(bufnrs_to_remove, buf.bufnr)
-    end
+    if not buf.pinned and not bufnrs_visible[buf.bufnr] then table.insert(bufnrs_to_remove, buf.bufnr) end
   end
 
   __close__(tabnr, bufnrs_to_remove)
@@ -167,9 +151,7 @@ function M.close_to_leftest()
   end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   local bufs = meta.bufs ---@type dot.tab.IBufItem[]
   local bufnrs_visible = stl.nvim.tab.list_visible_bufnrs(tabnr) ---@type table<integer, boolean>
@@ -177,9 +159,7 @@ function M.close_to_leftest()
 
   for i = bufid_sourcefile - 1, 1, -1 do
     local buf = bufs[i] ---@type dot.tab.IBufItem
-    if not buf.pinned and not bufnrs_visible[buf.bufnr] then
-      table.insert(bufnrs_to_remove, buf.bufnr)
-    end
+    if not buf.pinned and not bufnrs_visible[buf.bufnr] then table.insert(bufnrs_to_remove, buf.bufnr) end
   end
 
   __close__(tabnr, bufnrs_to_remove)
@@ -200,9 +180,7 @@ function M.close_to_rightest()
   end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   local bufs = meta.bufs ---@type dot.tab.IBufItem[]
   local bufnrs_visible = stl.nvim.tab.list_visible_bufnrs(tabnr) ---@type table<integer, boolean>
@@ -210,9 +188,7 @@ function M.close_to_rightest()
 
   for i = bufid_sourcefile + 1, #bufs, 1 do
     local buf = bufs[i] ---@type dot.tab.IBufItem
-    if not buf.pinned and not bufnrs_visible[buf.bufnr] then
-      table.insert(bufnrs_to_remove, buf.bufnr)
-    end
+    if not buf.pinned and not bufnrs_visible[buf.bufnr] then table.insert(bufnrs_to_remove, buf.bufnr) end
   end
 
   __close__(tabnr, bufnrs_to_remove)
@@ -258,9 +234,7 @@ function M.focus_left(step)
   end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
 
@@ -285,9 +259,7 @@ function M.focus_right(step)
   end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local bufs = meta.bufs ---@type dot.tab.IBufItem[]
@@ -303,9 +275,7 @@ end
 function M.new()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local winnr_sourcefile = dot.tab.retrieve_winnr_sourcefile(tabnr) or dot.win.pick_sourcefile() ---@type integer|nil
-  if winnr_sourcefile == nil then
-    return
-  end
+  if winnr_sourcefile == nil then return end
 
   local bufnr = vim.api.nvim_create_buf(true, true) ---@type integer
   vim.api.nvim_set_option_value("buflisted", true, { buf = bufnr })
@@ -316,9 +286,7 @@ function M.new()
 
   local cwd = dot.path.cwd() ---@type string
   local filepath = dot.buf.pick_filepath(cwd) ---@type string|nil
-  if filepath ~= nil then
-    vim.api.nvim_buf_set_name(bufnr, filepath)
-  end
+  if filepath ~= nil then vim.api.nvim_buf_set_name(bufnr, filepath) end
 
   vim.api.nvim_win_set_buf(winnr_sourcefile, bufnr)
 end
@@ -332,9 +300,7 @@ end
 function M.open(bufnr)
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local winnr_sourcefile = dot.tab.retrieve_winnr_sourcefile(tabnr) or dot.win.pick_sourcefile() ---@type integer|nil
-  if winnr_sourcefile ~= nil then
-    vim.api.nvim_win_set_buf(winnr_sourcefile, bufnr)
-  end
+  if winnr_sourcefile ~= nil then vim.api.nvim_win_set_buf(winnr_sourcefile, bufnr) end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -345,14 +311,10 @@ end
 function M.toggle_pin()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local meta = dot.tab.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
-  if meta == nil then
-    return
-  end
+  if meta == nil then return end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   local buf = meta.bufs[bufid_sourcefile] ---@type dot.tab.IBufItem
   local filepath = vim.api.nvim_buf_get_name(buf.bufnr) ---@type string
@@ -415,9 +377,7 @@ function M.save(args)
     end
   end
 
-  if #bufnrs_on_disk + #bufnrs_new_file < 1 then
-    return
-  end
+  if #bufnrs_on_disk + #bufnrs_new_file < 1 then return end
 
   local unsaved = {} ---@type string[]
 
@@ -471,9 +431,7 @@ function M.save(args)
   for _, bufnr in ipairs(bufnrs_on_disk) do
     save(bufnr, false)
   end
-  if #bufnrs_on_disk > 0 then
-    refresh()
-  end
+  if #bufnrs_on_disk > 0 then refresh() end
 
   local winnr_sourcefile = nil ---@type integer|nil
   if #bufnrs_new_file > 0 then
@@ -593,24 +551,18 @@ function M.swap_left(step)
   end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local bufs = meta.bufs ---@type dot.tab.IBufItem[]
   local bufid_next = stl.fn.navigate_circular(bufid_sourcefile, -step, #bufs) ---@type integer
-  if bufid_sourcefile == bufid_next then
-    return
-  end
+  if bufid_sourcefile == bufid_next then return end
 
   local buf_sourcefile = bufs[bufid_sourcefile] ---@type dot.tab.IBufItem
   local buf_next = bufs[bufid_next] ---@type dot.tab.IBufItem
 
   ---! Don't swap the two buffers if their's pinned status not equal.
-  if buf_sourcefile.pinned ~= buf_next.pinned then
-    return
-  end
+  if buf_sourcefile.pinned ~= buf_next.pinned then return end
 
   meta.bufs[bufid_next] = buf_sourcefile
   meta.bufs[bufid_sourcefile] = buf_next
@@ -634,24 +586,18 @@ function M.swap_right(step)
   end
 
   local _, bufid_sourcefile = dot.tab.retrieve_buf_sourcefile(tabnr) ---@type dot.tab.IBufItem|nil, integer|nil
-  if bufid_sourcefile == nil then
-    return
-  end
+  if bufid_sourcefile == nil then return end
 
   step = math.max(1, step or vim.v.count1 or 1)
   local bufs = meta.bufs ---@type dot.tab.IBufItem[]
   local bufid_next = stl.fn.navigate_circular(bufid_sourcefile, step, #bufs) ---@type integer
-  if bufid_sourcefile == bufid_next then
-    return
-  end
+  if bufid_sourcefile == bufid_next then return end
 
   local buf_sourcefile = bufs[bufid_sourcefile] ---@type dot.tab.IBufItem
   local buf_next = bufs[bufid_next] ---@type dot.tab.IBufItem
 
   ---! Don't swap the two buffers if their's pinned status not equal.
-  if buf_sourcefile.pinned ~= buf_next.pinned then
-    return
-  end
+  if buf_sourcefile.pinned ~= buf_next.pinned then return end
 
   meta.bufs[bufid_next] = buf_sourcefile
   meta.bufs[bufid_sourcefile] = buf_next

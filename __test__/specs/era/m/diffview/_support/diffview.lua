@@ -135,9 +135,7 @@ function M.record_git(t, respond)
     if respond then
       code, stderr = respond(args)
     end
-    if code == nil then
-      return exec_async(args, opts, callback)
-    end
+    if code == nil then return exec_async(args, opts, callback) end
     vim.schedule(function()
       callback({}, code, stderr or "")
     end)
@@ -177,9 +175,7 @@ function M.count_refreshes(t, state)
     count.requested = count.requested + 1
     request_refresh(self, function()
       count.completed = count.completed + 1
-      if callback then
-        callback()
-      end
+      if callback then callback() end
     end)
   end)
   return count
@@ -203,9 +199,7 @@ end
 function M.row(session, stage_type, path)
   local pane_changes = require("era.m.diffview.pane.changes")
   local bufnr = session.layout.changes[stage_type].bufnr
-  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-    return nil
-  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return nil end
   for lnum = 1, vim.api.nvim_buf_line_count(bufnr) do
     local item = pane_changes.get_item_at_line(bufnr, lnum)
     if item and ((item.entry and item.entry.filepath == path) or (item.type == "directory" and item.uuid == path)) then
@@ -221,9 +215,7 @@ end
 ---@return nil
 function M.cursor_on(session, stage_type, path)
   local lnum = M.row(session, stage_type, path)
-  if not lnum then
-    error(string.format("no %s row for %s", stage_type, path), 2)
-  end
+  if not lnum then error(string.format("no %s row for %s", stage_type, path), 2) end
   local winnr = session.layout.changes[stage_type].winnr
   vim.api.nvim_set_current_win(winnr)
   vim.api.nvim_win_set_cursor(winnr, { lnum, 0 })
@@ -284,9 +276,7 @@ end
 function M.mapping(bufnr, lhs)
   local raw = vim.keycode(lhs)
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, "n")) do
-    if keymap.lhsraw == raw or keymap.lhsrawalt == raw then
-      return keymap
-    end
+    if keymap.lhsraw == raw or keymap.lhsrawalt == raw then return keymap end
   end
 end
 

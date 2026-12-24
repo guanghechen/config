@@ -64,9 +64,7 @@ local KEYMAPS = {
 ---@return table|nil
 local function get_keymap(bufnr, mode, key)
   for _, current in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-    if current.lhs == key then
-      return current
-    end
+    if current.lhs == key then return current end
   end
 end
 
@@ -126,9 +124,7 @@ end
 
 ---@return nil
 function M.setup()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   local group = stl.nvim.fn.augroup("era_keystroke_surrounds") ---@type integer
@@ -152,9 +148,7 @@ function M.setup()
       -- `BufWipeout` also fires before a rename. Defer the check so state is
       -- released only after actual buffer destruction.
       vim.schedule(function()
-        if not vim.api.nvim_buf_is_valid(bufnr) then
-          attachments[bufnr] = nil
-        end
+        if not vim.api.nvim_buf_is_valid(bufnr) then attachments[bufnr] = nil end
       end)
     end,
   })

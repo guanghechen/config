@@ -58,9 +58,7 @@ function M.prepare(frame, first, last, previous)
     local sliced = { first = first + 1 }
     local offset = first - batch.first
     for name, column in pairs(batch.rows) do
-      if name ~= "first" then
-        sliced[name] = table.move(column, offset + 1, offset + last - first, 1, {})
-      end
+      if name ~= "first" then sliced[name] = table.move(column, offset + 1, offset + last - first, 1, {}) end
     end
     rows = sliced
   end
@@ -138,22 +136,16 @@ end
 ---@return nil
 local function redraw_path(view)
   local dirty = view._guide_dirty
-  if not dirty or not view:_valid() or view._publishing or view._desynced then
-    return
-  end
+  if not dirty or not view:_valid() or view._publishing or view._desynced then return end
   view._guide_dirty = nil
   local last = math.min(dirty.last, view._header.row_count)
-  if dirty.first < last then
-    vim.api.nvim__redraw({ win = view.winnr, range = { dirty.first, last } })
-  end
+  if dirty.first < last then vim.api.nvim__redraw({ win = view.winnr, range = { dirty.first, last } }) end
 end
 
 ---@param view                          ux.treeview.View
 ---@return nil
 local function schedule_path(view)
-  if not view._guide_dirty or view._guide_redraw_pending then
-    return
-  end
+  if not view._guide_dirty or view._guide_redraw_pending then return end
   view._guide_redraw_pending = true
   vim.schedule(function()
     view._guide_redraw_pending = nil
@@ -165,9 +157,7 @@ end
 ---@param row                           integer 0-based cursor row.
 ---@return nil
 function M.cursor_moved(view, row)
-  if view._header.mode ~= "tree" then
-    return
-  end
+  if view._header.mode ~= "tree" then return end
   local previous = view._guide_path
   if
     not previous
@@ -197,9 +187,7 @@ end
 ---@return nil
 local function overlay(view, row, col, text, highlight)
   -- virt_text_hide also hides overlays in Visual selections.
-  if col < view._decorations.leftcol then
-    return
-  end
+  if col < view._decorations.leftcol then return end
   vim.api.nvim_buf_set_extmark(view.bufnr, namespace, row, col, {
     ephemeral = true,
     virt_text = { { text, highlight } },
@@ -222,9 +210,7 @@ local function truncated(chunks, col, label, leftcol, rightcol)
   for _, chunk in ipairs(chunks) do
     bytes = bytes + #chunk[1]
   end
-  if bytes <= rightcol then
-    return false
-  end
+  if bytes <= rightcol then return false end
   local edge = rightcol
   for _, chunk in ipairs(chunks) do
     edge = edge - vim.api.nvim_strwidth(chunk[1])
@@ -239,9 +225,7 @@ end
 ---@return integer|nil last
 local function decorate(view, first, last)
   local cache = view._decorations
-  if not cache or cache.frame ~= view._frame:id() then
-    return
-  end
+  if not cache or cache.frame ~= view._frame:id() then return end
   local rows, glyphs = cache.rows, view._glyphs
   local selected_width = vim.fn.strdisplaywidth(glyphs.selected)
   local self_selected_width = vim.fn.strdisplaywidth(glyphs.self_selected)
@@ -277,9 +261,7 @@ local function decorate(view, first, last)
         local col = level * indent
         if col >= cache.leftcol and col < cache.rightcol then
           first_col = first_col or col
-          if next_col and next_col < col then
-            chunks[#chunks + 1] = { string.rep(" ", col - next_col) }
-          end
+          if next_col and next_col < col then chunks[#chunks + 1] = { string.rep(" ", col - next_col) } end
           local on_path = level == path_depth
           local highlight = on_path and "TreeviewGuidePath" or guide_highlight
           if at == 0 then
@@ -318,9 +300,7 @@ local function decorate(view, first, last)
     elseif not icon then
       icon = rows.can_expand[index] and (rows.expanded[index] and glyphs.expanded or glyphs.collapsed) or glyphs.leaf
     end
-    if icon and icon ~= "" then
-      overlay(view, row, start, icon, highlight)
-    end
+    if icon and icon ~= "" then overlay(view, row, start, icon, highlight) end
     vim.api.nvim_buf_set_extmark(view.bufnr, namespace, row, start + view._context.slots, {
       ephemeral = true,
       end_col = start + view._context.slots + #rows.labels[index],
@@ -345,9 +325,7 @@ local function decorate(view, first, last)
         right[#right + 1] = chunk
       end
     end
-    if rows.right_texts[index] then
-      right[#right + 1] = { rows.right_texts[index], "TreeviewRightText" }
-    end
+    if rows.right_texts[index] then right[#right + 1] = { rows.right_texts[index], "TreeviewRightText" } end
     if rows.marked[index] then
       right[#right + 1] = { rows.full[index] and selected or self_selected, "TreeviewSelection" }
     elseif unselected then
@@ -385,9 +363,7 @@ end
 ---@param view                          ux.treeview.View
 ---@return nil
 function M.detach(view)
-  if views[view.bufnr] == view then
-    views[view.bufnr] = nil
-  end
+  if views[view.bufnr] == view then views[view.bufnr] = nil end
 end
 
 ---@return nil
@@ -425,9 +401,7 @@ vim.api.nvim_set_decoration_provider(namespace, {
       return false
     end
     first, last = math.max(0, first), math.min(last + 1, view._header.row_count)
-    if first >= last then
-      return false
-    end
+    if first >= last then return false end
     local cache = view._decorations
     if not cache or cache.frame ~= view._frame:id() or cache.first > first or cache.last < last then
       local ok, prepared = pcall(M.prepare, view._frame, first, last, cache)
@@ -441,14 +415,10 @@ vim.api.nvim_set_decoration_provider(namespace, {
       view._decorations = prepared
       -- Viewport changes can require annotations and watch hints without a native frame change.
       if view._options.prepare_frame then
-        if not view._failed_target then
-          view:refresh_decorations()
-        end
+        if not view._failed_target then view:refresh_decorations() end
       else
         vim.schedule(function()
-          if not view._closed then
-            async.watch(view._state._data)
-          end
+          if not view._closed then async.watch(view._state._data) end
         end)
       end
     end
@@ -479,9 +449,7 @@ vim.api.nvim_set_decoration_provider(namespace, {
   end,
   on_range = function(_, winnr, bufnr, first, _, last, end_col)
     local view = views[bufnr]
-    if not view or view._suspended or view.winnr ~= winnr or view._desynced or view._publishing then
-      return false
-    end
+    if not view or view._suspended or view.winnr ~= winnr or view._desynced or view._publishing then return false end
     -- Neovim can split a row into several ranges; a row decorated earlier in this redraw keeps its marks.
     local cache = view._decorations
     local ok, painted_first, painted_last =
@@ -493,20 +461,12 @@ vim.api.nvim_set_decoration_provider(namespace, {
       end)
       return false
     end
-    if cache and painted_last and painted_last > (cache.painted or 0) then
-      cache.painted = painted_last
-    end
+    if cache and painted_last and painted_last > (cache.painted or 0) then cache.painted = painted_last end
     local dirty = view._guide_dirty
     if dirty and painted_first and painted_last > painted_first then
-      if painted_first <= dirty.first then
-        dirty.first = math.max(dirty.first, painted_last)
-      end
-      if painted_last >= dirty.last then
-        dirty.last = math.min(dirty.last, painted_first)
-      end
-      if dirty.first >= dirty.last then
-        view._guide_dirty = nil
-      end
+      if painted_first <= dirty.first then dirty.first = math.max(dirty.first, painted_last) end
+      if painted_last >= dirty.last then dirty.last = math.min(dirty.last, painted_first) end
+      if dirty.first >= dirty.last then view._guide_dirty = nil end
     end
   end,
   on_end = function()

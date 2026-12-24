@@ -9,9 +9,7 @@ local cases = vim.json.decode(table.concat(vim.fn.readfile(root .. "/__test__/fi
 ---@param value                         any
 ---@return any
 local function absent(value)
-  if value == vim.NIL then
-    return nil
-  end
+  if value == vim.NIL then return nil end
   if type(value) == "table" then
     local copy = {}
     for key, item in pairs(value) do

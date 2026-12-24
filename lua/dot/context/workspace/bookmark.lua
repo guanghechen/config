@@ -24,9 +24,7 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.bookmark.data
   if type(data) == "table" then
-    if type(data.pinned) == "table" then
-      resolved.pinned = data.pinned
-    end
+    if type(data.pinned) == "table" then resolved.pinned = data.pinned end
   end
 
   ---@type dot.context.bookmark.data
@@ -46,9 +44,7 @@ end
 function M.load(raw_data)
   local data = M.normalize(raw_data) ---@type dot.context.bookmark.data
 
-  if not stl.fn.equals_list(M.pinned:snapshot(), data.pinned) then
-    M.pinned:next(data.pinned)
-  end
+  if not stl.fn.equals_list(M.pinned:snapshot(), data.pinned) then M.pinned:next(data.pinned) end
 end
 
 ----------------------------------------------------------------------------------------------------

@@ -13,15 +13,11 @@ end
 ---@return boolean
 local function trigger_character(context)
   local character = context.line:sub(context.col, context.col)
-  if character == "" or character:match("%s") or character:match("%a") then
-    return false
-  end
+  if character == "" or character:match("%s") or character:match("%a") then return false end
   if (context.trigger == "enter" or context.trigger == "accept") and ([["'({[]]):find(character, 1, true) ~= nil then
     return false
   end
-  if character == "/" or character == "@" or character == "\\" or character == "." then
-    return true
-  end
+  if character == "/" or character == "@" or character == "\\" or character == "." then return true end
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = context.bufnr, method = "textDocument/completion" })) do
     local provider = client.server_capabilities.completionProvider
     if
@@ -39,15 +35,11 @@ end
 ---@param previous                      ?era.keystroke.cmp.IContext
 ---@return boolean
 local function should_trigger(context, previous)
-  if context.trigger == "backspace" then
-    return true
-  end
+  if context.trigger == "backspace" then return true end
   if context.trigger == "typing" then
     return context.keyword ~= "" or context.line:sub(context.col, context.col) == "-" or trigger_character(context)
   end
-  if context.trigger == "enter" or context.trigger == "accept" then
-    return trigger_character(context)
-  end
+  if context.trigger == "enter" or context.trigger == "accept" then return trigger_character(context) end
   return previous ~= nil and Context.within_query(previous, context, trigger_character(context))
 end
 
@@ -56,9 +48,7 @@ end
 ---@param previous                      ?era.keystroke.cmp.IContext
 ---@return string[]
 function M.sources_for(context, manual, previous)
-  if not manual and not should_trigger(context, previous) then
-    return {}
-  end
+  if not manual and not should_trigger(context, previous) then return {} end
   local filetype = context.filetype
   local names
   if filetype == "markdown" or filetype == stl.filetype.NOTEPAD then
@@ -72,9 +62,7 @@ function M.sources_for(context, manual, previous)
   if target ~= nil and target.source == "path_at" then
     names = vim.list_extend({}, names)
     for index, name in ipairs(names) do
-      if name == "path" then
-        names[index] = "path_at"
-      end
+      if name == "path" then names[index] = "path_at" end
     end
   end
   return names

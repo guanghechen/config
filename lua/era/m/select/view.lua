@@ -65,18 +65,14 @@ function M.open(props)
   local max_key_width = 0 ---@type integer
   for _, item in ipairs(items) do
     local key_width = #item.key ---@type integer
-    if key_width > max_key_width then
-      max_key_width = key_width
-    end
+    if key_width > max_key_width then max_key_width = key_width end
   end
 
   for index, item in ipairs(items) do
     local padding = string.rep(" ", max_key_width - #item.key) ---@type string
     local line = string.format("  %s%s. %s", padding, item.key, item.text) ---@type string
     lines[index] = line
-    if default_key == item.key then
-      default_index = index
-    end
+    if default_key == item.key then default_index = index end
     local w = vim.api.nvim_strwidth(line) ---@type integer
     content_width = content_width < w and w or content_width
   end
@@ -125,18 +121,10 @@ function M.open(props)
     col = math.floor((vim.o.columns - width) / 2)
   end
 
-  if props.relative ~= nil then
-    relative = props.relative
-  end
-  if props.win ~= nil then
-    relative_win = props.win
-  end
-  if props.row ~= nil then
-    row = props.row
-  end
-  if props.col ~= nil then
-    col = props.col
-  end
+  if props.relative ~= nil then relative = props.relative end
+  if props.win ~= nil then relative_win = props.win end
+  if props.row ~= nil then row = props.row end
+  if props.col ~= nil then col = props.col end
 
   col = math.max(0, col)
 
@@ -183,9 +171,7 @@ function M.open(props)
   ---@return nil
   local function update_sign(lnum)
     pcall(vim.fn.sign_unplace, sign_group, { id = sign_nr, buffer = bufnr })
-    if lnum > 0 then
-      pcall(vim.fn.sign_place, sign_nr, sign_group, sign_name, bufnr, { lnum = lnum, priority = 50 })
-    end
+    if lnum > 0 then pcall(vim.fn.sign_place, sign_nr, sign_group, sign_name, bufnr, { lnum = lnum, priority = 50 }) end
   end
 
   update_sign(default_index)
@@ -205,21 +191,13 @@ function M.open(props)
   ---@param item                        era.m.select.IItem|nil
   ---@return nil
   local function dispose(item)
-    if disposed then
-      return
-    end
+    if disposed then return end
     disposed = true
     clear_focus_watch()
 
-    if vim.api.nvim_get_current_win() == winnr then
-      vim.cmd("stopinsert")
-    end
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_get_current_win() == winnr then vim.cmd("stopinsert") end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
 
     vim.schedule(function()
       on_choice(item)
@@ -231,9 +209,7 @@ function M.open(props)
       dispose(nil)
     end,
     confirm = function()
-      if disposed then
-        return
-      end
+      if disposed then return end
       local cursor = vim.api.nvim_win_get_cursor(winnr) ---@type integer[]
       local index = cursor[1] ---@type integer
       local item = items[index] ---@type era.m.select.IItem
@@ -309,9 +285,7 @@ function M.open(props)
   vim.api.nvim_create_autocmd("CursorMoved", {
     buf = bufnr,
     callback = function()
-      if disposed then
-        return
-      end
+      if disposed then return end
       local cursor = vim.api.nvim_win_get_cursor(winnr) ---@type integer[]
       update_sign(cursor[1])
     end,
@@ -319,9 +293,7 @@ function M.open(props)
 
   focus_autocmd_id = vim.api.nvim_create_autocmd("WinEnter", {
     callback = function()
-      if disposed or vim.api.nvim_get_current_win() == winnr then
-        return
-      end
+      if disposed or vim.api.nvim_get_current_win() == winnr then return end
       focus_revoked = true
       focus_autocmd_id = nil
       return true
@@ -330,9 +302,7 @@ function M.open(props)
 
   vim.schedule(function()
     clear_focus_watch()
-    if disposed then
-      return
-    end
+    if disposed then return end
     if focus_revoked then
       action.cancel()
       return

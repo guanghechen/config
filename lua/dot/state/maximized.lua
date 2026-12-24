@@ -93,18 +93,12 @@ function M.sync_normal(normal)
   local view_ok, view = pcall(vim.api.nvim_win_call, normal.maximize_winnr, function()
     return vim.fn.winsaveview()
   end)
-  if not view_ok then
-    return
-  end
+  if not view_ok then return end
 
   local buf_ok = pcall(vim.api.nvim_win_set_buf, normal.source_winnr, bufnr) ---@type boolean
-  if not buf_ok then
-    return
-  end
+  if not buf_ok then return end
 
-  if vim.api.nvim_tabpage_is_valid(normal.source_tabnr) then
-    dot.tab.add_buf(normal.source_tabnr, bufnr, false)
-  end
+  if vim.api.nvim_tabpage_is_valid(normal.source_tabnr) then dot.tab.add_buf(normal.source_tabnr, bufnr, false) end
   pcall(vim.api.nvim_win_call, normal.source_winnr, function()
     vim.fn.winrestview(view)
   end)
@@ -114,9 +108,7 @@ end
 ---@param normal                        dot.state.maximized.INormalContext
 ---@return boolean
 function M.dispose_normal(normal)
-  if context.normal ~= normal then
-    return false
-  end
+  if context.normal ~= normal then return false end
 
   context.normal = nil
   pcall(vim.api.nvim_del_augroup_by_id, normal.augroup)
@@ -138,9 +130,7 @@ end
 ---@param in_place                      dot.state.maximized.IInPlaceContext
 ---@return boolean
 function M.dispose_in_place(in_place)
-  if context.in_place ~= in_place then
-    return false
-  end
+  if context.in_place ~= in_place then return false end
 
   context.in_place = nil
   pcall(vim.api.nvim_del_augroup_by_id, in_place.augroup)

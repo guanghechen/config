@@ -318,9 +318,7 @@ end
 ---@param uuid                          string
 ---@return boolean
 function M:__activate__(uuid)
-  if not self:get_store():set_activated_uuid(uuid) then
-    return false
-  end
+  if not self:get_store():set_activated_uuid(uuid) then return false end
   self:__mark_dirty__()
   return true
 end
@@ -330,9 +328,7 @@ end
 ---@protected
 ---@return nil
 function M:__mark_dirty__()
-  if self._update_scheduled then
-    return
-  end
+  if self._update_scheduled then return end
   self._update_scheduled = true
   vim.schedule(function()
     self._update_scheduled = false
@@ -340,9 +336,7 @@ function M:__mark_dirty__()
     if bufnr ~= nil and vim.b[bufnr][BUFFER_VAR_NAME] ~= self:get_store():get_activated_uuid() then
       self:__render_active_item__(bufnr)
     end
-    if self._nvimbar ~= nil then
-      self._nvimbar:refresh()
-    end
+    if self._nvimbar ~= nil then self._nvimbar:refresh() end
   end)
 end
 
@@ -372,14 +366,10 @@ end
 ---@param uuid                          string|nil
 ---@return integer
 function M:indexof(uuid)
-  if uuid == nil then
-    return -1
-  end
+  if uuid == nil then return -1 end
   local state = self:__ensure_state__()
   for index, target in ipairs(state.orders) do
-    if target == uuid then
-      return index
-    end
+    if target == uuid then return index end
   end
   return -1
 end
@@ -403,9 +393,7 @@ end
 function M:current_item()
   local store = self:get_store()
   local active_uuid = store:get_activated_uuid()
-  if active_uuid == nil then
-    return nil
-  end
+  if active_uuid == nil then return nil end
   return store:retrieve(active_uuid, false)
 end
 
@@ -430,24 +418,18 @@ end
 ---@param uuid                          string|nil
 ---@return boolean
 function M:focus_uuid(uuid)
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   local store = self:get_store()
 
   -- Check if already focused
-  if store:get_activated_uuid() == uuid then
-    return true
-  end
+  if store:get_activated_uuid() == uuid then return true end
 
   -- Save the current buffer content before switching
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
     local old_uuid = store:get_activated_uuid()
-    if old_uuid ~= nil then
-      self:__sync_content_from_buf__(bufnr, old_uuid)
-    end
+    if old_uuid ~= nil then self:__sync_content_from_buf__(bufnr, old_uuid) end
   end
 
   -- Push to history before changing focus
@@ -468,9 +450,7 @@ end
 function M:focus_step(step)
   local state = self:__ensure_state__()
   local count = #state.orders
-  if count == 0 then
-    return false
-  end
+  if count == 0 then return false end
   local store = self:get_store()
   local active_uuid = store:get_activated_uuid()
   local index_current = math.max(1, self:indexof(active_uuid))
@@ -495,14 +475,10 @@ function M:remove(uuid)
   local store = self:get_store()
   local active_uuid = store:get_activated_uuid()
   uuid = uuid or active_uuid
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   local state = self:__ensure_state__()
-  if state.items[uuid] == nil then
-    return false
-  end
+  if state.items[uuid] == nil then return false end
 
   -- If deleting the currently active note, navigate backward in history first
   if active_uuid == uuid then
@@ -513,16 +489,12 @@ function M:remove(uuid)
     end
   end
 
-  if not store:remove(uuid) then
-    return false
-  end
+  if not store:remove(uuid) then return false end
 
   -- If we couldn't find a history entry, fall back to first note
   if store:get_activated_uuid() == uuid then
     local fallback_uuid = state.orders[1]
-    if fallback_uuid ~= nil then
-      self:__activate__(fallback_uuid)
-    end
+    if fallback_uuid ~= nil then self:__activate__(fallback_uuid) end
   end
 
   self:__mark_dirty__()
@@ -533,17 +505,13 @@ end
 function M:go_backward()
   local store = self:get_store()
   local uuid = store:go_backward()
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   -- Save the current buffer content before switching
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
     local old_uuid = store:get_activated_uuid()
-    if old_uuid ~= nil then
-      self:__sync_content_from_buf__(bufnr, old_uuid)
-    end
+    if old_uuid ~= nil then self:__sync_content_from_buf__(bufnr, old_uuid) end
   end
 
   return self:__activate__(uuid)
@@ -553,17 +521,13 @@ end
 function M:go_forward()
   local store = self:get_store()
   local uuid = store:go_forward()
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   -- Save the current buffer content before switching
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
     local old_uuid = store:get_activated_uuid()
-    if old_uuid ~= nil then
-      self:__sync_content_from_buf__(bufnr, old_uuid)
-    end
+    if old_uuid ~= nil then self:__sync_content_from_buf__(bufnr, old_uuid) end
   end
 
   return self:__activate__(uuid)
@@ -575,20 +539,14 @@ end
 function M:rename(uuid, name)
   local store = self:get_store()
   uuid = uuid or store:get_activated_uuid()
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   local state = self:__ensure_state__()
   local item = state.items[uuid]
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   name = vim.trim(name or "")
-  if #name == 0 or name == item.name then
-    return false
-  end
+  if #name == 0 or name == item.name then return false end
 
   if store:rename(uuid, name) then
     self:__mark_dirty__()
@@ -603,19 +561,13 @@ end
 function M:set_content(uuid, content)
   local store = self:get_store()
   uuid = uuid or store:get_activated_uuid()
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   local item = store:retrieve(uuid, false)
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   -- Content is now guaranteed to be loaded
-  if item.content == (content or "") then
-    return false
-  end
+  if item.content == (content or "") then return false end
 
   return store:update(uuid, {
     content = content or "",
@@ -626,17 +578,13 @@ end
 ---@param text                          string
 ---@return boolean
 function M:append_content(uuid, text)
-  if type(text) ~= "string" or #text == 0 then
-    return false
-  end
+  if type(text) ~= "string" or #text == 0 then return false end
 
   local store = self:get_store()
   uuid = uuid or store:get_activated_uuid()
 
   local item = uuid and store:retrieve(uuid, false) or nil
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   -- Content is now guaranteed to be loaded
   local new_content = (type(item.content) == "string" and item.content or "") .. text
@@ -644,9 +592,7 @@ function M:append_content(uuid, text)
 
   if ok and uuid == store:get_activated_uuid() then
     local bufnr = self:get_bufnr()
-    if bufnr ~= nil then
-      self:__render_active_item__(bufnr)
-    end
+    if bufnr ~= nil then self:__render_active_item__(bufnr) end
   end
 
   return ok
@@ -658,20 +604,14 @@ end
 function M:__swap_step__(step)
   local state = self:__ensure_state__()
   local count = #state.orders
-  if count <= 1 then
-    return false
-  end
+  if count <= 1 then return false end
 
   local store = self:get_store()
   local index_current = self:indexof(store:get_activated_uuid())
-  if index_current < 1 then
-    return false
-  end
+  if index_current < 1 then return false end
 
   local index_next = stl.fn.navigate_circular(index_current, step, count)
-  if index_next == index_current then
-    return false
-  end
+  if index_next == index_current then return false end
 
   state.orders[index_current], state.orders[index_next] = state.orders[index_next], state.orders[index_current]
   self:__mark_orders_dirty__()
@@ -712,9 +652,7 @@ end
 ---@param uuid                          string|nil
 ---@return nil
 function M:__sync_content_from_buf__(bufnr, uuid)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
   local store = self:get_store()
   uuid = uuid or store:get_activated_uuid()
   if uuid ~= nil then
@@ -727,9 +665,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 function M:__render_active_item__(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local store = self:get_store()
   local uuid = store:get_activated_uuid()
@@ -747,9 +683,7 @@ end
 ---@protected
 ---@return nil
 function M:__on_text_changed__()
-  if self._suspend_sync then
-    return
-  end
+  if self._suspend_sync then return end
   local bufnr = self:get_bufnr()
   if bufnr ~= nil then
     local store = self:get_store()
@@ -762,9 +696,7 @@ end
 ---@param winnr                         integer
 ---@return nil
 function M:__ensure_markdown_features__(bufnr, winnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   if not vim.b[bufnr][BUFFER_FILETYPE_DONE_VAR] then
     vim.b[bufnr][BUFFER_FILETYPE_DONE_VAR] = true
@@ -773,14 +705,10 @@ function M:__ensure_markdown_features__(bufnr, winnr)
 
   pcall(vim.treesitter.start, bufnr, "markdown")
 
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   local ok, rm_api = pcall(require, "render-markdown.api")
-  if ok then
-    rm_api.render({ buf = bufnr, win = winnr })
-  end
+  if ok then rm_api.render({ buf = bufnr, win = winnr }) end
 end
 
 ---@protected
@@ -820,9 +748,7 @@ end
 ---@return integer
 function M:ensure_buf()
   local bufnr = self:get_bufnr()
-  if bufnr ~= nil then
-    return bufnr
-  end
+  if bufnr ~= nil then return bufnr end
 
   bufnr = vim.api.nvim_create_buf(false, true)
   self._bufnr = bufnr
@@ -925,9 +851,7 @@ function M:ensure_win()
 
   vim.api.nvim_set_option_value("winfixbuf", true, { win = winnr, scope = "local" })
 
-  if self._nvimbar ~= nil then
-    self._nvimbar:refresh()
-  end
+  if self._nvimbar ~= nil then self._nvimbar:refresh() end
 
   return winnr
 end
@@ -947,9 +871,7 @@ function M:save()
   local bufnr = self:sync_active_content()
 
   local filepath = self:get_filepath()
-  if #filepath > 0 then
-    stl.env.mkdirs(filepath, false)
-  end
+  if #filepath > 0 then stl.env.mkdirs(filepath, false) end
 
   local ok = self:flush()
 
@@ -964,9 +886,7 @@ end
 function M:focus()
   dot.state.widget.push(self)
   local winnr = self:ensure_win()
-  if vim.api.nvim_get_current_win() ~= winnr then
-    vim.api.nvim_set_current_win(winnr)
-  end
+  if vim.api.nvim_get_current_win() ~= winnr then vim.api.nvim_set_current_win(winnr) end
 end
 
 ---@return nil
@@ -1000,9 +920,7 @@ end
 ---@return nil
 function M:resize()
   local winnr = self:get_winnr()
-  if winnr == nil then
-    return
-  end
+  if winnr == nil then return end
 
   local rect = self:measure_rect()
   vim.api.nvim_set_option_value("winfixbuf", false, { win = winnr, scope = "local" })
@@ -1022,9 +940,7 @@ function M:resize()
   end
   vim.api.nvim_set_option_value("winfixbuf", true, { win = winnr, scope = "local" })
 
-  if self._nvimbar ~= nil then
-    self._nvimbar:refresh()
-  end
+  if self._nvimbar ~= nil then self._nvimbar:refresh() end
 end
 
 ---@return nil
@@ -1056,9 +972,7 @@ end
 ---@param direction                     "h"|"j"|"k"|"l"
 ---@return nil
 function M:split(direction)
-  if stl.nvim.win.is_float(vim.api.nvim_get_current_win()) then
-    return
-  end
+  if stl.nvim.win.is_float(vim.api.nvim_get_current_win()) then return end
 
   vim.cmd(SPLIT_COMMANDS[direction])
   local winnr = vim.api.nvim_get_current_win()
@@ -1066,9 +980,7 @@ function M:split(direction)
   set_note_win_options(winnr)
   vim.api.nvim_set_option_value("winfixbuf", true, { win = winnr, scope = "local" })
 
-  if self._nvimbar ~= nil then
-    self._nvimbar:fork(winnr):refresh()
-  end
+  if self._nvimbar ~= nil then self._nvimbar:fork(winnr):refresh() end
 end
 
 return M

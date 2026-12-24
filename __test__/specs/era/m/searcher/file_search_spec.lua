@@ -27,9 +27,7 @@ local function job(polls)
     poll = function()
       index = math.min(index + 1, #polls)
       local value = polls[index]
-      if value.throw ~= nil then
-        error(value.throw)
-      end
+      if value.throw ~= nil then error(value.throw) end
       return unpack(value)
     end,
   }
@@ -161,9 +159,7 @@ t:test("queued debounce task cannot submit after generation invalidation", funct
     value = scheduler_value,
     task = function(_, context)
       local generation = context --[[@as integer]]
-      if controller:is_current_generation(generation) then
-        controller:submit(request(tostring(generation)))
-      end
+      if controller:is_current_generation(generation) then controller:submit(request(tostring(generation))) end
     end,
   })
   t:defer(function()

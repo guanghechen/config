@@ -31,14 +31,10 @@ end
 function M.from_blob(bytes, encoding, default_eol)
   encoding = M.normalize_encoding(encoding)
   local text, bomb, err = native.decode_unicode(bytes, encoding)
-  if err then
-    return nil, string.format("Failed to decode %s content: %s", encoding, err)
-  end
+  if err then return nil, string.format("Failed to decode %s content: %s", encoding, err) end
   if text == nil then
     local ok, converted = pcall(vim.iconv, bytes, encoding, "utf-8")
-    if not ok or type(converted) ~= "string" then
-      return nil, string.format("Failed to decode %s content", encoding)
-    end
+    if not ok or type(converted) ~= "string" then return nil, string.format("Failed to decode %s content", encoding) end
     text = converted
   end
 
@@ -51,14 +47,10 @@ end
 function M.encode(document)
   local encoding = M.normalize_encoding(document.encoding) ---@type string
   local bytes, err = native.encode_unicode(document.text, encoding, document.bomb == true)
-  if err then
-    return nil, string.format("Failed to encode %s content: %s", encoding, err)
-  end
+  if err then return nil, string.format("Failed to encode %s content: %s", encoding, err) end
   if bytes == nil then
     local ok, converted = pcall(vim.iconv, document.text, "utf-8", encoding)
-    if not ok or type(converted) ~= "string" then
-      return nil, string.format("Failed to encode %s content", encoding)
-    end
+    if not ok or type(converted) ~= "string" then return nil, string.format("Failed to encode %s content", encoding) end
     bytes = converted
   end
   return bytes, nil
@@ -118,12 +110,8 @@ function M.replace_buffer_text(bufnr, text)
   local has_final_eol = text ~= "" and (text:sub(-1) == "\n" or text:sub(-1) == "\r") ---@type boolean
   local lines = vim.deepcopy(document.lines) ---@type string[]
 
-  if has_final_eol and lines[#lines] == "" then
-    lines[#lines] = nil
-  end
-  if #lines == 0 then
-    lines[1] = ""
-  end
+  if has_final_eol and lines[#lines] == "" then lines[#lines] = nil end
+  if #lines == 0 then lines[1] = "" end
 
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
   vim.api.nvim_set_option_value("eol", has_final_eol, { buf = bufnr })

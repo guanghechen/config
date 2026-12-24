@@ -21,9 +21,7 @@ local function setup(message, search_pattern, search_count)
           end,
         },
         get_search = function(winnr)
-          if winnr == 42 then
-            return search_pattern, search_count
-          end
+          if winnr == 42 then return search_pattern, search_count end
         end,
       },
     },
@@ -88,9 +86,7 @@ for _, case in ipairs({
     local text = component.render(component.refresh({}), {}, case.width)
 
     t.assert_eq(case.text, text, case.label)
-    if case.display_width ~= nil then
-      t.assert_eq(case.display_width, vim.api.nvim_strwidth(text), "display width")
-    end
+    if case.display_width ~= nil then t.assert_eq(case.display_width, vim.api.nvim_strwidth(text), "display width") end
   end)
 end
 
@@ -150,9 +146,7 @@ for _, case in ipairs({
     ---@diagnostic disable-next-line: missing-fields
     local context = { winnr = 42 } ---@type era.m.nvimbar.INvimbarContext
 
-    if case.source_window then
-      t.assert_true(component.condition(context), "source window")
-    end
+    if case.source_window then t.assert_true(component.condition(context), "source window") end
     local text = component.render(component.refresh(context), context, case.width)
     t.assert_eq(case.text, text, case.label)
     if case.source_window then

@@ -38,9 +38,7 @@ t:test("dressing: enables LSPs for existing and future buffers without re-editin
   local edits = 0 ---@type integer
 
   t:patch_table(vim.api, "nvim_create_autocmd", function(event, opts)
-    if event == "FileType" then
-      filetype_callback = opts.callback
-    end
+    if event == "FileType" then filetype_callback = opts.callback end
     return 1
   end)
   t:patch_table(vim.api, "nvim_list_bufs", function()

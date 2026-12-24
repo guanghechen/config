@@ -99,9 +99,7 @@ end
 function M:walk(root, visit)
   if root and root ~= self.root then
     local index = self.positions[root]
-    if index then
-      visit(root, self.labels[index])
-    end
+    if index then visit(root, self.labels[index]) end
     return
   end
   visit(self.root, self.metadata.data[self.root])

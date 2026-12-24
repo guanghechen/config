@@ -43,18 +43,14 @@ t:test("watch revisions reach subscribers and the original handler once through 
   write(path .. "/first")
   local data = await(filetree.open(path, {
     on_effect = function(effect)
-      if effect.kind == "WatchStatus" then
-        received[#received + 1] = effect.status
-      end
+      if effect.kind == "WatchStatus" then received[#received + 1] = effect.status end
     end,
   }))
   local state = await(data:create_state())
   received = {}
   local subscription = data:subscribe({
     on_effect = function(effect)
-      if effect.kind == "WatchStatus" then
-        wrapped[#wrapped + 1] = effect.status
-      end
+      if effect.kind == "WatchStatus" then wrapped[#wrapped + 1] = effect.status end
     end,
   })
   t:defer(function()
@@ -141,9 +137,7 @@ for _, case in ipairs({
     local function observe(count)
       return data:subscribe({
         [case.channel] = function(value)
-          if case.delivered(data, value) then
-            count()
-          end
+          if case.delivered(data, value) then count() end
         end,
       })
     end
@@ -205,9 +199,7 @@ t:test("a reentrant view close cannot restore superseded watch coverage", functi
   })
   local second = data:subscribe({
     on_effect = function(effect)
-      if effect.kind == "WatchStatus" then
-        received[#received + 1] = effect.status
-      end
+      if effect.kind == "WatchStatus" then received[#received + 1] = effect.status end
     end,
   })
   t:defer(function()
@@ -225,24 +217,18 @@ t:test("a failed subscriber cannot suppress later observers or the original hand
   local reports, delivered = bootstrap.with_reporter(t), {}
   local data = await(filetree.open(t:tempdir(), {
     on_effect = function(effect)
-      if effect.kind == "TaskFailed" then
-        delivered[#delivered + 1] = "original"
-      end
+      if effect.kind == "TaskFailed" then delivered[#delivered + 1] = "original" end
     end,
   }))
   local state = await(data:create_state())
   local failed = data:subscribe({
     on_effect = function(effect)
-      if effect.kind == "TaskFailed" then
-        error("subscriber failure", 0)
-      end
+      if effect.kind == "TaskFailed" then error("subscriber failure", 0) end
     end,
   })
   local healthy = data:subscribe({
     on_effect = function(effect)
-      if effect.kind == "TaskFailed" then
-        delivered[#delivered + 1] = "subscriber"
-      end
+      if effect.kind == "TaskFailed" then delivered[#delivered + 1] = "subscriber" end
     end,
   })
   t:defer(function()

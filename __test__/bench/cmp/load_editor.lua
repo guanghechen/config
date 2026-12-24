@@ -23,9 +23,7 @@ local function menu_event(line, count, items)
   local generation = raw and raw._cmp_bench_request or 1
   M.last_menu = { line = line, count = count, generation = generation }
   local trace = M.trace
-  if trace == nil then
-    return
-  end
+  if trace == nil then return end
   local request = M.requests[generation]
   local event = {
     time_ns = vim.uv.hrtime(),
@@ -73,15 +71,11 @@ function M.setup(options)
         cancel_calls = 0,
       }
       M.requests[id] = request
-      if M.trace ~= nil then
-        vim.rpcnotify(1, "cmp_load_request", id)
-      end
+      if M.trace ~= nil then vim.rpcnotify(1, "cmp_load_request", id) end
       local raw = assert(M.pool[id], "load response pool exhausted: " .. id)
       vim.defer_fn(function()
         request.response_ns = vim.uv.hrtime()
-        if M.trace ~= nil then
-          vim.rpcnotify(1, "cmp_load_response", id)
-        end
+        if M.trace ~= nil then vim.rpcnotify(1, "cmp_load_response", id) end
         -- Deliver even after cancellation: clients must reject obsolete server responses themselves.
         callback(nil, { items = raw, isIncomplete = options.incomplete == true })
       end, delay)
@@ -102,9 +96,7 @@ end
 ---@return nil
 function M.prepare(key_count)
   assert(M.trace == nil, "previous burst still active")
-  if M.cmp ~= nil then
-    M.cmp.hide()
-  end
+  if M.cmp ~= nil then M.cmp.hide() end
   M.last_menu = nil
   local previous = M.bufnr
   M.bufnr = vim.api.nvim_create_buf(true, false)
@@ -144,9 +136,7 @@ end
 
 ---@return boolean
 function M.ready()
-  if M.cmp == nil then
-    return vim.api.nvim_get_mode().mode == "i"
-  end
+  if M.cmp == nil then return vim.api.nvim_get_mode().mode == "i" end
   return M.last_menu ~= nil and M.last_menu.line == M.options.seed and M.last_menu.count > 0
 end
 
@@ -172,25 +162,15 @@ function M.begin(plan)
     expected[index] = vim.api.nvim_replace_termcodes(step.key, true, false, true)
   end
   vim.on_key(function(key, typed)
-    if typed == "" then
-      return
-    end
+    if typed == "" then return end
     -- A fresh burst enters insert mode with "ig"; only the text key belongs to the workload.
-    if key == "i" and #trace.keys == 0 and not M.options.seed then
-      return
-    end
+    if key == "i" and #trace.keys == 0 and not M.options.seed then return end
     local sequence = #trace.keys + 1
     local event = { sequence = sequence, time_ns = vim.uv.hrtime(), key = vim.fn.keytrans(key) }
-    if key ~= expected[sequence] then
-      trace.unexpected_keys[#trace.unexpected_keys + 1] = event
-    end
+    if key ~= expected[sequence] then trace.unexpected_keys[#trace.unexpected_keys + 1] = event end
     trace.keys[sequence] = event
-    if plan[sequence] and plan[sequence].key == "<Esc>" then
-      trace.escape_ns = event.time_ns
-    end
-    if sequence == #plan then
-      vim.rpcnotify(1, "cmp_load_input_done", event.time_ns)
-    end
+    if plan[sequence] and plan[sequence].key == "<Esc>" then trace.escape_ns = event.time_ns end
+    if sequence == #plan then vim.rpcnotify(1, "cmp_load_input_done", event.time_ns) end
   end, M.namespace)
   local previous = vim.uv.hrtime()
   M.heartbeat = assert(vim.uv.new_timer())

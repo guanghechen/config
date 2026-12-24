@@ -43,9 +43,7 @@ local function fixture()
         complete = function(context, callback)
           local request = { context = context, callback = callback, cancelled = false }
           state.requests[#state.requests + 1] = request
-          if state.response ~= nil then
-            callback(state.response)
-          end
+          if state.response ~= nil then callback(state.response) end
           return function()
             request.cancelled = true
           end

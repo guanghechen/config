@@ -23,13 +23,9 @@ function M.on_closed(termmeta)
 
   S.state.remove(termmeta.uuid)
 
-  if not termmeta.permanent then
-    S.state.unregister(termmeta.uuid)
-  end
+  if not termmeta.permanent then S.state.unregister(termmeta.uuid) end
 
-  if bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr) then
-    stl.nvim.buf.close(bufnr)
-  end
+  if bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr) then stl.nvim.buf.close(bufnr) end
   termmeta.on_closed()
 
   vim.schedule(function()

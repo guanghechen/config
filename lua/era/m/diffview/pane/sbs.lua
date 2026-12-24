@@ -27,31 +27,23 @@ local TRACKED_WINOPTS = config.TRACKED_WINOPTS
 ---@param fold_unchanged                boolean
 ---@return integer
 local function get_foldlevel(fold_unchanged)
-  if fold_unchanged then
-    return WINOPTS_SBS.foldlevel
-  end
+  if fold_unchanged then return WINOPTS_SBS.foldlevel end
   return 99
 end
 
 ---@param winnr                         integer
 ---@param fold_unchanged                boolean
 local function apply_foldlevel(winnr, fold_unchanged)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   local level = get_foldlevel(fold_unchanged)
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local current = vim.api.nvim_get_option_value("foldlevel", { win = winnr, scope = "local" }) ---@type integer
-  if current ~= level then
-    vim.api.nvim_set_option_value("foldlevel", level, { win = winnr, scope = "local" })
-  end
+  if current ~= level then vim.api.nvim_set_option_value("foldlevel", level, { win = winnr, scope = "local" }) end
 
   local command = level <= 0 and "zM" or "zR" ---@type string
   vim.schedule(function()
-    if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then
-      return
-    end
+    if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then return end
     pcall(vim.api.nvim_win_call, winnr, function()
       vim.cmd("silent! normal! " .. command)
     end)
@@ -67,9 +59,7 @@ local null_bufnr = nil ---@type integer|nil
 ---Get or create the null buffer (for deleted files or binary files)
 ---@return integer
 function M.get_null_buffer()
-  if null_bufnr and vim.api.nvim_buf_is_valid(null_bufnr) then
-    return null_bufnr
-  end
+  if null_bufnr and vim.api.nvim_buf_is_valid(null_bufnr) then return null_bufnr end
 
   -- Check if there's already a buffer with this name
   local existing = stl.nvim.buf.locate_bufnr("diffview://null") ---@type integer|nil
@@ -98,9 +88,7 @@ end
 ---@return integer                      bufnr
 function M.create_sbs_buffer(name)
   local existing = stl.nvim.buf.locate_bufnr(name) ---@type integer|nil
-  if existing ~= nil then
-    return existing
-  end
+  if existing ~= nil then return existing end
 
   local bufnr = vim.api.nvim_create_buf(false, false)
   vim.api.nvim_buf_set_name(bufnr, name)
@@ -156,17 +144,13 @@ local group = nil
 ---the closing window still records the options its buffer leaves with. Neovim would skip the options of a diff
 ---window, but 'diffopt' "closeoff" turns 'diff' off in the side that closes last.
 local function watch_closing()
-  if group then
-    return
-  end
+  if group then return end
   group = vim.api.nvim_create_augroup(__module_name__, { clear = true })
   vim.api.nvim_create_autocmd("WinClosed", {
     group = group,
     callback = function(args)
       local winnr = tonumber(args.match) ---@type integer|nil
-      if winnr and borrowed[winnr] then
-        M.restore_winopts(winnr)
-      end
+      if winnr and borrowed[winnr] then M.restore_winopts(winnr) end
     end,
   })
 end
@@ -176,9 +160,7 @@ end
 ---@param winnr                         integer
 ---@param bufnr                         integer
 local function borrow(winnr, bufnr)
-  if not util.is_worktree_buffer(bufnr) then
-    return
-  end
+  if not util.is_worktree_buffer(bufnr) then return end
   local winopts = {} ---@type table<string, any>
   for _, opt in ipairs(TRACKED_WINOPTS) do
     winopts[opt] = vim.api.nvim_get_option_value(opt, { win = winnr, scope = "local" })
@@ -240,9 +222,7 @@ end
 ---@param winnr                         integer
 ---@param panel_type                    "sbs_left"|"sbs_right"
 function M.apply_sbs_winopts(winnr, panel_type)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   -- Apply non-blocking options immediately
   vim.api.nvim_set_option_value("winhighlight", gen_winhl(panel_type), { win = winnr, scope = "local" })
@@ -253,9 +233,7 @@ end
 ---@param winnr                         integer
 ---@param fold_unchanged                boolean
 function M.apply_sbs_diff_winopts(winnr, fold_unchanged)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   ---@diagnostic disable-next-line: spell-check
   vim.api.nvim_set_option_value("cursorbind", WINOPTS_SBS.cursorbind, { win = winnr, scope = "local" })
@@ -270,12 +248,8 @@ end
 ---@param right_winnr                   integer|nil
 ---@param fold_unchanged                boolean
 function M.apply_fold_unchanged_pair(left_winnr, right_winnr, fold_unchanged)
-  if left_winnr then
-    apply_foldlevel(left_winnr, fold_unchanged)
-  end
-  if right_winnr then
-    apply_foldlevel(right_winnr, fold_unchanged)
-  end
+  if left_winnr then apply_foldlevel(left_winnr, fold_unchanged) end
+  if right_winnr then apply_foldlevel(right_winnr, fold_unchanged) end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -303,9 +277,7 @@ function M.open_diff_entry(opts)
   local token = opts.token
   local is_current = opts.is_current
 
-  if not is_request_current(token, is_current) then
-    return
-  end
+  if not is_request_current(token, is_current) then return end
 
   ---@type era.m.diffview.pane.sbs.IApplyBuffersOpts
   local apply_opts = {
@@ -316,9 +288,7 @@ function M.open_diff_entry(opts)
   }
 
   local function capture_views()
-    if apply_opts.preserve_view ~= true or apply_opts.left_view or apply_opts.right_view then
-      return
-    end
+    if apply_opts.preserve_view ~= true or apply_opts.left_view or apply_opts.right_view then return end
     if vim.api.nvim_win_is_valid(left_winnr) then
       apply_opts.left_view = vim.api.nvim_win_call(left_winnr, vim.fn.winsaveview)
     end
@@ -338,9 +308,7 @@ function M.open_diff_entry(opts)
       before_write = capture_views,
       object_name = resolved_object_name,
     })
-    if content_changed then
-      apply_opts.refresh_diff = true
-    end
+    if content_changed then apply_opts.refresh_diff = true end
     return loaded and is_request_current(token, is_current)
   end
 
@@ -393,24 +361,16 @@ function M.open_diff_entry(opts)
       :await()
     local left = results[1] ---@type { loaded: boolean, content_changed: boolean, err: string|nil }
     local right = results[2] ---@type { loaded: boolean, content_changed: boolean, err: string|nil }
-    if left.err then
-      error(left.err, 0)
-    end
-    if right.err then
-      error(right.err, 0)
-    end
-    if left.content_changed or right.content_changed then
-      apply_opts.refresh_diff = true
-    end
+    if left.err then error(left.err, 0) end
+    if right.err then error(right.err, 0) end
+    if left.content_changed or right.content_changed then apply_opts.refresh_diff = true end
     return left.loaded and right.loaded and is_request_current(token, is_current)
   end
 
   ---@param left_bufnr                  integer
   ---@param right_bufnr                 integer
   local function apply_buffers(left_bufnr, right_bufnr)
-    if apply_opts.refresh_diff ~= false then
-      capture_views()
-    end
+    if apply_opts.refresh_diff ~= false then capture_views() end
     M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, apply_opts)
   end
 
@@ -435,9 +395,7 @@ function M.open_diff_entry(opts)
       right_bufnr = M.get_null_buffer()
     end
 
-    if not load_content(util.index_stage_object(filepath, 2), left_bufnr) then
-      return
-    end
+    if not load_content(util.index_stage_object(filepath, 2), left_bufnr) then return end
     apply_buffers(left_bufnr, right_bufnr)
   elseif status == "D" then
     -- Deleted file: show old content on left, null on right
@@ -447,9 +405,7 @@ function M.open_diff_entry(opts)
       left_bufnr = M.create_sbs_buffer(left_name)
       right_bufnr = M.get_null_buffer()
 
-      if not load_content(util.head_object(filepath), left_bufnr, entry.old_object_name) then
-        return
-      end
+      if not load_content(util.head_object(filepath), left_bufnr, entry.old_object_name) then return end
       apply_buffers(left_bufnr, right_bufnr)
     else
       -- Unstaged delete: index -> (deleted)
@@ -457,9 +413,7 @@ function M.open_diff_entry(opts)
       left_bufnr = M.create_sbs_buffer(left_name)
       right_bufnr = M.get_null_buffer()
 
-      if not load_content(util.staged_object(filepath), left_bufnr, entry.old_object_name) then
-        return
-      end
+      if not load_content(util.staged_object(filepath), left_bufnr, entry.old_object_name) then return end
       apply_buffers(left_bufnr, right_bufnr)
     end
   elseif status == "A" or status == "?" then
@@ -471,9 +425,7 @@ function M.open_diff_entry(opts)
       local right_name = util.gen_index_bufname(filepath)
       right_bufnr = M.create_sbs_buffer(right_name)
 
-      if not load_content(util.staged_object(filepath), right_bufnr, entry.new_object_name) then
-        return
-      end
+      if not load_content(util.staged_object(filepath), right_bufnr, entry.new_object_name) then return end
       apply_buffers(left_bufnr, right_bufnr)
     else
       -- Unstaged add: (new) -> working tree
@@ -504,9 +456,7 @@ function M.open_diff_entry(opts)
       end
     else
       right_bufnr = M.find_or_create_local_buffer(util.workspace_path(filepath))
-      if not load_content(util.staged_object(previous), left_bufnr, entry.old_object_name) then
-        return
-      end
+      if not load_content(util.staged_object(previous), left_bufnr, entry.old_object_name) then return end
     end
     apply_buffers(left_bufnr, right_bufnr)
   else
@@ -540,9 +490,7 @@ function M.open_diff_entry(opts)
       local absolute_path = util.workspace_path(filepath)
       right_bufnr = M.find_or_create_local_buffer(absolute_path)
 
-      if not load_content(util.staged_object(filepath), left_bufnr, entry.old_object_name) then
-        return
-      end
+      if not load_content(util.staged_object(filepath), left_bufnr, entry.old_object_name) then return end
       apply_buffers(left_bufnr, right_bufnr)
     end
   end
@@ -599,9 +547,7 @@ function M.open_commit_entry(opts)
     left_bufnr = M.create_sbs_buffer(left_name)
     right_bufnr = M.get_null_buffer()
 
-    if not load(util.commit_object(parent_hash, parent_filepath), left_bufnr) then
-      return
-    end
+    if not load(util.commit_object(parent_hash, parent_filepath), left_bufnr) then return end
     M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, apply_opts)
   elseif status == "A" then
     -- Added in this commit
@@ -609,9 +555,7 @@ function M.open_commit_entry(opts)
     local right_name = util.gen_old_bufname(filepath, hash)
     right_bufnr = M.create_sbs_buffer(right_name)
 
-    if not load(util.commit_object(hash, filepath), right_bufnr) then
-      return
-    end
+    if not load(util.commit_object(hash, filepath), right_bufnr) then return end
     M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, apply_opts)
   else
     -- Modified
@@ -620,12 +564,8 @@ function M.open_commit_entry(opts)
     left_bufnr = M.create_sbs_buffer(left_name)
     right_bufnr = M.create_sbs_buffer(right_name)
 
-    if not load(util.commit_object(parent_hash, parent_filepath), left_bufnr) then
-      return
-    end
-    if not load(util.commit_object(hash, filepath), right_bufnr) then
-      return
-    end
+    if not load(util.commit_object(parent_hash, parent_filepath), left_bufnr) then return end
+    if not load(util.commit_object(hash, filepath), right_bufnr) then return end
 
     M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, apply_opts)
   end
@@ -665,9 +605,7 @@ end
 ---@param opts                           era.m.diffview.pane.sbs.IApplyBuffersOpts|nil
 function M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, opts)
   local is_current = opts and opts.is_current
-  if not is_request_current(nil, is_current) then
-    return
-  end
+  if not is_request_current(nil, is_current) then return end
 
   local preserve_view = opts
     and opts.preserve_view == true
@@ -676,9 +614,7 @@ function M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, o
     and vim.api.nvim_win_is_valid(right_winnr)
     and vim.api.nvim_win_get_buf(right_winnr) == right_bufnr
 
-  if opts and preserve_view and opts.refresh_diff == false then
-    return
-  end
+  if opts and preserve_view and opts.refresh_diff == false then return end
 
   if not preserve_view then
     -- Turn off diff mode before changing buffers to avoid Neovim recalculating diffs.
@@ -704,9 +640,7 @@ function M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, o
   end
 
   vim.schedule(function()
-    if not is_request_current(nil, is_current) then
-      return
-    end
+    if not is_request_current(nil, is_current) then return end
 
     if
       not vim.api.nvim_win_is_valid(left_winnr)
@@ -736,9 +670,7 @@ function M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, o
 
     -- Apply diff-related options (triggers diff calculation)
     local fold_unchanged = true
-    if opts and opts.get_fold_unchanged then
-      fold_unchanged = opts.get_fold_unchanged()
-    end
+    if opts and opts.get_fold_unchanged then fold_unchanged = opts.get_fold_unchanged() end
     M.apply_sbs_diff_winopts(left_winnr, fold_unchanged)
     M.apply_sbs_diff_winopts(right_winnr, fold_unchanged)
 
@@ -746,9 +678,7 @@ function M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, o
     for _, bufnr in ipairs({ left_bufnr, right_bufnr }) do
       if vim.api.nvim_buf_is_valid(bufnr) then
         local filetype = vim.filetype.match({ buf = bufnr }) ---@type string|nil
-        if filetype then
-          vim.api.nvim_set_option_value("filetype", filetype, { buf = bufnr })
-        end
+        if filetype then vim.api.nvim_set_option_value("filetype", filetype, { buf = bufnr }) end
       end
     end
   end)

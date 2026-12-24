@@ -95,12 +95,8 @@ local function assert_commit_detected(branch, pack_refs)
     watcher.dispose()
   end)
 
-  if branch then
-    git.run(repo, { "checkout", "-qb", branch })
-  end
-  if pack_refs then
-    git.run(repo, { "pack-refs", "--all", "--prune" })
-  end
+  if branch then git.run(repo, { "checkout", "-qb", branch }) end
+  if pack_refs then git.run(repo, { "pack-refs", "--all", "--prune" }) end
 
   watcher.update(repo .. "/.git")
   await_watch(repo .. "/.git")
@@ -246,9 +242,7 @@ for _, failure in ipairs({ "start", "callback" }) do
       return {
         start = function(_, _, _, callback)
           callbacks[#callbacks + 1] = callback
-          if failure == "start" then
-            return nil, "ENOSYS"
-          end
+          if failure == "start" then return nil, "ENOSYS" end
           return 0
         end,
         stop = function() end,
@@ -275,9 +269,7 @@ for _, failure in ipairs({ "start", "callback" }) do
 
     head_refreshes = 0
     watcher.update(repo .. "/.git")
-    if failure == "callback" then
-      callbacks[1]("ENOSYS")
-    end
+    if failure == "callback" then callbacks[1]("ENOSYS") end
     t.wait_until(function()
       return head_refreshes > 0 and index_refreshes > 0
     end, 5000, "polling initial metadata snapshot")

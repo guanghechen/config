@@ -58,9 +58,7 @@ t:test("standalone file loading defers inline records until the first inline exp
   local files = { { filepath = "src/loaded.lua", status = "M" } }
   local bufnr = require("era.m.diffview.pane.filetree").create_buffer()
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   ctx.layout.filetree_bufnr = bufnr
   t:patch_table(require("era.m.diffview.data"), "fetch_commit_files", function()

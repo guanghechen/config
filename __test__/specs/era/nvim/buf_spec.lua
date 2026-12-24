@@ -206,9 +206,7 @@ end
 local function edit_file(path, lines)
   local bufnr = vim.fn.bufadd(path) ---@type integer
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   vim.fn.bufload(bufnr)
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, lines)

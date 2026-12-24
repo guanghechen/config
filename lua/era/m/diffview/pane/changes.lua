@@ -24,9 +24,7 @@ M.goto_last_child_or_sibling = files.goto_last_child_or_sibling
 ---@param prefix                        string
 ---@return string
 local function format_stat(value, prefix)
-  if value == nil or value <= 0 then
-    return ""
-  end
+  if value == nil or value <= 0 then return "" end
   return prefix .. tostring(value)
 end
 
@@ -82,18 +80,14 @@ local function build_overlays(items, panel_width, widths)
         insertion ~= "" and "m_dv_ft_insertions" or "m_dv_ft_filename",
       }
     end
-    if insertion_width > 0 and deletion_width > 0 then
-      virt_text[#virt_text + 1] = { " ", "m_dv_ft_filename" }
-    end
+    if insertion_width > 0 and deletion_width > 0 then virt_text[#virt_text + 1] = { " ", "m_dv_ft_filename" } end
     if deletion_width > 0 then
       virt_text[#virt_text + 1] = {
         pad_left(deletion, deletion_width),
         deletion ~= "" and "m_dv_ft_deletions" or "m_dv_ft_filename",
       }
     end
-    if insertion_width > 0 or deletion_width > 0 then
-      virt_text[#virt_text + 1] = { " ", "m_dv_ft_filename" }
-    end
+    if insertion_width > 0 or deletion_width > 0 then virt_text[#virt_text + 1] = { " ", "m_dv_ft_filename" } end
     virt_text[#virt_text + 1] = { status, util.get_status_hlgroup(status) }
 
     local metadata_width = 0 ---@type integer
@@ -159,9 +153,7 @@ end
 ---Apply panel window options
 ---@param winnr                         integer
 function M.apply_winopts(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   for opt, val in pairs(config.WINOPTS_PANEL) do
     vim.api.nvim_set_option_value(opt, val, { win = winnr, scope = "local" })
@@ -193,9 +185,7 @@ function M.render(entries, opts)
   local plan = tree.plan(opts)
   local section = {}
   for _, entry in ipairs(entries) do
-    if entry.stage_type == opts.stage_type then
-      section[#section + 1] = entry
-    end
+    if entry.stage_type == opts.stage_type then section[#section + 1] = entry end
   end
   tree.files(plan, section)
   local widths = opts.metadata_widths or M.measure_metadata(entries)
@@ -215,18 +205,14 @@ end
 ---@param entry                         era.m.diffview.IFileEntry
 ---@return integer|nil
 function M.find_entry_line(bufnr, entry)
-  if M.get_stage_type(bufnr) == entry.stage_type then
-    return files.find_entry_line(bufnr, entry.filepath)
-  end
+  if M.get_stage_type(bufnr) == entry.stage_type then return files.find_entry_line(bufnr, entry.filepath) end
 end
 
 ---@param bufnr                         integer
 ---@param entry                         era.m.diffview.IFileEntry
 ---@return integer|nil
 function M.find_entry_anchor(bufnr, entry)
-  if M.get_stage_type(bufnr) == entry.stage_type then
-    return files.find_entry_anchor(bufnr, entry.filepath)
-  end
+  if M.get_stage_type(bufnr) == entry.stage_type then return files.find_entry_anchor(bufnr, entry.filepath) end
 end
 
 return M

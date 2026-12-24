@@ -9,20 +9,14 @@ local function node_range(nodes, bufnr, metadata, lang)
   local first, last = nil, nil ---@type integer[]|nil, integer[]|nil
   for _, node in ipairs(nodes) do
     local range = vim.treesitter.get_range(node, bufnr, metadata) ---@type integer[]
-    if first == nil or range[3] < first[3] then
-      first = range
-    end
-    if last == nil or range[6] > last[6] then
-      last = range
-    end
+    if first == nil or range[3] < first[3] then first = range end
+    if last == nil or range[6] > last[6] then last = range end
   end
   assert(first ~= nil and last ~= nil)
   local parent = nodes[1]:parent() ---@type TSNode|nil
   while parent ~= nil do
     local _, _, from, _, _, to = parent:range(true)
-    if from <= first[3] and last[6] <= to then
-      break
-    end
+    if from <= first[3] and last[6] <= to then break end
     parent = parent:parent()
   end
   local container = parent and (lang .. ":" .. tostring(parent:id())) or nil ---@type string|nil
@@ -39,12 +33,8 @@ end
 local function collect(lang_tree, bufnr, captures, group, rows)
   local lang = lang_tree:lang() ---@type string
   local ok, query = pcall(vim.treesitter.query.get, lang, group)
-  if not ok then
-    return {}, string.format("Invalid %s query for %s: %s", group, lang, query)
-  end
-  if query == nil then
-    return {}, string.format("No %s query for %s", group, lang)
-  end
+  if not ok then return {}, string.format("Invalid %s query for %s: %s", group, lang, query) end
+  if query == nil then return {}, string.format("No %s query for %s", group, lang) end
 
   local result = {} ---@type era.keystroke.textobject.Range[]
   local seen = {} ---@type table<string, true>
@@ -100,9 +90,7 @@ function M.ranges(bufnr, names, group, position, rows)
       ranges, err = collect(current, bufnr, captures, group)
       complete = true
     end
-    if #ranges > 0 then
-      return ranges, nil, complete
-    end
+    if #ranges > 0 then return ranges, nil, complete end
     reason = reason or err
     current = current:parent()
   end

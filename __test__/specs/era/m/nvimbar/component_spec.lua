@@ -92,9 +92,7 @@ t:test("running requests reject stale results and rerun only the latest request"
       return future
     end,
   }, function()
-    if component.snapshot then
-      published[#published + 1] = component.snapshot.data.text
-    end
+    if component.snapshot then published[#published + 1] = component.snapshot.data.text end
   end)
   component:request(context("one"))
   wait_status(component, "running")
@@ -142,9 +140,7 @@ t:test("same-context stale snapshots remain visible while foreign buffers cannot
     name = "cache",
 
     refresh = function(ctx, token)
-      if ctx.value == "old" then
-        return { text = "old", hltext = "old" }
-      end
+      if ctx.value == "old" then return { text = "old", hltext = "old" } end
       local future, resolve = Future.new_with_resolver({ token = token })
       resolve_next = resolve
       return future
@@ -308,9 +304,7 @@ t:test("returning to committed data cannot let an intervening request overwrite 
     end,
     refresh = function(ctx, token)
       refreshes = refreshes + 1
-      if ctx.value == "A" then
-        return { text = "A", hltext = "A" }
-      end
+      if ctx.value == "A" then return { text = "A", hltext = "A" } end
       local future
       future, resolve_next = Future.new_with_resolver({ token = token })
       return future
@@ -371,6 +365,7 @@ t:test("force requests from completion cleanup still require a new refresh", fun
     refresh = function(_, token)
       local future, resolve = Future.new_with_resolver()
       jobs[#jobs + 1] = resolve
+      -- stylua: ignore
       if #jobs == 1 then
         token:on_cancel(function()
           component:request(context(), true)
@@ -559,9 +554,7 @@ t:test("failed refreshes preserve the last snapshot and recover on a new request
     name = "failure",
 
     refresh = function(ctx)
-      if ctx.value == "bad" then
-        return Future.reject("temporary error")
-      end
+      if ctx.value == "bad" then return Future.reject("temporary error") end
       return { text = ctx.value, hltext = ctx.value }
     end,
   })
@@ -709,9 +702,7 @@ t:test("owner validation failures settle the component and permit a retry", func
     },
     nil,
     function()
-      if fail then
-        error("owner unavailable")
-      end
+      if fail then error("owner unavailable") end
       return true
     end
   )
@@ -731,9 +722,7 @@ t:test("initialization failures retry on the next request", function()
   local attempts = 0
   local component = create(function()
     attempts = attempts + 1
-    if attempts == 1 then
-      error("factory unavailable")
-    end
+    if attempts == 1 then error("factory unavailable") end
     return {
       name = "retry",
       refresh = function()
@@ -758,9 +747,7 @@ t:test("a failed refresh retries even when will_change returns false", function(
     end,
     refresh = function()
       attempts = attempts + 1
-      if attempts == 1 then
-        return Future.reject("temporary failure")
-      end
+      if attempts == 1 then return Future.reject("temporary failure") end
       return { text = "ready", hltext = "ready" }
     end,
   })
@@ -777,9 +764,7 @@ t:test("a pending will_change failure discards the candidate and permits a retry
   local component = create({
     name = "change check failure",
     will_change = function(ctx, prev_context)
-      if fail then
-        error("change check unavailable")
-      end
+      if fail then error("change check unavailable") end
       return ctx.value ~= prev_context.value
     end,
     refresh = function(_, current_token)
@@ -808,9 +793,7 @@ t:test("an obsolete failure cannot overwrite the latest pending request", functi
   local component = create({
     name = "obsolete failure",
     refresh = function(ctx)
-      if ctx.value == "old" then
-        return future
-      end
+      if ctx.value == "old" then return future end
       return { text = ctx.value, hltext = ctx.value }
     end,
   })

@@ -14,9 +14,7 @@ M.history = stl.c.History.new({
 ---@return nil
 function M.backward()
   local present, present_index = M.history:present() ---@type dot.t.IWidget|nil, integer
-  if present == nil or present_index <= 1 then
-    return
-  end
+  if present == nil or present_index <= 1 then return end
 
   local widget = nil ---@type dot.t.IWidget|nil
   local is_bottom = false ---@type boolean
@@ -33,9 +31,7 @@ end
 ---@return nil
 function M.forward()
   local present, present_index = M.history:present() ---@type dot.t.IWidget|nil, integer
-  if present == nil or present_index >= M.history:size() then
-    return
-  end
+  if present == nil or present_index >= M.history:size() then return end
 
   local widget = nil ---@type dot.t.IWidget|nil
   local is_top = false ---@type boolean
@@ -62,9 +58,7 @@ function M.get_keymaps(widget)
       M.history:go(widget_visible_index)
     else
       local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-      if winnr_command ~= nil then
-        vim.api.nvim_set_current_win(winnr_command)
-      end
+      if winnr_command ~= nil then vim.api.nvim_set_current_win(winnr_command) end
     end
   end
 
@@ -105,9 +99,7 @@ end
 ---@return integer|nil
 function M.get_widget_current()
   local present, present_index = M.history:present() ---@type dot.t.IWidget|nil, integer
-  if present ~= nil and not present:isdisposed() then
-    return present, present_index
-  end
+  if present ~= nil and not present:isdisposed() then return present, present_index end
 
   for index = present_index - 1, 1, -1 do
     local widget = M.history:at(index) ---@type dot.t.IWidget|nil
@@ -123,9 +115,7 @@ end
 ---@return integer|nil
 function M.get_widget_visible()
   local present, present_index = M.history:present() ---@type dot.t.IWidget|nil, integer
-  if present ~= nil and present:isvisible() then
-    return present, present_index
-  end
+  if present ~= nil and present:isvisible() then return present, present_index end
 
   for index = M.history:size(), 1, -1 do
     local widget = M.history:at(index) ---@type dot.t.IWidget|nil
@@ -149,9 +139,7 @@ function M.push(widget)
   if not equals(present, widget) then
     if M.history:size() == M.history:capacity() then
       local bottom_widget = M.history:bottom() ---@type dot.t.IWidget|nil
-      if bottom_widget ~= nil then
-        bottom_widget:hide()
-      end
+      if bottom_widget ~= nil then bottom_widget:hide() end
     end
     M.history:push(widget)
     -- present:hide()
@@ -161,9 +149,7 @@ end
 ---@return nil
 function M.resize()
   for widget in M.history:iterator() do
-    if widget:isvisible() then
-      widget:resize()
-    end
+    if widget:isvisible() then widget:resize() end
   end
 end
 

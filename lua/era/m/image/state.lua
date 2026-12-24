@@ -109,9 +109,7 @@ function M.dim(file)
   -- A PNG rewritten in place keeps its path, so its size is reused only for the same file version.
   local version = M.version(file)
   local cached = dims[file]
-  if cached and cached.version == version then
-    return cached.size
-  end
+  if cached and cached.version == version then return cached.size end
   local fd = assert(io.open(file, "rb"), "Failed to open file: " .. file)
   local header = fd:read(24) ---@type string
   fd:close()
@@ -162,9 +160,7 @@ function M.fit(file, cells, opts)
   local img_cells = M.pixels_to_cells(img_pixels)
 
   local ret = vim.deepcopy(cells)
-  if img_cells.width <= cells.width and img_cells.height <= cells.height then
-    return img_cells
-  end
+  if img_cells.width <= cells.width and img_cells.height <= cells.height then return img_cells end
   ret.width = math.min(cells.width, img_cells.width)
   ret.height = math.min(cells.height, img_cells.height)
 
@@ -186,12 +182,8 @@ end
 ---@param src                            string
 ---@return string
 function M.norm_src(src)
-  if yoz.uri.is_data_uri(src) then
-    return src
-  end
-  if src:find("^file://") then
-    src = vim.uri.to_fname(src)
-  end
+  if yoz.uri.is_data_uri(src) then return src end
+  if src:find("^file://") then src = vim.uri.to_fname(src) end
   src = yoz.uri.decode(src)
   return dot.path.normalize(vim.fn.fnamemodify(src, ":p"))
 end
@@ -208,13 +200,9 @@ end
 ---@param path                          string
 ---@return string
 function M.version(path)
-  if yoz.uri.is_data_uri(path) then
-    return ""
-  end
+  if yoz.uri.is_data_uri(path) then return "" end
   local stat = vim.uv.fs_stat(path)
-  if stat == nil then
-    return "missing"
-  end
+  if stat == nil then return "missing" end
   -- ctime still changes when a tool restores the old mtime, and ino when a rename replaces the file.
   return table.concat({ stat.ino, stat.size, stat.mtime.sec, stat.mtime.nsec, stat.ctime.sec, stat.ctime.nsec }, ":")
 end

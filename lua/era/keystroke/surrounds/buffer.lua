@@ -8,15 +8,9 @@ local M = {}
 ---@param bufnr                         integer
 ---@return boolean
 function M.is_available(bufnr)
-  if bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
-  if vim.api.nvim_get_option_value("readonly", { buf = bufnr }) then
-    return false
-  end
-  if not vim.api.nvim_get_option_value("modifiable", { buf = bufnr }) then
-    return false
-  end
+  if bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then return false end
+  if vim.api.nvim_get_option_value("readonly", { buf = bufnr }) then return false end
+  if not vim.api.nvim_get_option_value("modifiable", { buf = bufnr }) then return false end
 
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
   return stl.filetype.is_surround_enabled(filetype)
@@ -25,12 +19,8 @@ end
 ---@param mode                          string
 ---@return "charwise"|"linewise"|"blockwise"
 local function get_selection_type(mode)
-  if mode == "char" or (mode == "visual" and vim.fn.visualmode() == "v") then
-    return "charwise"
-  end
-  if mode == "line" or (mode == "visual" and vim.fn.visualmode() == "V") then
-    return "linewise"
-  end
+  if mode == "char" or (mode == "visual" and vim.fn.visualmode() == "v") then return "charwise" end
+  if mode == "line" or (mode == "visual" and vim.fn.visualmode() == "V") then return "linewise" end
   return "blockwise"
 end
 
@@ -89,18 +79,10 @@ end
 ---@param pos2                          era.keystroke.surrounds.IPosition
 ---@return "<"|">"|"="
 function M.compare_positions(pos1, pos2)
-  if pos1.line < pos2.line then
-    return "<"
-  end
-  if pos1.line > pos2.line then
-    return ">"
-  end
-  if pos1.col < pos2.col then
-    return "<"
-  end
-  if pos1.col > pos2.col then
-    return ">"
-  end
+  if pos1.line < pos2.line then return "<" end
+  if pos1.line > pos2.line then return ">" end
+  if pos1.col < pos2.col then return "<" end
+  if pos1.col > pos2.col then return ">" end
   return "="
 end
 
@@ -116,9 +98,7 @@ function M.cycle_cursor(positions, direction)
     local comparison = M.compare_positions(current, position) ---@type "<"|">"|"="
     local move_left = comparison == ">" and direction == "left" ---@type boolean
     local move_right = result == nil and comparison == "<" and direction == "right" ---@type boolean
-    if move_left or move_right then
-      result = position
-    end
+    if move_left or move_right then result = position end
   end
 
   result = result or (direction == "right" and positions[1] or positions[#positions])
@@ -135,12 +115,8 @@ end
 ---@param pos                           era.keystroke.surrounds.IPosition
 ---@return era.keystroke.surrounds.IPosition
 function M.position_left(pos)
-  if pos.line == 1 and pos.col == 1 then
-    return { line = pos.line, col = pos.col }
-  end
-  if pos.col == 1 then
-    return { line = pos.line - 1, col = M.get_line_cols(pos.line - 1) }
-  end
+  if pos.line == 1 and pos.col == 1 then return { line = pos.line, col = pos.col } end
+  if pos.col == 1 then return { line = pos.line - 1, col = M.get_line_cols(pos.line - 1) } end
   return { line = pos.line, col = pos.col - 1 }
 end
 
@@ -149,12 +125,8 @@ end
 function M.position_right(pos)
   local cols = M.get_line_cols(pos.line) ---@type integer
   local line_count = vim.api.nvim_buf_line_count(0) ---@type integer
-  if pos.line == line_count and pos.col > cols then
-    return { line = pos.line, col = cols }
-  end
-  if pos.col > cols then
-    return { line = pos.line + 1, col = 1 }
-  end
+  if pos.line == line_count and pos.col > cols then return { line = pos.line, col = cols } end
+  if pos.col > cols then return { line = pos.line + 1, col = 1 } end
   return { line = pos.line, col = pos.col + 1 }
 end
 
@@ -188,9 +160,7 @@ function M.region_replace(region, text)
   else
     lines = text
   end
-  if #lines > 0 then
-    lines = vim.split(table.concat(lines, "\n"), "\n", { plain = true })
-  end
+  if #lines > 0 then lines = vim.split(table.concat(lines, "\n"), "\n", { plain = true }) end
 
   pcall(vim.api.nvim_buf_set_text, 0, start_row, start_col, end_row, end_col, lines)
 end
@@ -217,9 +187,7 @@ end
 ---@param to_line                       integer
 ---@return nil
 function M.shift_indent(direction, from_line, to_line)
-  if to_line < from_line then
-    return
-  end
+  if to_line < from_line then return end
   vim.cmd(string.format("silent %d,%d%s", from_line, to_line, direction))
 end
 
@@ -251,9 +219,7 @@ function M.surrounding_positions(pair)
   ---@param pos                         era.keystroke.surrounds.IPosition|nil
   ---@param correction                  "left"|"right"
   local function append(pos, correction)
-    if pos == nil then
-      return
-    end
+    if pos == nil then return end
     if M.get_line_cols(pos.line) < pos.col and pos.col > 1 then
       pos = correction == "left" and M.position_left(pos) or M.position_right(pos)
     end
@@ -278,9 +244,7 @@ end
 ---@param region                        era.keystroke.surrounds.IRegion
 ---@return nil
 function M.highlight_region(bufnr, region)
-  if M.region_is_empty(region) then
-    return
-  end
+  if M.region_is_empty(region) then return end
   vim.hl.range(
     bufnr,
     NSNR_HIGHLIGHT,
@@ -294,9 +258,7 @@ end
 ---@param region                        era.keystroke.surrounds.IRegion
 ---@return nil
 function M.clear_region_highlight(bufnr, region)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
   local to_line = (region.to or region.from).line ---@type integer
   vim.api.nvim_buf_clear_namespace(bufnr, NSNR_HIGHLIGHT, region.from.line - 1, to_line)
 end
@@ -354,9 +316,7 @@ function M.get_neighborhood(reference, neighbors)
   ---@return era.keystroke.surrounds.IRegion
   local function span_to_region(span)
     local region = { from = offset_to_position(span.from) } ---@type era.keystroke.surrounds.IRegion
-    if span.from < span.to then
-      region.to = offset_to_position(span.to - 1)
-    end
+    if span.from < span.to then region.to = offset_to_position(span.to - 1) end
     return region
   end
 

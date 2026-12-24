@@ -146,12 +146,8 @@ t:test("query provider failures preserve their classification", function()
   }
   for _, case in ipairs(cases) do
     local handler = function()
-      if case.thrown then
-        error("provider threw", 0)
-      end
-      if case.rejected then
-        return require("stl.c.future").reject(case.value)
-      end
+      if case.thrown then error("provider threw", 0) end
+      if case.rejected then return require("stl.c.future").reject(case.value) end
       return case.value
     end
     local data = treeview.new_data()
@@ -163,9 +159,7 @@ t:test("query provider failures preserve their classification", function()
     end, 5000)
     local failure = query:info().error
     t.assert_eq(case.code, failure.code)
-    if case.message then
-      t.assert_eq(case.message, failure.message)
-    end
+    if case.message then t.assert_eq(case.message, failure.message) end
   end
 end)
 

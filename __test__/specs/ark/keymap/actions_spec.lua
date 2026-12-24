@@ -47,9 +47,7 @@ local function undo_states(keys)
   while true do
     local seq = vim.fn.undotree().seq_cur ---@type integer
     vim.cmd("silent! undo")
-    if vim.fn.undotree().seq_cur == seq then
-      return states
-    end
+    if vim.fn.undotree().seq_cur == seq then return states end
     states[#states + 1] = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
   end
 end

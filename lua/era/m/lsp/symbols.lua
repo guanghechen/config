@@ -87,9 +87,7 @@ end
 ---@return boolean
 local function is_silent(bufnr)
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr, method = METHOD })) do
-    if not dot.state.status.lsp_symbol_ready[client.id] then
-      return true
-    end
+    if not dot.state.status.lsp_symbol_ready[client.id] then return true end
   end
   return false
 end
@@ -97,9 +95,7 @@ end
 ---@param encoding                      ?string
 ---@return string
 local function normalize_encoding(encoding)
-  if type(encoding) == "string" and encoding ~= "" then
-    return string.lower(encoding)
-  end
+  if type(encoding) == "string" and encoding ~= "" then return string.lower(encoding) end
   return "utf-16"
 end
 
@@ -110,19 +106,13 @@ end
 ---@return integer
 local function byte_col_to_client_character(bufnr, row, byte_col, encoding)
   local normalized = normalize_encoding(encoding) ---@type string
-  if normalized == "utf-8" then
-    return byte_col
-  end
+  if normalized == "utf-8" then return byte_col end
 
   local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] ---@type string|nil
-  if line == nil then
-    return byte_col
-  end
+  if line == nil then return byte_col end
 
   local ok, character = pcall(vim.str_utfindex, line, normalized, byte_col)
-  if ok and type(character) == "number" then
-    return character
-  end
+  if ok and type(character) == "number" then return character end
   return byte_col
 end
 
@@ -134,9 +124,7 @@ local function position_to_byte_col(bufnr, position, encoding)
   local normalized = normalize_encoding(encoding) ---@type string
   local line = vim.api.nvim_buf_get_lines(bufnr, position.line, position.line + 1, false)[1] or "" ---@type string
   local ok, col = pcall(vim.str_byteindex, line, normalized, position.character, false) ---@type boolean, integer
-  if ok and type(col) == "number" then
-    return col
-  end
+  if ok and type(col) == "number" then return col end
   return position.character or 0
 end
 
@@ -158,9 +146,7 @@ end
 ---@return era.m.lsp.symbols.INode[]
 local function compact(symbols, counter)
   local nodes = {} ---@type era.m.lsp.symbols.INode[]
-  if type(symbols) ~= "table" then
-    return nodes
-  end
+  if type(symbols) ~= "table" then return nodes end
 
   for _, symbol in ipairs(symbols) do
     if type(symbol) == "table" then
@@ -202,9 +188,7 @@ local function find_path(nodes, line, character, path)
       and (line < node.el or (line == node.el and character <= node.ec))
     then
       path[#path + 1] = node
-      if node.children ~= nil then
-        find_path(node.children, line, character, path)
-      end
+      if node.children ~= nil then find_path(node.children, line, character, path) end
       return path
     end
   end
@@ -239,15 +223,11 @@ local flush
 ---@param entry                         era.m.lsp.symbols.IEntry
 ---@return nil
 local function queue_flush(bufnr, entry)
-  if entry.flush_queued then
-    return
-  end
+  if entry.flush_queued then return end
   entry.flush_queued = true
   vim.schedule(function()
     entry.flush_queued = false
-    if entries[bufnr] == entry then
-      flush(bufnr, entry)
-    end
+    if entries[bufnr] == entry then flush(bufnr, entry) end
   end)
 end
 
@@ -257,15 +237,11 @@ end
 ---@param tree                          ?era.m.lsp.symbols.ITree
 ---@return nil
 local function settle(bufnr, entry, request, tree)
-  if request.settled then
-    return
-  end
+  if request.settled then return end
   request.settled = true
   stl.timer.clear_timer(request.timer)
   request.timer = nil
-  if entry.inflight == request then
-    entry.inflight = nil
-  end
+  if entry.inflight == request then entry.inflight = nil end
 
   -- A response for edited text still answers the windows that asked, but only an exact snapshot is
   -- confirmed; a failure leaves nothing confirmed until the next success.
@@ -291,9 +267,7 @@ local function settle(bufnr, entry, request, tree)
     end
   end
 
-  if entries[bufnr] == entry and next(entry.waiters) ~= nil then
-    queue_flush(bufnr, entry)
-  end
+  if entries[bufnr] == entry and next(entry.waiters) ~= nil then queue_flush(bufnr, entry) end
 end
 
 -- A request whose windows are all gone answers nobody, so its failures are not worth reporting.
@@ -302,9 +276,7 @@ end
 ---@return boolean
 local function has_live_waiter(bufnr, request)
   for winnr in pairs(request.waiters) do
-    if vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_get_buf(winnr) == bufnr then
-      return true
-    end
+    if vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_get_buf(winnr) == bufnr then return true end
   end
   return false
 end
@@ -318,12 +290,8 @@ end
 ---@return nil
 local function on_response(bufnr, entry, request, err, result, ctx)
   local client_id = ctx ~= nil and ctx.client_id or nil ---@type integer|nil
-  if client_id ~= nil then
-    dot.state.status.lsp_symbol_ready[client_id] = true
-  end
-  if request.settled then
-    return
-  end
+  if client_id ~= nil then dot.state.status.lsp_symbol_ready[client_id] = true end
+  if request.settled then return end
 
   if err ~= nil then
     local message = type(err) == "table" and err.message or nil ---@type string|nil
@@ -374,9 +342,7 @@ local function issue(bufnr, entry, key)
     on_response(bufnr, entry, request, err, result, ctx)
   end, stl.fn.noop)
   -- An in-process server may answer before buf_request returns.
-  if request.settled then
-    return
-  end
+  if request.settled then return end
   if ids == nil or next(ids) == nil then
     settle(bufnr, entry, request, nil)
     return
@@ -387,12 +353,8 @@ local function issue(bufnr, entry, key)
     request.clients[client_id] = request_id
   end
   request.timer = stl.timer.delay(function()
-    if request.settled then
-      return
-    end
-    if request.cancel ~= nil then
-      pcall(request.cancel)
-    end
+    if request.settled then return end
+    if request.cancel ~= nil then pcall(request.cancel) end
     if vim.api.nvim_buf_is_valid(bufnr) and has_live_waiter(bufnr, request) and not is_silent(bufnr) then
       stl.reporter.error({
         from = __module_name__,
@@ -409,18 +371,14 @@ end
 ---@param entry                         era.m.lsp.symbols.IEntry
 ---@return nil
 function flush(bufnr, entry)
-  if entry.inflight ~= nil then
-    return
-  end
+  if entry.inflight ~= nil then return end
 
   for winnr in pairs(entry.waiters) do
     if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr or is_pum_blocked(winnr) then
       entry.waiters[winnr] = nil
     end
   end
-  if next(entry.waiters) == nil then
-    return
-  end
+  if next(entry.waiters) == nil then return end
   if not vim.api.nvim_buf_is_valid(bufnr) or is_gated(bufnr) then
     entry.waiters = {}
     return
@@ -436,9 +394,7 @@ function flush(bufnr, entry)
     stl.timer.clear_timer(entry.timer)
     entry.timer = stl.timer.delay(function()
       entry.timer = nil
-      if entries[bufnr] == entry then
-        flush(bufnr, entry)
-      end
+      if entries[bufnr] == entry then flush(bufnr, entry) end
     end, wait)
     return
   end
@@ -450,35 +406,27 @@ end
 ---@return nil
 local function teardown(bufnr)
   local entry = entries[bufnr]
-  if entry == nil then
-    return
-  end
+  if entry == nil then return end
   entries[bufnr] = nil
   stl.timer.clear_timer(entry.timer)
   local request = entry.inflight
   if request ~= nil then
     request.settled = true
     stl.timer.clear_timer(request.timer)
-    if request.cancel ~= nil then
-      pcall(request.cancel)
-    end
+    if request.cancel ~= nil then pcall(request.cancel) end
   end
 end
 
 ---@return nil
 local function setup_autocmds()
-  if augroup ~= nil then
-    return
-  end
+  if augroup ~= nil then return end
   augroup = stl.nvim.fn.augroup(__module_name__)
 
   vim.api.nvim_create_autocmd("LspDetach", {
     group = augroup,
     callback = function(ev)
       local entry = entries[ev.buf]
-      if entry == nil then
-        return
-      end
+      if entry == nil then return end
       entry.tree = nil
       -- A detached client never answers for the buffer; cancel its request and settle once no client
       -- remains outstanding.
@@ -491,9 +439,7 @@ local function setup_autocmds()
         if client ~= nil and client.requests[request_id] ~= nil then
           pcall(client.cancel_request, client, request_id)
         end
-        if next(request.clients) == nil then
-          settle(ev.buf, entry, request, nil)
-        end
+        if next(request.clients) == nil then settle(ev.buf, entry, request, nil) end
       end
     end,
   })
@@ -501,9 +447,7 @@ local function setup_autocmds()
     group = augroup,
     callback = function(ev)
       local entry = entries[ev.buf]
-      if entry ~= nil then
-        entry.tree = nil
-      end
+      if entry ~= nil then entry.tree = nil end
     end,
   })
   vim.api.nvim_create_autocmd({ "BufUnload", "BufWipeout" }, {
@@ -529,13 +473,9 @@ end
 ---@param on_result                     era.m.lsp.symbols.IDeliver
 ---@return nil
 function M.request(winnr, on_result)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
-  if is_gated(bufnr) then
-    return
-  end
+  if is_gated(bufnr) then return end
 
   setup_autocmds()
   local entry = entries[bufnr]
@@ -552,15 +492,11 @@ end
 ---@param winnr                         integer
 ---@return dot.t.ILspSymbol[]|nil
 function M.path(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return nil
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return nil end
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local entry = entries[bufnr]
   local tree = entry ~= nil and entry.tree or nil ---@type era.m.lsp.symbols.ITree|nil
-  if tree == nil or is_gated(bufnr) or is_pum_blocked(winnr) or snapshot_key(bufnr) ~= tree.key then
-    return nil
-  end
+  if tree == nil or is_gated(bufnr) or is_pum_blocked(winnr) or snapshot_key(bufnr) ~= tree.key then return nil end
   return derive(bufnr, winnr, tree)
 end
 

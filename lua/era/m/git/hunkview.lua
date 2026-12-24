@@ -31,9 +31,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self:close()
 end
@@ -56,33 +54,23 @@ function M:close()
   self._board_winnr = nil
   self._board_bufnr = nil
 
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    pcall(vim.api.nvim_win_close, winnr, true)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then pcall(vim.api.nvim_win_close, winnr, true) end
 
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then pcall(vim.api.nvim_buf_delete, bufnr, { force = true }) end
 end
 
 ---@return nil
 function M:open()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
-  if self:isvisible() then
-    return
-  end
+  if self:isvisible() then return end
 
   self:close()
 
   local bufnr = self._bufnr ---@type integer
   local lnum = self._lnum ---@type integer
 
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   if not era.m.git.buffer.is_attached(bufnr) then
     era.m.git.buffer.attach(bufnr)
@@ -101,9 +89,7 @@ function M:open()
     local staged_hunks = era.m.git.buffer.get_staged_hunks(bufnr)
     if staged_hunks then
       hunk = era.m.git.hunk.find(lnum, staged_hunks)
-      if hunk then
-        is_staged = true
-      end
+      if hunk then is_staged = true end
     end
   end
 
@@ -146,13 +132,9 @@ function M:__calc_position__(width, height)
   local row = 1 ---@type integer
   local col = 0 ---@type integer
 
-  if cursor_row + row + height + 4 > screen_height then
-    row = -height - 2
-  end
+  if cursor_row + row + height + 4 > screen_height then row = -height - 2 end
 
-  if cursor_col + col + width + 4 > screen_width then
-    col = screen_width - cursor_col - width - 4
-  end
+  if cursor_col + col + width + 4 > screen_width then col = screen_width - cursor_col - width - 4 end
 
   return row, col
 end
@@ -255,9 +237,7 @@ end
 ---@param is_staged                    boolean
 ---@return nil
 function M:__show_popup__(hunk, is_staged)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   local board_bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   self._board_bufnr = board_bufnr

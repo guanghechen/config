@@ -44,9 +44,7 @@ end
 ---@param include_start                 boolean
 ---@return boolean
 function M.within_query(before, after, include_start)
-  if before.bufnr ~= after.bufnr or before.winnr ~= after.winnr or before.row ~= after.row then
-    return false
-  end
+  if before.bufnr ~= after.bufnr or before.winnr ~= after.winnr or before.row ~= after.row then return false end
   local _, length = keyword_suffix:match_str(before.line:sub(before.col + 1, before.col + WORD_WINDOW))
   return after.col >= before.start_col + (include_start and 0 or 1) and after.col <= before.col + (length or 0)
 end
@@ -55,13 +53,9 @@ end
 ---@return era.keystroke.cmp.IContext|nil
 function M.capture(trigger)
   local mode = vim.api.nvim_get_mode().mode
-  if mode:sub(1, 1) ~= "i" and mode:sub(1, 1) ~= "s" then
-    return nil
-  end
+  if mode:sub(1, 1) ~= "i" and mode:sub(1, 1) ~= "s" then return nil end
   local bufnr = vim.api.nvim_get_current_buf()
-  if versions[bufnr] == nil then
-    M.invalidate(bufnr)
-  end
+  if versions[bufnr] == nil then M.invalidate(bufnr) end
   local winnr = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(winnr)
   local line = vim.api.nvim_buf_get_lines(bufnr, cursor[1] - 1, cursor[1], false)[1]

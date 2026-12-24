@@ -54,9 +54,7 @@ local Maximize = assert(loadfile("lua/era/m/maximize.lua"))()
 ---@param tabnr                         integer
 ---@return nil
 local function close_tab(tabnr)
-  if not vim.api.nvim_tabpage_is_valid(tabnr) or #vim.api.nvim_list_tabpages() <= 1 then
-    return
-  end
+  if not vim.api.nvim_tabpage_is_valid(tabnr) or #vim.api.nvim_list_tabpages() <= 1 then return end
   local tabid = vim.api.nvim_tabpage_get_number(tabnr) ---@type integer
   pcall(vim.api.nvim_cmd, { cmd = "tabclose", args = { tostring(tabid) } }, {})
 end
@@ -80,9 +78,7 @@ local function register_cleanup(tabnr, winnr, bufnr, created_bufnrs, extra_tabnr
       vim.api.nvim_set_current_tabpage(tabnr)
       if vim.api.nvim_win_is_valid(winnr) then
         vim.api.nvim_set_current_win(winnr)
-        if vim.api.nvim_buf_is_valid(bufnr) then
-          vim.api.nvim_win_set_buf(winnr, bufnr)
-        end
+        if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_win_set_buf(winnr, bufnr) end
       end
     end
 
@@ -251,9 +247,7 @@ local function open_float(border)
   })
   register_cleanup(tabnr, source_winnr, source_bufnr, { bufnr })
   t:defer(function()
-    if vim.api.nvim_win_is_valid(float_winnr) then
-      vim.api.nvim_win_close(float_winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(float_winnr) then vim.api.nvim_win_close(float_winnr, true) end
     maximized.clear_original_float()
   end)
   return float_winnr
@@ -327,13 +321,9 @@ local function side_by_side()
   vim.api.nvim_win_resize(left, 20, -1)
   t:defer(function()
     local in_place = maximized.get_in_place() ---@type dot.state.maximized.IInPlaceContext|nil
-    if in_place ~= nil then
-      maximized.dispose_in_place(in_place)
-    end
+    if in_place ~= nil then maximized.dispose_in_place(in_place) end
     for _, winnr in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-      if winnr ~= right then
-        vim.api.nvim_win_close(winnr, true)
-      end
+      if winnr ~= right then vim.api.nvim_win_close(winnr, true) end
     end
     winnr_command = 0
   end)

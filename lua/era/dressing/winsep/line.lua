@@ -89,22 +89,16 @@ end
 
 ---@return nil
 function M:hide()
-  if self._winnr == nil then
-    return
-  end
+  if self._winnr == nil then return end
 
-  if vim.api.nvim_win_is_valid(self._winnr) then
-    vim.api.nvim_win_close(self._winnr, true)
-  end
+  if vim.api.nvim_win_is_valid(self._winnr) then vim.api.nvim_win_close(self._winnr, true) end
   self._winnr = nil
 end
 
 ---@return integer
 ---@return boolean
 function M:create_buf_as_needed()
-  if self._bufnr ~= nil and vim.api.nvim_buf_is_valid(self._bufnr) then
-    return self._bufnr, false
-  end
+  if self._bufnr ~= nil and vim.api.nvim_buf_is_valid(self._bufnr) then return self._bufnr, false end
 
   local bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = bufnr })
@@ -116,9 +110,7 @@ function M:create_buf_as_needed()
   vim.api.nvim_set_option_value("readonly", true, { buf = bufnr })
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_set_buf(winnr, bufnr)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_set_buf(winnr, bufnr) end
 
   self._bufnr = bufnr
   self._size = 0

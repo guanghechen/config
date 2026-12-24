@@ -41,9 +41,7 @@ end
 ---@return string|nil
 local function owner(bufnr, mode, lhs)
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-    if keymap.lhs == lhs then
-      return keymap.desc or (keymap.sid > 0 and "runtime" or "?")
-    end
+    if keymap.lhs == lhs then return keymap.desc or (keymap.sid > 0 and "runtime" or "?") end
   end
 end
 

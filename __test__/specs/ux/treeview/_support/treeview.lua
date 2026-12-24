@@ -13,9 +13,7 @@ local M = {}
 ---@return any
 function M.await(future, timeout_ms)
   local reply = harness.await(future, timeout_ms)
-  if type(reply) == "table" and reply.kind == "Rejected" then
-    error("request rejected: " .. vim.inspect(reply), 2)
-  end
+  if type(reply) == "table" and reply.kind == "Rejected" then error("request rejected: " .. vim.inspect(reply), 2) end
   return reply
 end
 
@@ -23,9 +21,7 @@ end
 ---@return table
 function M.applied(future)
   local reply = harness.await(future)
-  if reply.kind ~= "Applied" then
-    error("request not applied: " .. vim.inspect(reply), 2)
-  end
+  if reply.kind ~= "Applied" then error("request not applied: " .. vim.inspect(reply), 2) end
   return reply
 end
 
@@ -76,9 +72,7 @@ function M.poll_counter(t, owner)
     polls.calls = polls.calls + 1
     local value = poll(self)
     polls.sleeping = value == nil
-    if not polls.sleeping then
-      polls.demands = polls.demands + 1
-    end
+    if not polls.sleeping then polls.demands = polls.demands + 1 end
     return value
   end)
   return polls
@@ -133,9 +127,7 @@ function M.assert_typed_ahead(t, tree, key, open, collapse, settled)
       return not tree:collapse_pending() and tree:expanded(key) == expanded
     end, 5000, string.format("%s must leave %s %s", sequence, key, expanded and "expanded" or "collapsed"))
     M.await(tree:ready())
-    if settled then
-      settled(sequence)
-    end
+    if settled then settled(sequence) end
   end
 end
 

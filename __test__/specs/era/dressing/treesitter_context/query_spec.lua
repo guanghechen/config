@@ -46,9 +46,7 @@ local function highlighted(lines, lang)
   local bufnr = t:buffer(lines, { filetype = lang })
   vim.treesitter.start(bufnr, lang)
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.treesitter.stop(bufnr)
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.treesitter.stop(bufnr) end
   end)
   return bufnr
 end
@@ -172,9 +170,7 @@ for _, lang in ipairs(LANGUAGES) do
     t:defer(function()
       vim.o.runtimepath = runtimepath
     end)
-    if not vim.treesitter.language.add(lang) then
-      t.skip("no " .. lang .. " parser installed")
-    end
+    if not vim.treesitter.language.add(lang) then t.skip("no " .. lang .. " parser installed") end
     local ok, result = pcall(vim.treesitter.query.get, lang, "context")
     t.assert_true(ok, tostring(result))
     t.assert_true(result ~= nil, "query found")

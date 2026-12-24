@@ -218,9 +218,7 @@ t:test("content changes skip option writes and foreign values restore global own
   local writes = 0
   local set_option = vim.api.nvim_set_option_value
   t:patch_table(vim.api, "nvim_set_option_value", function(name, ...)
-    if name == "statusline" then
-      writes = writes + 1
-    end
+    if name == "statusline" then writes = writes + 1 end
     return set_option(name, ...)
   end)
   runtime.bar:fulfill("stable")

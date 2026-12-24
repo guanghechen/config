@@ -29,9 +29,7 @@ local function resume(thread, on_complete, on_error, ...)
     report_error(thread, on_error, ret[2])
     return
   elseif coroutine.status(thread) == "dead" then
-    if on_complete then
-      on_complete(ret[2])
-    end
+    if on_complete then on_complete(ret[2]) end
     return
   end
 
@@ -48,18 +46,14 @@ local function resume(thread, on_complete, on_error, ...)
   local ok, perr = pcall(fn, function(...)
     resume(thread, on_complete, on_error, ...)
   end)
-  if not ok then
-    resume(thread, on_complete, on_error, perr)
-  end
+  if not ok then resume(thread, on_complete, on_error, perr) end
 end
 
 ---@param err                         any
 ---@param ...                         any
 ---@return any ...
 local function check(err, ...)
-  if err then
-    error(err, 0)
-  end
+  if err then error(err, 0) end
   return ...
 end
 
@@ -196,9 +190,7 @@ function M.ipairs(a)
     start_time = M.event_control(start_time)
     i = i + 1
     local v = a[i]
-    if v then
-      return i, v
-    end
+    if v then return i, v end
   end
 
   return iter, a, 0

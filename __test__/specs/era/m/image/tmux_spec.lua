@@ -107,12 +107,8 @@ for _, case in ipairs({
       return 1
     end)
     t:patch_table(vim, "system", function(command, _, on_exit)
-      if command[2] == "set-option" then
-        log[#log + 1] = table.concat(command, " ")
-      end
-      if on_exit then
-        on_exit({ code = 0, stdout = "" })
-      end
+      if command[2] == "set-option" then log[#log + 1] = table.concat(command, " ") end
+      if on_exit then on_exit({ code = 0, stdout = "" }) end
       return {
         wait = function()
           return { code = 0, stdout = command[2] == "show-options" and case.own .. "\n" or "", stderr = "" }
@@ -153,18 +149,14 @@ t:test("images are sent again once another tmux client shows the pane", function
     end,
   })
   t:patch_table(vim.api, "nvim_create_autocmd", function(events, opts)
-    if type(events) == "table" and events[1] == "FocusGained" then
-      focus = opts.callback
-    end
+    if type(events) == "table" and events[1] == "FocusGained" then focus = opts.callback end
     return 1
   end)
   t:patch_table(vim, "schedule", function(callback)
     callback()
   end)
   t:patch_table(vim, "system", function(_, _, on_exit)
-    if on_exit then
-      on_exit({ code = 0, stdout = client .. "\n" })
-    end
+    if on_exit then on_exit({ code = 0, stdout = client .. "\n" }) end
     return {
       wait = function()
         return { code = 0, stdout = "", stderr = "" }

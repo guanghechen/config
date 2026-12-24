@@ -223,18 +223,14 @@ end
 ---@param filetype                      string|nil
 ---@return boolean
 function M.is_surround_enabled(filetype)
-  if filetype == nil or #filetype < 1 then
-    return true
-  end
+  if filetype == nil or #filetype < 1 then return true end
   return filetypes.no_surround[filetype] ~= true
 end
 
 ---@param filetype                      string|nil
 ---@return boolean
 function M.has_external_winline(filetype)
-  if filetype == nil or #filetype < 1 then
-    return false
-  end
+  if filetype == nil or #filetype < 1 then return false end
   return filetypes.has_external_winline[filetype]
 end
 
@@ -243,18 +239,14 @@ end
 ---@param filetype                      string|nil
 ---@return boolean
 function M.is_cmp_enabled(filetype)
-  if filetype == nil or #filetype < 1 then
-    return false
-  end
+  if filetype == nil or #filetype < 1 then return false end
   return filetypes.code[filetype] == true
 end
 
 ---@param filetype                      string|nil
 ---@return boolean
 function M.is_not_sourcefile(filetype)
-  if filetype == nil or #filetype < 1 then
-    return false
-  end
+  if filetype == nil or #filetype < 1 then return false end
   return filetypes.not_sourcefile[filetype] == true
 end
 
@@ -263,9 +255,7 @@ end
 function M.is_printable_file(filename)
   local name = filename:lower() ---@type string
   local extname = name:match("%.[^.]+$") or ""
-  if extnames.no_printable[extname] then
-    return false
-  end
+  if extnames.no_printable[extname] then return false end
 
   if extname == "" then
     -- A name Neovim gives a filetype, as Makefile or Dockerfile, is text without an extension.
@@ -278,9 +268,7 @@ end
 ---@param filetype                      string|nil
 ---@return boolean
 function M.is_sourcefile(filetype)
-  if filetype == nil or #filetype < 1 then
-    return false
-  end
+  if filetype == nil or #filetype < 1 then return false end
   return filetypes.not_sourcefile[filetype] ~= true
 end
 

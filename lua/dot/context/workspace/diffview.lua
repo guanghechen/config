@@ -47,15 +47,9 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.diffview.data
   if type(data) == "table" then
-    if type(data.flag_fold_unchanges) == "boolean" then
-      resolved.flag_fold_unchanges = data.flag_fold_unchanges
-    end
-    if type(data.flag_foldempty) == "boolean" then
-      resolved.flag_foldempty = data.flag_foldempty
-    end
-    if type(data.flag_untracked) == "boolean" then
-      resolved.flag_untracked = data.flag_untracked
-    end
+    if type(data.flag_fold_unchanges) == "boolean" then resolved.flag_fold_unchanges = data.flag_fold_unchanges end
+    if type(data.flag_foldempty) == "boolean" then resolved.flag_foldempty = data.flag_foldempty end
+    if type(data.flag_untracked) == "boolean" then resolved.flag_untracked = data.flag_untracked end
     if type(data.flag_panel_viewtype) == "string" then
       if data.flag_panel_viewtype == "tree" or data.flag_panel_viewtype == "list" then
         resolved.flag_panel_viewtype = data.flag_panel_viewtype
@@ -76,9 +70,7 @@ function M.normalize(data)
         diff3_mixed = true,
         diff4_mixed = true,
       }
-      if valid_types[data.layout_type] then
-        resolved.layout_type = data.layout_type
-      end
+      if valid_types[data.layout_type] then resolved.layout_type = data.layout_type end
     end
     if type(data.panel_width) == "number" and data.panel_width > 0 then
       resolved.panel_width = math.floor(data.panel_width)

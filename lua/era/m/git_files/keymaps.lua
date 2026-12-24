@@ -70,9 +70,7 @@ local function after_expansion(widget, callback)
     local winnr = vim.api.nvim_get_current_win() ---@type integer
     if
       pane.tree:after_collapse(function()
-        if vim.api.nvim_get_current_win() == winnr then
-          gated()
-        end
+        if vim.api.nvim_get_current_win() == winnr then gated() end
       end)
     then
       return
@@ -192,9 +190,7 @@ function M.tree(widget)
       desc = "Git Files: parent row",
       callback = function()
         local pane = widget:current()
-        if pane.tree.view then
-          pane.tree.view:navigate("parent")
-        end
+        if pane.tree.view then pane.tree.view:navigate("parent") end
       end,
     },
     {
@@ -203,9 +199,7 @@ function M.tree(widget)
       desc = "Git Files: last child or sibling",
       callback = function()
         local pane = widget:current()
-        if pane.tree.view then
-          pane.tree.view:navigate("last_child_or_sibling")
-        end
+        if pane.tree.view then pane.tree.view:navigate("last_child_or_sibling") end
       end,
     },
     {

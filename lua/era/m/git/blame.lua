@@ -54,13 +54,9 @@ local failed = {}
 local function run_blame(bufnr, relpath, cwd, token)
   return jobs
     .run(function()
-      if not vim.api.nvim_buf_is_valid(bufnr) then
-        error(CANCELLED, 0)
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) then error(CANCELLED, 0) end
       local contents, err = era.m.git.staging.encode(era.m.git.staging.from_buffer(bufnr))
-      if not contents then
-        error(err or "Failed to encode buffer content", 0)
-      end
+      if not contents then error(err or "Failed to encode buffer content", 0) end
       return yoz.git.start_blame({ cwd = cwd, path = relpath, contents = contents })
     end, token)
     :then_(nil, function(err)
@@ -71,9 +67,7 @@ end
 ---@param bufnr                         integer
 ---@param result                        string
 local function report_failure(bufnr, result)
-  if result == CANCELLED then
-    return
-  end
+  if result == CANCELLED then return end
   stl.reporter.debug({
     from = __module_name__,
     group = "git",
@@ -117,12 +111,8 @@ local inline_augroup = vim.api.nvim_create_augroup("DotModuleGitInlineBlame", { 
 local function is_current_user(info)
   local user_name = era.m.git.user.name()
   local user_email = era.m.git.user.email()
-  if user_email and info.author_mail == user_email then
-    return true
-  end
-  if user_name and info.author == user_name then
-    return true
-  end
+  if user_email and info.author_mail == user_email then return true end
+  if user_name and info.author == user_name then return true end
   return false
 end
 
@@ -142,9 +132,7 @@ local function format_blame(info, fmt)
   -- Metadata is literal text, not a gsub replacement or another formatter template.
   return (
     fmt:gsub("<([^>]+)>", function(field)
-      if values[field] ~= nil then
-        return values[field]
-      end
+      if values[field] ~= nil then return values[field] end
       local time_field, date_fmt = field:match("^([%w_]+):(.+)$")
       if time_field == "author_time" or time_field == "committer_time" then
         return info[time_field] > 0 and (os.date(date_fmt, info[time_field]) or "") or ""
@@ -155,9 +143,7 @@ end
 
 ---@param bufnr                         integer
 local function inline_reset(bufnr)
-  if vim.api.nvim_buf_is_valid(bufnr) then
-    pcall(vim.api.nvim_buf_del_extmark, bufnr, inline_ns, 1)
-  end
+  if vim.api.nvim_buf_is_valid(bufnr) then pcall(vim.api.nvim_buf_del_extmark, bufnr, inline_ns, 1) end
 end
 
 ---@param bufnr                         integer
@@ -194,14 +180,10 @@ local function inline_update(bufnr)
   end
 
   local winnr = vim.api.nvim_get_current_win() ---@type integer
-  if bufnr ~= vim.api.nvim_win_get_buf(winnr) then
-    return
-  end
+  if bufnr ~= vim.api.nvim_win_get_buf(winnr) then return end
 
   local lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
-  if vim.fn.foldclosed(lnum) ~= -1 then
-    return
-  end
+  if vim.fn.foldclosed(lnum) ~= -1 then return end
 
   local buf_cache = era.m.git.buffer.get_cache(bufnr)
   if not buf_cache or buf_cache.untracked then
@@ -225,27 +207,21 @@ local function inline_update(bufnr)
   -- This exact content already failed to blame; don't re-run git / re-report on
   -- every cursor move. A new changedtick (or invalidate) clears the marker and retries.
   local failed_entry = failed[bufnr] ---@type era.m.git.blame.IFailedEntry|nil
-  if failed_entry and failed_entry.tick == tick and failed_entry.owner == buf_cache then
-    return
-  end
+  if failed_entry and failed_entry.tick == tick and failed_entry.owner == buf_cache then return end
 
   -- A run for this exact content is already going; its :finally re-renders.
   local inflight = inline_inflight[bufnr]
   if inflight and inflight.tick == tick and inflight.owner == buf_cache and not inflight.token:is_cancelled() then
     return
   end
-  if inflight then
-    inflight.token:cancel()
-  end
+  if inflight then inflight.token:cancel() end
 
   local token = stl.c.CancellationToken.new()
   inline_inflight[bufnr] = { owner = buf_cache, token = token, tick = tick }
 
   run_blame(bufnr, buf_cache.relpath, buf_cache.repo.toplevel, token):finally(function(ok, result)
     local current = inline_inflight[bufnr]
-    if not current or current.token ~= token then
-      return
-    end
+    if not current or current.token ~= token then return end
     inline_inflight[bufnr] = nil
 
     if
@@ -261,9 +237,7 @@ local function inline_update(bufnr)
       -- A cancelled/superseded run rejects with CANCELLED; it must NOT mark this tick
       -- failed. invalidate (HEAD move / write) cancels the in-flight run WITHOUT bumping
       -- changedtick, so a stale failed marker would suppress the very refresh it requested.
-      if result ~= CANCELLED then
-        failed[bufnr] = { owner = buf_cache, tick = tick }
-      end
+      if result ~= CANCELLED then failed[bufnr] = { owner = buf_cache, tick = tick } end
       report_failure(bufnr, result)
       return
     end
@@ -307,9 +281,7 @@ local function inline_setup_autocmds()
       inline_reset(bufnr)
       inline_update_debounced:cancel()
       local inflight = inline_inflight[bufnr]
-      if inflight then
-        inflight.token:cancel()
-      end
+      if inflight then inflight.token:cancel() end
     end,
   })
 end
@@ -389,9 +361,7 @@ local buffer_current_lnum = {}
 
 ---@param bufnr                         integer
 local function buffer_clear(bufnr)
-  if vim.api.nvim_buf_is_valid(bufnr) then
-    pcall(vim.api.nvim_buf_clear_namespace, bufnr, buffer_ns, 0, -1)
-  end
+  if vim.api.nvim_buf_is_valid(bufnr) then pcall(vim.api.nvim_buf_clear_namespace, bufnr, buffer_ns, 0, -1) end
 end
 
 ---@param bufnr                         integer
@@ -399,9 +369,7 @@ end
 ---@param skip_lnum                     ?integer
 ---@return nil
 local function buffer_render(bufnr, entry, skip_lnum)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   buffer_clear(bufnr)
 
@@ -424,9 +392,7 @@ end
 ---@return integer|nil
 local function buffer_cursor_lnum(bufnr)
   local winnr = vim.fn.bufwinid(bufnr) ---@type integer
-  if winnr == -1 then
-    return nil
-  end
+  if winnr == -1 then return nil end
   return vim.api.nvim_win_get_cursor(winnr)[1]
 end
 
@@ -435,9 +401,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function buffer_render_or_fetch(bufnr)
-  if exiting or not buffer_enabled[bufnr] or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if exiting or not buffer_enabled[bufnr] or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local buf_cache = era.m.git.buffer.get_cache(bufnr)
   if not buf_cache or buf_cache.untracked then
@@ -457,26 +421,20 @@ local function buffer_render_or_fetch(bufnr)
 
   -- Same content already failed; skip the re-run/re-report (see inline_update).
   local failed_entry = failed[bufnr] ---@type era.m.git.blame.IFailedEntry|nil
-  if failed_entry and failed_entry.tick == tick and failed_entry.owner == buf_cache then
-    return
-  end
+  if failed_entry and failed_entry.tick == tick and failed_entry.owner == buf_cache then return end
 
   local inflight = buffer_inflight[bufnr]
   if inflight and inflight.tick == tick and inflight.owner == buf_cache and not inflight.token:is_cancelled() then
     return
   end
-  if inflight then
-    inflight.token:cancel()
-  end
+  if inflight then inflight.token:cancel() end
 
   local token = stl.c.CancellationToken.new()
   buffer_inflight[bufnr] = { owner = buf_cache, token = token, tick = tick }
 
   run_blame(bufnr, buf_cache.relpath, buf_cache.repo.toplevel, token):finally(function(ok, result)
     local current = buffer_inflight[bufnr]
-    if not current or current.token ~= token then
-      return
-    end
+    if not current or current.token ~= token then return end
     buffer_inflight[bufnr] = nil
 
     if
@@ -505,9 +463,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function buffer_update_current_line(bufnr)
-  if exiting or not buffer_enabled[bufnr] then
-    return
-  end
+  if exiting or not buffer_enabled[bufnr] then return end
 
   local tick = vim.api.nvim_buf_get_changedtick(bufnr) ---@type integer
   local entry = cache[bufnr]
@@ -517,9 +473,7 @@ local function buffer_update_current_line(bufnr)
   end
 
   local lnum = buffer_cursor_lnum(bufnr)
-  if not lnum or buffer_current_lnum[bufnr] == lnum then
-    return
-  end
+  if not lnum or buffer_current_lnum[bufnr] == lnum then return end
 
   buffer_current_lnum[bufnr] = lnum
   buffer_render(bufnr, entry, lnum)
@@ -547,21 +501,15 @@ function M.buffer_hide(bufnr)
   buffer_enabled[bufnr] = nil
   buffer_current_lnum[bufnr] = nil
   local inflight = buffer_inflight[bufnr]
-  if inflight then
-    inflight.token:cancel()
-  end
+  if inflight then inflight.token:cancel() end
   buffer_clear(bufnr)
 end
 
 ---@param bufnr                         integer|nil
 function M.buffer_show(bufnr)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
-  if not era.m.git.buffer.get_cache(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
+  if not era.m.git.buffer.get_cache(bufnr) then return end
 
   buffer_enabled[bufnr] = true
   buffer_render_or_fetch(bufnr)
@@ -593,19 +541,13 @@ function M.invalidate(bufnr)
   failed[bufnr] = nil -- content/HEAD changed: a previously-failed blame may now succeed
 
   local inline_run = inline_inflight[bufnr]
-  if inline_run then
-    inline_run.token:cancel()
-  end
+  if inline_run then inline_run.token:cancel() end
   local buffer_run = buffer_inflight[bufnr]
-  if buffer_run then
-    buffer_run.token:cancel()
-  end
+  if buffer_run then buffer_run.token:cancel() end
 
   inline_reset(bufnr)
 
-  if buffer_enabled[bufnr] then
-    buffer_render_or_fetch(bufnr)
-  end
+  if buffer_enabled[bufnr] then buffer_render_or_fetch(bufnr) end
 
   -- Inline blame is current-line / current-window only (one shared debounce timer),
   -- so only the active buffer schedules an inline refresh here; other buffers repaint
@@ -730,13 +672,9 @@ function M.setup()
     callback = function(args)
       local bufnr = args.buf ---@type integer
       local inline_run = inline_inflight[bufnr]
-      if inline_run then
-        inline_run.token:cancel()
-      end
+      if inline_run then inline_run.token:cancel() end
       local buffer_run = buffer_inflight[bufnr]
-      if buffer_run then
-        buffer_run.token:cancel()
-      end
+      if buffer_run then buffer_run.token:cancel() end
       cache[bufnr] = nil
       failed[bufnr] = nil
       buffer_enabled[bufnr] = nil

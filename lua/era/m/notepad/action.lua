@@ -14,21 +14,15 @@ local o_flag_case_sensitive = stl.c.Observable.from_value(false) ---@type stl.c.
 
 if widget:current_item() == nil then
   local first_uuid = widget:at(1) ---@type string|nil
-  if first_uuid == nil or not widget:focus_uuid(first_uuid) then
-    widget:create(nil)
-  end
+  if first_uuid == nil or not widget:focus_uuid(first_uuid) then widget:create(nil) end
 end
 
 ---@param args                          string|nil
 ---@return integer|nil
 local function resolve_step(args)
-  if args == nil or #args == 0 then
-    return nil
-  end
+  if args == nil or #args == 0 then return nil end
   local ok, value = pcall(tonumber, args)
-  if not ok or value == nil then
-    return nil
-  end
+  if not ok or value == nil then return nil end
   value = math.floor(value)
   return value < 1 and 1 or value
 end
@@ -39,9 +33,7 @@ local M = {}
 ---@param content                       string
 ---@return nil
 function M.append_content(content)
-  if type(content) ~= "string" or #content == 0 then
-    return
-  end
+  if type(content) ~= "string" or #content == 0 then return end
 
   widget:append_content(nil, content)
   widget:focus()
@@ -62,9 +54,7 @@ function M.create()
     prompt = "Enter notepad name (create or navigate):",
     default = name_default,
   }, function(input)
-    if input == nil then
-      return
-    end
+    if input == nil then return end
 
     local name = vim.trim(input) ---@type string
     local item ---@type era.m.notepad.INotepadItemState|nil
@@ -83,9 +73,7 @@ function M.create()
       widget:focus_uuid(item.uuid)
     end
 
-    if item == nil then
-      return
-    end
+    if item == nil then return end
 
     widget:focus()
 
@@ -126,18 +114,12 @@ function M.destroy()
     row = 3,
     col = math.floor((vim.o.columns - #prompt) / 2),
   }, function(answer)
-    if answer == nil then
-      return
-    end
+    if answer == nil then return end
 
     answer = vim.trim(answer:lower())
-    if answer:sub(1, 1) ~= "y" then
-      return
-    end
+    if answer:sub(1, 1) ~= "y" then return end
 
-    if widget:size() <= 1 then
-      widget:create(nil)
-    end
+    if widget:size() <= 1 then widget:create(nil) end
 
     local item_name = item.name ---@type string
     if widget:remove(item.uuid) then
@@ -163,9 +145,7 @@ end
 ---@return boolean
 function M.focus_index(index)
   local ok = widget:focus_index(index) ---@type boolean
-  if ok then
-    widget:focus()
-  end
+  if ok then widget:focus() end
   return ok
 end
 
@@ -174,9 +154,7 @@ end
 function M.focus_left(step)
   local resolved = resolve_step(step) ---@type integer|nil
   local done = widget:focus_step(-math.max(1, resolved or vim.v.count1 or 1)) ---@type boolean
-  if done and widget:isvisible() then
-    widget:focus()
-  end
+  if done and widget:isvisible() then widget:focus() end
 end
 
 ---@param step                          string|nil
@@ -184,9 +162,7 @@ end
 function M.focus_right(step)
   local resolved = resolve_step(step) ---@type integer|nil
   local done = widget:focus_step(math.max(1, resolved or vim.v.count1 or 1)) ---@type boolean
-  if done and widget:isvisible() then
-    widget:focus()
-  end
+  if done and widget:isvisible() then widget:focus() end
 end
 
 ---@return nil
@@ -220,9 +196,7 @@ function M.rename()
   end
 
   vim.ui.input(input_opts, function(input)
-    if input == nil then
-      return
-    end
+    if input == nil then return end
 
     local name = vim.trim(input) ---@type string
     if widget:rename(item.uuid, name) then

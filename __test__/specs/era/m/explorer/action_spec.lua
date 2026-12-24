@@ -86,9 +86,7 @@ t:test("rename preserves a modified buffer and delete leaves that buffer alive",
 end)
 
 t:test("accepting Rename's default preserves a native Unix name containing a backslash", function()
-  if stl.env.IS_WIN then
-    t.skip("a backslash is a path separator on Windows")
-  end
+  if stl.env.IS_WIN then t.skip("a backslash is a path separator on Windows") end
   local path, name = t:tempdir(), "a\\b"
   local widget = fixture.widget(path)
   await(widget:action():operate({ kind = "create", path = name }))
@@ -246,9 +244,7 @@ t:test("trash configuration uses the platform tool and tool failure preserves th
 end)
 
 t:test("an unrelated non-UTF8 buffer does not interrupt successful move synchronization", function()
-  if stl.env.IS_WIN then
-    t.skip("needs non-UTF-8 filenames")
-  end
+  if stl.env.IS_WIN then t.skip("needs non-UTF-8 filenames") end
   local path = t:tempdir()
   write(path .. "/a")
   local raw = t:buffer(nil, { name = path .. "/" .. string.char(255), listed = true })
@@ -285,9 +281,7 @@ t:test("directory prompts lock and capture the source before cursor or filesyste
       return answer ~= nil
     end, 10000)
     t.assert_true(session.preparing and session.state:status().locked, "prompt must already own its source lock")
-    if remove then
-      assert(vim.uv.fs_unlink(path .. "/a"))
-    end
+    if remove then assert(vim.uv.fs_unlink(path .. "/a")) end
     local other = await(session.data:resolve(path .. "/b"))
     vim.api.nvim_win_set_cursor(view.winnr, { assert(view:frame():position(other:node())), 0 })
     answer(path .. "/dest")

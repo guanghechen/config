@@ -76,45 +76,31 @@ local lint_schedule_subscription = nil ---@type stl.c.IUnsubscribable|nil
 ---@param bufnr                         integer
 ---@return boolean
 local function is_buf_visible(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return false end
 
   for _, winnr in ipairs(vim.fn.win_findbuf(bufnr)) do
-    if vim.fn.win_gettype(winnr) ~= "autocmd" then
-      return true
-    end
+    if vim.fn.win_gettype(winnr) ~= "autocmd" then return true end
   end
   return false
 end
 
 ---@param bufnr                         integer
 local function do_lint_current(bufnr)
-  if vim.b[bufnr][dot.var.N_BUF_DISABLE_LINT] then
-    return
-  end
+  if vim.b[bufnr][dot.var.N_BUF_DISABLE_LINT] then return end
 
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-  if stl.filetype.is_not_sourcefile(filetype) then
-    return
-  end
+  if stl.filetype.is_not_sourcefile(filetype) then return end
 
   local workspace = dot.path.workspace() ---@type string
   local filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
   local filepath_relative = dot.path.relative(workspace, filepath, "/") ---@type string
-  if yoz.path.is_absolute(filepath_relative) then
-    return
-  end
+  if yoz.path.is_absolute(filepath_relative) then return end
 
   local segments = vim.split(filepath_relative, "/", { plain = true }) ---@type string[]
   local extension = segments[#segments]:match("%.([^.]+)$") ---@type string|nil
-  if extension ~= nil and config.excluded.extensions[extension] then
-    return
-  end
+  if extension ~= nil and config.excluded.extensions[extension] then return end
   for index = 1, #segments - 1 do
-    if config.excluded.dirnames[segments[index]] then
-      return
-    end
+    if config.excluded.dirnames[segments[index]] then return end
   end
 
   local dirpath = vim.fn.fnamemodify(filepath, ":h") ---@type string
@@ -131,9 +117,7 @@ local function do_lint_current(bufnr)
   names = vim.list_slice(names)
 
   -- Add fallback linters.
-  if #names == 0 then
-    vim.list_extend(names, lint.linters_by_ft["_"] or {})
-  end
+  if #names == 0 then vim.list_extend(names, lint.linters_by_ft["_"] or {}) end
 
   -- Add global linters.
   vim.list_extend(names, lint.linters_by_ft["*"] or {})
@@ -179,9 +163,7 @@ end
 
 ---@param bufnr                         integer
 local function do_lint(bufnr)
-  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
-    return
-  end
+  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then return end
 
   vim.api.nvim_buf_call(bufnr, function()
     do_lint_current(bufnr)
@@ -209,9 +191,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function schedule_lint(bufnr)
-  if type(bufnr) ~= "number" or bufnr < 1 or lint_debounced == nil then
-    return
-  end
+  if type(bufnr) ~= "number" or bufnr < 1 or lint_debounced == nil then return end
 
   deferred_bufnrs[bufnr] = nil
   pending_bufnrs[bufnr] = true
@@ -221,9 +201,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function schedule_passive_lint(bufnr)
-  if type(bufnr) ~= "number" or bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if type(bufnr) ~= "number" or bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   if is_buf_visible(bufnr) then
     schedule_lint(bufnr)
@@ -235,9 +213,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function schedule_deferred_lint(bufnr)
-  if deferred_bufnrs[bufnr] and is_buf_visible(bufnr) then
-    schedule_lint(bufnr)
-  end
+  if deferred_bufnrs[bufnr] and is_buf_visible(bufnr) then schedule_lint(bufnr) end
 end
 
 return {
@@ -258,12 +234,8 @@ return {
     end
     lint.linters_by_ft = linters_by_ft
 
-    if lint_debounced ~= nil then
-      lint_debounced:dispose()
-    end
-    if lint_schedule_subscription ~= nil then
-      lint_schedule_subscription:unsubscribe()
-    end
+    if lint_debounced ~= nil then lint_debounced:dispose() end
+    if lint_schedule_subscription ~= nil then lint_schedule_subscription:unsubscribe() end
 
     pending_bufnrs = {}
     deferred_bufnrs = {}
@@ -312,9 +284,7 @@ return {
       group = stl.nvim.fn.augroup("nvim-lint-on-insert-leave"),
       callback = function(event)
         -- Leaving Insert mode without an edit since the last run leaves nothing new to lint.
-        if linted_ticks[event.buf] == vim.api.nvim_buf_get_changedtick(event.buf) then
-          return
-        end
+        if linted_ticks[event.buf] == vim.api.nvim_buf_get_changedtick(event.buf) then return end
         schedule_lint(event.buf)
       end,
     })

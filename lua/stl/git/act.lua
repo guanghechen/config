@@ -46,6 +46,7 @@ function M.clone(url, path, branch, token)
       end)
     end)
 
+    -- stylua: ignore
     if token then
       token:on_cancel(function()
         proc:kill(9)
@@ -86,6 +87,7 @@ function M.hash_object(cwd, file, content, token)
       end
     )
 
+    -- stylua: ignore
     if token then
       token:on_cancel(function()
         proc:kill(9)
@@ -119,6 +121,7 @@ function M.stage_file(cwd, relpath, token)
       end)
     end)
 
+    -- stylua: ignore
     if token then
       token:on_cancel(function()
         proc:kill(9)
@@ -143,9 +146,7 @@ function M.update_index(cwd, mode_bits, object_name, relpath, token, add)
 
     local cacheinfo = string.format("%s,%s,%s", mode_bits, object_name, relpath)
     local args = { "update-index" } ---@type string[]
-    if add then
-      args[#args + 1] = "--add"
-    end
+    if add then args[#args + 1] = "--add" end
     vim.list_extend(args, { "--cacheinfo", cacheinfo })
     local proc = vim.system(exec.command(args, cwd), { text = true }, function(obj)
       vim.schedule(function()
@@ -163,6 +164,7 @@ function M.update_index(cwd, mode_bits, object_name, relpath, token, add)
       end)
     end)
 
+    -- stylua: ignore
     if token then
       token:on_cancel(function()
         proc:kill(9)

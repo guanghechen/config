@@ -41,9 +41,7 @@ t:test("horizontal projection reuses unchanged parsed content", function()
   local wrap = vim.api.nvim_get_option_value("wrap", { win = winnr }) ---@type boolean
   local bufnr = buffer({ string.rep(" ", 100) .. string.rep("x", 200) }, "lua")
   t:defer(function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_set_option_value("wrap", wrap, { win = winnr })
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_set_option_value("wrap", wrap, { win = winnr }) end
   end)
   vim.api.nvim_set_option_value("wrap", false, { win = winnr })
 

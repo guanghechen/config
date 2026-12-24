@@ -165,9 +165,7 @@ function M.new(props)
     name = fullname,
     tree = Source.new(0):seal(),
     present = function(key, data)
-      if key == "list" then
-        return { label = "", fields = { payload_version = data.payload_version } }
-      end
+      if key == "list" then return { label = "", fields = { payload_version = data.payload_version } } end
       local item = treeview.source.payloads[key]
       local display = item and present and present(self, item) or PRESENTATION
       local highlights = display.highlights or item and item.highlights
@@ -185,9 +183,7 @@ function M.new(props)
 
   ---@return nil
   local function match()
-    if self._preparing then
-      return
-    end
+    if self._preparing then return end
     local input = search_pattern:snapshot() ---@type string
     self:__match__(input)
     self._composer:mark_result_dirty()
@@ -205,9 +201,7 @@ function M.new(props)
 
   local actions = {
     on_confirm = function()
-      if on_confirm ~= nil then
-        on_confirm(self, self:retrieve(self._composer:get_result_lnum()))
-      end
+      if on_confirm ~= nil then on_confirm(self, self:retrieve(self._composer:get_result_lnum())) end
     end,
   }
 
@@ -216,9 +210,7 @@ function M.new(props)
   -- the result to show it in place rather than later, since an action restores the mode it runs in.
   ---@return nil
   local function settle()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     self._composer.finder:sync()
     local matched = self._matched_input ---@type string|nil
     if not self._preparing and (scheduler_match:pending() or matched and matched ~= search_pattern:snapshot()) then
@@ -235,9 +227,7 @@ function M.new(props)
     actions[key] = function()
       settle()
       -- The wait runs pending events, which may close the picker.
-      if not self._disposed then
-        action()
-      end
+      if not self._disposed then action() end
     end
   end
 
@@ -307,9 +297,7 @@ function M.new(props)
         local result_winnr = self._composer.result:get_winnr() ---@type integer|nil
         if result_winnr ~= nil and vim.api.nvim_win_is_valid(result_winnr) then
           local cursor = vim.fn.getmousepos()
-          if cursor.winid == result_winnr then
-            actions.on_confirm()
-          end
+          if cursor.winid == result_winnr then actions.on_confirm() end
         end
       end,
     },
@@ -353,9 +341,7 @@ function M.new(props)
 
     result_tree = treeview,
     render_result = function()
-      if self._preparing then
-        return
-      end
+      if self._preparing then return end
       local all_rows = self._matched_input == ""
       local orders = not all_rows and self._orders or nil
       return treeview:publish({ mode = "list", rootuuid = "list", orders = orders, all_rows = all_rows })
@@ -426,29 +412,21 @@ function M.new(props)
   observer_unsubs[#observer_unsubs + 1] = stl.fn.observe(
     { search_pattern, flag_fuzzy, flag_regex, flag_case_sensitive },
     function()
-      if not self._disposed and not composer:isdisposed() then
-        composer:mark_result_flags_dirty()
-      end
+      if not self._disposed and not composer:isdisposed() then composer:mark_result_flags_dirty() end
     end,
     true
   )
   observer_unsubs[#observer_unsubs + 1] = stl.fn.observe(
     { search_pattern, flag_fuzzy, flag_regex, flag_case_sensitive },
     function()
-      if not self._disposed and not composer:isdisposed() then
-        scheduler_match:schedule()
-      end
+      if not self._disposed and not composer:isdisposed() then scheduler_match:schedule() end
     end
   )
   observer_unsubs[#observer_unsubs + 1] = stl.fn.observe({ composer.result.lnum_current }, function()
-    if self._disposed or composer:isdisposed() then
-      return
-    end
+    if self._disposed or composer:isdisposed() then return end
     local lnum = composer.result.lnum_current:snapshot() ---@type integer
     local item = self:retrieve(lnum)
-    if item then
-      self._uuid_current = item.uuid
-    end
+    if item then self._uuid_current = item.uuid end
   end)
   self._observer_unsubs = observer_unsubs
 
@@ -457,9 +435,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
 
   local fullname = self.fullname ---@type string
@@ -584,18 +560,12 @@ function M:selected_items()
   self:__health__()
   local tree = self._treeview
   return tree:ready():map(function(reply)
-    if self._disposed then
-      return {}
-    end
-    if reply.kind == "Rejected" then
-      error(reply.error)
-    end
+    if self._disposed then return {} end
+    if reply.kind == "Rejected" then error(reply.error) end
     local items = {} ---@type era.m.picker.composer.list.IItem[]
     for _, key in ipairs(tree:selected_keys(false)) do
       local item = tree:payload(key)
-      if item then
-        items[#items + 1] = item
-      end
+      if item then items[#items + 1] = item end
     end
     return items
   end)
@@ -641,9 +611,7 @@ function M:reset_data(data)
   local index = 1
   ---@return nil
   local function prepare()
-    if self._disposed or self._preparing ~= version then
-      return
-    end
+    if self._disposed or self._preparing ~= version then return end
     local ok, done = pcall(function()
       local deadline = vim.uv.hrtime() + 2000000
       local texts, keys = {}, {}
@@ -652,9 +620,7 @@ function M:reset_data(data)
         source:append(item)
         texts[#texts + 1], keys[#keys + 1] = item.text, "item:" .. item.uuid
         index = index + 1
-        if vim.uv.hrtime() >= deadline then
-          break
-        end
+        if vim.uv.hrtime() >= deadline then break end
       end
       corpus:append(texts, keys)
       return index > #items
@@ -671,9 +637,7 @@ function M:reset_data(data)
       self._treeview.source, self._treeview.entries = source, source.entries
       self._treeview:invalidate()
       self:__match__(self._search_pattern:snapshot())
-      if self._uuid_current then
-        self._treeview:focus_key("item:" .. self._uuid_current)
-      end
+      if self._uuid_current then self._treeview:focus_key("item:" .. self._uuid_current) end
       self._composer:mark_result_dirty()
     end
   end
@@ -686,9 +650,7 @@ end
 ---@protected
 ---@return nil
 function M:__health__()
-  if self._disposed then
-    error(string.format("[%s#%s] already been disposed.", __module_name__, self.fullname))
-  end
+  if self._disposed then error(string.format("[%s#%s] already been disposed.", __module_name__, self.fullname)) end
 end
 
 ---@protected
@@ -727,9 +689,7 @@ function M:__match__(input)
 
   self._orders = orders
   self._matched_input = input
-  if treeview.view then
-    treeview.view:refresh_decorations()
-  end
+  if treeview.view then treeview.view:refresh_decorations() end
 end
 
 ---@protected

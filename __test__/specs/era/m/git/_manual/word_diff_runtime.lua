@@ -58,9 +58,7 @@ t:test("full-config word-diff popup matches the Lua oracle", function()
     results[index] = capture(popup_bufnr)
     local word_marks = 0
     for _, mark in ipairs(results[index].ranges) do
-      if mark[3].hl_group == "DiffWordLeft" or mark[3].hl_group == "DiffWordRight" then
-        word_marks = word_marks + 1
-      end
+      if mark[3].hl_group == "DiffWordLeft" or mark[3].hl_group == "DiffWordRight" then word_marks = word_marks + 1 end
     end
     assert(word_marks > 0, "word highlight extmarks missing")
     view:dispose()

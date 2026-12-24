@@ -68,13 +68,9 @@ function M.new(props)
       })
     end)
 
-    if not ok then
-      return "Invalid json"
-    end
+    if not ok then return "Invalid json" end
 
-    if type(validate_from_props) == "function" then
-      return validate_from_props(data)
-    end
+    if type(validate_from_props) == "function" then return validate_from_props(data) end
   end
 
   ---@param lines                       string[]

@@ -123,15 +123,11 @@ local function measure(count, staggered)
       component = {
         name = "item_" .. index,
         refresh = function(_, token)
-          if revision == 0 then
-            return data(index)
-          end
+          if revision == 0 then return data(index) end
           fetched = fetched + 1
           local future, resolve = Future.new_with_resolver({ token = token })
           jobs[index] = resolve
-          if fetched == count then
-            start_results()
-          end
+          if fetched == count then start_results() end
           return future
         end,
       },
@@ -149,25 +145,17 @@ local function measure(count, staggered)
     end)
     local pending = false
     timer:start(1, staggered and 1 or 0, function()
-      if pending then
-        return
-      end
+      if pending then return end
       pending = true
       vim.schedule(function()
         pending = false
-        if index == count then
-          return
-        end
+        if index == count then return end
         repeat
           index = index + 1
-          if index == count then
-            last_ready_at = vim.uv.hrtime()
-          end
+          if index == count then last_ready_at = vim.uv.hrtime() end
           jobs[index](data(index))
         until staggered or index == count
-        if index == count then
-          stop()
-        end
+        if index == count then stop() end
       end)
     end)
   end

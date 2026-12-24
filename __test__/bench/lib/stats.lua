@@ -17,9 +17,7 @@ end
 ---@param values                        number[]
 ---@return number|nil
 function M.median(values)
-  if #values == 0 then
-    return nil
-  end
+  if #values == 0 then return nil end
   local ordered = sorted(values)
   local middle = math.floor(#ordered / 2)
   return #ordered % 2 == 1 and ordered[middle + 1] or (ordered[middle] + ordered[middle + 1]) / 2
@@ -30,9 +28,7 @@ end
 ---@param fraction                      number
 ---@return number|nil
 function M.percentile(values, fraction)
-  if #values == 0 then
-    return nil
-  end
+  if #values == 0 then return nil end
   local ordered = sorted(values)
   return ordered[math.min(#ordered, math.max(1, math.ceil(#ordered * fraction)))]
 end
@@ -51,9 +47,7 @@ M.P95_MIN_COUNT = 20 ---@type integer
 ---@param values                        number[]
 ---@return __test__.bench.lib.stats.ISummary|nil
 function M.summary(values)
-  if #values == 0 then
-    return nil
-  end
+  if #values == 0 then return nil end
   local ordered = sorted(values)
   return {
     n = #ordered,

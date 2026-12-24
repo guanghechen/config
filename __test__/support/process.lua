@@ -73,9 +73,7 @@ end
 function M.assert_exited(t, runs, timeout_ms)
   local exited = vim.wait(timeout_ms, function()
     for _, run in ipairs(runs) do
-      if run.exit_code == nil then
-        return false
-      end
+      if run.exit_code == nil then return false end
     end
     return true
   end)

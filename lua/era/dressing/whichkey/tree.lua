@@ -15,9 +15,7 @@ end
 ---@return nil
 function M.add(tree_tbl, mapping)
   local lhs = mapping[1]
-  if not lhs or lhs == "" then
-    return
-  end
+  if not lhs or lhs == "" then return end
 
   local rhs = mapping[2]
   local parts = S.util.parse_keys(lhs)
@@ -76,20 +74,14 @@ end
 ---@param keys                          string
 ---@return era.dressing.whichkey.INode|nil
 function M.find(tree_tbl, keys)
-  if not keys or keys == "" then
-    return nil
-  end
+  if not keys or keys == "" then return nil end
 
   local parts = S.util.parse_keys(keys)
   local current = tree_tbl
 
   for i, key in ipairs(parts) do
-    if not current[key] then
-      return nil
-    end
-    if i == #parts then
-      return current[key]
-    end
+    if not current[key] then return nil end
+    if i == #parts then return current[key] end
     current = current[key].children
   end
 
@@ -145,17 +137,13 @@ end
 ---@param keys                          string
 ---@return table<string, era.dressing.whichkey.INode>
 function M.__children__(tree_tbl, keys)
-  if not keys or keys == "" then
-    return tree_tbl
-  end
+  if not keys or keys == "" then return tree_tbl end
 
   local parts = S.util.parse_keys(keys)
   local current = tree_tbl
 
   for _, key in ipairs(parts) do
-    if not current[key] then
-      return {}
-    end
+    if not current[key] then return {} end
     current = current[key].children
   end
 

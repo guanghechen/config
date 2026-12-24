@@ -70,9 +70,7 @@ t:test("copying paths offers the choices one row below and four columns right of
   await(selected.action:auxiliary("copy_path"))
   local popup = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(popup) then
-      vim.api.nvim_win_close(popup, true)
-    end
+    if vim.api.nvim_win_is_valid(popup) then vim.api.nvim_win_close(popup, true) end
   end)
 
   t.assert_eq(stl.e.WinTypeEnum.SELECT, vim.w[popup].wintype, "the copy choices")
@@ -171,9 +169,7 @@ end)
 
 t:test("real directory read failures retry after permissions recover without a separate refresh", function()
   -- chmod cannot deny reads to root or provide the same contract on Windows.
-  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory reads to root or on Windows")
-  end
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then t.skip("chmod cannot deny directory reads to root or on Windows") end
   local selected = selected_directory()
   local session, dirpath = selected.session, selected.path .. "/dir"
   make_pending(selected)
@@ -270,9 +266,7 @@ t:test("cancel and disposal retain acquisition ownership until a late lock is re
       local token
       local restore_wait = fixture.interject({ "Locked" }, function(reply)
         token = reply.token
-        if not before_submit then
-          Session.await(pending)
-        end
+        if not before_submit then Session.await(pending) end
       end)
       ---@return nil
       local function cancel()

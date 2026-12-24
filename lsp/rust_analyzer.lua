@@ -14,9 +14,7 @@ local function reload_workspace(bufnr)
     })
     ---@diagnostic disable-next-line:param-type-mismatch
     client:request("rust-analyzer/reloadWorkspace", nil, function(err)
-      if err then
-        error(tostring(err))
-      end
+      if err then error(tostring(err)) end
       stl.reporter.info({
         from = __module_name__,
         subject = "reload_workspace",
@@ -43,9 +41,7 @@ local function is_library(fname)
     sysroot_src = dot.path.join(cargo.sysroot, "lib/rustlib/src/rust/library")
   end
   local library_paths = { toolchains, registry, git_registry } ---@type string[]
-  if type(sysroot_src) == "string" then
-    library_paths[#library_paths + 1] = dot.path.normalize(sysroot_src, false)
-  end
+  if type(sysroot_src) == "string" then library_paths[#library_paths + 1] = dot.path.normalize(sysroot_src, false) end
 
   local normalized_fname = dot.path.normalize(fname, false)
   for _, item in ipairs(library_paths) do

@@ -110,9 +110,7 @@ local function setup()
       save_on_exit = function()
         runtime.saved_on_exit = runtime.saved_on_exit + 1
         runtime.shutdown_steps[#runtime.shutdown_steps + 1] = "context"
-        if runtime.save_on_exit_error then
-          error("injected context save failure")
-        end
+        if runtime.save_on_exit_error then error("injected context save failure") end
       end,
     },
     state = {

@@ -162,9 +162,7 @@ function M.clock(t)
       due = nil
       assert(dispatch)()
     end
-    if hold then
-      return
-    end
+    if hold then return end
     local callbacks = scheduled
     scheduled = {}
     for _, callback in ipairs(callbacks) do

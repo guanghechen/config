@@ -17,9 +17,7 @@ function M.collect(line, pattern)
 
   while init <= #line + 1 do
     local from, to, sub_from, sub_to = line:find(pattern, init)
-    if from == nil or to == nil or from > to then
-      break
-    end
+    if from == nil or to == nil or from > to then break end
 
     local match_from = sub_from or from ---@type integer
     local match_to = sub_to and sub_to - 1 or to ---@type integer
@@ -30,9 +28,7 @@ function M.collect(line, pattern)
       colr = match_to,
     }
 
-    if anchored then
-      break
-    end
+    if anchored then break end
     init = math.max(to + 1, from + 1)
   end
 

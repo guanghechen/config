@@ -25,9 +25,7 @@ assert(vim.uv.fs_mkdir(directory, 448))
 ---@return nil
 local function file(path, bytes)
   local descriptor = assert(vim.uv.fs_open(path, "wx", 384))
-  if bytes then
-    assert(vim.uv.fs_ftruncate(descriptor, bytes))
-  end
+  if bytes then assert(vim.uv.fs_ftruncate(descriptor, bytes)) end
   assert(vim.uv.fs_close(descriptor))
 end
 
@@ -134,22 +132,16 @@ local ok, result = xpcall(function()
     ui = UI.new({ timeout_ms = 45000 })
     local changes = {}
     Grid.new(ui, function(screen)
-      if kind ~= "watch" then
-        return
-      end
+      if kind ~= "watch" then return end
       local position = screen:find("aaa-event-")
-      if not position then
-        return
-      end
+      if not position then return end
       local cells = screen.grids[position.grid].rows[position.row + 1]
       local number = ""
       for offset = 1, 5 do
         number = number .. cells[position.col + 10 + offset][1]
       end
       local change = changes[tonumber(number)]
-      if change and not change.seen then
-        change.seen = vim.uv.hrtime()
-      end
+      if change and not change.seen then change.seen = vim.uv.hrtime() end
     end)
     ui:rpc("nvim_ui_attach", 110, 40, { rgb = true, ext_linegrid = true })
     ui:rpc(
@@ -295,9 +287,7 @@ local ok, result = xpcall(function()
         record.trial, record.kind, record.changes, record.visible_ms = trial, scenario, sequence - first + 1, {}
         for index = first, sequence do
           local change = changes[index]
-          if change.seen then
-            record.visible_ms[#record.visible_ms + 1] = (change.seen - change.at) / 1000000
-          end
+          if change.seen then record.visible_ms[#record.visible_ms + 1] = (change.seen - change.at) / 1000000 end
         end
         record.final_change_ms = (changes[sequence].seen - changes[sequence].at) / 1000000
         records[#records + 1] = record
@@ -317,9 +307,7 @@ local ok, result = xpcall(function()
     conditions = "Actual Widget, 110x40 UI, release native module, fresh process per trial; Git/LSP collection disabled. Jobs copy either a 256 MiB sparse file or a directory with 1000 four-byte files; filesystem caches are warm. Watch uses 1000 initial files plus a stable cursor anchor and a visible rename marker, 20 isolated renames each after 200 ms without changes, 80 creations/renames 20 ms apart, and a burst of 500 creations. A 5 ms latency timer and parent RPC observation are included in CPU. CPU is percent of one core; main-thread CPU is available on macOS. The final tick-to-completion interval is included in the maximum gap. Continuous events may be coalesced; visible_ms contains only displayed versions, while final_change_ms measures catch-up. Watch phases run in the stated order.",
   }
 end, debug.traceback)
-if ui then
-  ui:close()
-end
+if ui then ui:close() end
 vim.fn.delete(directory, "rf")
 assert(ok, result)
 io.stdout:write(vim.json.encode(result), "\n")

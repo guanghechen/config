@@ -279,12 +279,8 @@ if not ok and ui then
   )
   io.stderr:write("Failure state: ", vim.inspect(diagnostic_ok and diagnostic or tostring(diagnostic)), "\n")
 end
-if ui then
-  ui:close()
-end
-if directory then
-  vim.fn.delete(directory, "rf")
-end
+if ui then ui:close() end
+if directory then vim.fn.delete(directory, "rf") end
 assert(ok, error)
 io.stdout:write(
   vim.json.encode({

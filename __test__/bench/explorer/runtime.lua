@@ -6,9 +6,7 @@ vim.api.nvim_set_current_dir(directory)
 local runtime = vim.env.VIMRUNTIME
 vim.opt.runtimepath = { root, runtime, vim.api.nvim__get_lib_dir() }
 vim.opt.packpath = { root, runtime, vim.api.nvim__get_lib_dir() }
-if variant.lua_root then
-  vim.opt.runtimepath:prepend(vim.fs.dirname(variant.lua_root))
-end
+if variant.lua_root then vim.opt.runtimepath:prepend(vim.fs.dirname(variant.lua_root)) end
 package.path = root .. "/?.lua;" .. root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
 if variant.lua_root then
   package.path = variant.lua_root .. "/?.lua;" .. variant.lua_root .. "/?/init.lua;" .. package.path
@@ -33,9 +31,7 @@ bench = { errors = {}, implementation = implementation, entries = entries, branc
 bench.usage = Metrics.usage
 stl.reporter.error = function(value)
   bench.errors[#bench.errors + 1] = value.message
-  if bench.on_error then
-    bench.on_error(value.message)
-  end
+  if bench.on_error then bench.on_error(value.message) end
 end
 stl.reporter.warn = stl.reporter.error
 stl.reporter.info = function() end
@@ -80,16 +76,12 @@ end
 ---@return string|nil
 local function drawing_key()
   local bufnr = current_buffer()
-  if not bufnr then
-    return nil
-  end
+  if not bufnr then return nil end
   local key = bufnr .. ":" .. vim.api.nvim_buf_get_changedtick(bufnr)
   if native then
     local view = current_view()
     local frame = view and view:frame()
-    if not frame then
-      return nil
-    end
+    if not frame then return nil end
     local annotations = view._filetree_annotations
     return table.concat(
       { key, frame:id(), annotations and annotations.revision or "", view._decoration_revision or 0 },
@@ -101,18 +93,12 @@ end
 
 ---@return boolean, integer
 local function state_ready()
-  if not bench.widget then
-    return false, 0
-  end
+  if not bench.widget then return false, 0 end
   local winnr = bench.widget:get_winnr(vim.api.nvim_get_current_tabpage())
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    return false, 0
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) then return false, 0 end
   if native then
     local view, session = current_view(), bench.widget._session
-    if not view or not view:frame() or not session then
-      return false, 0
-    end
+    if not view or not view:frame() or not session then return false, 0 end
     local frame = view:frame()
     local header = frame:header()
     local ready = session.data:native():is_settled()
@@ -153,17 +139,13 @@ end
 ---@return nil
 local function check()
   local phase = bench.phase
-  if not phase or not phase.invoked or phase.done or phase.failed then
-    return
-  end
+  if not phase or not phase.invoked or phase.done or phase.failed then return end
   phase.readiness_checks = phase.readiness_checks + 1
   local ready, rows = state_ready()
   phase.observed_rows = rows
   if native and phase.requires_refresh then
     local future = phase.refresh_future
-    if not future or not future:is_done() or future:is_failed() or not phase.accepted then
-      return
-    end
+    if not future or not future:is_done() or future:is_failed() or not phase.accepted then return end
     if bench.widget._session.data:native():is_settled() then
       phase.scanned = phase.scanned or vim.uv.hrtime()
     else
@@ -218,18 +200,14 @@ local function check()
     local usage = Metrics.usage()
     phase.cpu_ms = (usage.cpu_us - phase.usage.cpu_us) / 1000
     phase.main_cpu_ms = usage.main_us and (usage.main_us - phase.usage.main_us) / 1000
-    if bench.on_phase then
-      bench.on_phase(bench.status())
-    end
+    if bench.on_phase then bench.on_phase(bench.status()) end
   end
 end
 
 local painting
 vim.api.nvim_set_decoration_provider(vim.api.nvim_create_namespace("explorer-benchmark-draw"), {
   on_win = function(_, _, bufnr)
-    if bufnr == current_buffer() then
-      painting = { bufnr = bufnr, key = drawing_key() }
-    end
+    if bufnr == current_buffer() then painting = { bufnr = bufnr, key = drawing_key() } end
     return false
   end,
   on_end = function()
@@ -259,9 +237,7 @@ if native then
     then
       phase.refresh_future, phase.accepted, phase.scanned = future, nil, nil
       future:finally(function(ok, value)
-        if phase.refresh_future ~= future then
-          return
-        end
+        if phase.refresh_future ~= future then return end
         if not ok or type(value) == "table" and value.kind == "Rejected" then
           stl.reporter.error({ message = "Refresh request failed: " .. vim.inspect(value) })
           return
@@ -277,9 +253,7 @@ if native then
   Filetree.attach = function(state, props)
     local on_frame = props.on_frame
     props.on_frame = function(frame)
-      if on_frame then
-        on_frame(frame)
-      end
+      if on_frame then on_frame(frame) end
       check()
     end
     return attach(state, props)
@@ -291,9 +265,7 @@ else
     local phase = bench.phase
     if phase and bench.widget == self then
       local output = self:get_render_result()
-      if output and #output.lines == phase.expected_rows then
-        phase.body = phase.body or vim.uv.hrtime()
-      end
+      if output and #output.lines == phase.expected_rows then phase.body = phase.body or vim.uv.hrtime() end
     end
     check()
     return result
@@ -337,9 +309,7 @@ function bench.start(kind, expected_rows, cursor_row, selected)
   vim.schedule(function()
     phase.usage = Metrics.usage()
     phase.started = vim.uv.hrtime()
-    if bench.on_started then
-      bench.on_started(phase.started)
-    end
+    if bench.on_started then bench.on_started(phase.started) end
     if kind == "open" then
       bench.widget = Widget.new(options)
       bench.widget:focus()
@@ -453,9 +423,7 @@ end
 function bench.selection_cleared()
   if bench.clearing then
     assert(not bench.clearing:is_failed(), bench.clearing:get_error())
-    if not bench.clearing:is_done() then
-      return false
-    end
+    if not bench.clearing:is_done() then return false end
   end
   return state_ready()
     and bench.selection_count() == 0
@@ -470,9 +438,7 @@ end
 function bench.dispose()
   bench.timer:stop()
   bench.timer:close()
-  if bench.widget then
-    bench.widget:dispose()
-  end
+  if bench.widget then bench.widget:dispose() end
 end
 
 return bench.memory()

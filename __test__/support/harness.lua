@@ -30,9 +30,7 @@ local Skip = {} ---@type table
 ---@param value                         any
 ---@return string
 local function format_value(value)
-  if type(value) == "string" then
-    return string.format("%q", value)
-  end
+  if type(value) == "string" then return string.format("%q", value) end
   return tostring(value)
 end
 
@@ -42,9 +40,7 @@ local function run_cleanups(cleanups)
   local failures = {} ---@type string[]
   for i = #cleanups, 1, -1 do
     local ok, err = pcall(cleanups[i])
-    if not ok then
-      failures[#failures + 1] = tostring(err)
-    end
+    if not ok then failures[#failures + 1] = tostring(err) end
   end
   return failures
 end
@@ -67,13 +63,9 @@ end
 ---@param callback                      fun()
 ---@return nil
 function Harness:test(name, callback)
-  if type(name) ~= "string" or name == "" then
-    error("test name must be a non-empty string", 2)
-  end
+  if type(name) ~= "string" or name == "" then error("test name must be a non-empty string", 2) end
 
-  if type(callback) ~= "function" then
-    error("test callback must be a function", 2)
-  end
+  if type(callback) ~= "function" then error("test callback must be a function", 2) end
 
   self._cases[#self._cases + 1] = { name = name, callback = callback }
 end
@@ -139,9 +131,7 @@ end
 ---@return string
 function Harness.assert_error(callback, fragment, msg)
   local ok, err = pcall(callback)
-  if ok then
-    error(string.format("%s: expected an error containing %q", msg or "assertion failed", fragment), 2)
-  end
+  if ok then error(string.format("%s: expected an error containing %q", msg or "assertion failed", fragment), 2) end
   local message = tostring(err) ---@type string
   if not message:find(fragment, 1, true) then
     error(string.format("%s: expected an error containing %q, got %q", msg or "assertion failed", fragment, message), 2)
@@ -159,15 +149,11 @@ end
 ---@param cleanup                       fun()
 ---@return fun()
 function Harness:defer(cleanup)
-  if type(cleanup) ~= "function" then
-    error("cleanup must be a function", 2)
-  end
+  if type(cleanup) ~= "function" then error("cleanup must be a function", 2) end
   local disposed = false ---@type boolean
 
   local function wrapped()
-    if disposed then
-      return
-    end
+    if disposed then return end
     disposed = true
     cleanup()
   end
@@ -218,9 +204,7 @@ end
 ---@return nil
 function Harness.wait_until(predicate, timeout_ms, msg)
   local ok = vim.wait(timeout_ms, predicate) ---@type boolean
-  if not ok then
-    error(msg or string.format("condition was not met within %d ms", timeout_ms), 2)
-  end
+  if not ok then error(msg or string.format("condition was not met within %d ms", timeout_ms), 2) end
 end
 
 ---Runs the callbacks `vim.schedule` queued before this call.
@@ -245,9 +229,7 @@ local function wait_settled(future, timeout_ms)
   local done = vim.wait(timeout_ms, function()
     return future:is_done()
   end, 1)
-  if not done then
-    error(string.format("future did not settle within %d ms", timeout_ms), 3)
-  end
+  if not done then error(string.format("future did not settle within %d ms", timeout_ms), 3) end
 end
 
 ---Waits for a Future to settle and returns its result; a failed Future fails the case.
@@ -256,9 +238,7 @@ end
 ---@return any
 function Harness.await(future, timeout_ms)
   wait_settled(future, timeout_ms or 10000)
-  if future:is_failed() then
-    error("future failed: " .. tostring(future:get_error()), 2)
-  end
+  if future:is_failed() then error("future failed: " .. tostring(future:get_error()), 2) end
   return future:get_result()
 end
 
@@ -269,9 +249,7 @@ end
 ---@return any
 function Harness.settle(future, timeout_ms)
   wait_settled(future, timeout_ms or 10000)
-  if future:is_failed() then
-    return false, future:get_error()
-  end
+  if future:is_failed() then return false, future:get_error() end
   return true, future:get_result()
 end
 
@@ -308,19 +286,11 @@ function Harness:buffer(lines, options)
   local scratch = options.scratch == nil and not listed or options.scratch == true ---@type boolean
   local bufnr = vim.api.nvim_create_buf(listed, scratch) ---@type integer
   self:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
-  if options.name then
-    vim.api.nvim_buf_set_name(bufnr, options.name)
-  end
-  if lines then
-    vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, lines)
-  end
-  if options.filetype then
-    vim.api.nvim_set_option_value("filetype", options.filetype, { buf = bufnr })
-  end
+  if options.name then vim.api.nvim_buf_set_name(bufnr, options.name) end
+  if lines then vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, lines) end
+  if options.filetype then vim.api.nvim_set_option_value("filetype", options.filetype, { buf = bufnr }) end
   if options.current then
     local winnr = vim.api.nvim_get_current_win() ---@type integer
     local previous = vim.api.nvim_win_get_buf(winnr) ---@type integer
@@ -344,12 +314,8 @@ function Harness:window(bufnr, config, enter)
   local previous = vim.api.nvim_get_current_win() ---@type integer
   local winnr = vim.api.nvim_open_win(bufnr, enter == true, config) ---@type integer
   self:defer(function()
-    if enter and vim.api.nvim_win_is_valid(previous) then
-      vim.api.nvim_set_current_win(previous)
-    end
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if enter and vim.api.nvim_win_is_valid(previous) then vim.api.nvim_set_current_win(previous) end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end)
   return winnr
 end
@@ -362,9 +328,7 @@ function Harness:run(opts)
 
   ---@param line                         string
   local function emit(line)
-    if quiet then
-      return
-    end
+    if quiet then return end
 
     io.write(line .. "\n")
     io.flush()

@@ -84,9 +84,7 @@ local workspace_store = nil
 ---The notes of the workspace, kept in its data directory.
 ---@return era.m.notepad.Store
 function M.workspace()
-  if workspace_store == nil then
-    workspace_store = M.new(dot.path.locate_workspace_filepath("notepad"))
-  end
+  if workspace_store == nil then workspace_store = M.new(dot.path.locate_workspace_filepath("notepad")) end
   return workspace_store
 end
 
@@ -94,9 +92,7 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
   group = stl.nvim.fn.augroup("notepad_flush_on_VimLeavePre"),
   callback = function()
     -- Edits wait for a debounced flush, which quitting would drop.
-    if workspace_store == nil then
-      return
-    end
+    if workspace_store == nil then return end
     local ok, err = pcall(workspace_store.flush, workspace_store)
     if not ok then
       stl.reporter.error({
@@ -119,9 +115,7 @@ end
 ---@param force                         boolean
 ---@return era.m.notepad.INotepadStoreState
 function M:load(force)
-  if self._state ~= nil and not force then
-    return self._state
-  end
+  if self._state ~= nil and not force then return self._state end
 
   stl.env.mkdirs(self._dirpath, true)
 
@@ -162,16 +156,12 @@ function M:load(force)
       local raw_orders = raw_data.orders
       if type(raw_orders) == "table" then
         for _, uuid in ipairs(raw_orders) do
-          if type(uuid) == "string" and #uuid > 0 and items_map[uuid] ~= nil then
-            orders[#orders + 1] = uuid
-          end
+          if type(uuid) == "string" and #uuid > 0 and items_map[uuid] ~= nil then orders[#orders + 1] = uuid end
         end
       end
 
       local activated = raw_data.activated_item_uuid
-      if type(activated) == "string" and items_map[activated] ~= nil then
-        active_uuid = activated
-      end
+      if type(activated) == "string" and items_map[activated] ~= nil then active_uuid = activated end
     end
 
     return true
@@ -191,9 +181,7 @@ function M:load(force)
     -- Without readable metadata the notes on disk are the index; the default note must not write over one.
     local stems = {} ---@type string[]
     for filename, kind in vim.fs.dir(self._dirpath) do
-      if kind == "file" and filename:sub(-3) == ".md" then
-        stems[#stems + 1] = filename:sub(1, -4)
-      end
+      if kind == "file" and filename:sub(-3) == ".md" then stems[#stems + 1] = filename:sub(1, -4) end
     end
     table.sort(stems)
     local listed = {} ---@type table<string, boolean>
@@ -266,6 +254,7 @@ function M:list()
 
   for _, uuid in ipairs(state.orders) do
     local item = state.items[uuid]
+    -- stylua: ignore
     if item ~= nil then
       result[#result + 1] = {
         uuid = item.uuid,
@@ -295,13 +284,9 @@ function M:set_activated_uuid(uuid)
     return true
   end
 
-  if state.items[uuid] == nil then
-    return false
-  end
+  if state.items[uuid] == nil then return false end
 
-  if state.active_uuid == uuid then
-    return true
-  end
+  if state.active_uuid == uuid then return true end
 
   state.active_uuid = uuid
   self._dirty_active = true
@@ -316,13 +301,9 @@ function M:retrieve(uuid, createIfNonexistent)
   local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
   local item = state.items[uuid]
 
-  if item == nil and createIfNonexistent then
-    return self:create(nil, nil)
-  end
+  if item == nil and createIfNonexistent then return self:create(nil, nil) end
 
-  if item ~= nil then
-    self:__load_note_content__(item)
-  end
+  if item ~= nil then self:__load_note_content__(item) end
 
   return item
 end
@@ -331,9 +312,7 @@ end
 ---@param createIfNonexistent           boolean|nil
 ---@return era.m.notepad.INotepadItemState|nil
 function M:retrieve_by_name(name, createIfNonexistent)
-  if type(name) ~= "string" or #name == 0 then
-    return nil
-  end
+  if type(name) ~= "string" or #name == 0 then return nil end
 
   local normalized_name = normalize_name(name)
   local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
@@ -341,15 +320,11 @@ function M:retrieve_by_name(name, createIfNonexistent)
   local uuid = state.name_to_uuid[normalized_name]
   if uuid ~= nil then
     local item = state.items[uuid]
-    if item ~= nil then
-      self:__load_note_content__(item)
-    end
+    if item ~= nil then self:__load_note_content__(item) end
     return item
   end
 
-  if createIfNonexistent then
-    return self:create(normalized_name, nil)
-  end
+  if createIfNonexistent then return self:create(normalized_name, nil) end
 
   return nil
 end
@@ -386,9 +361,7 @@ function M:create(name, content)
   state.name_to_uuid[normalized_name] = uuid
   state.orders[#state.orders + 1] = uuid
 
-  if not exists then
-    self:__save_note_content__(item)
-  end
+  if not exists then self:__save_note_content__(item) end
   self._dirty_orders = true
   self:__schedule_flush__()
 
@@ -402,15 +375,11 @@ function M:update(uuid, patch)
   local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   local item = state.items[uuid]
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   self:__load_note_content__(item)
 
-  if patch.content == item.content then
-    return false
-  end
+  if patch.content == item.content then return false end
 
   item.content = patch.content
   -- The debounced flush writes the content, as a quit does.
@@ -425,17 +394,13 @@ function M:rename(uuid, new_name)
   local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   local item = state.items[uuid]
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   self:__load_note_content__(item)
 
   local normalized_name = normalize_name(new_name)
 
-  if normalized_name == item.name then
-    return false
-  end
+  if normalized_name == item.name then return false end
 
   local has_conflict = name_taken(state.name_to_uuid, normalized_name, uuid)
     or self:__note_file_taken__(normalized_name, item)
@@ -449,9 +414,7 @@ function M:rename(uuid, new_name)
   end
 
   local old_name = item.name
-  if not self:__rename_note_file__(old_name, normalized_name) then
-    return false
-  end
+  if not self:__rename_note_file__(old_name, normalized_name) then return false end
   state.name_to_uuid[item.name] = nil
   state.name_to_uuid[normalized_name] = uuid
   item.name = normalized_name
@@ -466,30 +429,22 @@ end
 ---@param text                          string
 ---@return boolean
 function M:append_content(uuid, text)
-  if type(text) ~= "string" or #text == 0 then
-    return false
-  end
+  if type(text) ~= "string" or #text == 0 then return false end
 
   local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
   uuid = uuid or state.active_uuid
-  if uuid == nil then
-    return false
-  end
+  if uuid == nil then return false end
 
   local item = state.items[uuid]
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   self:__load_note_content__(item)
 
   local existing = type(item.content) == "string" and item.content or ""
   local new_content = existing .. text
 
-  if new_content == item.content then
-    return false
-  end
+  if new_content == item.content then return false end
 
   item.content = new_content
   self:__schedule_flush__()
@@ -512,14 +467,10 @@ function M:remove(uuid)
   end
 
   local item = state.items[uuid]
-  if item == nil then
-    return false
-  end
+  if item == nil then return false end
 
   -- The file goes first, so a failed delete keeps the note listed with the file it still has.
-  if not self:__delete_note_file__(item.name) then
-    return false
-  end
+  if not self:__delete_note_file__(item.name) then return false end
   state.name_to_uuid[item.name] = nil
   state.items[uuid] = nil
   stl.table.filter_inline(state.orders, function(element)
@@ -537,9 +488,7 @@ end
 function M:push_history(uuid)
   local state = self:load(false) ---@type era.m.notepad.INotepadStoreState
 
-  if state.items[uuid] == nil then
-    return
-  end
+  if state.items[uuid] == nil then return end
 
   if state.history_index > 0 and state.history_index < #state.note_uuid_history then
     for i = #state.note_uuid_history, state.history_index + 1, -1 do
@@ -547,9 +496,7 @@ function M:push_history(uuid)
     end
   end
 
-  if #state.note_uuid_history > 0 and state.note_uuid_history[#state.note_uuid_history] == uuid then
-    return
-  end
+  if #state.note_uuid_history > 0 and state.note_uuid_history[#state.note_uuid_history] == uuid then return end
 
   state.note_uuid_history[#state.note_uuid_history + 1] = uuid
   state.history_index = #state.note_uuid_history
@@ -563,9 +510,7 @@ function M:go_backward()
     state.history_index = state.history_index - 1
     local uuid = state.note_uuid_history[state.history_index]
 
-    if uuid ~= nil and state.items[uuid] ~= nil then
-      return uuid
-    end
+    if uuid ~= nil and state.items[uuid] ~= nil then return uuid end
   end
 
   return nil
@@ -579,9 +524,7 @@ function M:go_forward()
     state.history_index = state.history_index + 1
     local uuid = state.note_uuid_history[state.history_index]
 
-    if uuid ~= nil and state.items[uuid] ~= nil then
-      return uuid
-    end
+    if uuid ~= nil and state.items[uuid] ~= nil then return uuid end
   end
 
   return nil
@@ -589,25 +532,17 @@ end
 
 ---@return boolean
 function M:flush()
-  if self._state == nil then
-    return true
-  end
+  if self._state == nil then return true end
 
-  if self._flush_debounced ~= nil then
-    self._flush_debounced:cancel()
-  end
+  if self._flush_debounced ~= nil then self._flush_debounced:cancel() end
 
   local unsaved = {} ---@type era.m.notepad.INotepadItemState[]
   for _, item in pairs(self._state.items) do
-    if item.content ~= nil and item.content ~= item.original then
-      unsaved[#unsaved + 1] = item
-    end
+    if item.content ~= nil and item.content ~= item.original then unsaved[#unsaved + 1] = item end
   end
   local metadata_changed = self._dirty_orders or self._dirty_active or self._dirty_names
   -- Every flush on exit lands here; a notepad only read must not touch the disk.
-  if #unsaved == 0 and not metadata_changed then
-    return true
-  end
+  if #unsaved == 0 and not metadata_changed then return true end
 
   stl.env.mkdirs(self._dirpath, true)
 
@@ -620,6 +555,7 @@ function M:flush()
     local items = {}
     for _, uuid in ipairs(self._state.orders) do
       local item = self._state.items[uuid]
+      -- stylua: ignore
       if item ~= nil then
         items[#items + 1] = {
           uuid = item.uuid,
@@ -634,9 +570,7 @@ function M:flush()
       activated_item_uuid = self._state.active_uuid or vim.NIL,
     }
 
-    if not stl.fs.write_json(self._metadata_path, save_data, true) then
-      return false
-    end
+    if not stl.fs.write_json(self._metadata_path, save_data, true) then return false end
 
     self._dirty_orders = false
     self._dirty_active = false
@@ -654,9 +588,7 @@ end
 function M:__delete_note_file__(name)
   local filepath = self:__get_note_path__(name)
   -- `delete()` returns -1 rather than raising, and a note never written has no file to delete.
-  if vim.uv.fs_stat(filepath) == nil or vim.fn.delete(filepath) == 0 then
-    return true
-  end
+  if vim.uv.fs_stat(filepath) == nil or vim.fn.delete(filepath) == 0 then return true end
 
   stl.reporter.error({
     from = __module_name__,
@@ -682,14 +614,10 @@ end
 ---@return era.m.notepad.INotepadItemState|nil owner
 function M:__note_file_owner__(name)
   local stat = vim.uv.fs_stat(self:__get_note_path__(name))
-  if stat == nil then
-    return false, nil
-  end
+  if stat == nil then return false, nil end
   for _, item in pairs(self:load(false).items) do
     local own = vim.uv.fs_stat(self:__get_note_path__(item.name))
-    if own ~= nil and own.dev == stat.dev and own.ino == stat.ino then
-      return true, item
-    end
+    if own ~= nil and own.dev == stat.dev and own.ino == stat.ino then return true, item end
   end
   return true, nil
 end
@@ -708,9 +636,7 @@ end
 ---@param item                          era.m.notepad.INotepadItemState
 ---@return nil
 function M:__load_note_content__(item)
-  if item.original ~= nil then
-    return
-  end
+  if item.original ~= nil then return end
 
   local filepath = self:__get_note_path__(item.name)
   local ok, content = pcall(function()
@@ -735,9 +661,7 @@ function M:__rename_note_file__(old_name, new_name)
   local new_path = self:__get_note_path__(new_name)
 
   -- `rename()` returns non-zero rather than raising, and a note never written has no file to move.
-  if vim.uv.fs_stat(old_path) == nil or vim.fn.rename(old_path, new_path) == 0 then
-    return true
-  end
+  if vim.uv.fs_stat(old_path) == nil or vim.fn.rename(old_path, new_path) == 0 then return true end
 
   stl.reporter.error({
     from = __module_name__,
@@ -752,14 +676,10 @@ end
 ---@param item                          era.m.notepad.INotepadItemState
 ---@return boolean
 function M:__save_note_content__(item)
-  if item.content == nil then
-    return true
-  end
+  if item.content == nil then return true end
 
   -- Atomic, so a failed write keeps the previous note; every line ends with "\n" as `writefile()` writes it.
-  if not stl.fs.write_file(self:__get_note_path__(item.name), item.content .. "\n") then
-    return false
-  end
+  if not stl.fs.write_file(self:__get_note_path__(item.name), item.content .. "\n") then return false end
 
   item.original = item.content
   return true
@@ -768,9 +688,7 @@ end
 ---@protected
 ---@return nil
 function M:__schedule_flush__()
-  if self._flush_debounced ~= nil then
-    self._flush_debounced()
-  end
+  if self._flush_debounced ~= nil then self._flush_debounced() end
 end
 
 return M

@@ -7,19 +7,13 @@ local M = {}
 ---@return string|nil
 local function extract_json_content(content)
   local trimmed = content:match("^%s*(.-)%s*$")
-  if not trimmed or #trimmed == 0 then
-    return nil
-  end
+  if not trimmed or #trimmed == 0 then return nil end
 
   local start_pos = trimmed:find("{")
-  if not start_pos then
-    return nil
-  end
+  if not start_pos then return nil end
 
   local json_content = trimmed:sub(start_pos)
-  if not json_content or #json_content == 0 then
-    return nil
-  end
+  if not json_content or #json_content == 0 then return nil end
 
   return json_content
 end
@@ -134,9 +128,7 @@ end
 function M.preview_json_visual()
   -- The command runs after Visual mode ends, so the selection comes from its marks.
   local region = stl.nvim.buf.retrieve_visual_region(true)
-  if region == nil then
-    return
-  end
+  if region == nil then return end
   show_json_preview(table.concat(region.lines, "\n"))
 end
 

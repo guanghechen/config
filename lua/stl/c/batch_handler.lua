@@ -38,9 +38,7 @@ function M:summary(title)
       })
     end
   end
-  if self._summary ~= nil then
-    error(self._summary)
-  end
+  if self._summary ~= nil then error(self._summary) end
 end
 
 return M

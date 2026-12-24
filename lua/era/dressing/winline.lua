@@ -10,9 +10,7 @@ local position = "f_wl" ---@type stl.t.NvimbarPositionEnum
 ---@param right                         dot.t.ILspSymbol[]|nil
 ---@return boolean
 local function is_same_symbols(left, right)
-  if left == nil or right == nil or #left ~= #right then
-    return left == right
-  end
+  if left == nil or right == nil or #left ~= #right then return left == right end
   for index, symbol in ipairs(left) do
     local other = right[index] ---@type dot.t.ILspSymbol
     if symbol.kind ~= other.kind or symbol.name ~= other.name or symbol.row ~= other.row or symbol.col ~= other.col then
@@ -28,14 +26,10 @@ end
 local function deliver_symbols(winnr, symbols)
   local meta = dot.win.resolve(winnr, false) ---@type dot.win.IMeta|nil
   local winline = meta ~= nil and meta.winline or nil ---@type dot.win.IWinline|nil
-  if winline == nil or winline.nvimbar:isdisposed() or is_same_symbols(winline.lsp_symbols, symbols) then
-    return
-  end
+  if winline == nil or winline.nvimbar:isdisposed() or is_same_symbols(winline.lsp_symbols, symbols) then return end
   winline.lsp_symbols = symbols
   vim.schedule(function()
-    if not winline.nvimbar:isdisposed() then
-      winline.nvimbar:refresh()
-    end
+    if not winline.nvimbar:isdisposed() then winline.nvimbar:refresh() end
   end)
 end
 
@@ -76,9 +70,7 @@ local function resolve_nvimbar(winnr)
         end
       end,
       validate = function()
-        if not vim.api.nvim_win_is_valid(winnr) then
-          return "The window is not valid, winnr=" .. winnr .. "."
-        end
+        if not vim.api.nvim_win_is_valid(winnr) then return "The window is not valid, winnr=" .. winnr .. "." end
       end,
     })
 
@@ -143,9 +135,7 @@ local function resolve_nvimbar(winnr)
   if winline ~= nil then
     -- The confirmed tree answers at once; the request issued after this render decides the final path.
     local symbols = era.m.lsp.symbols.path(winnr) ---@type dot.t.ILspSymbol[]|nil
-    if symbols ~= nil then
-      winline.lsp_symbols = symbols
-    end
+    if symbols ~= nil then winline.lsp_symbols = symbols end
     era.m.lsp.symbols.request(winnr, deliver_symbols)
     return winline.nvimbar --[[@as era.m.nvimbar.Nvimbar]]
   end
@@ -156,13 +146,9 @@ end
 ---@param winnr                         ?integer
 ---@return nil
 local function render(winnr)
-  if winnr == nil or not stl.nvim.win.is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not stl.nvim.win.is_valid(winnr) then return end
   -- A non-focusable float, such as a treesitter context row showing a diffview buffer, takes no winbar.
-  if vim.api.nvim_win_get_config(winnr).focusable == false then
-    return
-  end
+  if vim.api.nvim_win_get_config(winnr).focusable == false then return end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
@@ -182,25 +168,17 @@ local function render(winnr)
       local winbar = "diffview://" .. text
       local _, hunk_nav = era.m.nvimbar.component.git.render_hunk_nav(winnr) ---@type string|nil, string|nil
       local rendered = txt(winbar, "f_wl_text") ---@type string
-      if hunk_nav ~= nil then
-        rendered = rendered .. "%=" .. hunk_nav
-      end
+      if hunk_nav ~= nil then rendered = rendered .. "%=" .. hunk_nav end
       vim.api.nvim_set_option_value("winbar", rendered, { win = winnr, scope = "local" })
     end
     return
   end
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if buftype == "nofile" then
-    return
-  end
+  if buftype == "nofile" then return end
 
-  if buftype == "terminal" then
-    return
-  end
+  if buftype == "terminal" then return end
 
-  if not dot.win.is_sourcefile(winnr) then
-    return
-  end
+  if not dot.win.is_sourcefile(winnr) then return end
 
   local nvimbar = resolve_nvimbar(winnr) ---@type era.m.nvimbar.Nvimbar|nil
   if nvimbar ~= nil then
@@ -217,18 +195,14 @@ end
 --- Subscribe once; dirty events render the current and previous windows.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   dot.state.status.dirty_winline_nr:subscribe(
     stl.c.Subscriber.new({
       on_next = function(winnr, winnr_prev)
         render(winnr)
-        if winnr_prev ~= winnr then
-          render(winnr_prev)
-        end
+        if winnr_prev ~= winnr then render(winnr_prev) end
       end,
     }),
     true

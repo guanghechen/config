@@ -62,22 +62,16 @@ end
 ---@return nil
 local function apply_theme(theme)
   local scheme = dot.context.theme.get_scheme(theme) ---@type stl.t.theme.IScheme|nil
-  if scheme == nil then
-    return
-  end
+  if scheme == nil then return end
 
   local app_home = dot.path.locate_app_config_home("guanghechen")
   local script_path = dot.path.join(app_home, "cli/theme.mjs")
   local source_theme = theme ---@type string
-  if scheme.opposite ~= nil then
-    source_theme = string.format("%s-%s", scheme.theme, scheme.opposite)
-  end
+  if scheme.opposite ~= nil then source_theme = string.format("%s-%s", scheme.theme, scheme.opposite) end
 
   local ok, err = pcall(function()
     local result = vim.fn.system({ "node", script_path, "toggle", source_theme, "--silent" })
-    if vim.v.shell_error ~= 0 then
-      error("Command failed with exit code " .. vim.v.shell_error .. ": " .. result)
-    end
+    if vim.v.shell_error ~= 0 then error("Command failed with exit code " .. vim.v.shell_error .. ": " .. result) end
     return result
   end)
   if not ok then
@@ -95,9 +89,7 @@ local function apply_theme(theme)
     })
   end
 
-  if scheme ~= nil then
-    vim.o.background = scheme.darken and "dark" or "light"
-  end
+  if scheme ~= nil then vim.o.background = scheme.darken and "dark" or "light" end
 end
 
 ---@class era.m.toggle.theme
@@ -122,14 +114,10 @@ function M.theme(arg)
       },
       present = present,
       on_toggle = function(choice)
-        if choice then
-          apply_theme(choice)
-        end
+        if choice then apply_theme(choice) end
       end,
     }, function(choice)
-      if choice then
-        apply_theme(choice)
-      end
+      if choice then apply_theme(choice) end
     end)
   end
 end

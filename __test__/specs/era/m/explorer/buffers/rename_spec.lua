@@ -177,9 +177,7 @@ t:test("rename: LSP closes old URI and tracks edits at the new URI", function()
   end, 5000, "edits use new URI")
 
   for _, target in ipairs({ to, to .. ".lua" }) do
-    if target ~= to then
-      t.assert_true(move(to, target))
-    end
+    if target ~= to then t.assert_true(move(to, target)) end
     notifications = {}
     vim.api.nvim_exec_autocmds("BufWritePre", { buf = bufnr, modeline = false })
     local will_save, wait_until = 0, 0

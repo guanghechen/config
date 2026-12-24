@@ -70,49 +70,21 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.flight.data
   if type(data) == "table" then
-    if type(data.autoformat) == "boolean" then
-      resolved.autoformat = data.autoformat
-    end
-    if type(data.devmode) == "boolean" then
-      resolved.devmode = data.devmode
-    end
+    if type(data.autoformat) == "boolean" then resolved.autoformat = data.autoformat end
+    if type(data.devmode) == "boolean" then resolved.devmode = data.devmode end
 
-    if type(data.dressing_clipboard) == "boolean" then
-      resolved.dressing_clipboard = data.dressing_clipboard
-    end
-    if type(data.dressing_dim) == "boolean" then
-      resolved.dressing_dim = data.dressing_dim
-    end
-    if type(data.dressing_illuminate) == "boolean" then
-      resolved.dressing_illuminate = data.dressing_illuminate
-    end
-    if type(data.dressing_image) == "boolean" then
-      resolved.dressing_image = data.dressing_image
-    end
-    if type(data.dressing_indent) == "boolean" then
-      resolved.dressing_indent = data.dressing_indent
-    end
-    if type(data.dressing_input) == "boolean" then
-      resolved.dressing_input = data.dressing_input
-    end
-    if type(data.dressing_scroll) == "boolean" then
-      resolved.dressing_scroll = data.dressing_scroll
-    end
-    if type(data.dressing_select) == "boolean" then
-      resolved.dressing_select = data.dressing_select
-    end
-    if type(data.dressing_trailspace) == "boolean" then
-      resolved.dressing_trailspace = data.dressing_trailspace
-    end
-    if type(data.dressing_ui_attach) == "boolean" then
-      resolved.dressing_ui_attach = data.dressing_ui_attach
-    end
-    if type(data.dressing_virtcolumn) == "boolean" then
-      resolved.dressing_virtcolumn = data.dressing_virtcolumn
-    end
-    if type(data.dressing_winsep) == "boolean" then
-      resolved.dressing_winsep = data.dressing_winsep
-    end
+    if type(data.dressing_clipboard) == "boolean" then resolved.dressing_clipboard = data.dressing_clipboard end
+    if type(data.dressing_dim) == "boolean" then resolved.dressing_dim = data.dressing_dim end
+    if type(data.dressing_illuminate) == "boolean" then resolved.dressing_illuminate = data.dressing_illuminate end
+    if type(data.dressing_image) == "boolean" then resolved.dressing_image = data.dressing_image end
+    if type(data.dressing_indent) == "boolean" then resolved.dressing_indent = data.dressing_indent end
+    if type(data.dressing_input) == "boolean" then resolved.dressing_input = data.dressing_input end
+    if type(data.dressing_scroll) == "boolean" then resolved.dressing_scroll = data.dressing_scroll end
+    if type(data.dressing_select) == "boolean" then resolved.dressing_select = data.dressing_select end
+    if type(data.dressing_trailspace) == "boolean" then resolved.dressing_trailspace = data.dressing_trailspace end
+    if type(data.dressing_ui_attach) == "boolean" then resolved.dressing_ui_attach = data.dressing_ui_attach end
+    if type(data.dressing_virtcolumn) == "boolean" then resolved.dressing_virtcolumn = data.dressing_virtcolumn end
+    if type(data.dressing_winsep) == "boolean" then resolved.dressing_winsep = data.dressing_winsep end
   end
   return resolved
 end

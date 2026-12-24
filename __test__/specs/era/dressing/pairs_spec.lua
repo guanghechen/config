@@ -53,9 +53,7 @@ end
 ---@return table[]|nil
 local function cells(grid, text)
   local at = grid:find(text)
-  if not at then
-    return nil
-  end
+  if not at then return nil end
   local row = grid:row_cells(at)
   local out = {} ---@type table[]
   for offset = 0, #text - 1 do
@@ -84,9 +82,7 @@ end
 ---@return boolean
 local function colored(drawn)
   for _, cell in ipairs(drawn) do
-    if cell.foreground == UNMATCHED or vim.tbl_contains(COLORS, cell.foreground) then
-      return true
-    end
+    if cell.foreground == UNMATCHED or vim.tbl_contains(COLORS, cell.foreground) then return true end
   end
   return false
 end
@@ -100,9 +96,7 @@ t:test("delimiters take the color of their depth, and unmatched ones their own",
   end, "rainbow drawn")
   local colors = {} ---@type (integer|false)[]
   for index = 1, #text do
-    if text:sub(index, index):find("[%(%)%[%]{}]") then
-      colors[#colors + 1] = drawn[index].foreground or false
-    end
+    if text:sub(index, index):find("[%(%)%[%]{}]") then colors[#colors + 1] = drawn[index].foreground or false end
   end
   local c = COLORS
   t.assert_same({ c[1], c[2], c[3], c[3], c[2], c[2], c[2], c[1], UNMATCHED }, colors)

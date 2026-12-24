@@ -50,16 +50,12 @@ function M.debounce(fn, delay)
   local disposed = false ---@type boolean
 
   local function call(...)
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     args = { ... }
     timer:stop()
     timer:start(delay, 0, function()
-      if disposed then
-        return
-      end
+      if disposed then return end
 
       local call_args = args
       args = nil
@@ -72,27 +68,21 @@ function M.debounce(fn, delay)
   end
 
   local function cancel_pending()
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     timer:stop()
     args = nil
   end
 
   local function dispose()
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     cancel_pending()
     disposed = true
 
     ---@diagnostic disable-next-line: unused-local
     guard_ref = nil
-    if timer ~= nil and not timer:is_closing() then
-      timer:close()
-    end
+    if timer ~= nil and not timer:is_closing() then timer:close() end
   end
 
   ---@type stl.timer.IDisposableCallable
@@ -125,9 +115,7 @@ function M.throttle(fn, delay)
 
   ---@return integer
   local function window()
-    if type(delay) == "function" then
-      return delay()
-    end
+    if type(delay) == "function" then return delay() end
     return delay
   end
 
@@ -140,9 +128,7 @@ function M.throttle(fn, delay)
   end
 
   local function on_timer()
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     running = false
     if trailing_args ~= nil then
@@ -155,9 +141,7 @@ function M.throttle(fn, delay)
   end
 
   local function call(...)
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     if running then
       trailing_args = { ... }
@@ -172,9 +156,7 @@ function M.throttle(fn, delay)
   end
 
   local function cancel_pending()
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     timer:stop()
     trailing_args = nil
@@ -182,18 +164,14 @@ function M.throttle(fn, delay)
   end
 
   local function dispose()
-    if disposed then
-      return
-    end
+    if disposed then return end
 
     cancel_pending()
     disposed = true
 
     ---@diagnostic disable-next-line: unused-local
     guard_ref = nil
-    if timer ~= nil and not timer:is_closing() then
-      timer:close()
-    end
+    if timer ~= nil and not timer:is_closing() then timer:close() end
   end
 
   ---@type stl.timer.IDisposableCallable
@@ -224,9 +202,7 @@ function M.delay(fn, ms)
       vim.schedule_wrap(function()
         guard_map[timer] = nil
         guard_ref = nil ---@diagnostic disable-line: cast-local-type
-        if not timer:is_closing() then
-          timer:close()
-        end
+        if not timer:is_closing() then timer:close() end
 
         fn()
       end)

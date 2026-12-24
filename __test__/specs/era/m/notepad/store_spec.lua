@@ -73,9 +73,7 @@ t:test("quitting right after a rename keeps the note under its new name", functi
 end)
 
 t:test("a rename whose file cannot move keeps the note under its old name", function()
-  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory writes to root or on Windows")
-  end
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then t.skip("chmod cannot deny directory writes to root or on Windows") end
   local reports = bootstrap.with_reporter(t)
   local dirpath = t:tempdir()
   local store = workspace_store(dirpath)
@@ -95,9 +93,7 @@ t:test("a rename whose file cannot move keeps the note under its old name", func
 end)
 
 t:test("a note whose file cannot be deleted stays listed", function()
-  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory writes to root or on Windows")
-  end
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then t.skip("chmod cannot deny directory writes to root or on Windows") end
   local reports = bootstrap.with_reporter(t)
   local dirpath = t:tempdir()
   local store = workspace_store(dirpath)
@@ -123,9 +119,7 @@ t:test("a lost or broken index is rebuilt from the note files without writing ov
     local dirpath = t:tempdir()
     fs.write(vim.fs.joinpath(dirpath, "Note.md"), "precious\n")
     fs.write(vim.fs.joinpath(dirpath, "Other.md"), "other\n")
-    if metadata then
-      fs.write(vim.fs.joinpath(dirpath, ".__notepad__"), metadata)
-    end
+    if metadata then fs.write(vim.fs.joinpath(dirpath, ".__notepad__"), metadata) end
     local store = S.Store.new(dirpath)
 
     t.assert_eq("Note=precious Other=other", notes(store))

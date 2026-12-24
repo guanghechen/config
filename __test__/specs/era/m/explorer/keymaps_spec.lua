@@ -190,9 +190,7 @@ t:test("double Escape cancels transfer before clearing selection and handles que
     selected(widget, purpose, 1)
     local revision = view:frame():header().selection_revision
     fixture.cursor(widget, path .. "/b")
-    if purpose == "copy" then
-      vim.cmd.normal({ args = { "V" }, bang = true })
-    end
+    if purpose == "copy" then vim.cmd.normal({ args = { "V" }, bang = true }) end
     press(widget, "<Esc><Esc>")
     selected(widget, "select", 1)
     t.wait_until(function()
@@ -279,9 +277,7 @@ t:test("help shows effective Treeview keys, refresh aliases and local overrides 
     return sheet
   end)
   t:defer(function()
-    if sheet then
-      sheet:dispose()
-    end
+    if sheet then sheet:dispose() end
   end)
   for _, mapping in ipairs(vim.api.nvim_buf_get_keymap(view.bufnr, "n")) do
     t.assert_true(mapping.lhs ~= "?", "? stays the global backward search")

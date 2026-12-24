@@ -53,9 +53,7 @@ t:test("cold focus_cwd keeps the constructor workspace as the gw destination", f
 end)
 
 t:test("default reveal and Copy Path preserve a Unix backslash name", function()
-  if stl.env.IS_WIN then
-    t.skip("a backslash is a path separator on Windows")
-  end
+  if stl.env.IS_WIN then t.skip("a backslash is a path separator on Windows") end
   local base = t:tempdir()
   local source = base .. "/a\\b.txt"
   fixture.write(source)

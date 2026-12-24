@@ -136,9 +136,7 @@ function M:remove(key)
     return
   end
   local record = self.records[key]
-  if not record then
-    return
-  end
+  if not record then return end
   local keys = {}
   self:walk(key, function(child)
     keys[#keys + 1] = child

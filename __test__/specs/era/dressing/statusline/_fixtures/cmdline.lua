@@ -16,9 +16,7 @@ local errors = runtime.setup(t, {
       component.refresh = function(context, token)
         local future, resolve = Future.new_with_resolver({ token = token })
         vim.defer_fn(function()
-          if not token:is_cancelled() then
-            resolve(refresh(context, token))
-          end
+          if not token:is_cancelled() then resolve(refresh(context, token)) end
         end, 40)
         return future
       end
@@ -57,9 +55,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
         and current.screen:find(expected[index], 1, true)
       then
         samples[index] = current
-        if index < #expected then
-          vim.api.nvim_input(index == 1 and ":" or "<Esc>")
-        end
+        if index < #expected then vim.api.nvim_input(index == 1 and ":" or "<Esc>") end
       end
       local timed_out = vim.uv.hrtime() / 1e6 >= deadline
       if #samples == #expected or timed_out then

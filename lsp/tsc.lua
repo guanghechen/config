@@ -44,9 +44,7 @@ return {
   workspace_required = true,
   root_dir = function(bufnr, on_dir)
     local project = TypeScript.select_for_buffer(bufnr, "tsc")
-    if project.server == "tsc" then
-      on_dir(project.root_dir)
-    end
+    if project.server == "tsc" then on_dir(project.root_dir) end
   end,
   settings = {
     ["js/ts"] = {

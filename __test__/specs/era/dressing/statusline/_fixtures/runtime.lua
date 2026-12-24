@@ -47,9 +47,7 @@ function M.setup(t, constructors)
       return setmetatable({}, {
         __index = function(_, name)
           local constructor = constructors[group] and constructors[group][name]
-          if constructor then
-            return constructor
-          end
+          if constructor then return constructor end
           return function()
             return { name = group .. ":" .. name, refresh = function() end }
           end

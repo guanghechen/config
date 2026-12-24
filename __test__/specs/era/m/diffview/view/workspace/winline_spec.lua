@@ -22,9 +22,7 @@ local function new_nvimbar(props)
     end,
     refresh = function(self)
       for _, placement in ipairs(placements) do
-        if type(placement.component) == "function" then
-          placement.component = placement.component()
-        end
+        if type(placement.component) == "function" then placement.component = placement.component() end
       end
       self.render_count = self.render_count + 1
     end,
@@ -71,9 +69,7 @@ t:patch_global("dot", {
     end,
     render_winline = function(winnr)
       local winline = metas[winnr] and metas[winnr].winline or nil
-      if not winline then
-        return
-      end
+      if not winline then return end
       winline.nvimbar:refresh()
       for _, nvimbar in pairs(winline.forks or {}) do
         nvimbar:refresh()

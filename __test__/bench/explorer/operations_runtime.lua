@@ -56,9 +56,7 @@ end
 ---@return boolean
 local function git_published(modified)
   local info = Git.snapshot():lookup(marker, false)
-  if not info or (bit.band(info.codes, yoz.git.codes.M) ~= 0) ~= modified then
-    return false
-  end
+  if not info or (bit.band(info.codes, yoz.git.codes.M) ~= 0) ~= modified then return false end
   if native then
     local view = bench.current_view()
     local cache = view._filetree_annotations
@@ -81,9 +79,7 @@ end
 ---@return nil
 local function io_complete()
   local operation = bench.operation
-  if operation.io_at then
-    return
-  end
+  if operation.io_at then return end
   operation.io_at = vim.uv.hrtime()
   local usage = bench.usage()
   operation.job_cpu_ms = (usage.cpu_us - operation.usage.cpu_us) / 1000
@@ -123,13 +119,9 @@ end
 ---@return nil
 local function poll()
   local operation = bench.operation
-  if not operation or not operation.started or operation.done then
-    return
-  end
+  if not operation or not operation.started or operation.done then return end
   -- Completion is driven by the real Job/query notification; only publication may still need checking.
-  if not (kind == "git" and operation.query_at or kind == "copy" and operation.io_at) then
-    return
-  end
+  if not (kind == "git" and operation.query_at or kind == "copy" and operation.io_at) then return end
   operation.readiness_checks = operation.readiness_checks + 1
   local now = vim.uv.hrtime()
   local ready, rows = bench.ready()
@@ -142,13 +134,9 @@ local function poll()
     if native then
       local session, view = bench.widget._session, bench.current_view()
       local state = session.state:status()
-      if not state.locked then
-        operation.selection_unlocked_at = operation.selection_unlocked_at or now
-      end
+      if not state.locked then operation.selection_unlocked_at = operation.selection_unlocked_at or now end
       local busy = session.preparing or session.job ~= nil or state.locked
-      if not busy then
-        operation.session_idle_at = operation.session_idle_at or now
-      end
+      if not busy then operation.session_idle_at = operation.session_idle_at or now end
       local header = view and view:frame() and view:frame():header()
       if
         header
@@ -167,9 +155,7 @@ local function poll()
     local usage = bench.usage()
     operation.cpu_ms = (usage.cpu_us - operation.usage.cpu_us) / 1000
     operation.main_cpu_ms = usage.main_us and (usage.main_us - operation.usage.main_us) / 1000
-    if bench.on_operation then
-      bench.on_operation(bench.operation_status())
-    end
+    if bench.on_operation then bench.on_operation(bench.operation_status()) end
   end
 end
 

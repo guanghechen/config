@@ -266,12 +266,8 @@ function M.new(props)
       end,
       snapshot = function()
         local viewtype = o_flag_viewtype:snapshot() ---@type era.view.result_tree.Viewtype
-        if viewtype == "tree" then
-          return stl.icon.symbols.flag_tree, "picker_flag_aqua"
-        end
-        if viewtype == "list" then
-          return stl.icon.symbols.flag_list, "picker_flag_aqua"
-        end
+        if viewtype == "tree" then return stl.icon.symbols.flag_tree, "picker_flag_aqua" end
+        if viewtype == "list" then return stl.icon.symbols.flag_list, "picker_flag_aqua" end
 
         local message = string.format("[%s#%s] Unknown viewtype: %s", __module_name__, name, viewtype)
         error(message)
@@ -347,20 +343,14 @@ function M.new(props)
     attach_node = function()
       local frame = treeview:frame()
       local nodeuuid = self:__retrieve_nodeuuid__(frame) ---@type string|nil
-      if nodeuuid == nil then
-        return
-      end
+      if nodeuuid == nil then return end
 
       local nodestate = treeview:retrieve(nodeuuid, frame) ---@type era.view.result_tree.IEntry|nil
-      if nodestate == nil then
-        return
-      end
+      if nodestate == nil then return end
 
       local rootuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid
       local data = treeview:data(rootuuid, frame) ---@type era.view.result_paths.IFile|nil
-      if data == nil then
-        return
-      end
+      if data == nil then return end
 
       self._uuid_root = rootuuid
       self:mark_result_dirty()
@@ -381,9 +371,7 @@ function M.new(props)
     end,
     advance_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__advance_node__(nodeuuid)
-      end
+      if nodeuuid ~= nil then self:__advance_node__(nodeuuid) end
     end,
     collapse_node = function()
       self:__collapse_node__(false)
@@ -417,9 +405,7 @@ function M.new(props)
     end,
     toggle_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__toggle_node__(nodeuuid, false)
-      end
+      if nodeuuid ~= nil then self:__toggle_node__(nodeuuid, false) end
     end,
 
     ------------------------------------------------------------------------------------------------
@@ -437,9 +423,7 @@ function M.new(props)
     end,
     show_node_info = function()
       local _, data = self:__retrieve_file__()
-      if data == nil then
-        return
-      end
+      if data == nil then return end
       require("era.m.filetree.jobs").show_info(data.filepath):catch(function(error)
         stl.reporter.error({ from = __module_name__, subject = "info", message = tostring(error) })
       end)
@@ -452,9 +436,7 @@ function M.new(props)
           local _, _, data, entry = treeview:iter_rows(frame, lnum, lnum)()
           if data and entry and entry.nodetype ~= "location" then
             locations[#locations + 1] = { filepath = data.filepath }
-            if data.filetype == "directory" then
-              lnum = frame:subtree_end(lnum) or lnum
-            end
+            if data.filetype == "directory" then lnum = frame:subtree_end(lnum) or lnum end
           end
           lnum = lnum + 1
         end
@@ -470,22 +452,16 @@ function M.new(props)
         self:mark_result_dirty()
 
         local parentdata = treeview:data(parentuuid, frame) ---@type era.view.result_paths.IFile|nil
-        if parentdata ~= nil then
-          on_attached(self, parentdata.filepath)
-        end
+        if parentdata ~= nil then on_attached(self, parentdata.filepath) end
       end
     end,
     copy_node_filepath = function()
       local _, filedata = self:__retrieve_file__()
-      if filedata == nil then
-        return
-      end
+      if filedata == nil then return end
 
       local winnr_current = vim.api.nvim_get_current_win() ---@type integer
       local winnr_result = self._composer.result:get_winnr() ---@type integer|nil
-      if winnr_result == nil or winnr_result < 1 or not vim.api.nvim_win_is_valid(winnr_result) then
-        return
-      end
+      if winnr_result == nil or winnr_result < 1 or not vim.api.nvim_win_is_valid(winnr_result) then return end
 
       ---@return nil
       local function handle()
@@ -500,9 +476,7 @@ function M.new(props)
     end,
     copy_node_filepath_absolute = function()
       local _, filedata = self:__retrieve_file__()
-      if filedata == nil then
-        return
-      end
+      if filedata == nil then return end
 
       local filepath = filedata.filepath
       stl.nvim.fn.copy(filepath)
@@ -513,9 +487,7 @@ function M.new(props)
     end,
     copy_node_filepath_relative = function()
       local _, filedata = self:__retrieve_file__()
-      if filedata == nil then
-        return
-      end
+      if filedata == nil then return end
 
       local filepath = filedata.filepath
       local cwd = yoz.canonical_path.get_cwd()
@@ -530,9 +502,7 @@ function M.new(props)
       local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
       if nodeuuid ~= nil then
         local lnum_lastchild = retriever:retrieve_lastchild_lnum(lnum) ---@type integer|nil
-        if lnum_lastchild ~= nil then
-          self._composer.result:set_lnum_current(lnum_lastchild)
-        end
+        if lnum_lastchild ~= nil then self._composer.result:set_lnum_current(lnum_lastchild) end
       end
     end,
     goto_lnum_parent = function()
@@ -606,18 +576,14 @@ function M.new(props)
   -- shown.
   ---@return nil
   local function settle()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     self._composer.finder:sync()
     if self._path_request or (self._path_adopted == treeview._revision and not treeview:is_current()) then
       local shown = self._composer.result:draw_now() ---@type stl.c.Future
       vim.wait(PATHS_WAIT_MS, function()
         return shown:is_done()
       end, 1)
-      if self._disposed then
-        return
-      end
+      if self._disposed then return end
     end
     local matched = self._matched_input ---@type string|nil
     if
@@ -638,19 +604,13 @@ function M.new(props)
     if key == "toggle_selection" then
       actions[key] = function()
         settle()
-        if not self._disposed then
-          action()
-        end
+        if not self._disposed then action() end
       end
     else
       -- A deferred action checks again: an action deferred before it may have submitted a new change.
       local function gated()
-        if self._disposed then
-          return
-        end
-        if treeview:after_selection(gated) or treeview:after_collapse(gated) then
-          return
-        end
+        if self._disposed then return end
+        if treeview:after_selection(gated) or treeview:after_collapse(gated) then return end
         action()
       end
       actions[key] = function()
@@ -856,9 +816,7 @@ function M.new(props)
         local result_winnr = self._composer.result:get_winnr() ---@type integer|nil
         if result_winnr ~= nil and vim.api.nvim_win_is_valid(result_winnr) then
           local cursor = vim.fn.getmousepos()
-          if cursor.winid == result_winnr then
-            actions.toggle_node()
-          end
+          if cursor.winid == result_winnr then actions.toggle_node() end
         end
       end,
     },
@@ -982,9 +940,7 @@ function M.new(props)
 
   ---@return stl.c.Future
   local function render_result()
-    if self._disposed then
-      return stl.c.Future.resolve({ kind = "Rejected", error = "picker disposed" })
-    end
+    if self._disposed then return stl.c.Future.resolve({ kind = "Rejected", error = "picker disposed" }) end
     if self._path_request and self._path_future and not self._path_future:is_done() then
       return self._path_future:then_(render_result)
     end
@@ -1038,9 +994,7 @@ function M.new(props)
     render_preview = render_preview,
 
     on_cancel = function()
-      if on_confirm ~= nil then
-        on_confirm(self, nil)
-      end
+      if on_confirm ~= nil then on_confirm(self, nil) end
     end,
     on_closed = function()
       self._path_request = nil
@@ -1132,9 +1086,7 @@ function M.new(props)
   observer_unsubs[#observer_unsubs + 1] = stl.fn.observe({ composer.result.lnum_current }, function()
     local lnum = composer.result.lnum_current:snapshot() ---@type integer
     local uuid = retriever:retrieve_uuid(lnum) ---@type string|nil
-    if uuid ~= nil then
-      self._uuid_current = uuid
-    end
+    if uuid ~= nil then self._uuid_current = uuid end
   end)
   self._observer_unsubs = observer_unsubs
 
@@ -1143,9 +1095,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self._path_request, self._path_future = nil, nil
 
@@ -1270,9 +1220,7 @@ end
 function M:attach(rootuuid)
   self:__health__()
   self._path_request = nil
-  if self._uuid_root == rootuuid then
-    return self
-  end
+  if self._uuid_root == rootuuid then return self end
 
   local filetree = self._filetree ---@type era.view.ResultPaths
   local data = filetree:get(rootuuid) ---@type era.view.result_paths.IFile|nil
@@ -1391,9 +1339,7 @@ function M:prepare_filepaths(cwd, filepaths, opts)
       end
       local root = require("era.view.result_paths").key(cwd)
       checkpoint()
-      if retained_root and prepared:contains(retained_root) then
-        root = retained_root
-      end
+      if retained_root and prepared:contains(retained_root) then root = retained_root end
       treeview:adopt_filepaths(prepared, entries)
       self._last_preview_filepath, self._uuid_root = nil, root
       -- Build the match corpus cooperatively; a later change to the adopted tree cancels it.
@@ -1404,21 +1350,15 @@ function M:prepare_filepaths(cwd, filepaths, opts)
       self:mark_result_dirty()
       self._on_attached(self, prepared:get(root).filepath)
     end)
-    if self._path_request == request then
-      self._path_request = nil
-    end
+    if self._path_request == request then self._path_request = nil end
     if not ok then
       -- Finding the paths is cancelled when a newer request or a close replaces this one.
-      if failure == cancelled or found and stl.async.is_cancellation(failure) then
-        return { kind = "Superseded" }
-      end
+      if failure == cancelled or found and stl.async.is_cancellation(failure) then return { kind = "Superseded" } end
       error(failure, 0)
     end
     return { kind = "Applied" }
   end)
-  if self._path_request == request then
-    self._path_future = future
-  end
+  if self._path_request == request then self._path_future = future end
   return future
 end
 
@@ -1590,9 +1530,7 @@ end
 ---@return nil
 function M:__collapse_node__(recursive)
   local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
-  if nodeuuid == nil then
-    return
-  end
+  if nodeuuid == nil then return end
   local lnum_parent = self._treeview:collapse_or_parent(nodeuuid, recursive) ---@type integer|nil
   self:mark_result_dirty()
   self._composer.result:set_lnum_current(lnum_parent or lnum)
@@ -1717,9 +1655,7 @@ end
 function M:__retrieve__(nodeuuid, frame)
   ---@type era.view.result_tree.IEntry|nil
   local nodestate = self._treeview:retrieve(nodeuuid, frame)
-  if nodestate == nil then
-    error(string.format("Cannot retrieve nodestate by the given uuid(%s)", nodeuuid))
-  end
+  if nodestate == nil then error(string.format("Cannot retrieve nodestate by the given uuid(%s)", nodeuuid)) end
 
   local treeuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid ---@type string
   local data = self._treeview:data(treeuuid, frame) ---@type era.view.result_paths.IFile|nil
@@ -1735,19 +1671,13 @@ end
 ---@return era.view.result_paths.IFile|nil
 function M:__retrieve_file__(frame)
   local lnum = self.result.lnum_current:snapshot() ---@type integer
-  if lnum < 1 then
-    return
-  end
+  if lnum < 1 then return end
 
   local nodeuuid = self._treeview:retrieve_uuid(lnum, frame) ---@type string|nil
-  if nodeuuid == nil then
-    return
-  end
+  if nodeuuid == nil then return end
 
   local nodestate = self._treeview:retrieve(nodeuuid, frame) ---@type era.view.result_tree.IEntry|nil
-  if nodestate == nil then
-    return
-  end
+  if nodestate == nil then return end
 
   local fileuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid ---@type string
   local data = self._treeview:data(fileuuid, frame) ---@type era.view.result_paths.IFile|nil
@@ -1761,9 +1691,7 @@ function M:__file_operation__(kind)
   local fileuuid, filedata = self:__retrieve_file__(frame)
   local rootdata = self:__retrieve_rootdata__(frame)
   local winnr = self.result:get_winnr()
-  if not fileuuid or not filedata or not rootdata or not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not fileuuid or not filedata or not rootdata or not winnr or not vim.api.nvim_win_is_valid(winnr) then return end
   if self._file_operation_busy then
     stl.reporter.warn({ from = self.fullname, message = "A file operation is already running" })
     return
@@ -1776,9 +1704,7 @@ function M:__file_operation__(kind)
   self._file_operation_busy = true
   local future = stl.async.run_future(function()
     local captured = Jobs.capture(kind == "create" and rootdata.filepath or sourcepath):await()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     local resource = captured.resource
     if kind ~= "create" and resource:info().directory ~= isdir then
       error("File type changed before the operation: " .. sourcepath, 0)
@@ -1802,9 +1728,7 @@ function M:__file_operation__(kind)
         vim.ui.input(vim.tbl_extend("force", options, { relative = "cursor" }), resolve)
       end)
     end):await()
-    if not input or input == "" or self._disposed then
-      return
-    end
+    if not input or input == "" or self._disposed then return end
     local result, destination
     if kind == "create" then
       local canonical = yoz.canonical_path.resolve(rootdata.filepath, input, true)
@@ -1814,9 +1738,7 @@ function M:__file_operation__(kind)
       result = Jobs.create(captured.data, resource, relative, isdir):await()
     elseif kind == "delete" then
       local answer = vim.trim(input):lower()
-      if answer ~= "y" and answer ~= "yes" then
-        return
-      end
+      if answer ~= "y" and answer ~= "yes" then return end
       result = Jobs.run(captured.data, { kind = "delete", source = resource:source(), nodes = { resource:node() } })
         :await()
     else
@@ -1831,9 +1753,7 @@ function M:__file_operation__(kind)
         error("Source and destination must have the same file type; directory paths end with /", 0)
       end
       destination = yoz.canonical_path.from_os_path(destination, false)
-      if destination == sourcepath then
-        return
-      end
+      if destination == sourcepath then return end
       result = Jobs.move(captured.data, resource, destination, function(confirmation)
         return Future.new(function(resolve)
           vim.ui.select({ "No", "Yes" }, {
@@ -1845,30 +1765,20 @@ function M:__file_operation__(kind)
       end):await()
     end
     local item = result.items[1]
-    if result.error then
-      error(result.error, 0)
-    end
+    if result.error then error(result.error, 0) end
     if not result.success then
       if kind == "create" and not result.status.cancelled then
         error("The filepath already exists or creation was incomplete", 0)
       end
       return
     end
-    if item.sync_error then
-      stl.reporter.warn({ from = self.fullname, message = item.sync_error.message })
-    end
+    if item.sync_error then stl.reporter.warn({ from = self.fullname, message = item.sync_error.message }) end
     -- An old Frame may own the IO target without owning a record in the current producer.
-    if self._disposed or not record or self._filetree.records[fileuuid] ~= record then
-      return
-    end
+    if self._disposed or not record or self._filetree.records[fileuuid] ~= record then return end
     if self._treeview:selection_pending() then
       local ready = self._treeview:ready():await()
-      if ready.kind == "Rejected" then
-        error(ready.error, 0)
-      end
-      if self._disposed or self._filetree.records[fileuuid] ~= record then
-        return
-      end
+      if ready.kind == "Rejected" then error(ready.error, 0) end
+      if self._disposed or self._filetree.records[fileuuid] ~= record then return end
     end
     if kind == "create" then
       if isdir then
@@ -1889,9 +1799,7 @@ function M:__file_operation__(kind)
   end)
   future:finally(function(ok, error)
     self._file_operation_busy = false
-    if not ok then
-      stl.reporter.error({ from = __module_name__, subject = kind, message = tostring(error) })
-    end
+    if not ok then stl.reporter.error({ from = __module_name__, subject = kind, message = tostring(error) }) end
   end)
 end
 
@@ -1902,9 +1810,7 @@ function M:__copy_node__()
   local frame = self._treeview:frame()
   local fileuuid, filedata = self:__retrieve_file__(frame)
   local rootdata = self:__retrieve_rootdata__(frame)
-  if not fileuuid or not filedata or not rootdata then
-    return
-  end
+  if not fileuuid or not filedata or not rootdata then return end
   if self._file_operation_busy then
     stl.reporter.warn({ from = self.fullname, message = "A file operation is already running" })
     return
@@ -1912,21 +1818,15 @@ function M:__copy_node__()
   self._file_operation_busy = true
   local future = stl.async.run_future(function()
     local copied = require("era.m.filetree.jobs").copy_to_path(filedata.filepath, self.result:get_winnr()):await()
-    if not copied or self._disposed then
-      return
-    end
+    if not copied or self._disposed then return end
     local destination = yoz.canonical_path.from_os_path(copied, false)
     if destination ~= rootdata.filepath and not yoz.canonical_path.is_descendant(rootdata.filepath, destination) then
       return
     end
     if self._treeview:selection_pending() then
       local ready = self._treeview:ready():await()
-      if ready.kind == "Rejected" then
-        error(ready.error, 0)
-      end
-      if self._disposed then
-        return
-      end
+      if ready.kind == "Rejected" then error(ready.error, 0) end
+      if self._disposed then return end
     end
     local from = yoz.canonical_path.from_os_path(filedata.filepath, false)
     local files = {} ---@type era.view.result_paths.IFile[]
@@ -1947,9 +1847,7 @@ function M:__copy_node__()
   end)
   future:finally(function(ok, error)
     self._file_operation_busy = false
-    if not ok then
-      stl.reporter.error({ from = __module_name__, subject = "copy", message = tostring(error) })
-    end
+    if not ok then stl.reporter.error({ from = __module_name__, subject = "copy", message = tostring(error) }) end
   end)
 end
 
@@ -2035,15 +1933,11 @@ function M:__update_tree_after_rename__(from, to)
   self._uuid_current = uuid_current ~= nil and filetree:contains(uuid_current) and uuid_current or nil
 
   self:__refresh_file_indexes__()
-  if self._uuid_current then
-    treeview:focus_key(self._uuid_current)
-  end
+  if self._uuid_current then treeview:focus_key(self._uuid_current) end
 
   if self._uuid_root ~= uuid_root_before and self._uuid_root ~= nil then
     local rootdata = filetree:get(self._uuid_root) ---@type era.view.result_paths.IFile|nil
-    if rootdata ~= nil then
-      self._on_attached(self, rootdata.filepath)
-    end
+    if rootdata ~= nil then self._on_attached(self, rootdata.filepath) end
   end
 
   self:mark_result_dirty()
@@ -2062,9 +1956,7 @@ end
 ---@return integer
 function M:__retrieve_nodeuuid__(frame)
   local lnum = self.result.lnum_current:snapshot() ---@type integer
-  if lnum < 1 then
-    return nil, lnum
-  end
+  if lnum < 1 then return nil, lnum end
 
   local nodeuuid = self._treeview:retrieve_uuid(lnum, frame) ---@type string|nil
   return nodeuuid, lnum
@@ -2098,9 +1990,7 @@ function M:__toggle_node__(nodeuuid, open)
     return
   end
 
-  if not open or self._on_confirm ~= nil then
-    return
-  end
+  if not open or self._on_confirm ~= nil then return end
 
   local lnum ---@type integer|nil
   local col ---@type integer|nil

@@ -26,9 +26,7 @@ local function fixture()
   t:defer(function()
     state.widget:dispose()
     for _, request in ipairs(state.requests) do
-      if not request.future:is_done() then
-        request.reject("cancelled")
-      end
+      if not request.future:is_done() then request.reject("cancelled") end
     end
   end)
   return state

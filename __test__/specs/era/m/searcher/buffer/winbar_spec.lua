@@ -60,9 +60,7 @@ t:test("closing the finder safely drains its queued refresh and publication", fu
   searcher:close()
   t.wait_until(function()
     for _, component in ipairs(bar._components) do
-      if component.runtime._queued then
-        return false
-      end
+      if component.runtime._queued then return false end
     end
     return not bar._publish_scheduled
   end, 5000)

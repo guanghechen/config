@@ -33,9 +33,7 @@ local function start_server(bufnr, name, hooks)
         end
       end,
       on_notify = function(method, params, dispatchers)
-        if hooks[method] ~= nil then
-          hooks[method](dispatchers, params)
-        end
+        if hooks[method] ~= nil then hooks[method](dispatchers, params) end
       end,
     }),
   })

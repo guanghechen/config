@@ -298,9 +298,7 @@ t:test("a failed bounded lookup performs only one full query", function()
   local iterate = query.iter_matches
   local full_queries = 0
   t:patch_table(query, "iter_matches", function(self, node, bufnr, first, last, opts)
-    if first == 0 and last == -1 then
-      full_queries = full_queries + 1
-    end
+    if first == 0 and last == -1 then full_queries = full_queries + 1 end
     return iterate(self, node, bufnr, first, last, opts)
   end)
   Runtime.feed("]f")

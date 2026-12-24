@@ -69,9 +69,7 @@ function M:invalidate()
   end
   self._pending = nil
 
-  if not ok and active ~= nil then
-    self:__finish__(active, "cancel", nil, err)
-  end
+  if not ok and active ~= nil then self:__finish__(active, "cancel", nil, err) end
   return self._generation
 end
 
@@ -101,9 +99,7 @@ function M:submit(request)
 
   self._pending = queued
   local ok, err = pcall(active.job.cancel, active.job)
-  if not ok then
-    self:__finish__(active, "cancel", nil, err)
-  end
+  if not ok then self:__finish__(active, "cancel", nil, err) end
 end
 
 ---@param phase                         string
@@ -113,16 +109,12 @@ end
 function M:fail_current(phase, error, request)
   self:__health__()
   self:__report__(self._generation, phase, error, request)
-  if self._active == nil and self._pending == nil then
-    self:__close_timer__()
-  end
+  if self._active == nil and self._pending == nil then self:__close_timer__() end
 end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   self._disposed = true
   self:__close_timer__()
@@ -177,9 +169,7 @@ end
 ---@protected
 ---@return nil
 function M:__poll__()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   local active = self._active ---@type era.m.searcher.file_search.IActive|nil
   if active == nil then
@@ -221,14 +211,10 @@ end
 ---@return nil
 function M:__notify_running__(active)
   local on_running = self._on_running
-  if on_running == nil then
-    return
-  end
+  if on_running == nil then return end
 
   local ok, err = pcall(on_running, active.request)
-  if ok then
-    return
-  end
+  if ok then return end
 
   self._on_running = nil
   self:__report__(active.generation, "progress", err, active.request)
@@ -241,9 +227,7 @@ end
 ---@param err                           unknown
 ---@return nil
 function M:__finish__(active, phase, result, err)
-  if self._active ~= active then
-    return
-  end
+  if self._active ~= active then return end
 
   self._active = nil
   pcall(active.job.dispose, active.job)
@@ -253,9 +237,7 @@ function M:__finish__(active, phase, result, err)
     local ok, publish_err = xpcall(function()
       self._on_completed(active.request, result)
     end, debug.traceback)
-    if not ok then
-      self:__report__(active.generation, "publish", publish_err, active.request)
-    end
+    if not ok then self:__report__(active.generation, "publish", publish_err, active.request) end
   elseif current and phase ~= "cancelled" then
     self:__report__(active.generation, phase, err, active.request)
   end
@@ -266,9 +248,7 @@ end
 ---@protected
 ---@return nil
 function M:__advance__()
-  if self._disposed or self._active ~= nil then
-    return
-  end
+  if self._disposed or self._active ~= nil then return end
 
   local pending = self._pending ---@type era.m.searcher.file_search.IQueued|nil
   self._pending = nil
@@ -283,21 +263,15 @@ end
 ---@return boolean
 ---@return unknown|nil
 function M:__ensure_timer__()
-  if self._timer ~= nil then
-    return true, nil
-  end
+  if self._timer ~= nil then return true, nil end
 
   local ok, timer = pcall(stl.timer.set_interval, function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
 
     local tick_ok, tick_err = xpcall(function()
       self:__poll__()
     end, debug.traceback)
-    if tick_ok then
-      return
-    end
+    if tick_ok then return end
 
     local active = self._active ---@type era.m.searcher.file_search.IActive|nil
     if active ~= nil then
@@ -308,9 +282,7 @@ function M:__ensure_timer__()
     end
   end, POLL_INTERVAL_MS)
 
-  if not ok or timer == nil then
-    return false, ok and "set_interval returned nil" or timer
-  end
+  if not ok or timer == nil then return false, ok and "set_interval returned nil" or timer end
   self._timer = timer
   return true, nil
 end
@@ -320,9 +292,7 @@ end
 function M:__close_timer__()
   local timer = self._timer
   self._timer = nil
-  if timer ~= nil then
-    pcall(stl.timer.clear_timer, timer)
-  end
+  if timer ~= nil then pcall(stl.timer.clear_timer, timer) end
 end
 
 ---@protected
@@ -332,9 +302,7 @@ end
 ---@param request                       era.m.searcher.file_search.IRequest|nil
 ---@return nil
 function M:__report__(generation, phase, err, request)
-  if not self:__is_current__(generation, request) or self._on_error == nil then
-    return
-  end
+  if not self:__is_current__(generation, request) or self._on_error == nil then return end
   pcall(self._on_error, phase, err, request)
 end
 
@@ -343,30 +311,20 @@ end
 ---@param request                       era.m.searcher.file_search.IRequest|nil
 ---@return boolean
 function M:__is_current__(generation, request)
-  if self._disposed or generation ~= self._generation then
-    return false
-  end
-  if request == nil then
-    return true
-  end
+  if self._disposed or generation ~= self._generation then return false end
+  if request == nil then return true end
 
   local ok, current = pcall(self._is_current, request)
-  if ok then
-    return not not current
-  end
+  if ok then return not not current end
 
-  if self._on_error ~= nil then
-    pcall(self._on_error, "freshness", current, request)
-  end
+  if self._on_error ~= nil then pcall(self._on_error, "freshness", current, request) end
   return false
 end
 
 ---@protected
 ---@return nil
 function M:__health__()
-  if self._disposed then
-    error(string.format("[%s] already been disposed.", self.fullname))
-  end
+  if self._disposed then error(string.format("[%s] already been disposed.", self.fullname)) end
 end
 
 return M

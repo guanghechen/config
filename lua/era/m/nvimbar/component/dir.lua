@@ -11,9 +11,7 @@ local targets_by_path = setmetatable({}, { __mode = "v" }) ---@type table<string
 local target_id = 0
 local fn_open_explorer = dot.G.register_anonymous_fn(function(id)
   local target = targets_by_id[id]
-  if target ~= nil then
-    dot.command.definitions.find.explorer:execute(target.path)
-  end
+  if target ~= nil then dot.command.definitions.find.explorer:execute(target.path) end
 end)
 
 ---@class era.m.nvimbar.component.dir
@@ -37,9 +35,7 @@ function M.path(position)
 
     refresh = function(context)
       local meta = dot.buf.resolve(context.bufnr, false) ---@type dot.buf.IMeta|nil
-      if meta == nil then
-        return { text = "", hltext = "" }
-      end
+      if meta == nil then return { text = "", hltext = "" } end
 
       local relpath_pieces = vim.split(meta.relpath, stl.env.PATH_SEP, { plain = true }) ---@type string[]
       local tabnr = context.tabnr ---@type integer

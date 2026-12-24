@@ -35,9 +35,7 @@ local group = nil
 ---@return stl.t.IKeymap|nil
 local function find_keymap(keymaps, mode, key)
   for _, keymap in ipairs(keymaps) do
-    if keymap.key == key and vim.list_contains(keymap.modes, mode) then
-      return keymap
-    end
+    if keymap.key == key and vim.list_contains(keymap.modes, mode) then return keymap end
   end
 end
 
@@ -67,12 +65,8 @@ local function sync_lent()
     and (winnr == session.layout.sbs_left_winnr or winnr == session.layout.sbs_right_winnr)
     and util.is_worktree_buffer(bufnr)
   then
-    if lent and lent.bufnr == bufnr then
-      return
-    end
-    if lent then
-      sbs_keymap.detach(lent)
-    end
+    if lent and lent.bufnr == bufnr then return end
+    if lent then sbs_keymap.detach(lent) end
     lent = sbs_keymap.attach(session:sbs_keymaps(), bufnr, resolve_sbs)
   elseif lent then
     sbs_keymap.detach(lent)
@@ -85,9 +79,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function setup_sbs(session, bufnr)
-  if not util.is_worktree_buffer(bufnr) then
-    sbs_keymap.setup(session:sbs_keymaps(), bufnr, resolve_sbs)
-  end
+  if not util.is_worktree_buffer(bufnr) then sbs_keymap.setup(session:sbs_keymaps(), bufnr, resolve_sbs) end
   sync_lent()
 end
 
@@ -96,9 +88,7 @@ end
 ---@return nil
 local function setup_sbs_windows(layout, setup)
   for _, winnr in ipairs({ layout.sbs_left_winnr, layout.sbs_right_winnr }) do
-    if vim.api.nvim_win_is_valid(winnr) then
-      setup(vim.api.nvim_win_get_buf(winnr))
-    end
+    if vim.api.nvim_win_is_valid(winnr) then setup(vim.api.nvim_win_get_buf(winnr)) end
   end
 end
 
@@ -108,9 +98,7 @@ end
 ---@return nil
 local function setup_commit_signs(ctx)
   local state = ctx.state
-  if ctx.layout.commits_bufnr then
-    pane_commits.clear_signs(ctx.layout.commits_bufnr)
-  end
+  if ctx.layout.commits_bufnr then pane_commits.clear_signs(ctx.layout.commits_bufnr) end
   state:set_sign_scheduler(stl.c.Scheduler.new({
     name = string.format("diffview:commits#%d#lnum_present", ctx.layout.tabnr),
     mode = "debounce",
@@ -133,9 +121,7 @@ end
 ---Closes the session of every tab that no longer exists.
 ---@return nil
 local function watch_tabs()
-  if group then
-    return
-  end
+  if group then return end
   group = vim.api.nvim_create_augroup(__module_name__, { clear = true })
   vim.api.nvim_create_autocmd("WinEnter", {
     group = group,
@@ -147,9 +133,7 @@ local function watch_tabs()
     group = group,
     callback = function()
       for tabnr, session in pairs(sessions) do
-        if not vim.api.nvim_tabpage_is_valid(tabnr) then
-          session:close()
-        end
+        if not vim.api.nvim_tabpage_is_valid(tabnr) then session:close() end
       end
     end,
   })
@@ -184,9 +168,7 @@ end
 ---Releases what the session registered; reports whether this call closed it.
 ---@return boolean
 function Session:__release__()
-  if self._closed then
-    return false
-  end
+  if self._closed then return false end
   self._closed = true
   sessions[self.tabnr] = nil
   for _, cleanup in ipairs(self._cleanups) do
@@ -320,9 +302,7 @@ end
 ---@param direction                     "h"|"j"|"k"|"l"
 ---@return boolean handled
 function WorkspaceSession:navigate_window(direction)
-  if direction ~= "h" or vim.api.nvim_get_current_win() ~= self.layout.sbs_left_winnr then
-    return false
-  end
+  if direction ~= "h" or vim.api.nvim_get_current_win() ~= self.layout.sbs_left_winnr then return false end
   return workspace_view.focus_changes(self.layout)
 end
 
@@ -348,9 +328,7 @@ function WorkspaceSession:__subscribe_git__()
       return not self._closed and vim.api.nvim_tabpage_is_valid(self.tabnr)
     end,
     run = function(token)
-      if not self._closed then
-        workspace_action.refresh(self, token)
-      end
+      if not self._closed then workspace_action.refresh(self, token) end
     end,
   }))
   local subscription = era.m.git.state.o_refreshed:subscribe(
@@ -376,22 +354,16 @@ function WorkspaceSession:__watch_changes_size__()
   local last = workspace_view.measure_changes(self.layout)
   local autocmd_id = vim.api.nvim_create_autocmd("WinResized", {
     callback = function()
-      if self._closed then
-        return
-      end
+      if self._closed then return end
       local current = workspace_view.measure_changes(self.layout)
       local resize = workspace_view.changes_resize(last, current)
       last = current
-      if resize.sync_heights then
-        workspace_view.sync_changes_heights(self.layout)
-      end
+      if resize.sync_heights then workspace_view.sync_changes_heights(self.layout) end
       -- A maximized pane widens the sidebar only for the while; the width stays the one it restores to.
       if resize.remember_width and not workspace_view.is_sidebar_maximized(self.layout) then
         dot.context.diffview.panel_width:next(resize.remember_width)
       end
-      if resize.render then
-        workspace_view.render_changes(self)
-      end
+      if resize.render then workspace_view.render_changes(self) end
     end,
   })
   self:on_close(function()
@@ -403,9 +375,7 @@ end
 ---@return nil
 function WorkspaceSession:__select_first_entry__()
   local entries = workspace_view.get_visible_entries(self.state:get_entries())
-  if #entries == 0 then
-    return
-  end
+  if #entries == 0 then return end
   local first = entries[1] ---@type era.m.diffview.IFileEntry
   for _, pane in ipairs(workspace_view.get_changes_panes(self.layout)) do
     if pane.bufnr and vim.api.nvim_buf_is_valid(pane.bufnr) then
@@ -616,9 +586,7 @@ function M.open_workspace(opts)
   end)
   local history = session.history
   stl.async.run(function()
-    if not commits_action.refresh(history) then
-      return
-    end
+    if not commits_action.refresh(history) then return end
     local first = history.state:get_commits()[1] ---@type era.m.diffview.ICommit|nil
     if first then
       history.state:set_current_commit(first)
@@ -661,18 +629,14 @@ function M.open_log(opts)
     _cleanups = {},
     _closed = false,
   }, CommitsSession)
-  if path then
-    session.state:set_path_filter(path)
-  end
+  if path then session.state:set_path_filter(path) end
   sessions[session.tabnr] = session
 
   setup_commit_signs(session)
   session:setup_keymaps()
 
   stl.async.run(function()
-    if not commits_action.refresh(session) then
-      return
-    end
+    if not commits_action.refresh(session) then return end
     local first = session.state:get_commits()[1] ---@type era.m.diffview.ICommit|nil
     if first then
       session.state:set_current_commit(first)

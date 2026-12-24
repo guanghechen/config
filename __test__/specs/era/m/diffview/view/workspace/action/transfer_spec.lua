@@ -109,9 +109,7 @@ t:test("staging a directory sends every unstaged descendant through stdin", func
   local session = diffview.open_workspace(t)
   -- Git never sees the generated paths: the add succeeds without it.
   local calls = diffview.record_git(t, function(args)
-    if args[1] == "add" then
-      return 0, ""
-    end
+    if args[1] == "add" then return 0, "" end
   end)
   local refreshes = diffview.count_refreshes(t, session.state)
 

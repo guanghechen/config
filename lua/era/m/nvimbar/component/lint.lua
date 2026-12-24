@@ -6,9 +6,7 @@ local disabled_linters = {} ---@type table<string, boolean>
 ---@return string[]
 local function get_available_linters(context)
   local lint = package.loaded["lint"]
-  if lint == nil then
-    return {}
-  end
+  if lint == nil then return {} end
 
   local filetype = context and context.filetype
     or vim.api.nvim_get_option_value("filetype", { buf = vim.api.nvim_get_current_buf() })
@@ -22,9 +20,7 @@ end
 ---@return string[]
 local function get_running_linters()
   local lint = package.loaded["lint"]
-  if lint == nil then
-    return {}
-  end
+  if lint == nil then return {} end
   return lint.get_running()
 end
 
@@ -41,9 +37,7 @@ local function toggle_linter(name)
   local lint = package.loaded["lint"]
   if disabled_linters[name] then
     -- nvim-lint replaces only the diagnostics of the linters it runs, so a switched-off one leaves its own behind.
-    if lint ~= nil then
-      vim.diagnostic.reset(lint.get_namespace(name))
-    end
+    if lint ~= nil then vim.diagnostic.reset(lint.get_namespace(name)) end
   else
     dot.state.status.lint_schedule_nr:next(vim.api.nvim_get_current_buf())
   end
@@ -73,9 +67,7 @@ local fn_open_selector = dot.G.register_anonymous_fn(function()
       return icon .. item.name
     end,
   }, function(choice)
-    if choice then
-      toggle_linter(choice.name)
-    end
+    if choice then toggle_linter(choice.name) end
   end)
 end)
 
@@ -106,9 +98,7 @@ function M.status(position)
 
       local enabled_names = {} ---@type string[]
       for _, name in ipairs(available) do
-        if is_linter_enabled(name) then
-          table.insert(enabled_names, name)
-        end
+        if is_linter_enabled(name) then table.insert(enabled_names, name) end
       end
 
       local icon = " " ---@type string

@@ -55,9 +55,7 @@ local function run_suites(opts)
   end)
   local ok, failed = pcall(runner.run_all, opts)
   restore()
-  if not ok then
-    error(failed, 0)
-  end
+  if not ok then error(failed, 0) end
   return failed, table.concat(output)
 end
 
@@ -85,9 +83,7 @@ t:test("default discovery includes framework specs and only spec files", functio
   for index, suite in ipairs(suites) do
     t.assert_true(suite:find(root .. "/__test__/specs/", 1, true) == 1, "spec directory")
     t.assert_true(suite:match("_spec%.lua$") ~= nil, "spec suffix")
-    if index > 1 then
-      t.assert_true(suites[index - 1] < suite, "deterministic order")
-    end
+    if index > 1 then t.assert_true(suites[index - 1] < suite, "deterministic order") end
   end
 end)
 
@@ -148,9 +144,7 @@ t:test("an unreadable nested directory fails discovery before any suite starts",
     write_spec("error('must not be omitted')", dir .. "/nested/blocked_spec.lua")
     local scan = vim.uv.fs_scandir
     t:patch_table(vim.uv, "fs_scandir", function(path)
-      if path == dir .. "/nested" then
-        return nil, "EACCES: permission denied"
-      end
+      if path == dir .. "/nested" then return nil, "EACCES: permission denied" end
       return scan(path)
     end)
     local launches = 0 ---@type integer
@@ -290,9 +284,7 @@ t:test("at most `jobs` suites run at once", function()
     for _, probe in ipairs(intervals) do
       local overlapping = 0 ---@type integer
       for _, interval in ipairs(intervals) do
-        if interval[1] <= probe[1] and probe[1] < interval[2] then
-          overlapping = overlapping + 1
-        end
+        if interval[1] <= probe[1] and probe[1] < interval[2] then overlapping = overlapping + 1 end
       end
       peak = math.max(peak, overlapping)
     end

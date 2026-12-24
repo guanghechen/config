@@ -72,9 +72,7 @@ local function cases()
         end
         local line = table.concat(parts) ---@type string
         local deviation = DEVIATIONS[language]
-        if deviation then
-          line = line:gsub(vim.pesc(deviation[1]), deviation[2])
-        end
+        if deviation then line = line:gsub(vim.pesc(deviation[1]), deviation[2]) end
         lines[#lines + 1] = line
       end
       result[#result + 1] = {
@@ -161,9 +159,7 @@ local function record(case)
         values[#values + 1] = position_key(blink.get_unmatched_opening_before(id, delimiter[1], delimiter[2], row, col))
       end
       local value = table.concat(values, " ")
-      if value:find("%d") then
-        queries[row .. ":" .. col] = value
-      end
+      if value:find("%d") then queries[row .. ":" .. col] = value end
     end
   end
   return {

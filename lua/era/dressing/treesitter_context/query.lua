@@ -66,9 +66,7 @@ local function context_range(bufnr, node, query)
     end
 
     if is_context then
-      if end_row == start_row and end_col == start_col then
-        return nil
-      end
+      if end_row == start_row and end_col == start_col then return nil end
       local last_row = end_col == 0 and end_row - 1 or end_row ---@type integer
       local lines = vim.api.nvim_buf_get_lines(bufnr, start_row, math.max(start_row, last_row + 1), false) ---@type string[]
       local text_end = end_col == 0 and -1 or end_col ---@type integer
@@ -92,9 +90,7 @@ end
 ---@return era.dressing.treesitter_context.query.ICandidate[]
 function M.candidates(bufnr, row, col, on_parse)
   local highlighter = vim.treesitter.highlighter.active[bufnr]
-  if highlighter == nil then
-    return {}
-  end
+  if highlighter == nil then return {} end
 
   local range = { row, col, row, col + 1 } ---@type Range4
   local root_tree = highlighter.tree ---@type vim.treesitter.LanguageTree
@@ -102,20 +98,14 @@ function M.candidates(bufnr, row, col, on_parse)
     local running = true ---@type boolean
     local trees = root_tree:parse(range, function(err)
       -- A parse that finishes at once calls back before returning; its trees are used right away.
-      if running then
-        return
-      end
+      if running then return end
       parsing[root_tree] = nil
       -- The tree runs the callbacks of a range in a loop that also runs those queued meanwhile: a parse of the same
       -- range started from here would call back at once, without end. A timed out parse is not tried again.
-      if err == nil then
-        vim.schedule(on_parse)
-      end
+      if err == nil then vim.schedule(on_parse) end
     end)
     running = false
-    if trees == nil then
-      parsing[root_tree] = true
-    end
+    if trees == nil then parsing[root_tree] = true end
   end
 
   local ltrees = { root_tree } ---@type vim.treesitter.LanguageTree[]
@@ -127,9 +117,7 @@ function M.candidates(bufnr, row, col, on_parse)
         break
       end
     end
-    if inner == nil then
-      break
-    end
+    if inner == nil then break end
     ltrees[#ltrees + 1] = inner
   end
 
@@ -153,9 +141,7 @@ function M.candidates(bufnr, row, col, on_parse)
         if context then
           candidates[#candidates + 1] = { first = context.first, last = context.last, order = #candidates + 1 }
         end
-        if ancestor == node then
-          break
-        end
+        if ancestor == node then break end
         ancestor = ancestor:child_with_descendant(node)
       end
     end

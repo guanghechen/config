@@ -92,9 +92,7 @@ local function refresh(winnrs)
       refresh_winnrs[winnr] = true
     end
   end
-  if refresh_pending then
-    return
-  end
+  if refresh_pending then return end
   refresh_pending = true
   -- Coalesce OptionSet bursts. Only an idle command line needs an explicit flush; elsewhere it would
   -- push intermediate frames, such as floating windows whose content is not set yet.
@@ -108,9 +106,7 @@ local function refresh(winnrs)
     end
     local targets = {} ---@type integer[]
     for winnr in pairs(pending_winnrs) do
-      if vim.api.nvim_win_is_valid(winnr) then
-        targets[#targets + 1] = winnr
-      end
+      if vim.api.nvim_win_is_valid(winnr) then targets[#targets + 1] = winnr end
     end
     for index, winnr in ipairs(targets) do
       pcall(vim.api.nvim__redraw, { win = winnr, valid = false, flush = flush and index == #targets })
@@ -120,9 +116,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   enabled = dot.context.flight.dressing_indent:snapshot() ---@type boolean

@@ -138,9 +138,7 @@ t:test("Visual selection reads only its range and preserves location and outside
       local frame = tree:frame()
       local proxy = setmetatable({}, {
         __index = function(_, name)
-          if name == "marked_nodes" or name == "flags" then
-            error("a range action must batch its marked query")
-          end
+          if name == "marked_nodes" or name == "flags" then error("a range action must batch its marked query") end
           return function(_, ...)
             if name == "node_at" then
               local row = ...

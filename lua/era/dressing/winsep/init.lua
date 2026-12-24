@@ -42,29 +42,17 @@ local winsep = {
       j_exist = fn_winnr ~= vim.fn.winnr("j") ---@type boolean
     end)
 
-    if vim.api.nvim_get_option_value("winbar", { win = winnr }) == "" then
-      height = height - 1
-    end
+    if vim.api.nvim_get_option_value("winbar", { win = winnr }) == "" then height = height - 1 end
 
-    if h_exist then
-      col = col - 1
-    end
+    if h_exist then col = col - 1 end
 
-    if k_exist then
-      row = row - 1
-    end
+    if k_exist then row = row - 1 end
 
-    if h_exist and l_exist then
-      width = width + 1
-    end
+    if h_exist and l_exist then width = width + 1 end
 
-    if k_exist and j_exist then
-      height = height + 1
-    end
+    if k_exist and j_exist then height = height + 1 end
 
-    if not k_exist and not j_exist then
-      height = height - 1
-    end
+    if not k_exist and not j_exist then height = height - 1 end
 
     if h_exist then
       self.left:move(row, col, height)
@@ -108,9 +96,7 @@ local M = {
 --- Register one debounce and observer; flight changes control visibility separately.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   local refresh_debounced = stl.timer.debounce(function(winnr)
@@ -120,9 +106,7 @@ function M.dressing()
       return
     end
 
-    if winnr ~= nil and winnr > 0 and vim.api.nvim_win_is_valid(winnr) then
-      winsep:show(winnr)
-    end
+    if winnr ~= nil and winnr > 0 and vim.api.nvim_win_is_valid(winnr) then winsep:show(winnr) end
   end, 32)
 
   stl.fn.observe({ dot.context.flight.dressing_winsep }, function()
@@ -146,9 +130,7 @@ function M.dressing()
     group = stl.nvim.fn.augroup(__module_name__ .. "_on_WinEnter"),
     callback = function()
       local winnr = vim.api.nvim_get_current_win() ---@type integer
-      if stl.nvim.win.is_fixed(winnr) then
-        refresh_debounced(winnr)
-      end
+      if stl.nvim.win.is_fixed(winnr) then refresh_debounced(winnr) end
     end,
   })
 end

@@ -93,6 +93,7 @@ function M.new(props)
   self._token_sub = nil
 
   -- Subscribe to token cancellation
+  -- stylua: ignore
   if self._token then
     self._token_sub = self._token:on_cancel(function()
       self:cancel()
@@ -118,9 +119,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
 
   -- Unsubscribe from token
@@ -171,20 +170,14 @@ function M:schedule(opts)
   local rescheduled = not not opts.rescheduled ---@type boolean
   local context = opts.context ---@type unknown|nil
 
-  if not rescheduled or context ~= nil then
-    self._context = context
-  end
+  if not rescheduled or context ~= nil then self._context = context end
   if not rescheduled then
     self._tick_pending = self._tick_pending + 1 ---@type integer
   end
 
-  if self.mode == "debounce" then
-    return self:__schedule_debounce__(immediate)
-  end
+  if self.mode == "debounce" then return self:__schedule_debounce__(immediate) end
 
-  if self.mode == "throttle" then
-    return self:__schedule_throttle__(immediate)
-  end
+  if self.mode == "throttle" then return self:__schedule_throttle__(immediate) end
 
   error(string.format("[%s] Invalid schedule mode: %s", self.fullname, self.mode))
 end
@@ -244,14 +237,10 @@ end
 ---@protected
 ---@return nil
 function M:__run__()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
   local tick = self._tick_pending ---@type integer
-  if tick <= self._tick_running then
-    return
-  end
+  if tick <= self._tick_running then return end
   self._tick_running = tick
 
   local settled = false ---@type boolean
@@ -261,9 +250,7 @@ function M:__run__()
   ---@param result                      unknown
   ---@return nil
   local function callback(ok, result)
-    if settled or self._disposed then
-      return
-    end
+    if settled or self._disposed then return end
     settled = true
 
     if tick > self._tick_settled then
@@ -289,9 +276,7 @@ function M:__run__()
       end
     end
 
-    if tick == self._tick_running and tick < self._tick_pending then
-      self:schedule({ rescheduled = true })
-    end
+    if tick == self._tick_running and tick < self._tick_pending then self:schedule({ rescheduled = true }) end
   end
 
   callback = vim.schedule_wrap(callback) ---@type stl.c.scheduler.ITaskCallback
@@ -341,9 +326,7 @@ function M:__schedule_throttle__(immediate)
   ---@return nil
   local function close_window()
     self._tick_freezed = tick
-    if self._tick_pending > tick then
-      self:schedule({ rescheduled = true })
-    end
+    if self._tick_pending > tick then self:schedule({ rescheduled = true }) end
   end
 
   if immediate then

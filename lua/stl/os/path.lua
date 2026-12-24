@@ -18,17 +18,11 @@ local M = {}
 ---@param keep_trailing_slash           ?boolean
 ---@return string
 function M.normalize(filepath, keep_trailing_slash)
-  if type(filepath) ~= "string" or filepath == "" then
-    return ""
-  end
+  if type(filepath) ~= "string" or filepath == "" then return "" end
 
-  if is_uri_like(filepath) then
-    return filepath
-  end
+  if is_uri_like(filepath) then return filepath end
 
-  if keep_trailing_slash == nil then
-    keep_trailing_slash = detect_keep_trailing_slash(filepath)
-  end
+  if keep_trailing_slash == nil then keep_trailing_slash = detect_keep_trailing_slash(filepath) end
 
   return yoz.canonical_path.normalize(filepath, keep_trailing_slash)
 end

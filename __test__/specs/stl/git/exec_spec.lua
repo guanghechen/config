@@ -129,9 +129,7 @@ t:test("exec_async preserves canonical and native UNC roots", function()
 end)
 
 t:test("exec raw mode preserves CRLF bytes inside NUL-delimited paths", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("Windows forbids line breaks in filenames")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("Windows forbids line breaks in filenames") end
   local repo = git.repo(t)
   local filename = "a\r\nb.lua"
   vim.fn.writefile({ "content" }, repo .. "/" .. filename)
@@ -204,9 +202,7 @@ t:test("a process killed by a signal fails with the shell's code instead of exit
   -- vim.system reports exit code 0 for a process a signal killed; its partial stdout must not pass for a result.
   local killed = { code = 0, signal = 9, stdout = "partial\n", stderr = "" } ---@type vim.SystemCompleted
   t:patch_table(vim, "system", function(_, _, callback)
-    if callback then
-      callback(killed)
-    end
+    if callback then callback(killed) end
     return {
       wait = function()
         return killed

@@ -42,9 +42,7 @@ function M.collect_items()
       end
       local pane = source.tmux_pane
       local agent_session = S.tmux.get_session_name(source.agent, cwd)
-      if pane and pane.session_name == agent_session then
-        has_agent_pane[source.agent] = true
-      end
+      if pane and pane.session_name == agent_session then has_agent_pane[source.agent] = true end
     end
   end
 
@@ -66,9 +64,7 @@ end
 ---@return string
 function M.get_source_identifier(source)
   local pane = source.tmux_pane
-  if pane then
-    return string.format("%s:%s.%s", pane.session_name, pane.window_name, pane.pane_id:gsub("^%%", ""))
-  end
+  if pane then return string.format("%s:%s.%s", pane.session_name, pane.window_name, pane.pane_id:gsub("^%%", "")) end
   return source.id
 end
 
@@ -121,9 +117,7 @@ function M.attach_to_source(source)
   S.state.attach(source)
 
   local pane = source.tmux_pane
-  if source.type ~= "tmux" or not pane then
-    return
-  end
+  if source.type ~= "tmux" or not pane then return end
 
   if source.external then
     stl.reporter.info({
@@ -170,9 +164,7 @@ function M.send_to_attached(text, submit)
         M.handle_selection(choice)
         vim.schedule(function()
           local new_attached = S.state.get_attached()
-          if #new_attached > 0 then
-            M.__send_to_sources__({ new_attached[#new_attached] }, text, submit)
-          end
+          if #new_attached > 0 then M.__send_to_sources__({ new_attached[#new_attached] }, text, submit) end
         end)
       end,
     })
@@ -363,17 +355,13 @@ function M.send_file()
   end
 
   local location, _ = dot.uri.file_location({ filepath = filepath })
-  if location then
-    M.send_to_attached(location, false)
-  end
+  if location then M.send_to_attached(location, false) end
 end
 
 ---@return nil
 function M.send_selection()
   local text = stl.nvim.buf.retrieve_selected_text() or "" ---@type string
-  if #text > 0 then
-    M.send_to_attached(text, false)
-  end
+  if #text > 0 then M.send_to_attached(text, false) end
 end
 
 ---@return nil
@@ -386,9 +374,7 @@ end
 ---@return nil
 function M.submit_selection()
   local text = stl.nvim.buf.retrieve_selected_text() or "" ---@type string
-  if #text > 0 then
-    M.send_to_attached(text, true)
-  end
+  if #text > 0 then M.send_to_attached(text, true) end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -399,9 +385,7 @@ end
 ---@return nil
 function M.__create_and_attach_native__(agent, cwd)
   local tool = S.config.tools[agent]
-  if not tool then
-    return
-  end
+  if not tool then return end
 
   local cmd = { tool.cmd, unpack(tool.args(cwd)) }
 
@@ -462,9 +446,7 @@ end
 ---@return nil
 function M.__send_to_sources__(sources, text, submit)
   local total = #sources
-  if total == 0 then
-    return
-  end
+  if total == 0 then return end
 
   local succeeded = {} ---@type string[]
   local unverified = {} ---@type string[]
@@ -514,9 +496,7 @@ function M.__send_to_sources__(sources, text, submit)
       end
 
       remaining = remaining - 1
-      if remaining == 0 then
-        report()
-      end
+      if remaining == 0 then report() end
     end)
   end
 end

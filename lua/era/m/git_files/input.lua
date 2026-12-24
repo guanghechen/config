@@ -40,27 +40,21 @@ end
 ---@param value                         string
 ---@return nil
 function M:set_content(value)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   value = value:gsub("[\r\n]", " ")
   local changed = self._value ~= value
   self._value = value
   local bufnr = self._bufnr
   if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
     local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-    if #lines ~= 1 or lines[1] ~= value then
-      vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { value })
-    end
+    if #lines ~= 1 or lines[1] ~= value then vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { value }) end
     vim.api.nvim_buf_set_extmark(bufnr, namespace, 0, 0, {
       id = 1,
       sign_text = " ",
       sign_hl_group = "m_pk_finder_prompt",
     })
   end
-  if changed then
-    self._on_change(value)
-  end
+  if changed then self._on_change(value) end
 end
 
 ---@return nil
@@ -132,32 +126,24 @@ end
 
 ---@return nil
 function M:focus()
-  if self:isvisible() then
-    vim.api.nvim_set_current_win(assert(self._winnr))
-  end
+  if self:isvisible() then vim.api.nvim_set_current_win(assert(self._winnr)) end
 end
 
 ---@return nil
 function M:hide()
   local winnr = self._winnr
   self._winnr = nil
-  if winnr and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_close(winnr, true)
-  end
+  if winnr and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
 end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self:hide()
   self._disposed = true
   local bufnr = self._bufnr
   self._bufnr = nil
-  if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_delete(bufnr, { force = true })
-  end
+  if bufnr and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
 end
 
 return M

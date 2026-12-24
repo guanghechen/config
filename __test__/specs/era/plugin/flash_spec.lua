@@ -35,9 +35,7 @@ t:test("flash searches no non-focusable window, such as a treesitter context flo
   local float = t:window(bufnr, { relative = "editor", row = 0, col = 0, width = 10, height = 1, focusable = false })
   local excluded = function(winnr)
     for _, exclude in ipairs(spec.opts.search.exclude) do
-      if type(exclude) == "function" and exclude(winnr) then
-        return true
-      end
+      if type(exclude) == "function" and exclude(winnr) then return true end
     end
     return false
   end

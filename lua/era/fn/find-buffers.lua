@@ -36,24 +36,16 @@ local IGNORED_FILETYPES = {
 ---@param tabnr                         integer
 ---@return boolean
 local function should_show_buffer(bufnr, scope, tabnr)
-  if scope == "A" then
-    return true
-  end
+  if scope == "A" then return true end
 
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if scope == "T" then
-    return buftype == "terminal"
-  end
+  if scope == "T" then return buftype == "terminal" end
 
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-  if scope == "F" then
-    return dot.tab.has_buf(tabnr, bufnr)
-  end
+  if scope == "F" then return dot.tab.has_buf(tabnr, bufnr) end
 
   for _, excluded in ipairs(IGNORED_FILETYPES) do
-    if filetype == excluded then
-      return false
-    end
+    if filetype == excluded then return false end
   end
 
   return true
@@ -134,9 +126,7 @@ local function fetch_data()
   local bufnrs = vim.api.nvim_list_bufs() ---@type integer[]
 
   for _, bufnr in ipairs(bufnrs) do
-    if should_show_buffer(bufnr, scope, tabnr) then
-      items[#items + 1] = create_buffer_item(bufnr, cwd)
-    end
+    if should_show_buffer(bufnr, scope, tabnr) then items[#items + 1] = create_buffer_item(bufnr, cwd) end
   end
 
   table.sort(items, function(a, b)
@@ -190,9 +180,7 @@ picker = era.m.picker.ListComposer.new({
         local lnum = picker._composer:get_result_lnum() ---@type integer
         local item = picker:retrieve(lnum) ---@type era.m.picker.composer.list.IItem|nil
         ---@cast item                   era.fn.find_buffers.IItem|nil
-        if item == nil then
-          return
-        end
+        if item == nil then return end
 
         local bufnr = item.data.bufnr ---@type integer
         if not stl.nvim.buf.is_valid(bufnr) then
@@ -242,9 +230,7 @@ picker = era.m.picker.ListComposer.new({
 
       local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
       local winnr_sourcefile = dot.tab.retrieve_winnr_sourcefile(tabnr) or dot.win.pick_sourcefile() ---@type integer|nil
-      if winnr_sourcefile ~= nil then
-        vim.api.nvim_win_set_buf(winnr_sourcefile, item.data.bufnr)
-      end
+      if winnr_sourcefile ~= nil then vim.api.nvim_win_set_buf(winnr_sourcefile, item.data.bufnr) end
     end
   end,
   on_refresh = function(composer)
@@ -270,9 +256,7 @@ end, false)
 ---@param pattern                       ?string The query to start with, such as a path Find Files hands over.
 ---@return nil
 local function find_buffers(scope, pattern)
-  if scope ~= nil then
-    o_scope:next(scope)
-  end
+  if scope ~= nil then o_scope:next(scope) end
   if pattern then
     picker.finder:set_content(pattern)
   else

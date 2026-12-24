@@ -117,9 +117,7 @@ local function absolute(state, command)
   local function submit(attempts)
     return state:dispatch(command, { expected_state = state:status().revisions.state }):then_(function(reply)
       -- A preceding accepted selection can finish between status() and this command.
-      if reply.kind == "Rejected" and reply.error.code == "Stale" and attempts > 0 then
-        return submit(attempts - 1)
-      end
+      if reply.kind == "Rejected" and reply.error.code == "Stale" and attempts > 0 then return submit(attempts - 1) end
       return checked(reply)
     end)
   end
@@ -158,9 +156,7 @@ function M.new(props)
       local failure = self.state:status().projection_error
       if failure then
         self:_fail(failure.message)
-        if next(self._data._views) ~= nil then
-          return false
-        end
+        if next(self._data._views) ~= nil then return false end
         return nil
       end
     end
@@ -173,9 +169,7 @@ function M.new(props)
     if preparing or not mounted and (self._waiting ~= nil or self._focus ~= nil or #self._ready > 0) then
       return true
     end
-    if next(self._data._views) ~= nil then
-      return false
-    end
+    if next(self._data._views) ~= nil then return false end
   end
   return self
 end
@@ -192,24 +186,16 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
-  if self.view then
-    self.view:detach()
-  end
-  if self._upload then
-    self._upload:dispose()
-  end
+  if self.view then self.view:detach() end
+  if self._upload then self._upload:dispose() end
   for _, resolve in ipairs(self._ready) do
     resolve({ kind = "Rejected", error = "result tree disposed" })
   end
   self._ready = {}
   for _, pending in pairs({ self._request, self._waiting, self._active_request }) do
-    if pending and pending.resolve then
-      pending.resolve({ kind = "Rejected", error = "result tree disposed" })
-    end
+    if pending and pending.resolve then pending.resolve({ kind = "Rejected", error = "result tree disposed" }) end
   end
   self._waiting, self._active_request, self._restore_selection = nil, nil, nil
   require("ux.treeview.async").unwatch(self._data)
@@ -262,13 +248,9 @@ end
 ---@param entry                         ?era.view.result_tree.IEntry
 ---@return nil
 function M:remove_all_locations(entry)
-  if not entry then
-    return
-  end
+  if not entry then return end
   local key = entry.locationuuid or entry.key
-  if key and self.entries[key] then
-    entry = self.entries[key]
-  end
+  if key and self.entries[key] then entry = self.entries[key] end
   for _, location in ipairs(entry.locations or {}) do
     self.entries[location.locationuuid] = nil
   end
@@ -284,9 +266,7 @@ function M:remove_location(entry, key)
   local leaf = location and self.entries[location.leafuuid] or entry
   local locations = {}
   for _, item in ipairs(leaf.locations or {}) do
-    if item.locationuuid ~= key then
-      locations[#locations + 1] = item
-    end
+    if item.locationuuid ~= key then locations[#locations + 1] = item end
   end
   leaf.locations = locations
   self.entries[key] = nil
@@ -295,9 +275,7 @@ end
 
 ---@return yoz.ux.treeview.Frame|nil
 function M:frame()
-  if self.view and not self.view:is_suspended() then
-    return self.view:frame()
-  end
+  if self.view and not self.view:is_suspended() then return self.view:frame() end
   return self.state and self.state:snapshot() or self._frame
 end
 
@@ -316,9 +294,7 @@ end
 ---@return era.view.result_tree.IRead|nil
 function M:_read(frame)
   frame = frame or self:frame()
-  if not frame then
-    return nil
-  end
+  if not frame then return nil end
   return self:_read_frame(frame)
 end
 
@@ -330,9 +306,7 @@ function M:_key(frame, id)
   local version = self._versions[read.header.data_revision]
   if version then
     local key = version.keys[id]
-    if key then
-      return key
-    end
+    if key then return key end
     key = read.source:key(id)
     version.keys[id] = key
     return key
@@ -344,9 +318,7 @@ end
 ---@return string|nil
 function M:root_key(frame)
   local read = self:_read(frame)
-  if not read then
-    return nil
-  end
+  if not read then return nil end
   local root = read.header.root
   return root and root.kind == "children_of" and self:_key(read.frame, root.node) or nil
 end
@@ -356,9 +328,7 @@ end
 ---@return string|nil
 function M:parent_key(key, frame)
   local read = self:_read(frame)
-  if not read or not key then
-    return nil
-  end
+  if not read or not key then return nil end
   local id = read.source:id(key)
   local parent = id and read.source:parent(id)
   return parent and self:_key(read.frame, parent)
@@ -431,9 +401,7 @@ function M:iter_rows(frame, first, last)
   local keys, page_start, page_end = {}, 0, row
   return function()
     row = row + 1
-    if row > last then
-      return nil
-    end
+    if row > last then return nil end
     if row > page_end then
       page_start = row
       keys = frame:row_keys(row, math.min(row + 1023, last))
@@ -451,9 +419,7 @@ end
 ---@return string|nil
 function M:retrieve_uuid(row, frame)
   frame = frame or self:frame()
-  if not frame then
-    return nil
-  end
+  if not frame then return nil end
   local id = frame:node_at(row)
   return id and self:_key(frame, id)
 end
@@ -462,9 +428,7 @@ end
 ---@return integer|nil
 function M:retrieve_lnum(key)
   local read = self:_read()
-  if not read then
-    return nil
-  end
+  if not read then return nil end
   local id = read.source:id(key)
   return id and read.frame:position(id)
 end
@@ -474,9 +438,7 @@ end
 ---@return string|nil
 function M:retrieve_parent(key)
   local read = self:_read()
-  if not read or not key then
-    return nil
-  end
+  if not read or not key then return nil end
   local frame = read.frame
   local version = self._versions[read.header.data_revision]
   local entry = version and version.entries[key]
@@ -507,17 +469,13 @@ end
 function M:collapse_or_parent(key, recursive)
   local frame = self:frame()
   local entry = not self:is_list(frame) and self:retrieve(key, frame)
-  if not entry then
-    return nil
-  end
+  if not entry then return nil end
   if (entry.nodetype == "container" or entry.locations and #entry.locations > 0) and not entry.collapsed then
     self:collapse(key, "collapse", recursive, frame)
     return nil
   end
   local row, parent = self:retrieve_parent(key)
-  if parent then
-    self:collapse(parent, "collapse", recursive, frame)
-  end
+  if parent then self:collapse(parent, "collapse", recursive, frame) end
   return row
 end
 
@@ -526,18 +484,14 @@ end
 ---@return integer|nil
 function M:retrieve_lastchild_lnum(row, frame)
   frame = frame or self:frame()
-  if frame and row > 0 then
-    return frame:subtree_end(row)
-  end
+  if frame and row > 0 then return frame:subtree_end(row) end
 end
 
 ---@param key                           string
 ---@return boolean
 function M:isselected(key)
   local read = self:_read()
-  if not read then
-    return false
-  end
+  if not read then return false end
   local id = read.source:id(key)
   local flags = id and read.frame:flags(id)
   return flags ~= nil and flags.marked
@@ -558,9 +512,7 @@ end
 ---@return yoz.ux.treeview.NodeIds|nil
 function M:_selected(visible_only, frame)
   local read = self:_read(frame)
-  if not read then
-    return nil
-  end
+  if not read then return nil end
   local ids = read.selected[visible_only]
   if not ids then
     ids = read.frame:marked_nodes(visible_only)
@@ -582,9 +534,7 @@ end
 function M:selected_keys(visible_only, frame)
   local read, ids = self:_selected(visible_only, frame)
   local version = read and self._versions[read.header.data_revision]
-  if not read or not version or not ids then
-    return {}
-  end
+  if not read or not version or not ids then return {} end
   local selected = {}
   for first = 1, ids:len(), 1024 do
     local nodes = ids:slice(first, math.min(first + 1023, ids:len()))
@@ -621,15 +571,11 @@ function M:set_selected(key, value)
   local batch = self._selection_batch
   if not batch then
     local frame = self:frame()
-    if not frame then
-      return
-    end
+    if not frame then return end
     batch = { frame = frame, values = {} }
     self._selection_batch = batch
     vim.schedule(function()
-      if not self._disposed then
-        self:_flush_selection()
-      end
+      if not self._disposed then self:_flush_selection() end
     end)
   end
   batch.values[key] = value
@@ -641,18 +587,14 @@ function M:_track_selection(future)
   self._selection_busy = (self._selection_busy or 0) + 1
   future:map(checked):finally(function(ok, error)
     self._selection_busy = math.max(0, (self._selection_busy or 0) - 1)
-    if not ok then
-      self:_fail(error)
-    end
+    if not ok then self:_fail(error) end
   end)
 end
 
 ---@return nil
 function M:_flush_selection()
   local batch = self._selection_batch
-  if not batch or not self.state then
-    return
-  end
+  if not batch or not self.state then return end
   self._selection_batch = nil
   local before, current = batch.frame:source(), self._data:source()
   local selected, deselected = {}, {}
@@ -663,19 +605,13 @@ function M:_flush_selection()
       target[#target + 1] = id
     end
   end
-  if #selected > 0 then
-    self:_track_selection(self.state:select_node(selected, false))
-  end
-  if #deselected > 0 then
-    self:_track_selection(self.state:deselect_node(deselected, false))
-  end
+  if #selected > 0 then self:_track_selection(self.state:select_node(selected, false)) end
+  if #deselected > 0 then self:_track_selection(self.state:deselect_node(deselected, false)) end
 end
 
 ---@return boolean
 function M:selection_pending()
-  if self._selection_batch or (self._selection_busy or 0) > 0 then
-    return true
-  end
+  if self._selection_batch or (self._selection_busy or 0) > 0 then return true end
   local frame = self:frame()
   return self.state ~= nil
     and frame ~= nil
@@ -687,21 +623,15 @@ end
 ---@param callback                      fun(): nil
 ---@return boolean deferred
 function M:_after(pending, callback)
-  if not pending(self) then
-    return false
-  end
+  if not pending(self) then return false end
   self
     :ready()
     :map(checked)
     :map(function()
-      if not self._disposed then
-        callback()
-      end
+      if not self._disposed then callback() end
     end)
     :catch(function(error)
-      if not self._failure then
-        self:_error(error)
-      end
+      if not self._failure then self:_error(error) end
     end)
   return true
 end
@@ -728,14 +658,10 @@ function M:toggle_selection()
           end
           for index, key in ipairs(frame:node_keys(ids)) do
             local entry = version and version.entries[key]
-            if entry and entry.nodetype ~= "location" then
-              nodes[#nodes + 1] = ids[index]
-            end
+            if entry and entry.nodetype ~= "location" then nodes[#nodes + 1] = ids[index] end
           end
         end
-        if #nodes == 0 then
-          return Future.resolve({ kind = "NoChange" })
-        end
+        if #nodes == 0 then return Future.resolve({ kind = "NoChange" }) end
         local select = read.header.summary.is_empty or not frame:all_marked(nodes)
         return self.state:dispatch({
           kind = select and "select_node" or "deselect_node",
@@ -777,9 +703,7 @@ function M:range_action(submit)
       local range_last = visual and last or assert(frame:subtree_end(first), "range_action row is outside its frame")
       return submit(frame, first, range_last, visual)
     end)
-    if not ok then
-      return Future.reject(tostring(future))
-    end
+    if not ok then return Future.reject(tostring(future)) end
     return future or Future.resolve({ kind = "NoChange" })
   end)
 end
@@ -819,9 +743,7 @@ end
 ---An expansion change stays pending from submission until the published Frame shows it.
 ---@return boolean
 function M:collapse_pending()
-  if (self._collapse_busy or 0) > 0 or self._command_busy or #self._commands > 0 then
-    return true
-  end
+  if (self._collapse_busy or 0) > 0 or self._command_busy or #self._commands > 0 then return true end
   local frame = self:frame()
   return self._collapse_unpublished == true
     and self.state ~= nil
@@ -882,9 +804,7 @@ function M:collect_leafs(root)
   local keys = {}
   self.source:walk(root, function(key)
     local entry = self.entries[key]
-    if entry and entry.nodetype == "leaf" then
-      keys[#keys + 1] = key
-    end
+    if entry and entry.nodetype == "leaf" then keys[#keys + 1] = key end
   end)
   return keys
 end
@@ -906,9 +826,7 @@ end
 ---@param prefix                        ?string
 ---@return integer
 local function relative_offset(filepath, prefix)
-  if filepath and prefix and #filepath > #prefix and filepath:sub(1, #prefix) == prefix then
-    return #prefix
-  end
+  if filepath and prefix and #filepath > #prefix and filepath:sub(1, #prefix) == prefix then return #prefix end
   return 0
 end
 
@@ -919,9 +837,7 @@ end
 ---@param regex                         boolean
 ---@return string|nil
 local function below_root(text, prefix, regex)
-  if text:sub(1, 2) == "~/" then
-    text = vim.uv.os_homedir() .. text:sub(2)
-  end
+  if text:sub(1, 2) == "~/" then text = vim.uv.os_homedir() .. text:sub(2) end
   local roots = { prefix, regex and (prefix:gsub("[%.%+%*%?%(%)%|%[%]%{%}%^%$#&%-~\\]", "\\%0")) or nil }
   for _, root in ipairs(roots) do
     if text .. "/" == root then
@@ -940,9 +856,7 @@ end
 ---@param regex                         boolean
 ---@return string
 local function relative_pattern(pattern, prefix, regex)
-  if not prefix then
-    return pattern
-  end
+  if not prefix then return pattern end
   if regex then
     local anchor, rest = pattern:match("^(%^?)(.*)$")
     local relative = below_root(rest, prefix, true)
@@ -977,9 +891,7 @@ function M:_corpus(params, checkpoint)
   end
   local root = self.source:get(params.rootuuid or self.source.root)
   local prefix = root and root.filepath
-  if prefix and prefix:sub(-1) ~= "/" then
-    prefix = prefix .. "/"
-  end
+  if prefix and prefix:sub(-1) ~= "/" then prefix = prefix .. "/" end
   local texts, keys, weights = {}, {}, {}
   local weigh = params.weigh
   self.source:walk(params.rootuuid, function(key, data)
@@ -998,19 +910,13 @@ function M:_corpus(params, checkpoint)
         end
       end
       keys[#keys + 1] = group
-      if weigh then
-        weights[#weights + 1] = string.char(math.max(0, math.min(100, math.floor(weigh(key) + 0.5))))
-      end
-      if checkpoint then
-        checkpoint()
-      end
+      if weigh then weights[#weights + 1] = string.char(math.max(0, math.min(100, math.floor(weigh(key) + 0.5)))) end
+      if checkpoint then checkpoint() end
     end
   end)
   local corpus = yoz.fuzzy.new_corpus({ scheme = scheme })
   corpus:append(texts, keys)
-  if weigh then
-    corpus:set_weights(table.concat(weights))
-  end
+  if weigh then corpus:set_weights(table.concat(weights)) end
   self._fuzzy = {
     corpus = corpus,
     prefix = prefix,
@@ -1089,9 +995,7 @@ end
 function M:_snapshot()
   local source, revision, input_revision = self.source, self._revision, self.source.revision
   local previous = self._record_cache
-  if previous and previous.revision ~= self._data:source():revision() then
-    previous = nil
-  end
+  if previous and previous.revision ~= self._data:source():revision() then previous = nil end
   local metadata = previous and self._versions[previous.revision]
   local builder = Snapshot.new(source, self.entries, self._hidden, self._present, previous, metadata)
   return Future.new(function(resolve, reject)
@@ -1125,15 +1029,11 @@ function M:_import(snapshot)
     if snapshot.base_revision ~= self._data:source():revision() then
       return Future.reject("result source changed while preparing updates")
     end
-    if #snapshot.updates == 0 then
-      return Future.resolve(true)
-    end
+    if #snapshot.updates == 0 then return Future.resolve(true) end
     local operations = {}
     for _, record in ipairs(snapshot.updates) do
       local fields = record.fields
-      if fields == nil then
-        fields = {}
-      end
+      if fields == nil then fields = {} end
       operations[#operations + 1] = {
         kind = "update",
         node = record.key,
@@ -1154,9 +1054,7 @@ function M:_import(snapshot)
   self._upload = upload
   local records = {}
   for name, values in pairs(snapshot.records) do
-    if name == "keys" or name == "labels" or next(values) ~= nil then
-      records[name] = values
-    end
+    if name == "keys" or name == "labels" or next(values) ~= nil then records[name] = values end
   end
   return Future.new(function(resolve, reject)
     local first = 1
@@ -1185,9 +1083,7 @@ function M:_import(snapshot)
             local column = {}
             for index = first, last do
               local value = values[index]
-              if value == nil then
-                value = default
-              end
+              if value == nil then value = default end
               column[#column + 1] = value
             end
             columns[name] = column
@@ -1281,9 +1177,7 @@ function M:_display(request)
     end)
   else
     future = self._data:create_state(native_root, display):map(checked):then_(function(state)
-      if self._disposed then
-        return Future.reject("result tree disposed")
-      end
+      if self._disposed then return Future.reject("result tree disposed") end
       self.state = state
       local base = source:id(self.source.root)
       return base and state:set_expanded({ base }, true, true):map(checked) or Future.resolve(true)
@@ -1291,46 +1185,32 @@ function M:_display(request)
   end
   return future
     :then_(function()
-      if self._disposed then
-        return Future.reject("result tree disposed")
-      end
+      if self._disposed then return Future.reject("result tree disposed") end
       self._configured = signature
       local closed = {}
       for _, key in ipairs(request.new_closed or {}) do
         local id = source:id(key)
-        if id then
-          closed[#closed + 1] = id
-        end
+        if id then closed[#closed + 1] = id end
       end
       return #closed > 0 and self.state:set_expanded(closed, false, false):map(checked) or true
     end)
     :then_(function()
-      if self._disposed then
-        return Future.reject("result tree disposed")
-      end
+      if self._disposed then return Future.reject("result tree disposed") end
       local selected = {}
       for key in pairs(self._restore_selection or {}) do
         local id = source:id(key)
-        if id then
-          selected[#selected + 1] = id
-        end
+        if id then selected[#selected + 1] = id end
       end
       self._restore_selection = nil
       return #selected > 0 and self.state:select_node(selected, false):map(checked) or true
     end)
     :map(function()
-      if self._disposed then
-        return
-      end
+      if self._disposed then return end
       self:_attach()
       local waiting = self._waiting
-      if waiting then
-        waiting.resolve({ kind = "Superseded" })
-      end
+      if waiting then waiting.resolve({ kind = "Superseded" }) end
       self._waiting = { resolve = request.resolve }
-      if not self.view then
-        self._frame = self.state:snapshot()
-      end
+      if not self.view then self._frame = self.state:snapshot() end
       self:_published(self:frame())
       self:_run_commands()
     end)
@@ -1340,21 +1220,15 @@ end
 ---@return stl.c.Future
 function M:publish(request)
   self:__health__()
-  if self._request and self._request.resolve then
-    self._request.resolve({ kind = "Superseded" })
-  end
+  if self._request and self._request.resolve then self._request.resolve({ kind = "Superseded" }) end
   local future, resolve = Future.new_with_resolver()
   request.resolve = resolve
   self._request = request
-  if self._busy or self._scheduled then
-    return future
-  end
+  if self._busy or self._scheduled then return future end
   self._scheduled = true
   vim.schedule(function()
     self._scheduled = false
-    if not self._disposed then
-      self:_drain()
-    end
+    if not self._disposed then self:_drain() end
   end)
   return future
 end
@@ -1362,9 +1236,7 @@ end
 ---@return nil
 function M:_drain()
   local request = self._request
-  if not request then
-    return
-  end
+  if not request then return end
   self._failure = nil
   self._request, self._busy, self._active_request = nil, true, request
   local revision, input_revision = self._revision, self.source.revision
@@ -1387,17 +1259,13 @@ function M:_drain()
       if snapshot then
         local source = self._data:source()
         for _, key in ipairs(request.default_closed or {}) do
-          if not source:id(key) then
-            request.new_closed[#request.new_closed + 1] = key
-          end
+          if not source:id(key) then request.new_closed[#request.new_closed + 1] = key end
         end
         return self:_import(snapshot)
       end
     end)
     :then_(function()
-      if self._disposed or superseded then
-        return
-      end
+      if self._disposed or superseded then return end
       if snapshot then
         local data_revision = self._data:source():revision()
         self._record_cache =
@@ -1420,14 +1288,10 @@ function M:_drain()
       end
       -- _published ran while this drain was still busy, and an unchanged Frame prepares nothing that would poll again.
       self:_settle_ready()
-      if not self._disposed then
-        self:_reclaim()
-      end
+      if not self._disposed then self:_reclaim() end
       if self._request and not self._disposed then
         vim.schedule(function()
-          if not self._disposed and not self._busy then
-            self:_drain()
-          end
+          if not self._disposed and not self._busy then self:_drain() end
         end)
       end
     end)
@@ -1519,9 +1383,7 @@ function M:decorate_row(view, frame, row, id, col, label, expanded)
     end
   end
   local points, shift
-  if node and self._result then
-    points = self._result:highlight(node.key)
-  end
+  if node and self._result then points = self._result:highlight(node.key) end
   if node and points then
     local version = self._versions[frame:header().data_revision]
     local data = version and version.data[node.key]
@@ -1562,9 +1424,7 @@ end
 ---@param frame                         yoz.ux.treeview.Frame
 ---@return stl.c.Future
 function M:prepare_frame(frame)
-  if not self._versions[frame:header().data_revision] then
-    return Future.resolve(false)
-  end
+  if not self._versions[frame:header().data_revision] then return Future.resolve(false) end
   return Future.resolve(function(published)
     self:_prune_versions(published)
     return true
@@ -1574,13 +1434,9 @@ end
 ---@return nil
 function M:_attach()
   local mount = self._mount
-  if not self.state or not mount or not vim.api.nvim_win_is_valid(mount.winnr) then
-    return
-  end
+  if not self.state or not mount or not vim.api.nvim_win_is_valid(mount.winnr) then return end
   if self.view and not self.view:status().closed then
-    if not self.view:is_suspended() then
-      return
-    end
+    if not self.view:is_suspended() then return end
     if self.view.bufnr == mount.bufnr then
       self.view:resume(mount.winnr)
       return
@@ -1593,9 +1449,7 @@ function M:_attach()
     keymaps = false,
     reserve_selection = self._reserve_selection,
     on_attach = function(view)
-      if self._mount and self._mount.on_attach then
-        self._mount.on_attach(view)
-      end
+      if self._mount and self._mount.on_attach then self._mount.on_attach(view) end
     end,
     prepare_frame = function(_, frame)
       return self:prepare_frame(frame)
@@ -1606,9 +1460,7 @@ function M:_attach()
     on_frame = function(frame)
       self._frame = frame
       self:_published(frame)
-      if self._mount then
-        self._mount.on_frame(frame)
-      end
+      if self._mount then self._mount.on_frame(frame) end
     end,
     on_error = function(error)
       self:_fail(error)
@@ -1619,29 +1471,19 @@ end
 ---@param frame                         ?yoz.ux.treeview.Frame
 ---@return nil
 function M:_prune_versions(frame)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   local keep = { [self._data:source():revision()] = true }
-  if frame then
-    keep[frame:header().data_revision] = true
-  end
+  if frame then keep[frame:header().data_revision] = true end
   local retained = self.view and self.view:frame()
-  if retained then
-    keep[retained:header().data_revision] = true
-  end
+  if retained then keep[retained:header().data_revision] = true end
   for view in pairs(self._data._views) do
     if view ~= self.view then
       local displayed = view:frame()
-      if displayed then
-        keep[displayed:header().data_revision] = true
-      end
+      if displayed then keep[displayed:header().data_revision] = true end
     end
   end
   for revision in pairs(self._versions) do
-    if not keep[revision] then
-      self._versions[revision] = nil
-    end
+    if not keep[revision] then self._versions[revision] = nil end
   end
 end
 
@@ -1694,9 +1536,7 @@ function M:_settle_ready()
     return
   end
   local frame = assert(self:frame(), "a current result tree has a frame")
-  if frame:header().state_revision ~= self.state:status().revisions.state then
-    return
-  end
+  if frame:header().state_revision ~= self.state:status().revisions.state then return end
   local waiting = self._ready
   self._ready = {}
   for _, resolve in ipairs(waiting) do
@@ -1708,9 +1548,7 @@ end
 ---@return boolean|nil Nil without native state or when the node is absent from its snapshot.
 function M:expanded(key)
   local frame = self.state and self.state:snapshot()
-  if not frame then
-    return nil
-  end
+  if not frame then return nil end
   local id = frame:source():id(key)
   local flags = id and frame:flags(id)
   return flags and flags.expanded
@@ -1727,9 +1565,7 @@ end
 
 ---@return nil
 function M:_run_commands()
-  if not self.state or self._command_busy or #self._commands == 0 or self._disposed then
-    return
-  end
+  if not self.state or self._command_busy or #self._commands == 0 or self._disposed then return end
   local command = table.remove(self._commands, 1)
   local frame = self.state:snapshot()
   local id = frame:source():id(command.key)
@@ -1774,13 +1610,9 @@ function M:_focus_pending()
   end
   local frame = self.state:snapshot()
   local header = frame:header()
-  if header.state_revision ~= self.state:status().revisions.state or not self:is_current() then
-    return
-  end
+  if header.state_revision ~= self.state:status().revisions.state or not self:is_current() then return end
   local id = frame:source():id(intent.key)
-  if intent.fallback and (not id or not frame:position(id)) then
-    id = frame:source():id(intent.fallback)
-  end
+  if intent.fallback and (not id or not frame:position(id)) then id = frame:source():id(intent.fallback) end
   if not id or not frame:position(id) then
     self._focus = nil
     return
@@ -1789,9 +1621,7 @@ function M:_focus_pending()
   self.state:dispatch({ kind = "set_cursor", node = id }, { frame = frame }):finally(function(ok, reply)
     if self._focus == intent then
       self._focus = nil
-      if not ok or reply.kind == "Rejected" then
-        self:_error(ok and reply.error.message or reply)
-      end
+      if not ok or reply.kind == "Rejected" then self:_error(ok and reply.error.message or reply) end
     end
   end)
 end
@@ -1817,9 +1647,7 @@ end
 ---@return stl.c.Future
 function M:preview_state(key, compress, state)
   local id = self._data:source():id(key)
-  if not id then
-    return Future.reject("preview node is no longer present")
-  end
+  if not id then return Future.reject("preview node is no longer present") end
   local root = { kind = "children_of", node = id }
   local display = { mode = "tree", compress = compress, show_hidden = true }
   local future = state and absolute(state, { kind = "set_root", root = root }):map(function()

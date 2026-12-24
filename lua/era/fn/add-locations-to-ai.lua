@@ -64,9 +64,7 @@ local function add_locations_to_ai(locations)
     if notepad_commands ~= nil and notepad_commands.append_content ~= nil then
       local ok_append, append_err = pcall(dot.command.execute, notepad_commands.append_content.uuid, append_payload)
       append_success = ok_append
-      if not ok_append then
-        append_error = append_err
-      end
+      if not ok_append then append_error = append_err end
     else
       append_error = "Notepad append content command is unavailable."
     end
@@ -91,9 +89,7 @@ local function add_locations_to_ai(locations)
     })
   else
     local success_message = "Locations copied to clipboard." ---@type string
-    if append_success then
-      success_message = "Locations copied to clipboard and appended to notepad."
-    end
+    if append_success then success_message = "Locations copied to clipboard and appended to notepad." end
     stl.reporter.info({
       from = __module_name__,
       subject = "add_locations_to_ai",

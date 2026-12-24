@@ -157,9 +157,7 @@ for _, will_rename in ipairs({ false, true }) do
       fixture.write(source)
       local placeholder = vim.fn.bufadd(target)
       t:defer(function()
-        if vim.api.nvim_buf_is_valid(placeholder) then
-          vim.api.nvim_buf_delete(placeholder, { force = true })
-        end
+        if vim.api.nvim_buf_is_valid(placeholder) then vim.api.nvim_buf_delete(placeholder, { force = true }) end
       end)
       t.assert_false(vim.api.nvim_buf_is_loaded(placeholder))
       t.assert_false(vim.api.nvim_get_option_value("buflisted", { buf = placeholder }))
@@ -215,9 +213,7 @@ t:test("a file Move ignores an empty descendant placeholder after its parent bec
   local from = fixture.load_buffer(source, { "unsaved source" })
   local placeholder = vim.fn.bufadd(target .. "/child")
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(placeholder) then
-      vim.api.nvim_buf_delete(placeholder, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(placeholder) then vim.api.nvim_buf_delete(placeholder, { force = true }) end
   end)
   t.assert_false(vim.api.nvim_buf_is_loaded(placeholder))
   t.assert_false(vim.api.nvim_get_option_value("buflisted", { buf = placeholder }))
@@ -305,9 +301,7 @@ for _, case in ipairs({
       fixture.idle(widget)
       t.assert_true(vim.uv.fs_stat(source) ~= nil)
       t.assert_eq(nil, vim.uv.fs_stat(target))
-      if from then
-        t.assert_eq(source, vim.api.nvim_buf_get_name(from))
-      end
+      if from then t.assert_eq(source, vim.api.nvim_buf_get_name(from)) end
       t.assert_eq("destination edits", vim.api.nvim_buf_get_lines(to, 0, -1, false)[1])
       t.assert_true(vim.api.nvim_get_option_value("modified", { buf = to }))
       t.assert_eq(0, widget:context()._counts.success)
@@ -322,9 +316,7 @@ t:test("a destination buffer introduced by an LSP reply is checked again before 
   fixture.load_buffer(path .. "/a.txt")
   local target
   t:defer(function()
-    if target and vim.api.nvim_buf_is_valid(target) then
-      vim.api.nvim_buf_delete(target, { force = true })
-    end
+    if target and vim.api.nvim_buf_is_valid(target) then vim.api.nvim_buf_delete(target, { force = true }) end
   end)
   local notifications = 0
   t:patch_table(vim.lsp, "get_clients", function(options)

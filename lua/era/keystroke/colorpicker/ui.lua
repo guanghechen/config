@@ -9,9 +9,7 @@ local BAR_LEN = 32
 ---@return string
 local function contrast_color(hex)
   local r, g, b = S.convert.hex_parse(hex)
-  if not r or not g or not b then
-    return "#000000"
-  end
+  if not r or not g or not b then return "#000000" end
   local luminance = 0.299 * r + 0.587 * g + 0.114 * b
   return luminance > 127 and "#000000" or "#ffffff"
 end
@@ -88,12 +86,8 @@ end
 
 ---@return nil
 function M:update()
-  if not self._winnr or not vim.api.nvim_win_is_valid(self._winnr) then
-    return
-  end
-  if not self._bufnr or not vim.api.nvim_buf_is_valid(self._bufnr) then
-    return
-  end
+  if not self._winnr or not vim.api.nvim_win_is_valid(self._winnr) then return end
+  if not self._bufnr or not vim.api.nvim_buf_is_valid(self._bufnr) then return end
   self:__refresh__()
 end
 
@@ -117,9 +111,7 @@ end
 
 ---@return era.keystroke.colorpicker.IPoint
 function M:point_at()
-  if not self._winnr or not vim.api.nvim_win_is_valid(self._winnr) then
-    return { type = "none", index = nil }
-  end
+  if not self._winnr or not vim.api.nvim_win_is_valid(self._winnr) then return { type = "none", index = nil } end
 
   local row = vim.api.nvim_win_get_cursor(self._winnr)[1]
   local input = self._color:input()
@@ -202,9 +194,7 @@ function M:__build_buffer__()
   local width = 0
   for _, line in ipairs(buffer) do
     local w = vim.api.nvim_strwidth(line)
-    if w > width then
-      width = w
-    end
+    if w > width then width = w end
   end
 
   return buffer, width
@@ -311,9 +301,7 @@ end
 ---@protected
 ---@return nil
 function M:__highlight__()
-  if not self._bufnr or not vim.api.nvim_buf_is_valid(self._bufnr) then
-    return
-  end
+  if not self._bufnr or not vim.api.nvim_buf_is_valid(self._bufnr) then return end
 
   vim.api.nvim_buf_clear_namespace(self._bufnr, self._ns_id, 0, -1)
 
@@ -338,9 +326,7 @@ function M:__highlight__()
       local hex = self._color:hex_at(i, new_value)
       local hl = { fg = hex }
 
-      if j == point_idx then
-        hl = { fg = contrast_color(hex), bg = hex }
-      end
+      if j == point_idx then hl = { fg = contrast_color(hex), bg = hex } end
 
       local hl_name = string.format("m_cp_bar_%d_%d", i, j)
       vim.api.nvim_set_hl(self._ns_id, hl_name, hl)
@@ -371,9 +357,7 @@ function M:__highlight__()
       local hex = string.format("#%02x%02x%02x", ar, ag, ab)
       local hl = { fg = hex }
 
-      if i == point_idx then
-        hl = { fg = contrast_color(hex), bg = hex }
-      end
+      if i == point_idx then hl = { fg = contrast_color(hex), bg = hex } end
 
       local hl_name = string.format("m_cp_alpha_%d", i)
       vim.api.nvim_set_hl(self._ns_id, hl_name, hl)

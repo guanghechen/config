@@ -65,12 +65,8 @@ end)
 ---@return                              era.m.nvimbar.component.lsp.ILspIcon[]
 ---@param position                      stl.t.NvimbarPositionEnum
 local function get_lsp_clients(position, bufnr)
-  if package.loaded["vim.lsp.client"] == nil then
-    return {}, {}
-  end
-  if not stl.nvim.buf.is_valid(bufnr) then
-    return {}, {}
-  end
+  if package.loaded["vim.lsp.client"] == nil then return {}, {} end
+  if not stl.nvim.buf.is_valid(bufnr) then return {}, {} end
 
   local hln_fallback = position .. "_lsp_client_text" ---@type string
   local client_names = {} ---@type string[]
@@ -79,9 +75,7 @@ local function get_lsp_clients(position, bufnr)
     if client.attached_buffers[bufnr] then
       local icon = stl.icon.lsp[client.name] or "" ---@type string
       local hln_icon = position .. "_lsp_icon_" .. client.name ---@type string
-      if vim.fn.hlexists(hln_icon) == 0 then
-        hln_icon = hln_fallback
-      end
+      if vim.fn.hlexists(hln_icon) == 0 then hln_icon = hln_fallback end
       client_names[#client_names + 1] = client.name
       client_icons[#client_icons + 1] = {
         icon = icon,
@@ -98,14 +92,10 @@ end
 local function get_lsp_client_names(bufnr)
   local names = {} ---@type string[]
   bufnr = bufnr or vim.api.nvim_get_current_buf()
-  if package.loaded["vim.lsp.client"] == nil or not stl.nvim.buf.is_valid(bufnr) then
-    return names
-  end
+  if package.loaded["vim.lsp.client"] == nil or not stl.nvim.buf.is_valid(bufnr) then return names end
 
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
-    if client.attached_buffers[bufnr] then
-      names[#names + 1] = client.name
-    end
+    if client.attached_buffers[bufnr] then names[#names + 1] = client.name end
   end
   return names
 end
@@ -141,9 +131,7 @@ function M.client(position)
     end,
     refresh = function(context)
       local client_names, client_icons = get_lsp_clients(position, context.bufnr) ---@type string[], era.m.nvimbar.component.lsp.ILspIcon[]
-      if #client_names < 1 then
-        return { text = "", hltext = "", client_names = client_names }
-      end
+      if #client_names < 1 then return { text = "", hltext = "", client_names = client_names } end
 
       if #client_names == 1 then
         local name = client_names[1] ---@type string
@@ -249,9 +237,7 @@ function M.symbols(position)
     render = function(pieces, _, remain_width)
       local text, hltext = "", ""
       for _, piece in ipairs(pieces) do
-        if piece.width > remain_width then
-          return text, hltext
-        end
+        if piece.width > remain_width then return text, hltext end
         text, hltext = text .. piece.text, hltext .. piece.hltext
         remain_width = remain_width - piece.width
       end

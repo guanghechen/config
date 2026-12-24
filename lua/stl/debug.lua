@@ -4,21 +4,13 @@ local M = {}
 ---@param message                       ?unknown
 ---@return string
 local function format_message(message)
-  if message == nil then
-    return "nil"
-  end
+  if message == nil then return "nil" end
 
-  if type(message) == "string" then
-    return message
-  end
+  if type(message) == "string" then return message end
 
-  if type(message) == "boolean" then
-    return message and "true" or "false"
-  end
+  if type(message) == "boolean" then return message and "true" or "false" end
 
-  if type(message) == "number" then
-    return tostring(message)
-  end
+  if type(message) == "number" then return tostring(message) end
 
   return string.format("```json\n%s\n```", vim.inspect(message))
 end

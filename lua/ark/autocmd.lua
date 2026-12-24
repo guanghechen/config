@@ -34,31 +34,21 @@ vim.filetype.add({
     -- The size check runs before every other pattern, Neovim's included.
     [".*"] = {
       function(filepath, bufnr)
-        if not filepath or not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
-          return
-        end
+        if not filepath or not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
-        if vim.api.nvim_get_option_value("filetype", { buf = bufnr }) == "bigfile" then
-          return
-        end
+        if vim.api.nvim_get_option_value("filetype", { buf = bufnr }) == "bigfile" then return end
 
         local ext = vim.fs.ext(filepath):lower() ---@type string
         local binary_exts = { "png", "jpg", "jpeg", "gif", "bmp", "webp", "ico", "svg", "tiff", "tif", "pdf" }
         for _, binary_ext in ipairs(binary_exts) do
-          if ext == binary_ext then
-            return
-          end
+          if ext == binary_ext then return end
         end
 
         local size = vim.fn.getfsize(filepath) ---@type integer
-        if size <= 0 then
-          return
-        end
+        if size <= 0 then return end
 
         local size_limit = vim.g.bigfile_size or 0 ---@type integer
-        if size_limit > 0 and size > size_limit then
-          return "bigfile"
-        end
+        if size_limit > 0 and size > size_limit then return "bigfile" end
       end,
       { priority = math.huge },
     },
@@ -93,9 +83,7 @@ end
 vim.api.nvim_create_autocmd("BufReadPost", {
   group = augroup("goto_last_location_read"),
   callback = function(event)
-    if vim.b[event.buf].eve_last_loc == nil then
-      vim.b[event.buf].eve_last_loc = false
-    end
+    if vim.b[event.buf].eve_last_loc == nil then vim.b[event.buf].eve_last_loc = false end
   end,
 })
 
@@ -104,9 +92,7 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
   group = augroup("goto_last_location"),
   callback = function(event)
     local bufnr = event.buf ---@type integer
-    if vim.b[bufnr].eve_last_loc ~= false then
-      return
-    end
+    if vim.b[bufnr].eve_last_loc ~= false then return end
     -- A commit message or rebase list is new content under the same name each time; the saved position is the old one's.
     local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
     if filetype == "gitcommit" or filetype == "gitrebase" then
@@ -115,13 +101,9 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     end
 
     local winnr = vim.api.nvim_get_current_win() ---@type integer
-    if vim.api.nvim_win_get_buf(winnr) ~= bufnr then
-      return
-    end
+    if vim.api.nvim_win_get_buf(winnr) ~= bufnr then return end
     local pending_winnr = vim.b[bufnr].eve_last_loc_winnr ---@type integer|nil
-    if pending_winnr == winnr then
-      return
-    end
+    if pending_winnr == winnr then return end
     vim.b[bufnr].eve_last_loc_winnr = winnr
 
     local mark = vim.api.nvim_buf_get_mark(bufnr, '"')
@@ -131,17 +113,11 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
       restored = pcall(vim.api.nvim_win_set_cursor, winnr, mark)
     end
     vim.schedule(function()
-      if not vim.api.nvim_buf_is_valid(bufnr) or vim.b[bufnr].eve_last_loc_winnr ~= winnr then
-        return
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) or vim.b[bufnr].eve_last_loc_winnr ~= winnr then return end
       vim.b[bufnr].eve_last_loc_winnr = nil
-      if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then
-        return
-      end
+      if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then return end
       vim.b[bufnr].eve_last_loc = true
-      if restored then
-        era.dressing.scroll.accept_current_view(winnr)
-      end
+      if restored then era.dressing.scroll.accept_current_view(winnr) end
     end)
   end,
 })
@@ -150,9 +126,7 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = augroup("auto_create_dirs"),
   callback = function(event)
-    if event.match:match("^%w%w+:[\\/][\\/]") then
-      return
-    end
+    if event.match:match("^%w%w+:[\\/][\\/]") then return end
 
     local sep = package.config:sub(1, 1) ---@type string
     local filepath = event.match ---@type string
@@ -235,9 +209,7 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   callback = function()
     local bufnr = vim.api.nvim_get_current_buf() ---@type integer
     local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-    if buftype == "" or buftype == "nowrite" then
-      vim.cmd("checktime")
-    end
+    if buftype == "" or buftype == "nowrite" then vim.cmd("checktime") end
   end,
 })
 

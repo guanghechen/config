@@ -104,9 +104,7 @@ end
 ---same however many images were opened.
 ---@return nil
 local function watch_windows()
-  if watching_windows then
-    return
-  end
+  if watching_windows then return end
   watching_windows = true
   vim.api.nvim_create_autocmd({ "WinClosed", "WinNew", "WinEnter", "WinResized" }, {
     group = vim.api.nvim_create_augroup(__module_name__ .. ".windows", { clear = true }),
@@ -124,9 +122,7 @@ M.ns = ns
 function M.clean(bufnr, id)
   for _, b in ipairs(bufnr and { bufnr } or vim.tbl_keys(placements)) do
     for _, p in ipairs(id and { placements[b][id] } or vim.tbl_values(placements[b] or {})) do
-      if p then
-        p:close()
-      end
+      if p then p:close() end
     end
   end
 end
@@ -214,9 +210,7 @@ end
 
 ---@return nil
 function M:error()
-  if self.opts.inline then
-    return
-  end
+  if self.opts.inline then return end
   local msg = "# Image Conversion Failed:\n\n"
   local convert = self.img.convert
   if convert then
@@ -252,9 +246,7 @@ end
 
 ---@return nil
 function M:close()
-  if self.closed then
-    return
-  end
+  if self.closed then return end
   placements[self.bufnr][self.id] = nil
   self.closed = true
   if self._debounced then
@@ -283,9 +275,7 @@ end
 function M:is_concealed(row, col)
   local captures = vim.treesitter.get_captures(self.bufnr, { row, col })
   for _, cap in ipairs(captures) do
-    if vim.tbl_get(cap, "metadata", "conceal_lines") ~= nil then
-      return true
-    end
+    if vim.tbl_get(cap, "metadata", "conceal_lines") ~= nil then return true end
   end
   return false
 end
@@ -379,9 +369,7 @@ function M:render_grid(loc)
         }
       end
       for i = 1, math.min(#img, #lines - 1) do
-        if self:is_concealed(range[1] - 1 + i, 0) then
-          break
-        end
+        if self:is_concealed(range[1] - 1 + i, 0) then break end
         extmarks[#extmarks + 1] = {
           row = range[1] - 1 + i,
           col = 0,
@@ -522,29 +510,21 @@ function M:update()
   local s = state.data
   local terminal = require("era.m.image.terminal")
   self:__refresh__()
-  if not self:ready() then
-    return
-  end
+  if not self:ready() then return end
 
   if not self:valid() then
     self:del()
     return
   end
 
-  if self.opts.on_update_pre then
-    self.opts.on_update_pre(self)
-  end
+  if self.opts.on_update_pre then self.opts.on_update_pre(self) end
 
   local cur_state = self:state()
-  if vim.deep_equal(cur_state, self._state) then
-    return
-  end
+  if vim.deep_equal(cur_state, self._state) then return end
   self._state = cur_state
 
   -- Nothing is drawn without a window; a window showing the buffer again changes the state.
-  if #cur_state.wins == 0 then
-    return
-  end
+  if #cur_state.wins == 0 then return end
   self.img:place(self)
 
   if not self.opts.inline then
@@ -574,9 +554,7 @@ function M:update()
       end)
     end
   end
-  if self.opts.on_update then
-    self.opts.on_update(self)
-  end
+  if self.opts.on_update then self.opts.on_update(self) end
 end
 
 ---@return boolean
@@ -586,18 +564,14 @@ end
 
 ---@return nil
 function M:hide()
-  if self.hidden or not self:ready() then
-    return
-  end
+  if self.hidden or not self:ready() then return end
   self.hidden = true
   self:update()
 end
 
 ---@return nil
 function M:show()
-  if not self.hidden or not self:ready() then
-    return
-  end
+  if not self.hidden or not self:ready() then return end
   self.hidden = false
   self:update()
 end
@@ -606,17 +580,13 @@ end
 
 ---@return nil
 function M:__progress__()
-  if self.opts.inline then
-    return
-  end
+  if self.opts.inline then return end
   vim.api.nvim_set_option_value("modifiable", true, { buf = self.bufnr })
   vim.api.nvim_buf_set_lines(self.bufnr, 0, -1, false, {})
   vim.api.nvim_set_option_value("modifiable", false, { buf = self.bufnr })
   vim.api.nvim_set_option_value("modified", false, { buf = self.bufnr })
   -- A running spinner reads `self.img`, so it also covers an image this placement has switched to.
-  if self:ready() or (self._spinner and not self._spinner:is_closing()) then
-    return
-  end
+  if self:ready() or (self._spinner and not self._spinner:is_closing()) then return end
   local timer = assert(uv.new_timer())
   local eid = nil ---@type integer|nil
   self._spinner = timer
@@ -624,15 +594,11 @@ function M:__progress__()
     0,
     80,
     vim.schedule_wrap(function()
-      if timer:is_closing() then
-        return
-      end
+      if timer:is_closing() then return end
       local valid = vim.api.nvim_buf_is_valid(self.bufnr)
       if self.closed or not valid or self:ready() or self.img:failed() then
         stl.timer.clear_timer(timer)
-        if eid ~= nil and valid then
-          vim.api.nvim_buf_del_extmark(self.bufnr, ns, eid)
-        end
+        if eid ~= nil and valid then vim.api.nvim_buf_del_extmark(self.bufnr, ns, eid) end
         return
       end
       local current = self.img.convert and self.img.convert:current()
@@ -653,13 +619,9 @@ end
 ---@return nil
 function M:__refresh__()
   -- `bufnr` is unset while `new` registers this placement, which can already trigger an update.
-  if self.closed or self.bufnr == nil or not vim.api.nvim_buf_is_valid(self.bufnr) then
-    return
-  end
+  if self.closed or self.bufnr == nil or not vim.api.nvim_buf_is_valid(self.bufnr) then return end
   local img = self.img:latest()
-  if img == self.img then
-    return
-  end
+  if img == self.img then return end
   self.img:del(self.id)
   self.img = img
   self._state = nil
@@ -677,6 +639,7 @@ function M:__render__(extmarks)
     if self.hidden then
       e.virt_text = nil
       e.conceal = nil
+      -- stylua: ignore
       if e.virt_lines then
         e.virt_lines = vim.tbl_map(function(_)
           return { { "" } }

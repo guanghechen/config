@@ -75,9 +75,7 @@ end
 ---@param signs                         era.m.git.Sign[]
 ---@param filter                        (fun(lnum: integer): boolean)|nil
 function Signs:add(bufnr, signs, filter)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   for _, sign in ipairs(signs) do
     local lnum = sign.lnum ---@type integer
@@ -99,9 +97,7 @@ end
 ---@param start_lnum                    integer|nil
 ---@param end_lnum                      integer|nil
 function Signs:remove(bufnr, start_lnum, end_lnum)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   if start_lnum then
     pcall(vim.api.nvim_buf_clear_namespace, bufnr, self._ns, start_lnum - 1, end_lnum or start_lnum)
@@ -114,9 +110,7 @@ end
 ---@param last_orig                     integer
 ---@param last_new                      integer
 function Signs:on_lines(bufnr, last_orig, last_new)
-  if last_orig > last_new then
-    self:remove(bufnr, last_new + 1, last_orig)
-  end
+  if last_orig > last_new then self:remove(bufnr, last_new + 1, last_orig) end
 end
 
 ---@class era.m.git.sign.IExtmark
@@ -148,9 +142,7 @@ end
 function Signs:__get_extmarks__(bufnr, top, bot)
   local result = {} ---@type table<integer, era.m.git.sign.IExtmark>
   local extras = {} ---@type integer[]
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return result, extras
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return result, extras end
 
   local marks = vim.api.nvim_buf_get_extmarks(bufnr, self._ns, { top - 1, 0 }, { bot - 1, 0 }, { details = true })
   for _, mark in ipairs(marks) do
@@ -178,18 +170,14 @@ end
 ---@param top                           integer
 ---@param bot                           integer
 function Signs:__update_incremental__(bufnr, new_signs, filter, top, bot)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local old_signs, extras = self:__get_extmarks__(bufnr, top, bot)
   local new_signs_map = {} ---@type table<integer, era.m.git.SignType>
 
   for _, sign in ipairs(new_signs) do
     local lnum = sign.lnum ---@type integer
-    if lnum >= 1 and (not filter or filter(lnum)) then
-      new_signs_map[lnum] = sign.type
-    end
+    if lnum >= 1 and (not filter or filter(lnum)) then new_signs_map[lnum] = sign.type end
   end
 
   local to_remove = extras ---@type integer[]
@@ -206,9 +194,7 @@ function Signs:__update_incremental__(bufnr, new_signs, filter, top, bot)
   end
 
   for lnum, new_type in pairs(new_signs_map) do
-    if not old_signs[lnum] then
-      to_add[#to_add + 1] = { lnum = lnum, type = new_type }
-    end
+    if not old_signs[lnum] then to_add[#to_add + 1] = { lnum = lnum, type = new_type } end
   end
 
   for _, id in ipairs(to_remove) do
@@ -250,15 +236,11 @@ local decoration_provider_setup = false
 ---@param botline                       integer
 local function on_win(bufnr, topline, botline)
   local buf_cache = era.m.git.buffer.get_cache(bufnr)
-  if not buf_cache then
-    return false
-  end
+  if not buf_cache then return false end
 
   local hunks = buf_cache.hunks
   local hunks_staged = buf_cache.hunks_staged
-  if not hunks and not hunks_staged then
-    return false
-  end
+  if not hunks and not hunks_staged then return false end
 
   local top = topline + 1 ---@type integer
   local bot = botline + 1 ---@type integer
@@ -268,9 +250,7 @@ local function on_win(bufnr, topline, botline)
     local signs = era.m.git.hunk.calc_signs_all(hunks, top, bot)
     if untracked then
       for _, sign in ipairs(signs) do
-        if sign.type == "add" then
-          sign.type = "untracked"
-        end
+        if sign.type == "add" then sign.type = "untracked" end
       end
     end
     signs_normal:add(bufnr, signs)
@@ -287,9 +267,7 @@ local function on_win(bufnr, topline, botline)
 end
 
 local function setup_decoration_provider()
-  if decoration_provider_setup then
-    return
-  end
+  if decoration_provider_setup then return end
   decoration_provider_setup = true
 
   local ns = vim.api.nvim_create_namespace("dot_module_git_sign_decor") ---@type integer
@@ -350,9 +328,7 @@ end
 ---@param opts                          { untracked: boolean|nil }|nil
 function M.update(bufnr, hunks, hunks_staged, opts)
   setup_decoration_provider()
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local row = 0 ---@type integer
   for _, range in ipairs(shown_ranges(bufnr)) do
@@ -366,9 +342,7 @@ function M.update(bufnr, hunks, hunks_staged, opts)
       new_signs = era.m.git.hunk.calc_signs_all(hunks, top, bot)
       if opts and opts.untracked then
         for _, sign in ipairs(new_signs) do
-          if sign.type == "add" then
-            sign.type = "untracked"
-          end
+          if sign.type == "add" then sign.type = "untracked" end
         end
       end
     end

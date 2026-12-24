@@ -82,20 +82,14 @@ termline
 
 stl.fn.observe({ era.m.term.state.o_termuuid }, function()
   local winnr = _terminal_winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local termuuid = era.m.term.state.o_termuuid:snapshot() ---@type string
   local termmeta = era.m.term.state.get(termuuid) ---@type era.m.term.IMeta|nil
-  if termmeta == nil or termmeta.bufnr <= 0 or not vim.api.nvim_buf_is_valid(termmeta.bufnr) then
-    return
-  end
+  if termmeta == nil or termmeta.bufnr <= 0 or not vim.api.nvim_buf_is_valid(termmeta.bufnr) then return end
 
   local bufnr_current = vim.api.nvim_win_get_buf(winnr) ---@type integer
-  if termmeta.bufnr == bufnr_current then
-    return
-  end
+  if termmeta.bufnr == bufnr_current then return end
 
   vim.api.nvim_set_option_value("winfixbuf", false, { win = winnr, scope = "local" })
   vim.api.nvim_win_set_buf(winnr, termmeta.bufnr)
@@ -115,9 +109,7 @@ dot.state.status.dirtier_termline:subscribe(
 ---@param winnr                         integer
 ---@return nil
 local function render_winbar_to(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   termline:fork(winnr, 2):refresh()
 end
@@ -235,9 +227,7 @@ local function create_default_keymaps(termmeta)
     desc = "term: close",
     callback = function()
       local _, meta = era.m.term.state.indexof_by_bufnr(termmeta.bufnr)
-      if meta then
-        era.m.term.event.on_closed(meta)
-      end
+      if meta then era.m.term.event.on_closed(meta) end
     end,
   }
   return keymaps
@@ -334,9 +324,7 @@ end
 ---@return nil
 function M:split(direction)
   local winnr_original = vim.api.nvim_get_current_win() ---@type integer
-  if stl.nvim.win.is_float(winnr_original) then
-    return
-  end
+  if stl.nvim.win.is_float(winnr_original) then return end
 
   local termindex = era.m.term.state.current() ---@type integer
   local _, termmeta = era.m.term.state.at(termindex) ---@type string|nil, era.m.term.IMeta|nil
@@ -425,9 +413,7 @@ function M:toggle_and_focus(params)
     end
   end
 
-  if autofocus then
-    era.m.term.state.o_termuuid:next(termmeta.uuid)
-  end
+  if autofocus then era.m.term.state.o_termuuid:next(termmeta.uuid) end
 
   self:focus()
 
@@ -464,9 +450,7 @@ end
 ---@return integer
 function M.__create_buf_as_needed__(termmeta)
   local bufnr = termmeta.bufnr ---@type integer
-  if bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr) then
-    return bufnr
-  end
+  if bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr) then return bufnr end
 
   bufnr = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_set_option_value("buflisted", false, { buf = bufnr })
@@ -475,9 +459,7 @@ function M.__create_buf_as_needed__(termmeta)
   vim.api.nvim_set_option_value("readonly", false, { buf = bufnr })
   vim.api.nvim_set_option_value("swapfile", false, { buf = bufnr })
 
-  if termmeta.hidewipe then
-    vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = bufnr })
-  end
+  if termmeta.hidewipe then vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = bufnr }) end
 
   vim.api.nvim_create_autocmd("TermClose", {
     buf = bufnr,
@@ -584,9 +566,7 @@ end
 ---@param termmeta                      era.m.term.IMeta
 ---@return nil
 function M:__start_job__(termmeta)
-  if termmeta.jobid ~= nil then
-    return
-  end
+  if termmeta.jobid ~= nil then return end
 
   local ok, channelid = pcall(vim.fn.jobstart, termmeta.cmd, {
     cwd = termmeta.cwd,
@@ -638,9 +618,7 @@ function M:__start_job__(termmeta)
     -- Let callers finish configuring the current window before closing the failed terminal.
     vim.schedule(function()
       local _, current = era.m.term.state.indexof_by_bufnr(failed_bufnr)
-      if current == termmeta and termmeta.jobid == nil then
-        era.m.term.event.on_closed(termmeta)
-      end
+      if current == termmeta and termmeta.jobid == nil then era.m.term.event.on_closed(termmeta) end
     end)
     return
   end

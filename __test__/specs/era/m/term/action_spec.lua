@@ -114,9 +114,7 @@ for _, case in ipairs({
       t.assert_true(toggled ~= nil, "terminal should toggle")
       params = assert(toggled)
     end
-    if case.cwd ~= nil then
-      t.assert_eq(case.cwd, params.cwd, "cwd")
-    end
+    if case.cwd ~= nil then t.assert_eq(case.cwd, params.cwd, "cwd") end
     t.assert_eq("table", type(params.cmd), "command type")
     local cmd = assert(params.cmd)
     for index, argument in ipairs(case.argv) do

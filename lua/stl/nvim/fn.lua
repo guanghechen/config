@@ -31,9 +31,7 @@ end
 ---@return string
 function M.btn(text, callback, args)
   local args_str = args or "" ---@type integer|integer[]|string
-  if type(args) == "table" then
-    args_str = M.encode_btn_args(args)
-  end
+  if type(args) == "table" then args_str = M.encode_btn_args(args) end
   return "%" .. args_str .. "@v:lua." .. callback .. "@" .. text .. "%T"
 end
 
@@ -49,9 +47,7 @@ end
 function M.encode_btn_args(args)
   local result = "" ---@type string
   for i, num in ipairs(args) do
-    if i > 1 then
-      result = result .. "9"
-    end
+    if i > 1 then result = result .. "9" end
     result = result .. encode_int(num)
   end
   return result
@@ -64,9 +60,7 @@ function M.decode_btn_args(text)
   local result = {} ---@type integer[]
   for _, arg in ipairs(argv) do
     local num = decode_int(arg)
-    if num ~= nil then
-      table.insert(result, num)
-    end
+    if num ~= nil then table.insert(result, num) end
   end
   return result
 end
@@ -80,9 +74,7 @@ function M.bindkeys(keymaps, keymap_override)
       local bufnr = keymap_override.bufnr or keymap.bufnr ---@type integer|nil
       local nowait = keymap_override.nowait or keymap.nowait ---@type boolean|nil
       local noremap = keymap_override.noremap ---@type boolean|nil
-      if noremap == nil then
-        noremap = keymap.noremap
-      end
+      if noremap == nil then noremap = keymap.noremap end
       local silent = keymap_override.silent or keymap.silent ---@type boolean|nil
       local expr = keymap_override.expr or keymap.expr ---@type boolean|nil
       local replace_keycodes = keymap_override.replace_keycodes or keymap.replace_keycodes ---@type boolean|nil
@@ -134,9 +126,7 @@ function M.stop_insert_in_place()
         return
       end
       local current = vim.api.nvim_win_get_cursor(winnr) ---@type integer[]
-      if current[1] ~= cursor[1] or current[2] >= cursor[2] then
-        return
-      end
+      if current[1] ~= cursor[1] or current[2] >= cursor[2] then return end
       -- The step back is one character, which may take several bytes and carry composing characters.
       local line = vim.api.nvim_buf_get_lines(bufnr, cursor[1] - 1, cursor[1], false)[1] or "" ---@type string
       -- Vimscript takes a line with NUL bytes as a Blob; NL, as the buffer stores NUL, keeps the byte offsets.
@@ -164,9 +154,7 @@ end
 ---@return boolean
 function M.is_statusline_visible()
   local laststatus = vim.o.laststatus ---@type integer
-  if laststatus >= 2 then
-    return true
-  end
+  if laststatus >= 2 then return true end
   if laststatus == 1 then
     local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
     local winnrs = vim.api.nvim_tabpage_list_wins(tabnr) ---@type integer[]

@@ -16,9 +16,7 @@ local M = {}
 ---@return string
 function M.octal_to_utf8(text)
   local success, converted = pcall(string.gsub, text, "\\([0-7][0-7][0-7])", convert_octal_char)
-  if success then
-    return converted
-  end
+  if success then return converted end
   return text
 end
 
@@ -61,9 +59,7 @@ function M.parse_filepath_with_location(text)
   if filepath == nil then
     filepath, lnum = text:match("^(.-):(%-?%d+)$")
   end
-  if filepath == nil or filepath == "" then
-    return text, nil, nil, nil
-  end
+  if filepath == nil or filepath == "" then return text, nil, nil, nil end
   return filepath, tonumber(lnum), tonumber(col), tonumber(col_end)
 end
 
@@ -72,9 +68,7 @@ end
 function M.remove_last_slash(text)
   if #text > 1 then
     local last_byte = string.byte(text, #text, #text)
-    if last_byte == BYTE_SLASH or last_byte == BYTE_BACKSLASH then
-      return string.sub(text, 1, #text - 1)
-    end
+    if last_byte == BYTE_SLASH or last_byte == BYTE_BACKSLASH then return string.sub(text, 1, #text - 1) end
   end
   return text
 end

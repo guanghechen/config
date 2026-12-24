@@ -54,9 +54,7 @@ t:test("an unchanged running Job sleeps and notification failure preserves compl
   local job = {
     status = function(_, previous)
       calls = calls + 1
-      if previous == status.revision then
-        return nil
-      end
+      if previous == status.revision then return nil end
       return vim.tbl_extend("force", {}, status)
     end,
   }
@@ -134,9 +132,7 @@ t:test("registration observes already finished Jobs and failures without a sourc
   assert(vim.uv.fs_rename(path .. "/target", path .. "/moved"))
   local second = data:native():start_create({ target = target, path = "second", directory = false })
   data:track_job(second, function(status)
-    if status.terminal then
-      failure = status.error
-    end
+    if status.terminal then failure = status.error end
   end)
   t.wait_until(function()
     return failure ~= nil and data._tree._notification == nil
@@ -374,9 +370,7 @@ t:test("terminal Job after the event drain still delivers the final RootUnavaila
     })
   )
   t:defer(function()
-    if job then
-      job:cancel()
-    end
+    if job then job:cancel() end
   end)
   require("ux.treeview.async").watch(owner)
   t.wait_until(function()

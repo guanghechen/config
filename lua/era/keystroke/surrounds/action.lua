@@ -18,13 +18,9 @@ local cache = {} ---@type era.keystroke.surrounds.action.ICache
 
 ---@return era.keystroke.surrounds.IInputDefinition|nil
 local function get_input()
-  if cache.input ~= nil then
-    return cache.input
-  end
+  if cache.input ~= nil then return cache.input end
   local id = Definition.read_id() ---@type string|nil
-  if id == nil then
-    return nil
-  end
+  if id == nil then return nil end
   cache.input = Definition.resolve_input(id)
   return cache.input
 end
@@ -39,13 +35,9 @@ local function get_output(use_cache)
   end
 
   local id = Definition.read_id() ---@type string|nil
-  if id == nil then
-    return nil
-  end
+  if id == nil then return nil end
   local output = Definition.resolve_output(id) ---@type era.keystroke.surrounds.IOutputDefinition|nil
-  if use_cache then
-    cache.output = output
-  end
+  if use_cache then cache.output = output end
   return output
 end
 
@@ -74,13 +66,9 @@ end
 ---@return era.keystroke.surrounds.IRegionPair|nil
 local function resolve_surrounding()
   local input = get_input() ---@type era.keystroke.surrounds.IInputDefinition|nil
-  if input == nil then
-    return nil
-  end
+  if input == nil then return nil end
   local pair = find_surrounding(input) ---@type era.keystroke.surrounds.IRegionPair|nil
-  if pair == nil then
-    notify_missing(input)
-  end
+  if pair == nil then notify_missing(input) end
   return pair
 end
 
@@ -92,15 +80,11 @@ end
 ---@param mode                          string
 ---@return string|nil
 function M.add(mode)
-  if not is_current_buffer_available() then
-    return "<Esc>"
-  end
+  if not is_current_buffer_available() then return "<Esc>" end
 
   local marks = Buffer.get_marks(mode) ---@type era.keystroke.surrounds.IMarks
   local output = get_output(mode ~= "visual") ---@type era.keystroke.surrounds.IOutputDefinition|nil
-  if output == nil then
-    return "<Esc>"
-  end
+  if output == nil then return "<Esc>" end
 
   if not output.did_count then
     local count = cache.count or vim.v.count1 ---@type integer
@@ -138,13 +122,9 @@ end
 
 ---@return string|nil
 function M.delete()
-  if not is_current_buffer_available() then
-    return "<Esc>"
-  end
+  if not is_current_buffer_available() then return "<Esc>" end
   local pair = resolve_surrounding() ---@type era.keystroke.surrounds.IRegionPair|nil
-  if pair == nil then
-    return "<Esc>"
-  end
+  if pair == nil then return "<Esc>" end
 
   Buffer.region_replace(pair.right, {})
   Buffer.region_replace(pair.left, {})
@@ -163,17 +143,11 @@ end
 
 ---@return string|nil
 function M.replace()
-  if not is_current_buffer_available() then
-    return "<Esc>"
-  end
+  if not is_current_buffer_available() then return "<Esc>" end
   local pair = resolve_surrounding() ---@type era.keystroke.surrounds.IRegionPair|nil
-  if pair == nil then
-    return "<Esc>"
-  end
+  if pair == nil then return "<Esc>" end
   local output = get_output(true) ---@type era.keystroke.surrounds.IOutputDefinition|nil
-  if output == nil then
-    return "<Esc>"
-  end
+  if output == nil then return "<Esc>" end
 
   Buffer.region_replace(pair.right, output.right)
   Buffer.region_replace(pair.left, output.left)
@@ -182,17 +156,11 @@ end
 
 ---@return nil
 function M.find()
-  if not is_current_buffer_available() then
-    return
-  end
+  if not is_current_buffer_available() then return end
   local pair = resolve_surrounding() ---@type era.keystroke.surrounds.IRegionPair|nil
-  if pair == nil then
-    return
-  end
+  if pair == nil then return end
   local positions = Buffer.surrounding_positions(pair) ---@type era.keystroke.surrounds.IPosition[]
-  if #positions == 0 then
-    return
-  end
+  if #positions == 0 then return end
   vim.cmd("normal! m'")
   Buffer.cycle_cursor(positions, cache.direction or "right")
   vim.cmd("normal! zv")
@@ -200,13 +168,9 @@ end
 
 ---@return nil
 function M.highlight()
-  if not is_current_buffer_available() then
-    return
-  end
+  if not is_current_buffer_available() then return end
   local pair = resolve_surrounding() ---@type era.keystroke.surrounds.IRegionPair|nil
-  if pair == nil then
-    return
-  end
+  if pair == nil then return end
 
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   Buffer.highlight_region(bufnr, pair.left)
@@ -222,9 +186,7 @@ end
 ---@return fun(): string
 function M.make_operator(task, ask_for_motion)
   return function()
-    if not is_current_buffer_available() then
-      return "<Esc>"
-    end
+    if not is_current_buffer_available() then return "<Esc>" end
     cache = { count = vim.v.count1 }
     vim.api.nvim_set_option_value("operatorfunc", "v:lua.era.keystroke.surrounds." .. task, { scope = "global" })
     return "<Cmd>redraw<CR>g@" .. (ask_for_motion and "" or " ")
@@ -236,9 +198,7 @@ end
 ---@return fun(): string
 function M.make_action(task, direction)
   return function()
-    if not is_current_buffer_available() then
-      return "<Esc>"
-    end
+    if not is_current_buffer_available() then return "<Esc>" end
     cache = { count = vim.v.count1, direction = direction }
     return string.format("<Cmd>lua era.keystroke.surrounds.%s()<CR>", task)
   end

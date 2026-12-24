@@ -61,9 +61,7 @@ local SELECTOR_FILETYPES = { css = true, scss = true, less = true, html = true }
 ---@return string, string
 local function delimiters(filetype)
   local pair = BRACKETS_BY_FILETYPE[filetype]
-  if pair ~= nil then
-    return pair[1], pair[2]
-  end
+  if pair ~= nil then return pair[1], pair[2] end
   return "(", ")"
 end
 
@@ -71,20 +69,14 @@ end
 ---@return boolean
 local function eligible(context)
   local filetype = context.filetype
-  if BLOCKED_FILETYPES[filetype] then
-    return false
-  end
+  if BLOCKED_FILETYPES[filetype] then return false end
   if filetype == "python" then
     return not context.line:find("^%s*import%s")
       and not context.line:find("^%s*from%s")
       and not context.line:find("^%s*except%s")
   end
-  if IMPORT_FILETYPES[filetype] then
-    return not context.line:find("^%s*import%s")
-  end
-  if SELECTOR_FILETYPES[filetype] then
-    return not context.line:sub(1, context.col):find("[%w_-]*::?[%w-]*$")
-  end
+  if IMPORT_FILETYPES[filetype] then return not context.line:find("^%s*import%s") end
+  if SELECTOR_FILETYPES[filetype] then return not context.line:sub(1, context.col):find("[%w_-]*::?[%w-]*$") end
   return true
 end
 
@@ -104,9 +96,7 @@ function M.prepare(context, raw, plan)
   if opening ~= " " and (plan.main.newText:find(opening, 1, true) or plan.main.newText:find("\\", 1, true)) then
     return
   end
-  if not eligible(context) then
-    return
-  end
+  if not eligible(context) then return end
   if not callable or BLOCKED_KIND[context.filetype] then
     plan.semantic_brackets = context.filetype ~= "java" and raw.kind ~= vim.lsp.protocol.CompletionItemKind.Snippet
     return
@@ -142,9 +132,7 @@ function M.watch(context, client_id, callback)
 
   ---@return nil
   local function cancel()
-    if done then
-      return
-    end
+    if done then return end
     done = true
     timer:stop()
     timer:close()
@@ -156,9 +144,7 @@ function M.watch(context, client_id, callback)
 
   ---@return nil
   local function inspect()
-    if done then
-      return
-    end
+    if done then return end
     if not Edit.is_current(context) then
       cancel()
       return
@@ -178,9 +164,7 @@ function M.watch(context, client_id, callback)
     vim.api.nvim_create_autocmd("LspTokenUpdate", { buf = context.bufnr, callback = vim.schedule_wrap(inspect) })
   timer:start(400, 0, vim.schedule_wrap(cancel))
   inspect()
-  if not done then
-    vim.lsp.semantic_tokens.force_refresh(context.bufnr)
-  end
+  if not done then vim.lsp.semantic_tokens.force_refresh(context.bufnr) end
   return cancel
 end
 

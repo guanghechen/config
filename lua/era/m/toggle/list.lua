@@ -78,18 +78,14 @@ local group_items = {
       title = "fileencoding",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "String"
-        end
+        if winnr_command == nil then return "unknown", "String" end
         local bufnr = vim.api.nvim_win_get_buf(winnr_command) ---@type integer|nil
         local encoding = vim.api.nvim_get_option_value("fileencoding", { buf = bufnr }) ---@type string
         return encoding, "String"
       end,
       action = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return
-        end
+        if winnr_command == nil then return end
 
         local bufnr = vim.api.nvim_win_get_buf(winnr_command) ---@type integer
         local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
@@ -126,12 +122,8 @@ local group_items = {
             on_select = function(encoding)
               if encoding ~= nil then
                 local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-                if vim.api.nvim_win_is_valid(winnr_command) then
-                  vim.api.nvim_tabpage_set_win(tabnr, winnr_command)
-                end
-                if vim.api.nvim_buf_is_valid(bufnr) then
-                  vim.cmd("e ++enc=" .. encoding)
-                end
+                if vim.api.nvim_win_is_valid(winnr_command) then vim.api.nvim_tabpage_set_win(tabnr, winnr_command) end
+                if vim.api.nvim_buf_is_valid(bufnr) then vim.cmd("e ++enc=" .. encoding) end
               end
             end,
           })
@@ -145,9 +137,7 @@ local group_items = {
             on_select = function(encoding)
               if encoding ~= nil then
                 local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-                if vim.api.nvim_win_is_valid(winnr_command) then
-                  vim.api.nvim_tabpage_set_win(tabnr, winnr_command)
-                end
+                if vim.api.nvim_win_is_valid(winnr_command) then vim.api.nvim_tabpage_set_win(tabnr, winnr_command) end
                 if vim.api.nvim_buf_is_valid(bufnr) then
                   vim.api.nvim_buf_call(bufnr, function()
                     vim.api.nvim_set_option_value("fileencoding", encoding, { buf = bufnr })
@@ -190,18 +180,14 @@ local group_items = {
       title = "fileformat",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "String"
-        end
+        if winnr_command == nil then return "unknown", "String" end
         local bufnr = vim.api.nvim_win_get_buf(winnr_command) ---@type integer|nil
         local fileformat = vim.api.nvim_get_option_value("fileformat", { buf = bufnr }) ---@type string
         return fileformat, "String"
       end,
       action = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return
-        end
+        if winnr_command == nil then return end
 
         local bufnr = vim.api.nvim_win_get_buf(winnr_command) ---@type integer
         local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
@@ -283,9 +269,7 @@ local group_items = {
       title = "hipatterns",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "Boolean"
-        end
+        if winnr_command == nil then return "unknown", "Boolean" end
         local bufnr = vim.api.nvim_win_get_buf(winnr_command) ---@type integer
         return tostring(era.dressing.hipattern.is_enabled(bufnr)), "Boolean"
       end,
@@ -324,18 +308,14 @@ local group_items = {
       title = "number",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "Boolean"
-        end
+        if winnr_command == nil then return "unknown", "Boolean" end
 
         local enabled = vim.api.nvim_get_option_value("number", { win = winnr_command }) ---@type boolean
         return tostring(enabled), "Boolean"
       end,
       action = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return
-        end
+        if winnr_command == nil then return end
 
         local flag = vim.api.nvim_get_option_value("number", { win = winnr_command }) ---@type boolean
         vim.api.nvim_set_option_value("number", not flag, { win = winnr_command, scope = "local" })
@@ -345,18 +325,14 @@ local group_items = {
       title = "relativenumber",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "Boolean"
-        end
+        if winnr_command == nil then return "unknown", "Boolean" end
 
         local enabled = vim.api.nvim_get_option_value("relativenumber", { win = winnr_command }) ---@type boolean
         return tostring(enabled), "Boolean"
       end,
       action = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return
-        end
+        if winnr_command == nil then return end
 
         local flag = vim.api.nvim_get_option_value("relativenumber", { win = winnr_command }) ---@type boolean
         vim.api.nvim_set_option_value("relativenumber", not flag, { win = winnr_command, scope = "local" })
@@ -366,9 +342,7 @@ local group_items = {
       title = "signcolumn",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "Boolean"
-        end
+        if winnr_command == nil then return "unknown", "Boolean" end
 
         local signcolumn = vim.api.nvim_get_option_value("signcolumn", { win = winnr_command }) ---@type string
         local enabled = signcolumn ~= "no"
@@ -376,9 +350,7 @@ local group_items = {
       end,
       action = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return
-        end
+        if winnr_command == nil then return end
 
         local signcolumn = vim.api.nvim_get_option_value("signcolumn", { win = winnr_command }) ---@type string
         if signcolumn == "no" then
@@ -392,18 +364,14 @@ local group_items = {
       title = "wrap",
       snapshot = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return "unknown", "Boolean"
-        end
+        if winnr_command == nil then return "unknown", "Boolean" end
 
         local enabled = vim.api.nvim_get_option_value("wrap", { win = winnr_command }) ---@type boolean
         return tostring(enabled), "Boolean"
       end,
       action = function()
         local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-        if winnr_command == nil then
-          return
-        end
+        if winnr_command == nil then return end
 
         local flag = vim.api.nvim_get_option_value("wrap", { win = winnr_command }) ---@type boolean
         vim.api.nvim_set_option_value("wrap", not flag, { win = winnr_command, scope = "local" })
@@ -415,9 +383,7 @@ local group_items = {
       title = "python venv path",
       snapshot = function()
         local venv_path = dot.context.lsp.python_venv_path:snapshot() ---@type string
-        if venv_path == nil then
-          return "nil", "Keyword"
-        end
+        if venv_path == nil then return "nil", "Keyword" end
         return venv_path, "String"
       end,
       action = function()
@@ -446,9 +412,7 @@ local group_items = {
       action = function()
         local theme = dot.context.theme.theme:snapshot() ---@type dot.e.ThemeFullName
         local scheme = dot.context.theme.get_scheme(theme) ---@type stl.t.theme.IScheme|nil
-        if scheme == nil or scheme.opposite == nil then
-          return
-        end
+        if scheme == nil or scheme.opposite == nil then return end
 
         local next_theme = string.format("%s-%s", scheme.theme, scheme.opposite) ---@type dot.e.ThemeFullName
         dot.command.definitions.toggle.theme:execute(next_theme)
@@ -650,9 +614,7 @@ picker = era.m.picker.ListComposer.new({
   },
 
   on_confirm = function(composer, item)
-    if item == nil then
-      return
-    end
+    if item == nil then return end
 
     ---@cast item era.m.toggle.IListItem
     composer:close()
@@ -680,9 +642,7 @@ function M.list(arg)
       picker:reset_data(data)
     end
 
-    if flag_name ~= "" then
-      search_pattern:next(flag_name)
-    end
+    if flag_name ~= "" then search_pattern:next(flag_name) end
 
     picker:focus()
   end

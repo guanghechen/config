@@ -25,9 +25,7 @@ local function scanned_words(lines)
     local offset = 0
     while offset < #line do
       local left, right = pattern:match_str(line:sub(offset + 1))
-      if left == nil then
-        break
-      end
+      if left == nil then break end
       local word = line:sub(offset + left + 1, offset + right)
       if not seen[word] then
         words[#words + 1] = word

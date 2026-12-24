@@ -28,14 +28,10 @@ local blank_indent = {
 ---@param border                        era.dressing.indentscope.Border
 ---@return integer, integer|nil, integer|nil
 local function compute_indent(lnum, line_count, border)
-  if lnum < 1 or lnum > line_count then
-    return -1, nil, nil
-  end
+  if lnum < 1 or lnum > line_count then return -1, nil, nil end
 
   local previous = vim.fn.prevnonblank(lnum) ---@type integer
-  if previous == lnum then
-    return vim.fn.indent(lnum), nil, nil
-  end
+  if previous == lnum then return vim.fn.indent(lnum), nil, nil end
 
   local following = vim.fn.nextnonblank(lnum) ---@type integer
   local previous_indent = previous == 0 and -1 or vim.fn.indent(previous) ---@type integer
@@ -53,14 +49,10 @@ local function make_indent_reader(line_count, border)
   local indent_cache = {} ---@type table<integer, integer>
 
   return function(lnum)
-    if lnum < 1 or lnum > line_count then
-      return -1
-    end
+    if lnum < 1 or lnum > line_count then return -1 end
 
     local cached = indent_cache[lnum] ---@type integer|nil
-    if cached ~= nil then
-      return cached
-    end
+    if cached ~= nil then return cached end
 
     local indent, first_blank, last_blank = compute_indent(lnum, line_count, border)
     if first_blank == nil or last_blank == nil then
@@ -89,9 +81,7 @@ end
 ---@param get_indent                    fun(lnum: integer): integer
 ---@return integer
 local function correct_reference_line(lnum, line_count, options, get_indent)
-  if not options.try_as_border or options.border == "none" then
-    return lnum
-  end
+  if not options.try_as_border or options.border == "none" then return lnum end
 
   local previous_indent = get_indent(lnum - 1) ---@type integer
   local current_indent = get_indent(lnum) ---@type integer
@@ -100,15 +90,9 @@ local function correct_reference_line(lnum, line_count, options, get_indent)
   if options.border == "top" then
     return current_indent < following_indent and math.min(lnum + 1, line_count) or lnum
   end
-  if options.border == "bottom" then
-    return current_indent < previous_indent and math.max(lnum - 1, 1) or lnum
-  end
-  if previous_indent <= current_indent and following_indent <= current_indent then
-    return lnum
-  end
-  if previous_indent <= following_indent then
-    return math.min(lnum + 1, line_count)
-  end
+  if options.border == "bottom" then return current_indent < previous_indent and math.max(lnum - 1, 1) or lnum end
+  if previous_indent <= current_indent and following_indent <= current_indent then return lnum end
+  if previous_indent <= following_indent then return math.min(lnum + 1, line_count) end
   return math.max(lnum - 1, 1)
 end
 
@@ -126,9 +110,7 @@ local function cast_ray(lnum, reference_indent, direction, line_count, get_inden
   while current ~= boundary do
     local candidate = current + direction ---@type integer
     local candidate_indent = get_indent(candidate) ---@type integer
-    if candidate_indent < reference_indent then
-      return current, minimum_indent
-    end
+    if candidate_indent < reference_indent then return current, minimum_indent end
     minimum_indent = math.min(minimum_indent, candidate_indent)
     current = candidate
   end
@@ -145,12 +127,8 @@ local function make_border(body, border, get_indent)
   local bottom = (border == "bottom" or border == "both") and body.bottom + 1 or nil ---@type integer|nil
   local indent = nil ---@type integer|nil
 
-  if top ~= nil then
-    indent = get_indent(top)
-  end
-  if bottom ~= nil then
-    indent = math.max(indent or -1, get_indent(bottom))
-  end
+  if top ~= nil then indent = get_indent(top) end
+  if bottom ~= nil then indent = math.max(indent or -1, get_indent(bottom)) end
 
   return { top = top, bottom = bottom, indent = indent }
 end
@@ -258,9 +236,7 @@ function M.get(line, col, options)
   local tabstop = vim.api.nvim_get_option_value("tabstop", { buf = bufnr }) ---@type integer
   local vartabstop = vim.api.nvim_get_option_value("vartabstop", { buf = bufnr }) ---@type string
   local cached = reuse_scope(bufnr, winnr, changedtick, tabstop, vartabstop, options, line, col, reference_indent)
-  if cached ~= nil then
-    return cached
-  end
+  if cached ~= nil then return cached end
 
   local get_indent = make_indent_reader(line_count, options.border) ---@type fun(lnum: integer): integer
   local body ---@type era.dressing.indentscope.IBody

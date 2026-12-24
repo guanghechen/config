@@ -81,9 +81,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m ~= nil then
-      return require(m)
-    end
+    if m ~= nil then return require(m) end
     return rawget(t, k)
   end,
 })
@@ -148,9 +146,7 @@ local function save_workspace(filepath)
   local current = merge.fingerprints(ours)
   local baseline = M._workspace_baseline
   -- Without a baseline, nothing in memory is known to be this instance's own.
-  if baseline == nil or not merge.changed(baseline, current) then
-    return
-  end
+  if baseline == nil or not merge.changed(baseline, current) then return end
 
   local lock, err = yoz.fs.lock(filepath .. ".lock", LOCK_TIMEOUT_MS)
   if lock == nil then
@@ -173,12 +169,8 @@ local function save_workspace(filepath)
   end
   local merged = join_pickers(merge.merge(baseline, current, ours, disk))
   local saved = stl.fs.write_json(filepath, merged, true)
-  if lock ~= nil then
-    lock:unlock()
-  end
-  if saved then
-    M._workspace_baseline = current
-  end
+  if lock ~= nil then lock:unlock() end
+  if saved then M._workspace_baseline = current end
 end
 
 ---@return dot.context.data
@@ -242,9 +234,7 @@ function M.save(storage)
     stl.fs.write_json(storage.editor, data, true)
   end
 
-  if storage.workspace then
-    save_workspace(storage.workspace)
-  end
+  if storage.workspace then save_workspace(storage.workspace) end
 end
 
 ---@param storage                       dot.context.storage

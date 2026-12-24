@@ -62,9 +62,7 @@ end
 ---@return { mode: string, source: boolean, cursor: integer[], lines: string[] }
 local function after_confirm(ui)
   press(ui, "<F5>", "vim.api.nvim_get_current_win() ~= source_winnr")
-  if ui:lua("return vim.api.nvim_get_mode().mode") ~= "i" then
-    press(ui, "i", "vim.api.nvim_get_mode().mode == 'i'")
-  end
+  if ui:lua("return vim.api.nvim_get_mode().mode") ~= "i" then press(ui, "i", "vim.api.nvim_get_mode().mode == 'i'") end
   press(ui, "nee", "vim.api.nvim_buf_get_lines(picker.finder:get_bufnr(), 0, 1, false)[1]:find('nee') ~= nil")
   press(ui, "<CR>", "confirmed == 1")
   return ui:lua([[
@@ -109,9 +107,7 @@ end)
 t:test("the result takes Normal keys in the Insert mode a focus move from the finder carries over", function()
   local ui = session(true, false, { "alpha", "beta", "gamma" })
   press(ui, "<F5>", "vim.api.nvim_get_current_win() ~= source_winnr")
-  if ui:lua("return vim.api.nvim_get_mode().mode") ~= "i" then
-    press(ui, "i", "vim.api.nvim_get_mode().mode == 'i'")
-  end
+  if ui:lua("return vim.api.nvim_get_mode().mode") ~= "i" then press(ui, "i", "vim.api.nvim_get_mode().mode == 'i'") end
   press(
     ui,
     "<M-j>",
@@ -185,9 +181,7 @@ t:test("closing a preview picker before its first draw cancels queued lifecycle 
       },
     })
     picker:focus()
-    if permanent then
-      picker:hide()
-    end
+    if permanent then picker:hide() end
     picker:close()
     picker:dispose()
     vim.wait(150, function()

@@ -189,9 +189,7 @@ end
 ---@return nil
 local function relayout()
   local draw = get_draw_module() ---@type era.dressing.indentscope.draw
-  if not draw.relayout() then
-    refresh(false, true)
-  end
+  if not draw.relayout() then refresh(false, true) end
 end
 
 ---@return nil
@@ -247,9 +245,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   setup_highlights()
@@ -260,18 +256,14 @@ function M.dressing()
     group = augroup,
     callback = function(ev)
       -- A completion menu switches between Insert submodes (i, ic) on every update.
-      if ev.event == "ModeChanged" and ev.match:find("^i[^:]*:i") then
-        return
-      end
+      if ev.event == "ModeChanged" and ev.match:find("^i[^:]*:i") then return end
       refresh(true, false)
     end,
   })
   vim.api.nvim_create_autocmd("FileType", {
     group = augroup,
     callback = function()
-      if vim.fn.win_gettype() ~= "autocmd" then
-        refresh(true, false)
-      end
+      if vim.fn.win_gettype() ~= "autocmd" then refresh(true, false) end
     end,
   })
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "TextChangedP" }, {

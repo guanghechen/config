@@ -99,9 +99,7 @@ t:test("write_file: leaves a read-only file alone", function()
 end)
 
 t:test("write_file: keeps the permissions of the file it replaces", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix file permissions")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix file permissions") end
   local filepath = vim.fs.joinpath(t:tempdir(), "state.json")
   fs.write(filepath, "previous")
   assert(vim.uv.fs_chmod(filepath, tonumber("600", 8)))

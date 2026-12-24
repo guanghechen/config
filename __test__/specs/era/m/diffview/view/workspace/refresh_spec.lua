@@ -57,9 +57,7 @@ local function new_owner()
       async.await(function(callback)
         state.completions[run] = callback
       end)
-      if state.fail_runs[run] then
-        error("deferred refresh failure")
-      end
+      if state.fail_runs[run] then error("deferred refresh failure") end
     end,
   })
   return owner, state

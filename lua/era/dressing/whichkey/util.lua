@@ -49,26 +49,18 @@ end
 ---@return string
 function M.format_key(key)
   local inner = key:match("^<(.*)>$")
-  if not inner then
-    return key
-  end
+  if not inner then return key end
 
   -- Handle NL -> C-J
-  if inner == "NL" then
-    inner = "C-J"
-  end
+  if inner == "NL" then inner = "C-J" end
 
   local direct_icon = KEY_ICONS[inner]
-  if direct_icon then
-    return direct_icon
-  end
+  if direct_icon then return direct_icon end
 
   local parts = vim.split(inner, "-", { plain = true })
   for i, part in ipairs(parts) do
     -- Only replace if it's a modifier prefix or if it's the last part and not a single char
-    if i == 1 or i ~= #parts or not part:match("^%w$") then
-      parts[i] = KEY_ICONS[part] or parts[i]
-    end
+    if i == 1 or i ~= #parts or not part:match("^%w$") then parts[i] = KEY_ICONS[part] or parts[i] end
   end
   return table.concat(parts, "")
 end
@@ -83,12 +75,8 @@ function M.get_mapmode(mode)
     :gsub(vim.api.nvim_replace_termcodes("<C-S>", true, true, true), "s")
     :lower()
 
-  if mode:sub(1, 2) == "no" then
-    return "o"
-  end
-  if mode:sub(1, 1) == "v" then
-    return "x"
-  end
+  if mode:sub(1, 2) == "no" then return "o" end
+  if mode:sub(1, 1) == "v" then return "x" end
   return mode:sub(1, 1):match("[ncitsxo]") or "n"
 end
 
@@ -97,13 +85,9 @@ end
 ---@return string
 function M.normalize_lhs(lhsraw)
   local leader = vim.g.mapleader
-  if leader == nil or leader == " " then
-    leader = " "
-  end
+  if leader == nil or leader == " " then leader = " " end
   -- Replace actual leader with <leader> at the beginning
-  if lhsraw:sub(1, #leader) == leader then
-    return "<leader>" .. vim.fn.keytrans(lhsraw:sub(#leader + 1))
-  end
+  if lhsraw:sub(1, #leader) == leader then return "<leader>" .. vim.fn.keytrans(lhsraw:sub(#leader + 1)) end
   return vim.fn.keytrans(lhsraw)
 end
 

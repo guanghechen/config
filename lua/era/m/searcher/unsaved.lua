@@ -54,19 +54,11 @@ local function follow(hunks, first, last)
     local start_a, count_a, count_b = hunk[1], hunk[2], hunk[4] ---@type integer, integer, integer
     if count_a == 0 then
       -- Lines inserted after line start_a.
-      if first <= start_a and start_a < last then
-        return nil
-      end
-      if start_a < first then
-        shift = shift + count_b
-      end
+      if first <= start_a and start_a < last then return nil end
+      if start_a < first then shift = shift + count_b end
     else
-      if start_a <= last and first <= start_a + count_a - 1 then
-        return nil
-      end
-      if start_a + count_a - 1 < first then
-        shift = shift + count_b - count_a
-      end
+      if start_a <= last and first <= start_a + count_a - 1 then return nil end
+      if start_a + count_a - 1 < first then shift = shift + count_b - count_a end
     end
   end
   return first + shift
@@ -81,16 +73,10 @@ end
 function M.replace(params)
   local bufnr = params.bufnr ---@type integer
   local fileencoding = vim.api.nvim_get_option_value("fileencoding", { buf = bufnr }) ---@type string
-  if fileencoding ~= "" and fileencoding ~= "utf-8" then
-    return nil, "not UTF-8 text"
-  end
+  if fileencoding ~= "" and fileencoding ~= "utf-8" then return nil, "not UTF-8 text" end
   local old = stl.fs.read_file({ filepath = params.filepath, silent = true }) ---@type string|nil
-  if old == nil then
-    return nil, "Failed to read the file"
-  end
-  if old:sub(1, 3) == BOM then
-    old = old:sub(4)
-  end
+  if old == nil then return nil, "Failed to read the file" end
+  if old:sub(1, 3) == BOM then old = old:sub(4) end
 
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, true) ---@type string[]
   local eol = EOLS[vim.api.nvim_get_option_value("fileformat", { buf = bufnr })] ---@type string
@@ -109,9 +95,7 @@ function M.replace(params)
   end
 
   local listed, listed_error = expand(old, params.match_offsets)
-  if listed == nil then
-    return nil, listed_error
-  end
+  if listed == nil then return nil, listed_error end
 
   local hunks = vim.text.diff(old, new, { result_type = "indices" }) --[[@as integer[][] ]]
   local old_starts, new_starts = line_starts(old), line_starts(new) ---@type integer[], integer[]
@@ -129,9 +113,7 @@ function M.replace(params)
   end
 
   local current, current_error = expand(new, moved)
-  if current == nil then
-    return nil, current_error
-  end
+  if current == nil then return nil, current_error end
 
   -- Rows of the buffer start after its own line break, which is not "\n" alone in every format.
   local row_starts = {} ---@type integer[]
@@ -147,9 +129,7 @@ function M.replace(params)
   local function position(offset)
     local row = locate(row_starts, offset) ---@type integer
     local col = offset - row_starts[row] ---@type integer
-    if row > #lines or col > #lines[row] then
-      return nil
-    end
+    if row > #lines or col > #lines[row] then return nil end
     return { row - 1, col }
   end
 

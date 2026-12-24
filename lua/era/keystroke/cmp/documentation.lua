@@ -25,9 +25,7 @@ end
 
 ---@return nil
 function M:hide()
-  if self:is_visible() then
-    vim.api.nvim_win_set_config(self.winnr, { hide = true })
-  end
+  if self:is_visible() then vim.api.nvim_win_set_config(self.winnr, { hide = true }) end
   self._text = nil
   self.winnr = nil
   self.bufnr = nil
@@ -134,9 +132,7 @@ function M:show(context, raw, index, snippet_text)
         end
       end
     end
-    if #lines > 0 and #docs > 0 then
-      separator = #lines - 1
-    end
+    if #lines > 0 and #docs > 0 then separator = #lines - 1 end
     local fence
     if plaintext then
       local length = 3
@@ -147,9 +143,7 @@ function M:show(context, raw, index, snippet_text)
       lines[#lines + 1] = fence .. "text"
     end
     vim.list_extend(lines, docs)
-    if fence ~= nil then
-      lines[#lines + 1] = fence
-    end
+    if fence ~= nil then lines[#lines + 1] = fence end
   end
   while #lines > 0 and not lines[#lines]:find("%S") do
     lines[#lines] = nil
@@ -172,9 +166,7 @@ end
 ---@param index                         integer
 ---@return nil
 function M:reposition(index)
-  if self._text == nil then
-    return
-  end
+  if self._text == nil then return end
   local winnr = self.winnr
   local view = winnr ~= nil and vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_call(winnr, vim.fn.winsaveview)
     or nil
@@ -185,9 +177,7 @@ end
 ---@param direction                     integer
 ---@return boolean
 function M:scroll(direction)
-  if not self:is_visible() then
-    return false
-  end
+  if not self:is_visible() then return false end
   vim.api.nvim_win_call(self.winnr, function()
     vim.cmd.normal({ args = { "4" .. vim.keycode(direction > 0 and "<C-e>" or "<C-y>") }, bang = true })
   end)

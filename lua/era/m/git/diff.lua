@@ -51,17 +51,13 @@ local function create_hunk(
   local removed_no_nl_at_eof = false ---@type boolean
   if old_count > 0 and not old_has_trailing_nl then
     local last_old_idx = old_start + old_count - 1 ---@type integer
-    if last_old_idx >= #old_lines then
-      removed_no_nl_at_eof = true
-    end
+    if last_old_idx >= #old_lines then removed_no_nl_at_eof = true end
   end
 
   local added_no_nl_at_eof = false ---@type boolean
   if new_count > 0 and not new_has_trailing_nl then
     local last_new_idx = new_start + new_count - 1 ---@type integer
-    if last_new_idx >= #new_lines then
-      added_no_nl_at_eof = true
-    end
+    if last_new_idx >= #new_lines then added_no_nl_at_eof = true end
   end
 
   ---@type era.m.git.Hunk
@@ -90,9 +86,7 @@ end
 function M.run_diff(old_lines, new_lines)
   local hunks = {} ---@type era.m.git.Hunk[]
 
-  if #old_lines == 0 and #new_lines == 0 then
-    return hunks
-  end
+  if #old_lines == 0 and #new_lines == 0 then return hunks end
 
   local old_has_trailing_nl = #old_lines > 0 and old_lines[#old_lines] == "" ---@type boolean
   local new_has_trailing_nl = #new_lines > 0 and new_lines[#new_lines] == "" ---@type boolean
@@ -101,9 +95,7 @@ function M.run_diff(old_lines, new_lines)
 
   local diff_opts = { result_type = "indices", algorithm = "histogram" }
   local ok, raw = pcall(vim.text.diff, a, b, diff_opts)
-  if not ok or type(raw) ~= "table" then
-    return hunks
-  end
+  if not ok or type(raw) ~= "table" then return hunks end
 
   for _, result in ipairs(raw) do
     local old_start = result[1] ---@type integer
@@ -155,9 +147,7 @@ local function __run_diff_async__(old_lines, new_lines, callback)
   local b = table.concat(new_lines, "\n") ---@type string
 
   -- Lazy load worker function
-  if not diff_worker_fn then
-    diff_worker_fn = assert(loadstring(DIFF_WORKER_FN))()
-  end
+  if not diff_worker_fn then diff_worker_fn = assert(loadstring(DIFF_WORKER_FN))() end
 
   local work = vim.uv.new_work(
     diff_worker_fn,
@@ -232,13 +222,9 @@ end
 ---@param b                             string[]
 ---@return boolean
 local function same_lines(a, b)
-  if #a ~= #b then
-    return false
-  end
+  if #a ~= #b then return false end
   for index, line in ipairs(a) do
-    if b[index] ~= line then
-      return false
-    end
+    if b[index] ~= line then return false end
   end
   return true
 end
@@ -248,9 +234,7 @@ end
 ---@param secondary                     era.m.git.Hunk[]|nil HEAD -> Buffer
 ---@return era.m.git.Hunk[]|nil
 function M.filter_secondary(primary, secondary)
-  if not secondary or #secondary == 0 then
-    return nil
-  end
+  if not secondary or #secondary == 0 then return nil end
   primary = primary or {}
   local result = {} ---@type era.m.git.Hunk[]
 
@@ -279,9 +263,7 @@ function M.filter_secondary(primary, secondary)
         break
       end
     end
-    if not duplicate then
-      result[#result + 1] = candidate
-    end
+    if not duplicate then result[#result + 1] = candidate end
   end
   return #result > 0 and result or nil
 end
@@ -301,17 +283,11 @@ end
 ---@param new_text                      string
 ---@return era.m.git.WordChange[]
 function M.compute_word_diff(old_text, new_text)
-  if old_text == new_text then
-    return {}
-  end
+  if old_text == new_text then return {} end
 
-  if #old_text == 0 then
-    return { { old_start = 0, old_end = 0, new_start = 0, new_end = #new_text } }
-  end
+  if #old_text == 0 then return { { old_start = 0, old_end = 0, new_start = 0, new_end = #new_text } } end
 
-  if #new_text == 0 then
-    return { { old_start = 0, old_end = #old_text, new_start = 0, new_end = 0 } }
-  end
+  if #new_text == 0 then return { { old_start = 0, old_end = #old_text, new_start = 0, new_end = 0 } } end
 
   local a, b = word_diff.inputs(old_text, new_text)
   local ok, raw = pcall(vim.text.diff, a, b, {
@@ -326,9 +302,7 @@ end
 function M.compute_hunk_word_diff(hunk)
   local result = {} ---@type era.m.git.LineWordDiff[]
 
-  if hunk.type ~= "change" then
-    return result
-  end
+  if hunk.type ~= "change" then return result end
 
   local removed = hunk.removed.lines ---@type string[]
   local added = hunk.added.lines ---@type string[]

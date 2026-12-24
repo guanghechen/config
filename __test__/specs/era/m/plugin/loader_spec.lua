@@ -111,9 +111,7 @@ t:test("nvim startup time retries after gettimeofday failure", function()
   local attempts = 0 ---@type integer
   t:patch_table(vim.uv, "gettimeofday", function()
     attempts = attempts + 1
-    if attempts == 1 then
-      return nil, "gettimeofday failed"
-    end
+    if attempts == 1 then return nil, "gettimeofday failed" end
     return seconds, microseconds
   end)
 
@@ -236,9 +234,7 @@ t:test("a main require failure restores its cache before a later explicit load",
   t:patch_table(package.loaded, module_name, nil)
   t:patch_table(package.preload, module_name, function()
     attempts = attempts + 1
-    if attempts == 1 then
-      error("main failed")
-    end
+    if attempts == 1 then error("main failed") end
     return {
       setup = function()
         setup_runs = setup_runs + 1

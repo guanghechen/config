@@ -222,9 +222,7 @@ function M.new(t)
   ---@return ux.filetree.View|nil
   function fixture.context(widget)
     local ok, session, view = pcall(widget.context, widget)
-    if ok then
-      return session, view
-    end
+    if ok then return session, view end
   end
 
   ---Waits until the Explorer shows a frame in the current tab, one of `count` rows when given.
@@ -261,9 +259,7 @@ function M.new(t)
     t.wait_until(function()
       -- Native reads may finish while the latest source frame is still paced.
       for view in pairs(session.views) do
-        if not view._closed and not published(view) then
-          return false
-        end
+        if not view._closed and not published(view) then return false end
       end
       return not session.preparing
         and session.job == nil
@@ -340,9 +336,7 @@ function M.new(t)
   function fixture.assert_selection(session, node, purpose)
     local value = fixture.await(session.state:inspect_selection())
     t.assert_eq(node and 1 or 0, value.subtree_roots:len())
-    if node then
-      t.assert_eq(node, value.subtree_roots:get(1))
-    end
+    if node then t.assert_eq(node, value.subtree_roots:get(1)) end
     t.assert_eq(purpose, session.state:status().selection_purpose)
   end
 
@@ -399,14 +393,10 @@ function M.new(t)
   function fixture.load_buffer(path, lines)
     local bufnr = vim.fn.bufadd(path)
     t:defer(function()
-      if vim.api.nvim_buf_is_valid(bufnr) then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end)
     vim.fn.bufload(bufnr)
-    if lines then
-      vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
-    end
+    if lines then vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines) end
     return bufnr
   end
 

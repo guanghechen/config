@@ -159,9 +159,7 @@ end
 ---@param termmeta                      era.m.ai.term.IMeta
 ---@return nil
 local function start_job(termmeta)
-  if termmeta.jobid ~= nil then
-    return
-  end
+  if termmeta.jobid ~= nil then return end
 
   local ok, channelid = pcall(vim.fn.jobstart, termmeta.cmd, {
     cwd = termmeta.cwd,
@@ -205,9 +203,7 @@ local function start_job(termmeta)
       },
     })
     vim.schedule(function()
-      if _metamap[termmeta.uuid] == termmeta and termmeta.jobid == nil then
-        M.on_closed(termmeta)
-      end
+      if _metamap[termmeta.uuid] == termmeta and termmeta.jobid == nil then M.on_closed(termmeta) end
     end)
     return
   end
@@ -238,9 +234,7 @@ function M.open(params)
     }
     create_buf(termmeta)
 
-    if params.uuid == "" then
-      termmeta.uuid = tostring(termmeta.bufnr)
-    end
+    if params.uuid == "" then termmeta.uuid = tostring(termmeta.bufnr) end
     _metamap[termmeta.uuid] = termmeta
   end
 
@@ -260,9 +254,7 @@ end
 ---@param termmeta                      era.m.ai.term.IMeta
 ---@return nil
 function M.on_closed(termmeta)
-  if _metamap[termmeta.uuid] ~= termmeta then
-    return
-  end
+  if _metamap[termmeta.uuid] ~= termmeta then return end
 
   local bufnr = termmeta.bufnr
   local jobid = termmeta.jobid
@@ -271,24 +263,16 @@ function M.on_closed(termmeta)
   termmeta.bufnr = 0
   _metamap[termmeta.uuid] = nil
 
-  if _current_uuid == termmeta.uuid then
-    _current_uuid = nil
-  end
+  if _current_uuid == termmeta.uuid then _current_uuid = nil end
 
   local winnr = _winnr
-  if winnr and vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_get_buf(winnr) == bufnr then
-    M.hide()
-  end
+  if winnr and vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_get_buf(winnr) == bufnr then M.hide() end
 
-  if jobid ~= nil then
-    vim.fn.jobstop(jobid)
-  end
+  if jobid ~= nil then vim.fn.jobstop(jobid) end
 
   S.state.detach_by_term_uuid(termmeta.uuid)
 
-  if bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr) then
-    stl.nvim.buf.close(bufnr)
-  end
+  if bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr) then stl.nvim.buf.close(bufnr) end
 
   vim.schedule(function()
     vim.cmd("checktime")
@@ -308,13 +292,9 @@ end
 ---@return boolean
 function M.send(uuid, text, submit)
   local termmeta = _metamap[uuid]
-  if termmeta == nil or termmeta.jobid == nil then
-    return false
-  end
+  if termmeta == nil or termmeta.jobid == nil then return false end
 
-  if not M.is_alive(uuid) then
-    return false
-  end
+  if not M.is_alive(uuid) then return false end
 
   local payload = submit and (text .. "\n") or text
   local ok, err = pcall(vim.api.nvim_chan_send, termmeta.jobid, payload)

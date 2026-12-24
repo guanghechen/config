@@ -24,9 +24,7 @@ M.recursion_timer = nil
 local function find_keymap(keymaps, lhs)
   local key = vim.api.nvim_replace_termcodes(lhs, true, true, true)
   for _, keymap in ipairs(keymaps) do
-    if vim.api.nvim_replace_termcodes(keymap.lhs, true, true, true) == key then
-      return keymap
-    end
+    if vim.api.nvim_replace_termcodes(keymap.lhs, true, true, true) == key then return keymap end
   end
 end
 
@@ -51,9 +49,7 @@ end
 ---@return nil
 local function unbind(id)
   local trigger = M.triggers[id]
-  if not trigger then
-    return
-  end
+  if not trigger then return end
   if vim.api.nvim_buf_is_valid(trigger.bufnr) then
     local keymap = find_keymap(vim.api.nvim_buf_get_keymap(trigger.bufnr, trigger.mode), trigger.trigger_key)
     -- Buffer owners can replace a trigger after attachment; only remove our own callback.
@@ -68,18 +64,12 @@ end
 ---@param bufnr                          integer
 ---@return nil
 function M.attach(bufnr)
-  if not S.state.ready then
-    return
-  end
+  if not S.state.ready then return end
 
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local buf_trees = S.state.buf_trees[bufnr]
-  if not buf_trees then
-    return
-  end
+  if not buf_trees then return end
 
   for mode, _ in pairs(S.state.get_trigger_modes()) do
     if not S.state.is_suspended(bufnr, mode) then
@@ -104,9 +94,7 @@ end
 function M.detach(bufnr, mode)
   local to_remove = {}
   for id, trigger in pairs(M.triggers) do
-    if trigger.bufnr == bufnr and trigger.mode == mode then
-      to_remove[#to_remove + 1] = id
-    end
+    if trigger.bufnr == bufnr and trigger.mode == mode then to_remove[#to_remove + 1] = id end
   end
 
   for _, id in ipairs(to_remove) do
@@ -131,26 +119,16 @@ end
 ---@param key                            string
 ---@return boolean
 local function is_safe_single_key(key)
-  if #key ~= 1 then
-    return true
-  end
+  if #key ~= 1 then return true end
 
   -- g and z are safe
-  if key:match("^[a-z]$") and not key:match("^[gz]$") then
-    return false
-  end
+  if key:match("^[a-z]$") and not key:match("^[gz]$") then return false end
   -- Only Z is safe for uppercase
-  if key:match("^[A-Z]$") and not key:match("^[Z]$") then
-    return false
-  end
+  if key:match("^[A-Z]$") and not key:match("^[Z]$") then return false end
   -- [ and ] are safe (used for prev/next groups)
-  if key == "[" or key == "]" then
-    return true
-  end
+  if key == "[" or key == "]" then return true end
   -- Other single chars (symbols, digits) are not safe
-  if key:match("^[^a-zA-Z%[%]]$") then
-    return false
-  end
+  if key:match("^[^a-zA-Z%[%]]$") then return false end
   return true
 end
 
@@ -163,25 +141,17 @@ end
 ---@return nil
 function M.__bind__(bufnr, mode, trigger_key, tree_key, mapped)
   local id = bufnr .. ":" .. mode .. ":" .. trigger_key
-  if M.triggers[id] then
-    return
-  end
+  if M.triggers[id] then return end
 
   -- In normal mode, only allow safe single-char keys as triggers
   -- g and z are safe in normal mode (Vim's built-in prefix keys)
-  if mode == "n" and not is_safe_single_key(tree_key) then
-    return
-  end
+  if mode == "n" and not is_safe_single_key(tree_key) then return end
   -- Alone, a key such as <C-A> or <C-W> runs its own command once 'timeoutlen' passes; a trigger would wait instead.
-  if tree_key ~= "<leader>" and tree_key:match("^<.+>$") then
-    return
-  end
+  if tree_key ~= "<leader>" and tree_key:match("^<.+>$") then return end
 
   mapped = mapped or {}
   mapped.keys = mapped.keys or mapped_keys(bufnr, mode)
-  if mapped.keys[vim.api.nvim_replace_termcodes(trigger_key, true, true, true)] then
-    return
-  end
+  if mapped.keys[vim.api.nvim_replace_termcodes(trigger_key, true, true, true)] then return end
 
   ---@return nil
   local callback = function()
@@ -252,18 +222,14 @@ end
 function M.__feed_with_context__(keys, mode)
   local keystr = keys
 
-  if vim.v.count > 0 and mode ~= "i" and mode ~= "c" then
-    keystr = vim.v.count .. keystr
-  end
+  if vim.v.count > 0 and mode ~= "i" and mode ~= "c" then keystr = vim.v.count .. keystr end
 
   -- v:register starts as "+ or "* only when 'clipboard' names it; a clipboard provider alone leaves it at "".
   local clipboard = vim.o.clipboard ---@type string
   local default_reg = clipboard:find("unnamedplus", 1, true) and "+"
     or clipboard:find("unnamed", 1, true) and "*"
     or '"'
-  if vim.v.register ~= default_reg and mode ~= "i" and mode ~= "c" then
-    keystr = '"' .. vim.v.register .. keystr
-  end
+  if vim.v.register ~= default_reg and mode ~= "i" and mode ~= "c" then keystr = '"' .. vim.v.register .. keystr end
 
   local feed = vim.api.nvim_replace_termcodes(keystr, true, true, true)
   vim.api.nvim_feedkeys(feed, "mit", false)
@@ -272,9 +238,7 @@ end
 ---Check if timed out based on vim.o.timeoutlen
 ---@return boolean
 function M.__is_timedout__()
-  if not vim.o.timeout then
-    return false
-  end
+  if not vim.o.timeout then return false end
   local delta = vim.uv.hrtime() / 1e6 - S.state.started_at
   return delta > vim.o.timeoutlen
 end
@@ -408,9 +372,7 @@ function M.__start__(bufnr, mode, key)
 
   -- Recursion protection
   M.recursion = M.recursion + 1
-  if not M.recursion_timer then
-    M.recursion_timer = vim.uv.new_timer()
-  end
+  if not M.recursion_timer then M.recursion_timer = vim.uv.new_timer() end
   M.recursion_timer:start(500, 0, function()
     M.recursion = 0
   end)

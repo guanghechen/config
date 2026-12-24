@@ -10,9 +10,7 @@ local M = {}
 ---@return string
 function M.workspace_path(filepath)
   local workspace = dot.path.workspace() ---@type string
-  if stl.env.PATH_SEP == "\\" then
-    return dot.path.join(workspace, filepath)
-  end
+  if stl.env.PATH_SEP == "\\" then return dot.path.join(workspace, filepath) end
   local prefix = workspace:sub(-1) == "/" and workspace or (workspace .. "/")
   return prefix .. filepath
 end
@@ -108,9 +106,7 @@ end
 ---@param bufname                      string
 ---@return string|nil
 function M.resolve_index_filepath(bufname)
-  if bufname:sub(1, 9) ~= "diffview:" then
-    return
-  end
+  if bufname:sub(1, 9) ~= "diffview:" then return end
 
   local workspace = dot.path.workspace() ---@type string
   local index_path = workspace .. (workspace:sub(-1) == "/" and "" or "/") .. "index/" ---@type string
@@ -120,9 +116,7 @@ function M.resolve_index_filepath(bufname)
   for _, candidate in ipairs({ prefix, normalized_prefix }) do
     if bufname:sub(1, #candidate) == candidate then
       local filepath = bufname:sub(#candidate + 1) ---@type string
-      if filepath ~= "" then
-        return M.workspace_path(filepath)
-      end
+      if filepath ~= "" then return M.workspace_path(filepath) end
     end
   end
 end

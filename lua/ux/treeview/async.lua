@@ -97,18 +97,14 @@ end
 
 ---@return nil
 local function tick()
-  if scheduled then
-    return
-  end
+  if scheduled then return end
   scheduled = true
   vim.schedule(poll)
 end
 
 ---@return nil
 start = function()
-  if exiting then
-    return
-  end
+  if exiting then return end
   timer = timer or assert(vim.uv.new_timer(), "Treeview poll timer allocation failed")
   timer:start(0, 1, tick)
 end
@@ -116,9 +112,7 @@ end
 ---@param owner                         table
 ---@return nil
 listen = function(owner)
-  if exiting or owner._notification or owner._notification_failed or not owner._native then
-    return
-  end
+  if exiting or owner._notification or owner._notification_failed or not owner._native then return end
   -- The native writer coalesces to one byte; its endpoint need not use OVERLAPPED IO.
   local descriptors, error = vim.uv.pipe({ nonblock = true }, { nonblock = false })
   if not descriptors then
@@ -135,12 +129,8 @@ listen = function(owner)
   end)
   vim.uv.fs_close(descriptors.write)
   if not ok then
-    if not opened then
-      vim.uv.fs_close(descriptors.read)
-    end
-    if reader then
-      reader:close()
-    end
+    if not opened then vim.uv.fs_close(descriptors.read) end
+    if reader then reader:close() end
     owner._notification_failed = true
     M.report(subscription)
     return
@@ -151,15 +141,11 @@ listen = function(owner)
   local started, failure = reader:read_start(vim.schedule_wrap(function(error, bytes)
     local current = weak[1]
     if not current then
-      if not reader:is_closing() then
-        reader:close()
-      end
+      if not reader:is_closing() then reader:close() end
       return
     end
     local notification = current._notification
-    if not notification or notification.reader ~= reader then
-      return
-    end
+    if not notification or notification.reader ~= reader then return end
     local acknowledged, failure = pcall(notification.subscription.acknowledge, notification.subscription)
     if error or bytes == nil or not acknowledged then
       disconnect(current)
@@ -182,9 +168,7 @@ end
 ---@param ticket                        yoz.ux.treeview.Ticket
 ---@return stl.c.Future
 function M.run(ticket)
-  if exiting then
-    return Future.resolve(M.rejected("Disposed", "Neovim is exiting"))
-  end
+  if exiting then return Future.resolve(M.rejected("Disposed", "Neovim is exiting")) end
   resume()
   return Future.new(function(resolve)
     local done, value = ticket:poll()

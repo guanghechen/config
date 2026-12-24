@@ -57,9 +57,7 @@ local function count_queries()
   local calls = {} ---@type table<integer, integer>
   local get = vim.diagnostic.get
   t:patch_table(vim.diagnostic, "get", function(bufnr, opts)
-    if bufnr ~= nil then
-      calls[bufnr] = (calls[bufnr] or 0) + 1
-    end
+    if bufnr ~= nil then calls[bufnr] = (calls[bufnr] or 0) + 1 end
     return get(bufnr, opts)
   end)
   return calls

@@ -103,9 +103,7 @@ local ok, result = xpcall(function()
       assert(vim.uv.fs_stat(directory .. "/old.ts") and not vim.uv.fs_stat(directory .. "/renamed.ts"))
       local done = callback
       callback = function(error, value, ...)
-        if value and (value.changes or value.documentChanges) then
-          edits = edits + 1
-        end
+        if value and (value.changes or value.documentChanges) then edits = edits + 1 end
         return done(error, value, ...)
       end
     end
@@ -160,9 +158,7 @@ local ok, result = xpcall(function()
     end, 10),
     "renamed buffer did not reattach"
   )
-  if client:supports_method("workspace/didRenameFiles") then
-    assert(did == 1)
-  end
+  if client:supports_method("workspace/didRenameFiles") then assert(did == 1) end
   assert(#errors == 0, vim.inspect(errors))
   return {
     passed = true,
@@ -201,9 +197,7 @@ if client then
   end, 10)
 end
 for _, bufnr in ipairs(bufnrs) do
-  if vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_delete(bufnr, { force = true })
-  end
+  if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
 end
 vim.api.nvim_set_current_dir(root)
 vim.fn.delete(directory, "rf")

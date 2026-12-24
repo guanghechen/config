@@ -85,12 +85,8 @@ local ok, result = xpcall(function()
 end, debug.traceback)
 local _, directory = pcall(ui.rpc, ui, "nvim_exec_lua", "return consumer_bench and consumer_bench.directory", {})
 ui:close()
-if type(directory) == "string" then
-  vim.fn.delete(directory, "rf")
-end
-if not ok then
-  error(result)
-end
+if type(directory) == "string" then vim.fn.delete(directory, "rf") end
+if not ok then error(result) end
 io.stdout:write(vim.json.encode(result.summary), "\n")
 local conditions = { mode = mode, iterations = iterations, warmup = 5, ui = { 80, 48 } }
 io.stdout:write("results: ", Record.write("treeview_consumers", { conditions = conditions, results = result }), "\n")

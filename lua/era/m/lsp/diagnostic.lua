@@ -18,9 +18,7 @@ end
 ---@param bufnr                          integer
 ---@return boolean
 local function is_file_buffer(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return false end
   local bufname = vim.api.nvim_buf_get_name(bufnr) ---@type string
   return bufname ~= "" and not vim.startswith(bufname, "term://")
 end
@@ -47,14 +45,10 @@ end
 ---@param bufnr                          integer
 ---@return era.m.lsp.diagnostic.IBufferDiagnostics|nil
 local function collect_buffer(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return nil
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return nil end
 
   local data = new_buffer(bufnr) ---@type era.m.lsp.diagnostic.IBufferDiagnostics
-  if not is_file_buffer(bufnr) then
-    return data
-  end
+  if not is_file_buffer(bufnr) then return data end
 
   local diagnostics = vim.diagnostic.get(bufnr) ---@type vim.Diagnostic[]
   for _, diagnostic in ipairs(diagnostics) do
@@ -122,9 +116,7 @@ function Store:__refresh_pending__()
   for bufnr in pairs(bufnrs) do
     changed = self:__apply__(bufnr, collect_buffer(bufnr)) or changed
   end
-  if changed then
-    self._on_change()
-  end
+  if changed then self._on_change() end
 end
 
 ---Queues `bufnr` for the next batched refresh.
@@ -163,14 +155,10 @@ function Store:refresh_all()
   local changed = false ---@type boolean
   for bufnr in pairs(bufnrs) do
     local next_data = next_buffers[bufnr] ---@type era.m.lsp.diagnostic.IBufferDiagnostics|nil
-    if next_data == nil and vim.api.nvim_buf_is_valid(bufnr) then
-      next_data = new_buffer(bufnr)
-    end
+    if next_data == nil and vim.api.nvim_buf_is_valid(bufnr) then next_data = new_buffer(bufnr) end
     changed = self:__apply__(bufnr, next_data) or changed
   end
-  if changed then
-    self._on_change()
-  end
+  if changed then self._on_change() end
 end
 
 ---Drops a deleted buffer's counts and its queued refresh.
@@ -179,9 +167,7 @@ end
 function Store:forget(bufnr)
   self._pending[bufnr] = nil
   self._keys[bufnr] = nil
-  if self:__apply__(bufnr, nil) then
-    self._on_change()
-  end
+  if self:__apply__(bufnr, nil) then self._on_change() end
 end
 
 ---@param bufnr                          integer
@@ -202,14 +188,10 @@ function Store:find(filepath)
   end
 
   local key = stl.nvim.buf.normalize_bufpath(filepath) ---@type string
-  if key == "" then
-    return nil
-  end
+  if key == "" then return nil end
   for bufnr, data in pairs(self._buffers) do
     if data.error + data.warn + data.hint + data.info > 0 and vim.api.nvim_buf_is_valid(bufnr) then
-      if self:__key__(bufnr) == key then
-        return data
-      end
+      if self:__key__(bufnr) == key then return data end
     end
   end
   return nil
@@ -386,9 +368,7 @@ function M.line()
   })
 
   vim.schedule(function()
-    if winnr ~= nil and stl.nvim.win.is_valid(winnr) then
-      vim.api.nvim_set_current_win(winnr)
-    end
+    if winnr ~= nil and stl.nvim.win.is_valid(winnr) then vim.api.nvim_set_current_win(winnr) end
   end)
 end
 
@@ -423,9 +403,7 @@ function M.to_md()
   for _, diagnostic in ipairs(diagnostics) do
     local severity = diagnostic.severity
     if severity then
-      if not grouped_diagnostics[severity] then
-        grouped_diagnostics[severity] = {}
-      end
+      if not grouped_diagnostics[severity] then grouped_diagnostics[severity] = {} end
       table.insert(grouped_diagnostics[severity], diagnostic)
     end
   end
@@ -437,9 +415,7 @@ function M.to_md()
   local summary = {}
   for severity = vim.diagnostic.severity.ERROR, vim.diagnostic.severity.HINT do
     local count = grouped_diagnostics[severity] and #grouped_diagnostics[severity] or 0
-    if count > 0 then
-      table.insert(summary, string.format("%s %d", severity_symbols[severity], count))
-    end
+    if count > 0 then table.insert(summary, string.format("%s %d", severity_symbols[severity], count)) end
   end
   table.insert(lines, string.format("**Summary**: %s | Total: %d", table.concat(summary, " • "), #diagnostics))
   table.insert(lines, "")
@@ -460,12 +436,8 @@ function M.to_md()
           local col_num = diagnostic.col + 1
 
           local metadata = {}
-          if diagnostic.source then
-            table.insert(metadata, diagnostic.source)
-          end
-          if diagnostic.code then
-            table.insert(metadata, string.format("[%s]", diagnostic.code))
-          end
+          if diagnostic.source then table.insert(metadata, diagnostic.source) end
+          if diagnostic.code then table.insert(metadata, string.format("[%s]", diagnostic.code)) end
           local meta_str = #metadata > 0 and string.format(" • %s", table.concat(metadata, " ")) or ""
 
           table.insert(

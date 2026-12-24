@@ -30,12 +30,8 @@ local OPERATIONS = { ---@type table<era.m.explorer.JobKind, era.m.explorer.Opera
 ---@param run                           async fun(task: ux.treeview.Task|nil, preparation: era.m.explorer.IPreparation, reply: yoz.ux.treeview.IReply): yoz.ux.treeview.IReply|yoz.ux.filetree.Job|nil
 ---@return stl.c.Future
 local function with_preparation(session, label, acquire, run)
-  if session._disposed then
-    return Future.reject("Explorer session is disposed")
-  end
-  if session:busy() then
-    return Future.reject("Explorer already has an active operation")
-  end
+  if session._disposed then return Future.reject("Explorer session is disposed") end
+  if session:busy() then return Future.reject("Explorer already has an active operation") end
   local state = session.state
   local preparation = { cancelled = false, label = label } ---@type era.m.explorer.IPreparation
   session.preparing, session._preparation = true, preparation
@@ -46,28 +42,20 @@ local function with_preparation(session, label, acquire, run)
     local ok, value = pcall(function()
       -- Retain acquisition ownership through cancellation, including a late Locked reply.
       local reply = session.await(acquire(state))
-      if reply.kind == "Locked" then
-        task = Task.new(state, reply.token)
-      end
-      if not preparation.cancelled then
-        return run(task, preparation, reply)
-      end
+      if reply.kind == "Locked" then task = Task.new(state, reply.token) end
+      if not preparation.cancelled then return run(task, preparation, reply) end
     end)
     if not preparation.launched then
       if task then
         local unlocked, error = pcall(session.await, task:unlock())
-        if not unlocked then
-          session.report(error)
-        end
+        if not unlocked then session.report(error) end
       end
       session._direct_task, session._preparation, session.preparing = nil, nil, false
       active[session] = nil
       session:notify()
       session:_release()
     end
-    if not ok and not preparation.cancelled then
-      error(value, 0)
-    end
+    if not ok and not preparation.cancelled then error(value, 0) end
     return not preparation.cancelled and value or nil
   end)
 end
@@ -82,9 +70,7 @@ local function prepare_sources(session, task, preparation)
   while not preparation.cancelled do
     local ready = session.await(task:prepare_sources(retry))
     retry = false
-    if preparation.cancelled then
-      return nil
-    end
+    if preparation.cancelled then return nil end
     if ready.kind == "Ready" then
       return ready
     elseif ready.kind ~= "Pending" then
@@ -107,12 +93,8 @@ end
 ---@param session                       era.m.explorer.Session
 ---@return stl.c.Future
 function M.resolve_selection(session)
-  if session._disposed then
-    return Future.reject("Explorer session is disposed")
-  end
-  if session.preparing then
-    return Future.reject("Explorer already has an active operation")
-  end
+  if session._disposed then return Future.reject("Explorer session is disposed") end
+  if session.preparing then return Future.reject("Explorer already has an active operation") end
   if session:busy() then
     -- Complete inspection is read-only and may coexist with an operation's task.
     return session.state:inspect_selection():map(function(reply)
@@ -125,9 +107,7 @@ function M.resolve_selection(session)
   return with_preparation(session, "loading selection · <Space> cancel", function()
     return native_async.run(session.native:prepare_selection())
   end, function(task, preparation, reply)
-    if task then
-      return prepare_sources(session, task, preparation)
-    end
+    if task then return prepare_sources(session, task, preparation) end
     return reply
   end)
 end
@@ -137,15 +117,11 @@ end
 ---@param request                       fun(done: fun(value: string|nil): nil): nil
 ---@return string|nil
 local function prompt(preparation, request)
-  if preparation.cancelled then
-    return nil
-  end
+  if preparation.cancelled then return nil end
   return async.await(function(done)
     local resume
     resume = function(value)
-      if preparation.resume ~= resume then
-        return
-      end
+      if preparation.resume ~= resume then return end
       preparation.resume = nil
       done(value)
     end
@@ -185,16 +161,10 @@ local function target_directory(session, preparation, path, source)
   while not preparation.cancelled do
     local value = session.data:resolve(ancestor):await()
     if type(value) == "userdata" then
-      if not value:info().directory then
-        error("Target parent is not a directory: " .. ancestor, 0)
-      end
-      if #missing == 0 then
-        return value
-      end
+      if not value:info().directory then error("Target parent is not a directory: " .. ancestor, 0) end
+      if #missing == 0 then return value end
       session.await(session.data:check_transfer_target(source, value))
-      if preparation.cancelled then
-        return nil
-      end
+      if preparation.cancelled then return nil end
       local names = {}
       for index = #missing, 1, -1 do
         names[#names + 1] = missing[index]
@@ -203,27 +173,17 @@ local function target_directory(session, preparation, path, source)
       preparation.job = job
       local status = async.await(function(done)
         session.data:track_job(job, function(status)
-          if status.terminal then
-            done(status)
-          end
+          if status.terminal then done(status) end
         end)
       end)
       preparation.job = nil
-      if status.results > 0 then
-        Git.refresh()
-      end
-      if status.error then
-        error(status.error.message, 0)
-      end
-      if preparation.cancelled or status.cancelled then
-        return nil
-      end
+      if status.results > 0 then Git.refresh() end
+      if status.error then error(status.error.message, 0) end
+      if preparation.cancelled or status.cancelled then return nil end
       return session.await(session.data:resolve(path))
     end
     local parent = filepath.dirname(ancestor)
-    if parent == ancestor or value.error.code ~= "NotFound" then
-      error(value.error.message, 0)
-    end
+    if parent == ancestor or value.error.code ~= "NotFound" then error(value.error.message, 0) end
     missing[#missing + 1], ancestor = filepath.basename(ancestor), parent
   end
   return nil
@@ -234,9 +194,7 @@ end
 ---@param status                        yoz.ux.filetree.IJobStatus
 ---@return nil
 local function update(session, job, status)
-  if session.job ~= job then
-    return
-  end
+  if session.job ~= job then return end
   session.progress = status
   local key = table.concat({
     status.results,
@@ -261,17 +219,13 @@ local function update(session, job, status)
         local current = job:status().confirmation
         if current and current.token == confirmation.token then
           local ok, error = pcall(job.confirm, job, confirmation.token, proceed)
-          if not ok then
-            session.report(error)
-          end
+          if not ok then session.report(error) end
         end
       end
     end
     if confirmation.kind == "prepare_move" then
       buffers.prepare(job, confirmation):finally(function(ok, result)
-        if not ok then
-          session.report(result)
-        end
+        if not ok then session.report(result) end
         confirmed(ok and result == true)
       end)
     else
@@ -292,14 +246,10 @@ local function update(session, job, status)
     for _, item in ipairs(job:results(session._result_offset + 1, last)) do
       ---@cast item era.m.explorer.IItemResult
       item.editor_error = buffers.sync(session, item)
-      if item.editor_error then
-        session._counts.editor_failed = session._counts.editor_failed + 1
-      end
+      if item.editor_error then session._counts.editor_failed = session._counts.editor_failed + 1 end
       session._counts[item.status] = session._counts[item.status] + 1
       session.results[#session.results + 1] = item
-      if #session.results > 128 then
-        table.remove(session.results, 1)
-      end
+      if #session.results > 128 then table.remove(session.results, 1) end
       if item.status ~= "success" or item.sync_error or item.editor_error then
         -- A successful tail must not erase failures, skipped sources, or incomplete synchronization.
         local bytes = 256
@@ -322,28 +272,18 @@ local function update(session, job, status)
   end
   if status.terminal and session._result_offset == status.results and not session._finishing then
     session._finishing = true
-    if draining[session] == job then
-      draining[session] = nil
-    end
+    if draining[session] == job then draining[session] = nil end
     local unlocked = session._direct_task and session._direct_task:unlock() or Future.resolve(nil)
     unlocked:finally(function(ok, result)
       session._direct_task = nil
       session.job, session.preparing, session._finishing = nil, false, false
       active[session] = nil
       session:notify()
-      if not ok then
-        session.report(result)
-      end
-      if status.error then
-        session.report(status.error)
-      end
-      if type(status.cleanup) == "table" then
-        session.report(status.cleanup)
-      end
+      if not ok then session.report(result) end
+      if status.error then session.report(status.error) end
+      if type(status.cleanup) == "table" then session.report(status.cleanup) end
       local counts = session._counts
-      if counts.success > 0 then
-        Git.refresh()
-      end
+      if counts.success > 0 then Git.refresh() end
       stl.reporter.info({
         from = __module_name__,
         message = session:result_text(),
@@ -352,9 +292,7 @@ local function update(session, job, status)
       session._on_complete = nil
       if complete then
         local completed, error = pcall(complete, status, session.results)
-        if not completed then
-          session.report(error)
-        end
+        if not completed then session.report(error) end
       end
       session:_release()
     end)
@@ -364,9 +302,7 @@ local function update(session, job, status)
     vim.schedule(function()
       if draining[session] == job then
         draining[session] = nil
-        if session.job == job then
-          update(session, job, job:status())
-        end
+        if session.job == job then update(session, job, job:status()) end
       end
     end)
   end
@@ -377,9 +313,7 @@ end
 function M.poll()
   for session in pairs(active) do
     local job = session.job
-    if job then
-      update(session, job, job:status())
-    end
+    if job then update(session, job, job:status()) end
   end
 end
 
@@ -388,9 +322,7 @@ end
 ---@param request                       era.m.explorer.IJobRequest
 ---@return stl.c.Future
 function M.start(session, view, request)
-  if session:busy() then
-    return Future.reject("Explorer already has an active operation")
-  end
+  if session:busy() then return Future.reject("Explorer already has an active operation") end
   local kind = request.kind
   local operation = assert(OPERATIONS[kind], "Invalid Explorer operation")
   local cursor = request.cursor and request.cursor.resource or session:cursor(view)
@@ -408,9 +340,7 @@ function M.start(session, view, request)
     if kind == "paste" then
       -- The lock fixes both selection and its purpose, even before the new frame is drawn.
       local mode = session.state:status().selection_purpose
-      if mode ~= "copy" and mode ~= "cut" then
-        return
-      end
+      if mode ~= "copy" and mode ~= "cut" then return end
       operation = mode == "copy" and "copy" or "move"
     end
     local ready, selected, nodes, source, count
@@ -418,25 +348,19 @@ function M.start(session, view, request)
       local inspected = session.await(session:inspect_range(request.range))
       nodes, source = inspected.subtree_roots, inspected.source
       count = nodes:len()
-      if count == 0 then
-        return
-      end
+      if count == 0 then return end
     elseif request.cursor then
       ---@cast cursor -?
       nodes, source, count = { cursor:node() }, cursor:source(), 1
     elseif operation ~= "create" then
       ready = prepare_sources(session, task, preparation)
-      if not ready then
-        return
-      end
+      if not ready then return end
       local summary = ready.summary
       selected = summary.known_roots ~= 0 or summary.known_self_only ~= 0 or summary.pending
       nodes, source = ready.subtree_roots, ready.source
       count = nodes:len()
       if count == 0 then
-        if selected or not cursor then
-          return
-        end
+        if selected or not cursor then return end
         nodes, source, count = { cursor:node() }, cursor:source(), 1
       end
     end
@@ -449,9 +373,7 @@ function M.start(session, view, request)
         if root then
           local prefix = root:path()
           local last = prefix:sub(-1)
-          if last ~= "/" and not (stl.env.IS_WIN and last == "\\") then
-            prefix = prefix .. "/"
-          end
+          if last ~= "/" and not (stl.env.IS_WIN and last == "\\") then prefix = prefix .. "/" end
           default = destination:path() == root:path() and "" or destination:path():sub(#prefix + 1) .. "/"
         end
         if default:find("\n", 1, true) then
@@ -466,9 +388,7 @@ function M.start(session, view, request)
           prompt = message,
           default = default,
         })
-        if path then
-          path = filepath.from_os(path)
-        end
+        if path then path = filepath.from_os(path) end
         if root then
           if path and path:sub(1, #default) == default then
             -- An unchanged directory prefix keeps the captured destination identity.
@@ -478,9 +398,7 @@ function M.start(session, view, request)
           end
         end
       end
-      if not path or path == "" or preparation.cancelled then
-        return
-      end
+      if not path or path == "" or preparation.cancelled then return end
       job = session.native:start_create({
         target = destination,
         path = path,
@@ -492,19 +410,13 @@ function M.start(session, view, request)
       assert(nodes and source, "Explorer operation sources are unresolved")
       local name = request.name
       if kind == "rename" then
-        if count ~= 1 then
-          error("Rename requires exactly one source", 0)
-        end
+        if count ~= 1 then error("Rename requires exactly one source", 0) end
         local node = node_at(nodes, 1)
         local resource = session.data:inspect(source, node)
         name = name or input(preparation, { prompt = "Rename to: ", default = filepath.basename(resource:path()) })
-        if not name or name == "" then
-          return
-        end
+        if not name or name == "" then return end
         local parent = source:parent(node)
-        if not parent then
-          error("Rename source has no parent directory", 0)
-        end
+        if not parent then error("Rename source has no parent directory", 0) end
         destination = session.data:inspect(source, parent)
       elseif kind == "copy_to_path" or kind == "move_to_path" then
         if count ~= 1 then
@@ -518,9 +430,7 @@ function M.start(session, view, request)
             default = request.default_path or resource:path(),
             completion = "file",
           })
-        if not path or path == "" or preparation.cancelled then
-          return
-        end
+        if not path or path == "" or preparation.cancelled then return end
         path = request.path or filepath.from_os(path)
         path = filepath.trim(filepath.resolve(filepath.from_os(dot.path.cwd()), path))
         name = filepath.basename(path)
@@ -532,9 +442,7 @@ function M.start(session, view, request)
         end
         -- Native target preparation checks physical ancestry, including symlinks and parent components.
         local parent = target_directory(session, preparation, filepath.dirname(path), resource)
-        if not parent then
-          return
-        end
+        if not parent then return end
         destination = parent
       elseif kind == "copy_to_directory" or kind == "move_to_directory" then
         local path = request.path
@@ -543,9 +451,7 @@ function M.start(session, view, request)
             default = destination:path(),
             completion = "dir",
           })
-        if not path or path == "" or preparation.cancelled then
-          return
-        end
+        if not path or path == "" or preparation.cancelled then return end
         path = request.path or filepath.from_os(path)
         destination = session.await(session.data:resolve(filepath.resolve(filepath.from_os(dot.path.cwd()), path)))
       end
@@ -556,19 +462,13 @@ function M.start(session, view, request)
           local info = session.data:inspect(source, node_at(nodes, index)):info()
           labels[#labels + 1] = string.format("%q", info.label .. (info.kind == "directory" and "/" or ""))
         end
-        if count > #labels then
-          labels[#labels + 1] = "and " .. (count - #labels) .. " more"
-        end
+        if count > #labels then labels[#labels + 1] = "and " .. (count - #labels) .. " more" end
         local message = (trash and "Trash " or "Permanently delete ")
           .. (count == 1 and labels[1] .. "?" or count .. " items?\n" .. table.concat(labels, "\n"))
-        if not confirm_delete(preparation, message) then
-          return
-        end
+        if not confirm_delete(preparation, message) then return end
         operation = trash and "trash" or "delete"
       end
-      if preparation.cancelled then
-        return
-      end
+      if preparation.cancelled then return end
       local context
       if selected then
         context = { state = session.state:native(), lock = task.token, cleanup = ready.cleanup }
@@ -608,12 +508,8 @@ function M.cancel(session)
     local preparation = session._preparation
     ---@cast preparation -?
     preparation.cancelled = true
-    if preparation.job then
-      preparation.job:cancel()
-    end
-    if preparation.resume then
-      preparation.resume(nil)
-    end
+    if preparation.job then preparation.job:cancel() end
+    if preparation.resume then preparation.resume(nil) end
   end
 end
 

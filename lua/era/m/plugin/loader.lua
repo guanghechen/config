@@ -33,9 +33,7 @@ end
 function M.get_startup_profile()
   local plugins = {} ---@type era.m.plugin.IPluginState[]
   for _, state in pairs(M.plugins) do
-    if state.startup then
-      plugins[#plugins + 1] = state
-    end
+    if state.startup then plugins[#plugins + 1] = state end
   end
 
   return {
@@ -50,9 +48,7 @@ end
 ---@return nil
 function M.load(name)
   local state = M.plugins[name] ---@type era.m.plugin.IPluginState|nil
-  if state then
-    M.__load_plugin__(state)
-  end
+  if state then M.__load_plugin__(state) end
 end
 
 ---@param specs                         era.m.plugin.IPluginSpec[]
@@ -90,9 +86,7 @@ function M.__register_plugins__(specs)
     }
     M.plugins[spec.name] = state
 
-    if spec.main then
-      M._module_to_plugin[spec.main] = spec.name
-    end
+    if spec.main then M._module_to_plugin[spec.main] = spec.name end
   end
 end
 
@@ -102,16 +96,12 @@ function M.__install_package_loader__()
     local plugin_name = M._module_to_plugin[modname] ---@type string|nil
     if not plugin_name then
       local prefix = modname:match("^([^%.]+)") ---@type string|nil
-      if prefix then
-        plugin_name = M._module_to_plugin[prefix]
-      end
+      if prefix then plugin_name = M._module_to_plugin[prefix] end
     end
 
     if plugin_name then
       local state = M.plugins[plugin_name] ---@type era.m.plugin.IPluginState|nil
-      if state and not state.loaded then
-        M.__load_plugin__(state)
-      end
+      if state and not state.loaded then M.__load_plugin__(state) end
 
       local mod = package.loaded[modname]
       if mod ~= nil then
@@ -136,9 +126,7 @@ function M.__load_plugins__(specs)
       M.__setup_lazy_loading__(spec)
     else
       local state = M.plugins[spec.name] ---@type era.m.plugin.IPluginState|nil
-      if state then
-        M.__load_plugin__(state)
-      end
+      if state then M.__load_plugin__(state) end
     end
   end
 end
@@ -146,15 +134,11 @@ end
 ---@param state                         era.m.plugin.IPluginState
 ---@return nil
 function M.__load_plugin__(state)
-  if state.loaded or state.loading then
-    return
-  end
+  if state.loaded or state.loading then return end
 
   local spec = state.spec ---@type era.m.plugin.IPluginSpec
 
-  if spec.cond and not spec.cond() then
-    return
-  end
+  if spec.cond and not spec.cond() then return end
 
   local start_time = vim.uv.hrtime() ---@type integer
   local main_loaded_before = spec.main and package.loaded[spec.main] or nil
@@ -164,9 +148,7 @@ function M.__load_plugin__(state)
   state.loading = true
   local ok, err = pcall(function()
     local has_path = state.path ~= nil and yoz.path.is_exist(state.path) ---@type boolean
-    if has_path then
-      vim.opt.rtp:prepend(state.path)
-    end
+    if has_path then vim.opt.rtp:prepend(state.path) end
 
     if has_path then
       local plugin_dir = dot.path.join(state.path, "plugin") ---@type string
@@ -180,9 +162,7 @@ function M.__load_plugin__(state)
       end
 
       local after_dir = dot.path.join(state.path, "after") ---@type string
-      if yoz.path.is_exist(after_dir) then
-        vim.opt.rtp:append(after_dir)
-      end
+      if yoz.path.is_exist(after_dir) then vim.opt.rtp:append(after_dir) end
     end
 
     local opts = {} ---@type table
@@ -194,9 +174,7 @@ function M.__load_plugin__(state)
       spec.config(spec, opts)
     elseif spec.main then
       local mod = require(spec.main)
-      if mod and type(mod.setup) == "function" then
-        mod.setup(opts)
-      end
+      if mod and type(mod.setup) == "function" then mod.setup(opts) end
     end
   end)
   local load_time = (vim.uv.hrtime() - start_time) / 1e6 ---@type number
@@ -236,14 +214,10 @@ end
 
 ---@return nil
 function M.__record_nvim_startup__()
-  if M._nvim_startup_time ~= nil then
-    return
-  end
+  if M._nvim_startup_time ~= nil then return end
 
   local seconds, microseconds = vim.uv.gettimeofday()
-  if type(seconds) ~= "number" or type(microseconds) ~= "number" then
-    return
-  end
+  if type(seconds) ~= "number" or type(microseconds) ~= "number" then return end
   local current_time = seconds * 1e9 + microseconds * 1e3 ---@type number
   M._nvim_startup_time = (current_time - vim.v.starttime) / 1e6
 end
@@ -259,9 +233,7 @@ end
 function M.__schedule_very_lazy__()
   local function fire()
     vim.schedule(function()
-      if vim.v.exiting ~= vim.NIL then
-        return
-      end
+      if vim.v.exiting ~= vim.NIL then return end
       vim.api.nvim_exec_autocmds("User", { pattern = "VeryLazy", modeline = false })
       M.__complete_startup__()
     end)
@@ -285,9 +257,7 @@ end
 ---@return nil
 function M.__setup_lazy_loading__(spec)
   local state = M.plugins[spec.name] ---@type era.m.plugin.IPluginState|nil
-  if not state then
-    return
-  end
+  if not state then return end
 
   M.__setup_lazy_events__(spec, state)
   M.__setup_lazy_cmds__(spec, state)
@@ -299,9 +269,7 @@ end
 ---@param state                         era.m.plugin.IPluginState
 ---@return nil
 function M.__setup_lazy_events__(spec, state)
-  if not spec.event then
-    return
-  end
+  if not spec.event then return end
 
   local events = type(spec.event) == "string" and { spec.event } or spec.event --[[@as string[] ]]
   for _, event in ipairs(events) do
@@ -328,9 +296,7 @@ end
 ---@param state                         era.m.plugin.IPluginState
 ---@return nil
 function M.__setup_lazy_cmds__(spec, state)
-  if not spec.cmd then
-    return
-  end
+  if not spec.cmd then return end
 
   local cmds = type(spec.cmd) == "string" and { spec.cmd } or spec.cmd --[[@as string[] ]]
   for _, cmd in ipairs(cmds) do
@@ -367,9 +333,7 @@ end
 ---@param state                         era.m.plugin.IPluginState
 ---@return nil
 function M.__setup_lazy_ft__(spec, state)
-  if not spec.ft then
-    return
-  end
+  if not spec.ft then return end
 
   local fts = type(spec.ft) == "string" and { spec.ft } or spec.ft --[[@as string[] ]]
   vim.api.nvim_create_autocmd("FileType", {
@@ -385,9 +349,7 @@ end
 ---@param state                         era.m.plugin.IPluginState
 ---@return nil
 function M.__setup_lazy_keys__(spec, state)
-  if not spec.keys then
-    return
-  end
+  if not spec.keys then return end
 
   for _, key_spec in ipairs(spec.keys) do
     local lhs = key_spec.lhs ---@type string

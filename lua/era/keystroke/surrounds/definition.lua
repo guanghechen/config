@@ -13,9 +13,7 @@ local function user_input(prompt, default)
     cancelreturn = CANCEL_INPUT,
   })
   vim.cmd("redraw")
-  if not ok or result == CANCEL_INPUT then
-    return nil
-  end
+  if not ok or result == CANCEL_INPUT then return nil end
   return result
 end
 
@@ -33,24 +31,16 @@ local BUILTIN = {
   ["?"] = {
     input = function()
       local left = user_input("Left surrounding")
-      if left == nil or left == "" then
-        return nil
-      end
+      if left == nil or left == "" then return nil end
       local right = user_input("Right surrounding")
-      if right == nil or right == "" then
-        return nil
-      end
+      if right == nil or right == "" then return nil end
       return { vim.pesc(left) .. "().-()" .. vim.pesc(right) }
     end,
     output = function()
       local left = user_input("Left surrounding")
-      if left == nil then
-        return nil
-      end
+      if left == nil then return nil end
       local right = user_input("Right surrounding")
-      if right == nil then
-        return nil
-      end
+      if right == nil then return nil end
       return { left = left, right = right }
     end,
   },
@@ -62,9 +52,7 @@ local BUILTIN = {
     input = { "%f[%w_%.][%w_%.]+%b()", "^.-%(().*()%)$" },
     output = function()
       local name = user_input("Function name")
-      if name == nil then
-        return nil
-      end
+      if name == nil then return nil end
       return { left = string.format("%s(", name), right = ")" }
     end,
   },
@@ -72,9 +60,7 @@ local BUILTIN = {
     input = { "<(%w-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" },
     output = function()
       local tag = user_input("Tag")
-      if tag == nil then
-        return nil
-      end
+      if tag == nil then return nil end
       local name = tag:match("^%S*") or "" ---@type string
       return { left = "<" .. tag .. ">", right = "</" .. name .. ">" }
     end,
@@ -88,9 +74,7 @@ local BUILTIN = {
 ---@return string|nil
 function M.read_id()
   local ok, id = pcall(vim.fn.getcharstr)
-  if not ok or id == "" or id == "\3" or id == "\27" then
-    return nil
-  end
+  if not ok or id == "" or id == "\3" or id == "\27" then return nil end
   return id
 end
 
@@ -106,9 +90,7 @@ function M.resolve_input(id)
   else
     value = source
   end
-  if value == nil then
-    return nil
-  end
+  if value == nil then return nil end
   return { id = id, patterns = vim.deepcopy(value) }
 end
 

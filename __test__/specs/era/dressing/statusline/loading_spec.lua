@@ -29,9 +29,7 @@ t:test("statusline initializes components lazily without activating optional bac
   end
   t.wait_until(function()
     for _, placed in ipairs(bar._components) do
-      if placed.runtime.status == "queued" or placed.runtime.status == "running" then
-        return false
-      end
+      if placed.runtime.status == "queued" or placed.runtime.status == "running" then return false end
     end
     return true
   end, 5000, "initial components settle")

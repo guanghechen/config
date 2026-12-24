@@ -20,23 +20,17 @@ local arm ---@type fun(): nil
 ---@return nil
 local function invoke(callback)
   local ok, err = xpcall(callback, debug.traceback)
-  if not ok then
-    stl.reporter.error({ from = __module_name__, subject = "dispatch", details = { error = err } })
-  end
+  if not ok then stl.reporter.error({ from = __module_name__, subject = "dispatch", details = { error = err } }) end
 end
 
 ---@return nil
 local function tick()
-  if closed then
-    return
-  end
+  if closed then return end
 
   local now = vim.uv.hrtime() / 1e6
   local expired = {}
   for key, deadline in pairs(deadlines) do
-    if deadline.at <= now then
-      expired[#expired + 1] = { key = key, deadline = deadline }
-    end
+    if deadline.at <= now then expired[#expired + 1] = { key = key, deadline = deadline } end
   end
   for _, entry in ipairs(expired) do
     if deadlines[entry.key] == entry.deadline then
@@ -49,9 +43,7 @@ local function tick()
   local ran = false
   repeat
     local task = tasks[first]
-    if task == nil or (task.callback ~= nil and ran and not task.batchable) then
-      break
-    end
+    if task == nil or (task.callback ~= nil and ran and not task.batchable) then break end
     tasks[first] = nil
     first = first + 1
     if first > last then
@@ -62,9 +54,7 @@ local function tick()
     if callback ~= nil then
       invoke(callback)
       ran = true
-      if not task.batchable then
-        break
-      end
+      if not task.batchable then break end
     end
   until vim.uv.hrtime() >= stop_at
   pending = false
@@ -81,9 +71,7 @@ end
 -- Cold work owns a turn; warm batches yield when their one-millisecond budget is spent.
 ---@return nil
 arm = function()
-  if closed or pending then
-    return
-  end
+  if closed or pending then return end
   local now = vim.uv.hrtime() / 1e6
   local delay = first <= last and 1 or nil ---@type number|nil
   if delay == nil then
@@ -108,9 +96,7 @@ end
 ---@param batchable                     ?boolean
 ---@return era.m.nvimbar.queue.ITask|nil
 function M.add(callback, batchable)
-  if closed then
-    return
-  end
+  if closed then return end
   last = last + 1
   local task = { callback = callback, batchable = batchable == true }
   tasks[last] = task
@@ -131,9 +117,7 @@ end
 ---@param callback                      fun(): nil
 ---@return nil
 function M.watch(key, timeout, callback)
-  if closed then
-    return
-  end
+  if closed then return end
   deadlines[key] = { at = vim.uv.hrtime() / 1e6 + timeout, callback = callback }
   arm()
 end

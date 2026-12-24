@@ -62,9 +62,7 @@ end
 function M.prepare(view, native, frame, first, last)
   local revision = native:annotation_revision()
   local cached = view._filetree_annotations
-  if revision == "0" then
-    return Future.resolve(publication(view, nil, first, last, revision))
-  end
+  if revision == "0" then return Future.resolve(publication(view, nil, first, last, revision)) end
   if
     cached
     and cached.revision == revision
@@ -82,24 +80,14 @@ function M.prepare(view, native, frame, first, last)
   local pending = async.run(native:annotations(frame, first + 1, last))
   view._filetree_pending = pending
   return pending:map(function(value)
-    if view._filetree_pending == pending then
-      view._filetree_pending = nil
-    end
-    if view._closed then
-      return false
-    end
+    if view._filetree_pending == pending then view._filetree_pending = nil end
+    if view._closed then return false end
     if value.kind == "Rejected" then
-      if value.error.code == "Busy" then
-        return false
-      end
-      if value.error.code ~= "Stale" then
-        async.report(value.error)
-      end
+      if value.error.code == "Busy" then return false end
+      if value.error.code ~= "Stale" then async.report(value.error) end
       return publication(view, nil, first, last, revision)
     end
-    if value.revision ~= native:annotation_revision() then
-      return false
-    end
+    if value.revision ~= native:annotation_revision() then return false end
     return publication(view, value, first, last, revision)
   end)
 end
@@ -122,9 +110,7 @@ function M.attach(view)
         view._filetree_annotations, view._filetree_annotation_source = nil, nil
       end
     end
-    if on_frame then
-      on_frame(frame)
-    end
+    if on_frame then on_frame(frame) end
   end
   local detach = view.detach
   ---@param self                        ux.filetree.View
@@ -143,9 +129,7 @@ end
 ---@return boolean
 function M.poll(owner, native)
   local revision = native:annotation_revision()
-  if revision == "0" then
-    return false
-  end
+  if revision == "0" then return false end
   local busy = false
   for view in pairs(owner._views) do
     -- Surfaces publish _frame and _header together; detach clears only _frame.
@@ -161,15 +145,9 @@ function M.poll(owner, native)
         view._filetree_pending = pending
         busy = true
         pending:then_(function(value)
-          if view._closed then
-            return
-          end
-          if view._filetree_pending == pending then
-            view._filetree_pending = nil
-          end
-          if view._filetree_annotation_key ~= key then
-            return
-          end
+          if view._closed then return end
+          if view._filetree_pending == pending then view._filetree_pending = nil end
+          if view._filetree_annotation_key ~= key then return end
           local current = view._decorations
           if not current or current.first ~= cache.first or current.last ~= cache.last then
             view._filetree_annotation_key = nil
@@ -220,9 +198,7 @@ local function chunks(value)
   }) do
     if value.diagnostics[entry[1]] > 0 then
       result[#result + 1] = { " " .. entry[2] .. " " .. value.diagnostics[entry[1]], entry[3] }
-      if #result == 2 then
-        break
-      end
+      if #result == 2 then break end
     end
   end
   local git = {}
@@ -240,9 +216,7 @@ local function chunks(value)
     { 256, "", "m_ft_git_ignored" },
   }
   for _, entry in ipairs(labels) do
-    if bit.band(value.git, entry[1]) ~= 0 then
-      git[#git + 1] = { entry[2], entry[3] }
-    end
+    if bit.band(value.git, entry[1]) ~= 0 then git[#git + 1] = { entry[2], entry[3] } end
   end
   if #git > 0 then
     result[#result + 1] = { " " }

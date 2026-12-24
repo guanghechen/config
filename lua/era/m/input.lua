@@ -64,9 +64,7 @@ function M.complete(findstart, base)
     end
     return 0
   end
-  if not completion then
-    return {}
-  end
+  if not completion then return {} end
   local ok, results = pcall(vim.fn.getcompletion, base, completion)
   return ok and results or {}
 end
@@ -194,20 +192,14 @@ function M.open(opts, on_confirm)
 
   ---@param text                        ?string
   local function dispose(text)
-    if disposed then
-      return
-    end
+    if disposed then return end
     disposed = true
     contexts[bufnr] = nil
     clear_focus_watch()
 
-    if vim.api.nvim_get_current_win() == winnr then
-      vim.cmd("stopinsert")
-    end
+    if vim.api.nvim_get_current_win() == winnr then vim.cmd("stopinsert") end
 
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
     vim.schedule(function()
       on_confirm(text)
     end)
@@ -219,15 +211,11 @@ function M.open(opts, on_confirm)
 
   local action = {
     cancel = function()
-      if block_cancel and confirming then
-        return
-      end
+      if block_cancel and confirming then return end
       dispose(nil)
     end,
     confirm = function()
-      if disposed or confirming then
-        return
-      end
+      if disposed or confirming then return end
       local lines = vim.api.nvim_buf_get_lines(bufnr, input_lnum - 1, input_lnum, false) ---@type string[]
       local text = string.sub(lines[1] or "", #prompt + 1) ---@type string
       if before_confirm then
@@ -315,24 +303,18 @@ function M.open(opts, on_confirm)
     end
   end
 
-  if opts.startinsert then
-    vim.cmd("startinsert")
-  end
+  if opts.startinsert then vim.cmd("startinsert") end
 
   vim.api.nvim_create_autocmd({ "TextChangedI", "TextChanged" }, {
     buf = bufnr,
     callback = function()
-      if disposed or not vim.api.nvim_win_is_valid(winnr) then
-        return
-      end
+      if disposed or not vim.api.nvim_win_is_valid(winnr) then return end
       local lines = vim.api.nvim_buf_get_lines(bufnr, input_lnum - 1, input_lnum, false) ---@type string[]
       local text = lines[1] or "" ---@type string
       local text_width = vim.api.nvim_strwidth(text) + 5 ---@type integer
       local new_width = math.min(math.max(initial_width, text_width), max_width) ---@type integer
       local current_cfg = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
-      if current_cfg.width ~= new_width then
-        vim.api.nvim_win_set_config(winnr, { width = new_width })
-      end
+      if current_cfg.width ~= new_width then vim.api.nvim_win_set_config(winnr, { width = new_width }) end
     end,
   })
 
@@ -347,9 +329,7 @@ function M.open(opts, on_confirm)
 
   focus_autocmd_id = vim.api.nvim_create_autocmd("WinEnter", {
     callback = function()
-      if disposed or vim.api.nvim_get_current_win() == winnr then
-        return
-      end
+      if disposed or vim.api.nvim_get_current_win() == winnr then return end
       focus_revoked = true
       focus_autocmd_id = nil
       return true
@@ -358,16 +338,12 @@ function M.open(opts, on_confirm)
 
   vim.schedule(function()
     clear_focus_watch()
-    if disposed then
-      return
-    end
+    if disposed then return end
     if focus_revoked then
       action.cancel()
       return
     end
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_set_current_win(winnr)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_set_current_win(winnr) end
   end)
 
   return winnr

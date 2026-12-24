@@ -62,9 +62,7 @@ local function do_install(packages, force, on_close)
       table.insert(to_install, pkg_name)
     else
       local p = mr.get_package(pkg_name)
-      if not p:is_installed() then
-        table.insert(to_install, pkg_name)
-      end
+      if not p:is_installed() then table.insert(to_install, pkg_name) end
     end
   end
 
@@ -88,9 +86,7 @@ local function do_install(packages, force, on_close)
     local p = mr.get_package(pkg_name)
     local handle = p:install()
     handle:once("closed", function()
-      if not p:is_installed() then
-        table.insert(install_failed, pkg_name)
-      end
+      if not p:is_installed() then table.insert(install_failed, pkg_name) end
       count = count - 1
       if count < 1 then
         if #install_failed > 0 then

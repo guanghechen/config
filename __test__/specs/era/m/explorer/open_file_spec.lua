@@ -47,9 +47,7 @@ local function setup_open()
   vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
     group = group,
     callback = function(event)
-      if event.buf == old_bufnr then
-        fixture.old_entries = fixture.old_entries + 1
-      end
+      if event.buf == old_bufnr then fixture.old_entries = fixture.old_entries + 1 end
       if event.event == "WinEnter" and vim.api.nvim_get_current_win() == source_winnr then
         fixture.focused_bufnrs[#fixture.focused_bufnrs + 1] = event.buf
       end

@@ -15,9 +15,7 @@ local M = {}
 ---@param count                         integer
 ---@return era.keystroke.textobject.ISwapEdit|nil
 function M.plan(lines, ranges, position, direction, count)
-  if count < 1 then
-    return nil
-  end
+  if count < 1 then return nil end
   local source = Source.new(lines)
   local offset = Source.offset(source, position[1], position[2]) ---@type integer
   local current = nil ---@type era.keystroke.textobject.Range|nil
@@ -28,15 +26,11 @@ function M.plan(lines, ranges, position, direction, count)
       current, width = range, span.to - span.from
     end
   end
-  if current == nil or current.container == nil then
-    return nil
-  end
+  if current == nil or current.container == nil then return nil end
 
   local siblings = {} ---@type era.keystroke.textobject.Range[]
   for _, range in ipairs(ranges) do
-    if range.container == current.container then
-      siblings[#siblings + 1] = range
-    end
+    if range.container == current.container then siblings[#siblings + 1] = range end
   end
   table.sort(siblings, function(left, right)
     return left[1] < right[1] or (left[1] == right[1] and left[2] < right[2])
@@ -49,17 +43,13 @@ function M.plan(lines, ranges, position, direction, count)
     end
   end
   local target = current_index + direction * count ---@type integer
-  if target < 1 or target > #siblings then
-    return nil
-  end
+  if target < 1 or target > #siblings then return nil end
 
   local first, last = math.min(current_index, target), math.max(current_index, target)
   local texts, spans = {}, {} ---@type string[], era.keystroke.textobject.ISpan[]
   for index = first, last do
     local span = Source.span(source, siblings[index])
-    if span.from == span.to or (#spans > 0 and span.from < spans[#spans].to) then
-      return nil
-    end
+    if span.from == span.to or (#spans > 0 and span.from < spans[#spans].to) then return nil end
     spans[#spans + 1] = span
     texts[#texts + 1] = source.text:sub(span.from, span.to - 1)
   end
@@ -68,9 +58,7 @@ function M.plan(lines, ranges, position, direction, count)
   local size, cursor_offset = 0, 0
   for index, span in ipairs(spans) do
     local text_index = direction > 0 and (index % #texts + 1) or ((index - 2) % #texts + 1) ---@type integer
-    if text_index == current_index - first + 1 then
-      cursor_offset = size
-    end
+    if text_index == current_index - first + 1 then cursor_offset = size end
     chunks[#chunks + 1] = texts[text_index]
     size = size + #texts[text_index]
     if index < #spans then
@@ -85,9 +73,7 @@ function M.plan(lines, ranges, position, direction, count)
   local _, newlines = prefix:gsub("\n", "")
   local column = #assert(prefix:match("[^\n]*$")) ---@type integer
   local start_range, end_range = siblings[first], siblings[last]
-  if newlines == 0 then
-    column = column + start_range[2]
-  end
+  if newlines == 0 then column = column + start_range[2] end
   return {
     range = { start_range[1], start_range[2], end_range[3], end_range[4] },
     lines = vim.split(replacement, "\n", { plain = true }),

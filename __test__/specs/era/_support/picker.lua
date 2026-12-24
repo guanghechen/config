@@ -165,9 +165,7 @@ function M.assert_copy_choices_at_cursor(t, composer, description)
   M.action(composer, description)()
   local popup = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(popup) then
-      vim.api.nvim_win_close(popup, true)
-    end
+    if vim.api.nvim_win_is_valid(popup) then vim.api.nvim_win_close(popup, true) end
   end)
   t.assert_eq(stl.e.WinTypeEnum.SELECT, vim.w[popup].wintype, "the copy choices")
   local config = vim.api.nvim_win_get_config(popup)

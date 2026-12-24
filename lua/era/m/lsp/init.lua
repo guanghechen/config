@@ -27,9 +27,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -92,20 +90,14 @@ local enabled_lsp_set = {}
 ---@return nil
 local function enable_lsp_for_filetype(ft)
   local lsp_servers = ft_to_lsp_map[ft]
-  if lsp_servers == nil then
-    return
-  end
+  if lsp_servers == nil then return end
 
   local lsp_servers_to_enable = {} ---@type string[]
   for _, lsp in ipairs(lsp_servers) do
-    if not enabled_lsp_set[lsp] then
-      lsp_servers_to_enable[#lsp_servers_to_enable + 1] = lsp
-    end
+    if not enabled_lsp_set[lsp] then lsp_servers_to_enable[#lsp_servers_to_enable + 1] = lsp end
   end
 
-  if #lsp_servers_to_enable < 1 then
-    return
-  end
+  if #lsp_servers_to_enable < 1 then return end
 
   vim.lsp.enable(lsp_servers_to_enable)
 
@@ -134,9 +126,7 @@ function M.dressing()
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_buf_is_loaded(bufnr) then
       local ft = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-      if ft ~= "" then
-        enable_lsp_for_filetype(ft)
-      end
+      if ft ~= "" then enable_lsp_for_filetype(ft) end
     end
   end
 end

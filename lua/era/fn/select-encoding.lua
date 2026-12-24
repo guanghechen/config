@@ -83,9 +83,7 @@ local function fetch_data(present)
     }
     items[#items + 1] = item
 
-    if present == fileencoding.encoding then
-      uuid_present = fileencoding.encoding
-    end
+    if present == fileencoding.encoding then uuid_present = fileencoding.encoding end
   end
 
   ---@type era.m.picker.composer.list.IResetData
@@ -107,9 +105,7 @@ local function select_encoding(params)
   local flag_regex = stl.c.Observable.from_value(false) ---@type stl.c.Observable
   local flag_case_sensitive = stl.c.Observable.from_value(false) ---@type stl.c.Observable
 
-  if picker and not picker:isdisposed() then
-    picker:dispose()
-  end
+  if picker and not picker:isdisposed() then picker:dispose() end
 
   ---@type era.m.picker.ListComposer
   picker = era.m.picker.ListComposer.new({

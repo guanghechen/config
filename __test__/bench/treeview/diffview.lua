@@ -137,9 +137,7 @@ local ok, result = xpcall(function()
   return metrics
 end, debug.traceback)
 ui:close()
-if not ok then
-  error(result)
-end
+if not ok then error(result) end
 io.stdout:write(vim.json.encode(result), "\n")
 local conditions = { files = count, iterations = iterations, ui = { 100, 40 } }
 io.stdout:write("results: ", Record.write("treeview_diffview", { conditions = conditions, results = result }), "\n")

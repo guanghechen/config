@@ -51,9 +51,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return nil
-  end
+  if self._disposed then return nil end
   self._disposed = true
 
   local fullname = self.fullname ---@type string
@@ -126,9 +124,7 @@ function M:create_buf()
   self:__health__()
 
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    return bufnr, false
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then return bufnr, false end
 
   bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   self._bufnr = bufnr
@@ -162,9 +158,7 @@ function M:create_win(winopts, dimension)
   self:__health__()
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    return winnr, false
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return winnr, false end
 
   local bufnr = self:create_buf() ---@type integer
   local wincfg = {
@@ -238,9 +232,7 @@ function M:resize(dimension)
   self:__health__()
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return self
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return self end
 
   local wincfg = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
   wincfg.row = dimension.row
@@ -262,9 +254,7 @@ function M:sync()
   self:__health__()
 
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false) ---@type string[]
   if #lines > 1 then
@@ -284,16 +274,12 @@ end
 function M:set_content(content)
   self:__health__()
 
-  if content == self.input:snapshot() then
-    return
-  end
+  if content == self.input:snapshot() then return end
 
   self.input:next(content)
 
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local lines = { content } ---@type  string[]
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)

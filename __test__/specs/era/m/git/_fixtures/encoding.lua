@@ -24,19 +24,13 @@ function M.write(t, text, encoding, bomb, fileformat)
   end)
   local bufnr = vim.api.nvim_create_buf(false, false)
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   vim.api.nvim_buf_set_name(bufnr, path)
   local has_eol = text:sub(-1) == "\n"
   local lines = vim.split(text, "\n", { plain = true })
-  if has_eol then
-    lines[#lines] = nil
-  end
-  if #lines == 0 then
-    lines[1] = ""
-  end
+  if has_eol then lines[#lines] = nil end
+  if #lines == 0 then lines[1] = "" end
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
   for option, value in pairs({
     fileencoding = encoding,

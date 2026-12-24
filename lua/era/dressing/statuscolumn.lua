@@ -71,15 +71,11 @@ end
 ---@return era.dressing.statuscolumn.IFoldInfo|nil
 local function fold_info(winnr, lnum)
   pcall(_ffi)
-  if not C then
-    return
-  end
+  if not C then return end
   local ffi = require("ffi")
   local err = ffi.new("Error")
   local wp = C.find_window_by_handle(winnr, err)
-  if wp == nil then
-    return
-  end
+  if wp == nil then return end
   return C.fold_info(wp, lnum) ---@type era.dressing.statuscolumn.IFoldInfo
 end
 
@@ -117,9 +113,7 @@ vim.api.nvim_set_decoration_provider(vim.api.nvim_create_namespace(__module_name
 local function find_sign(signs_by_type, types)
   for _, t in ipairs(types) do
     local sign = signs_by_type[t] ---@type era.dressing.statuscolumn.ISign|nil
-    if sign ~= nil then
-      return sign
-    end
+    if sign ~= nil then return sign end
   end
 end
 
@@ -134,9 +128,7 @@ end
 ---@return table<integer, era.dressing.statuscolumn.ISign[]>
 local function buf_marks(bufnr)
   local marks_by_lnum = mark_cache[bufnr] ---@type table<integer, era.dressing.statuscolumn.ISign[]>|nil
-  if marks_by_lnum ~= nil then
-    return marks_by_lnum
-  end
+  if marks_by_lnum ~= nil then return marks_by_lnum end
 
   marks_by_lnum = {}
   local marks = vim.fn.getmarklist(bufnr)
@@ -203,15 +195,9 @@ end
 ---@return era.dressing.statuscolumn.ISign|nil
 local function fold_sign(winnr, lnum)
   local info = fold_info(winnr, lnum)
-  if not info or info.level <= 0 then
-    return nil
-  end
-  if info.lines > 0 then
-    return { type = "fold", text = stl.icon.fillchars.foldclose, texthl = "Folded" }
-  end
-  if config.folds.open and info.start == lnum then
-    return { type = "fold", text = stl.icon.fillchars.foldopen }
-  end
+  if not info or info.level <= 0 then return nil end
+  if info.lines > 0 then return { type = "fold", text = stl.icon.fillchars.foldclose, texthl = "Folded" } end
+  if config.folds.open and info.start == lnum then return { type = "fold", text = stl.icon.fillchars.foldopen } end
 end
 
 -- Returns wanted signs for a line sorted by priority (high to low)
@@ -236,15 +222,11 @@ local function line_signs(winnr, bufnr, lnum, wanted)
   end
   local signs = {} ---@type era.dressing.statuscolumn.ISign[]
   for _, sign in ipairs(line or {}) do
-    if wanted[sign.type] then
-      signs[#signs + 1] = sign
-    end
+    if wanted[sign.type] then signs[#signs + 1] = sign end
   end
 
   -- Get fold signs
-  if wanted.fold then
-    signs[#signs + 1] = fold_sign(winnr, lnum)
-  end
+  if wanted.fold then signs[#signs + 1] = fold_sign(winnr, lnum) end
 
   -- Sort by priority (high to low)
   table.sort(signs, function(a, b)
@@ -256,14 +238,10 @@ end
 ---@param sign                          ?era.dressing.statuscolumn.ISign
 ---@return string
 local function get_icon(sign)
-  if not sign then
-    return "  "
-  end
+  if not sign then return "  " end
 
   local key = (sign.text or "") .. (sign.texthl or "")
-  if icon_cache[key] then
-    return icon_cache[key]
-  end
+  if icon_cache[key] then return icon_cache[key] end
   local text = vim.fn.strcharpart(sign.text or "", 0, 2) ---@type string
   -- The column is two cells wide, which one wide character such as an emoji fills alone.
   text = text .. string.rep(" ", 2 - vim.api.nvim_strwidth(text))
@@ -277,9 +255,7 @@ local function statuscolumn()
   local nu = vim.api.nvim_get_option_value("number", { win = winnr }) ---@type boolean
   local rnu = vim.api.nvim_get_option_value("relativenumber", { win = winnr }) ---@type boolean
   local show_signs = vim.v.virtnum == 0 and vim.api.nvim_get_option_value("signcolumn", { win = winnr }) ~= "no" ---@type boolean
-  if not (show_signs or nu or rnu) then
-    return ""
-  end
+  if not (show_signs or nu or rnu) then return "" end
 
   local left_c = config.left --[[@as era.dressing.statuscolumn.SignType[] ]]
   local right_c = config.right --[[@as era.dressing.statuscolumn.SignType[] ]]
@@ -313,15 +289,9 @@ local function statuscolumn()
       local git = signs_by_type.git
       if git then
         -- Every line of an untracked file carries the untracked sign, so its numbers keep their own color.
-        if git.name ~= "m_git_sign_untracked" then
-          git_hl = git.texthl
-        end
-        if left and left.type == "fold" then
-          left.texthl = git.texthl
-        end
-        if right and right.type == "fold" then
-          right.texthl = git.texthl
-        end
+        if git.name ~= "m_git_sign_untracked" then git_hl = git.texthl end
+        if left and left.type == "fold" then left.texthl = git.texthl end
+        if right and right.type == "fold" then right.texthl = git.texthl end
       end
 
       components[1] = left and get_icon(left) or "  " -- left
@@ -364,15 +334,11 @@ local M = {}
 ---@param mods                          string
 ---@return nil
 function M.click_fold(_, clicks, button, mods)
-  if button ~= "l" then
-    return
-  end
+  if button ~= "l" then return end
   local pos = vim.fn.getmousepos()
   local winnr, lnum = pos.winid, pos.line ---@type integer, integer
   vim.api.nvim_win_set_cursor(winnr, { lnum, 0 })
-  if clicks ~= 1 or vim.trim(mods) ~= "" then
-    return
-  end
+  if clicks ~= 1 or vim.trim(mods) ~= "" then return end
   -- The whole column takes clicks; a fold sign, ahead of a Git one, fills its last two cells when they show.
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local textoff = vim.fn.getwininfo(winnr)[1].textoff ---@type integer
@@ -393,9 +359,7 @@ function M.statuscolumn()
   local winnr = vim.g.statusline_winid
   local bufnr = vim.api.nvim_win_get_buf(winnr)
   local key = ("%d:%d:%d:%d:%d"):format(winnr, bufnr, vim.v.lnum, vim.v.virtnum ~= 0 and 1 or 0, vim.v.relnum)
-  if cache[key] then
-    return cache[key]
-  end
+  if cache[key] then return cache[key] end
 
   local ok, result = pcall(statuscolumn)
   if ok then
@@ -408,9 +372,7 @@ end
 --- Initialize the default and current-window expression once, preserving later overrides.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   vim.api.nvim_set_option_value("statuscolumn", "%!v:lua." .. __module_name__ .. ".statuscolumn()", {})

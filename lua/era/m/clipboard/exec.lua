@@ -11,9 +11,7 @@ function M.run(from, subject, cmd, opts, details)
   local ok, result = pcall(function()
     return vim.system(cmd, opts or { text = true }):wait()
   end)
-  if ok and result.code == 0 then
-    return result
-  end
+  if ok and result.code == 0 then return result end
 
   stl.reporter.error({
     from = from,

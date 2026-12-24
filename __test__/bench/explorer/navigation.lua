@@ -24,9 +24,7 @@ local function expect_cursor(grid, path)
   local next_check = 0
   ui:wait_until(function()
     local now = vim.uv.hrtime()
-    if now < next_check then
-      return false
-    end
+    if now < next_check then return false end
     next_check = now + 20000000
     local ready = ui:rpc(
       "nvim_exec_lua",
@@ -157,11 +155,7 @@ local ok, result = xpcall(function()
     conditions = "Fresh native process per trial, 110x40 attached UI, ten cycles per process. Typed j/mx then nested reveal preserves cut selection; external removal of the display root, refresh and reveal reaches an existing external file. Cursor and target are checked in UI flushes; hidden views release watches and queued work. Observations are limited to one RPC per 20 ms; this is acceptance, not an A/B latency benchmark.",
   }
 end, debug.traceback)
-if ui then
-  ui:close()
-end
-if directory then
-  vim.fn.delete(directory, "rf")
-end
+if ui then ui:close() end
+if directory then vim.fn.delete(directory, "rf") end
 assert(ok, result)
 io.stdout:write(vim.json.encode(result), "\n")

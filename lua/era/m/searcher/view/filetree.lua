@@ -69,13 +69,9 @@ local Paths = require("era.view.result_paths")
 local function decode_preview_text(text, size)
   -- A line break mark takes more bytes than the break it stands for, so text as long as the match stands for no break:
   -- every mark in it is the character itself.
-  if #text == size then
-    return text
-  end
+  if #text == size then return text end
   local lf = text:gsub(stl.icon.listchars.eol, "\n") ---@type string
-  if #lf == size then
-    return lf
-  end
+  if #lf == size then return lf end
   -- A line break mark stands for "\r\n" too; a match through CRLF line breaks spans both bytes of each.
   return (text:gsub(stl.icon.listchars.eol, "\r\n"))
 end
@@ -174,12 +170,8 @@ function M:normalize_search_result(params, results)
   ---@param relpath                     string
   ---@return string
   local function resolve_filepath(relpath)
-    if relpath == "" then
-      return cwd
-    end
-    if yoz.canonical_path.is_absolute(relpath) then
-      return relpath
-    end
+    if relpath == "" then return cwd end
+    if yoz.canonical_path.is_absolute(relpath) then return relpath end
     return yoz.canonical_path.join(cwd, relpath, false)
   end
 
@@ -188,9 +180,7 @@ function M:normalize_search_result(params, results)
 
   for _, filematch in ipairs(results.items) do
     local relpath = filematch.p or "" ---@type string
-    if relpath:find("\\", 1, true) ~= nil then
-      relpath = yoz.canonical_path.from_os_path(relpath, false)
-    end
+    if relpath:find("\\", 1, true) ~= nil then relpath = yoz.canonical_path.from_os_path(relpath, false) end
     local filepath = resolve_filepath(relpath) ---@type string
     local uuid = Paths.key(filepath) ---@type string
 
@@ -278,15 +268,9 @@ function M:normalize_search_result(params, results)
   end
 
   table.sort(items, function(a, b)
-    if a.filepath ~= b.filepath then
-      return a.filepath < b.filepath
-    end
-    if a.lnum ~= b.lnum then
-      return a.lnum < b.lnum
-    end
-    if a.col ~= b.col then
-      return a.col < b.col
-    end
+    if a.filepath ~= b.filepath then return a.filepath < b.filepath end
+    if a.lnum ~= b.lnum then return a.lnum < b.lnum end
+    if a.col ~= b.col then return a.col < b.col end
     return a.preview.offset < b.preview.offset
   end)
 
@@ -304,9 +288,7 @@ end
 ---@return nil
 function M:publish_search_result(result, uuids)
   for key, match in pairs(result.filematch_map) do
-    if self.entries[key] then
-      self.entries[key].filematch = match
-    end
+    if self.entries[key] then self.entries[key].filematch = match end
   end
   for _, item in ipairs(result.items) do
     if self.entries[item.uuid] then
@@ -327,9 +309,7 @@ end
 ---@return nil
 function M:remove_visible_locations(leaf)
   local entry = self.entries[leaf.key]
-  if not entry or not entry.locations then
-    return
-  end
+  if not entry or not entry.locations then return end
   local remaining = {}
   for _, location in ipairs(entry.locations) do
     if self:isvisible(location.locationuuid) then

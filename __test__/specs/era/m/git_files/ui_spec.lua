@@ -38,9 +38,7 @@ t:test("input and two ordered trees share one full-height preview inside one out
         for col, cell in ipairs(cells) do
           top = top or cell[1] == "┬"
           bottom = bottom or cell[1] == "┴"
-          if cell[1] == "│" and cells[col + 1] and cells[col + 1][1] == "│" then
-            doubled = true
-          end
+          if cell[1] == "│" and cells[col + 1] and cells[col + 1][1] == "│" then doubled = true end
         end
       end
     end
@@ -279,16 +277,12 @@ t:test("the input drives its target tree in Normal and Insert modes while the bo
   ---@param message                     string
   ---@return nil
   local function expect(keys, expected, message)
-    if keys ~= "" then
-      ui:rpc("nvim_input", keys)
-    end
+    if keys ~= "" then ui:rpc("nvim_input", keys) end
     local actual
     local ok = pcall(ui.wait_until, ui, function()
       actual = ui:lua("return probe()")
       for field, value in pairs(expected) do
-        if not vim.deep_equal(actual[field], value) then
-          return false
-        end
+        if not vim.deep_equal(actual[field], value) then return false end
       end
       return true
     end, 5000)
@@ -571,9 +565,7 @@ t:test("z; leaves the input and the most recently used tree in the column, which
   ---@param message                     string
   ---@return table
   local function expect(keys, check, message)
-    if keys ~= "" then
-      ui:rpc("nvim_input", keys)
-    end
+    if keys ~= "" then ui:rpc("nvim_input", keys) end
     local state
     local ok = pcall(ui.wait_until, ui, function()
       state = ui:lua("return column()")

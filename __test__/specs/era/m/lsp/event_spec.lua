@@ -137,9 +137,7 @@ local function new_buffer(listed)
   t:defer(function()
     for client_id, client in pairs(clients) do
       client.attached_buffers[bufnr] = nil
-      if vim.tbl_isempty(client.attached_buffers) then
-        clients[client_id] = nil
-      end
+      if vim.tbl_isempty(client.attached_buffers) then clients[client_id] = nil end
     end
   end)
   return bufnr
@@ -151,9 +149,7 @@ end
 ---@return string|nil
 local function map_desc(bufnr, mode, lhs)
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-    if keymap.lhs == lhs then
-      return keymap.desc
-    end
+    if keymap.lhs == lhs then return keymap.desc end
   end
 end
 
@@ -164,9 +160,7 @@ local function count_desc(bufnr, desc)
   local count = 0 ---@type integer
   for _, mode in ipairs({ "n", "x", "i", "s" }) do
     for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-      if keymap.desc == desc then
-        count = count + 1
-      end
+      if keymap.desc == desc then count = count + 1 end
     end
   end
   return count
@@ -257,9 +251,7 @@ t:test("codelens: the refresh mapping requests lenses afresh even while they are
   Event.on_attach(client, bufnr)
   local refresh ---@type function|nil
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, "n")) do
-    if keymap.desc == "lsp: refresh & display codelens" then
-      refresh = keymap.callback
-    end
+    if keymap.desc == "lsp: refresh & display codelens" then refresh = keymap.callback end
   end
   local calls = {} ---@type string[]
   t:patch_table(vim.lsp.codelens, "enable", function(enable, filter)
@@ -339,9 +331,7 @@ t:test("keymaps: generic and client mappings do not wait for Neovim's default gr
   for _, lhs in ipairs({ "gr", "gR" }) do
     local nowait = nil ---@type integer|nil
     for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, "n")) do
-      if keymap.lhs == lhs then
-        nowait = keymap.nowait
-      end
+      if keymap.lhs == lhs then nowait = keymap.nowait end
     end
     t.assert_eq(1, nowait, lhs .. " nowait")
   end
@@ -447,6 +437,7 @@ for _, has_folds in ipairs({ true, false }) do
     local bufnr = new_buffer() ---@type integer
     vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "local function example()", "  return true", "end" })
     vim.treesitter.start(bufnr, "lua")
+    -- stylua: ignore
     if not has_folds then
       t:patch_table(vim.treesitter.query, "get", function()
         return nil
@@ -493,9 +484,7 @@ t:test("inlay hints: pause in the buffer being typed in and resume once the mode
   end)
   local previous_bufnr = vim.api.nvim_get_current_buf() ---@type integer
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(previous_bufnr) then
-      vim.api.nvim_set_current_buf(previous_bufnr)
-    end
+    if vim.api.nvim_buf_is_valid(previous_bufnr) then vim.api.nvim_set_current_buf(previous_bufnr) end
   end)
   local bufnrs = {} ---@type integer[]
   for index, name in ipairs({ "a", "b", "c" }) do
@@ -589,9 +578,7 @@ t:test("display switches: inlay hints follow the switch without stopping clients
   t:patch_table(vim.lsp._changetracking, "flush", function() end)
   local previous_bufnr = vim.api.nvim_get_current_buf() ---@type integer
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(previous_bufnr) then
-      vim.api.nvim_set_current_buf(previous_bufnr)
-    end
+    if vim.api.nvim_buf_is_valid(previous_bufnr) then vim.api.nvim_set_current_buf(previous_bufnr) end
   end)
   local stops = 0 ---@type integer
   local bufnrs = {} ---@type integer[]

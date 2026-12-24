@@ -39,9 +39,7 @@ function M.new(options)
     received = 0,
   }, M)
   local args = { "--embed", "--headless", "-u", options and options.init or "NONE", "-i", "NONE", "-n" }
-  if options and options.args then
-    vim.list_extend(args, options.args)
-  end
+  if options and options.args then vim.list_extend(args, options.args) end
   self._stdin, self._stdout, self._stderr = vim.uv.new_pipe(false), vim.uv.new_pipe(false), vim.uv.new_pipe(false)
   local unpacker = vim.mpack.Unpacker()
   self._process = assert(vim.uv.spawn(vim.v.progpath, {
@@ -53,12 +51,8 @@ function M.new(options)
     self._process:close()
   end))
   self._stdout:read_start(function(error, data)
-    if error then
-      self._error = error
-    end
-    if not data then
-      return
-    end
+    if error then self._error = error end
+    if not data then return end
     local at = 1
     while at <= #data do
       local message, next_byte = unpacker(data, at)
@@ -69,13 +63,9 @@ function M.new(options)
           self._responses[message[2]] = message
         elseif message[1] == 2 and message[2] == "redraw" then
           self.redraws = self.redraws + 1
-          if self.on_redraw then
-            self.on_redraw(message[3])
-          end
+          if self.on_redraw then self.on_redraw(message[3]) end
           for _, event in ipairs(message[3]) do
-            if event[1] == "flush" then
-              self.last_flush = vim.uv.hrtime()
-            end
+            if event[1] == "flush" then self.last_flush = vim.uv.hrtime() end
           end
         elseif message[1] == 2 and self.on_notification then
           self.on_notification(message[2], message[3])
@@ -84,9 +74,7 @@ function M.new(options)
     end
   end)
   self._stderr:read_start(function(_, data)
-    if data then
-      self.stderr = self.stderr .. data
-    end
+    if data then self.stderr = self.stderr .. data end
   end)
   return self
 end
@@ -101,9 +89,7 @@ function M.open(t, start, options)
   t:defer(function()
     ui:close()
   end)
-  if start then
-    ui:start(start)
-  end
+  if start then ui:start(start) end
   return ui
 end
 
@@ -124,9 +110,7 @@ function M:rpc(method, ...)
   self._responses[id] = nil
   assert(response, tostring(self._error or self.stderr))
   assert(response[3] == vim.NIL, method .. ": " .. vim.inspect(response[3]))
-  if response[4] == vim.NIL then
-    return nil
-  end
+  if response[4] == vim.NIL then return nil end
   return response[4]
 end
 
@@ -186,9 +170,7 @@ function M:wait_until(predicate, timeout_ms, msg, interval_ms)
   local deadline = vim.uv.hrtime() + timeout_ms * 1e6
   while true do
     local value = predicate()
-    if value then
-      return value
-    end
+    if value then return value end
     local left_ms = (deadline - vim.uv.hrtime()) / 1e6
     if left_ms <= 0 then
       error(string.format("%s within %d ms%s", msg or "condition was not met", timeout_ms, self.stderr), 2)
@@ -231,9 +213,7 @@ function M:close()
     end
   end
   for _, pipe in ipairs({ self._stdin, self._stdout, self._stderr }) do
-    if not pipe:is_closing() then
-      pipe:close()
-    end
+    if not pipe:is_closing() then pipe:close() end
   end
   assert(not stuck, "the child Neovim did not exit on SIGTERM")
 end

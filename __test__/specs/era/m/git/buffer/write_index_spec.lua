@@ -311,9 +311,7 @@ t:test("writes: different files share one repository FIFO", function()
   local release_first = nil ---@type (fun(): nil)|nil
   local restore = t:patch_table(stl.git.info, "get_file_info", function(cwd, relpath, token)
     starts[#starts + 1] = relpath
-    if relpath ~= "a.txt" then
-      return original(cwd, relpath, token)
-    end
+    if relpath ~= "a.txt" then return original(cwd, relpath, token) end
     return stl.c.Future.new(function(resolve, reject)
       release_first = function()
         original(cwd, relpath, token):finally(function(resolved, result)

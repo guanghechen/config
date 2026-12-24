@@ -21,9 +21,7 @@ end
 local function trigger_count(bufnr)
   local count = 0 ---@type integer
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, "n")) do
-    if keymap.desc == "wk-trigger" then
-      count = count + 1
-    end
+    if keymap.desc == "wk-trigger" then count = count + 1 end
   end
   return count
 end
@@ -94,9 +92,7 @@ t:test("wiping an unlisted buffer releases its keymap tree and triggers", functi
   t.assert_true(state.buf_trees[bufnr] ~= nil, "attached tree")
   local triggers = 0 ---@type integer
   for _, trigger in pairs(Whichkey.input.triggers) do
-    if trigger.bufnr == bufnr then
-      triggers = triggers + 1
-    end
+    if trigger.bufnr == bufnr then triggers = triggers + 1 end
   end
   t.assert_true(triggers > 0, "attached triggers")
 

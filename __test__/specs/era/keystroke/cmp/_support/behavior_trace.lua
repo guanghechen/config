@@ -10,9 +10,7 @@ local SETTLE_MS = 5000 ---@type integer
 ---@return boolean
 local function reached(expected, state)
   for key, value in pairs(expected or {}) do
-    if not vim.deep_equal(value, state[key]) then
-      return false
-    end
+    if not vim.deep_equal(value, state[key]) then return false end
   end
   return true
 end

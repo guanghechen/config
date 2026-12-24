@@ -118,9 +118,7 @@ pipelines.old_list = {
       end)
       local native_matches = {}
       for _, match in ipairs(matches) do
-        if #match.matches > 0 then
-          native_matches["item:" .. match.uuid] = match
-        end
+        if #match.matches > 0 then native_matches["item:" .. match.uuid] = match end
       end
       state.matches = matches
       state.native_matches = native_matches
@@ -143,9 +141,7 @@ pipelines.old_list = {
       local filter = {}
       for _, key in ipairs(state.orders) do
         local id = source:id(key)
-        if id then
-          filter[#filter + 1] = id
-        end
+        if id then filter[#filter + 1] = id end
       end
       state.filter = filter
     end,

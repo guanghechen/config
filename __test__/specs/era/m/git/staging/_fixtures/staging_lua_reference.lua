@@ -16,9 +16,7 @@ local BOMS = {
 ---@param encoding                      string|nil
 ---@return string
 function M.normalize_encoding(encoding)
-  if not encoding or encoding == "" then
-    return "utf-8"
-  end
+  if not encoding or encoding == "" then return "utf-8" end
   return encoding:lower()
 end
 
@@ -56,9 +54,7 @@ local function detect_eol(text, default_eol)
   end
 
   local total = cr + lf + crlf ---@type integer
-  if total == 0 then
-    return default_eol
-  end
+  if total == 0 then return default_eol end
   return cr + crlf > total / 2 and "\r\n" or "\n"
 end
 
@@ -67,9 +63,7 @@ end
 ---@return string
 local function normalize_eol(text, eol)
   local normalized = text:gsub("\r\n", "\n"):gsub("\r", "\n") ---@type string
-  if eol == "\r\n" then
-    normalized = normalized:gsub("\n", "\r\n")
-  end
+  if eol == "\r\n" then normalized = normalized:gsub("\n", "\r\n") end
   return normalized
 end
 
@@ -101,17 +95,13 @@ function M.from_blob(bytes, encoding, default_eol)
   encoding = M.normalize_encoding(encoding)
   local bom = BOMS[encoding] ---@type string|nil
   local bomb = bom ~= nil and bytes:sub(1, #bom) == bom ---@type boolean
-  if bomb then
-    bytes = bytes:sub(#bom + 1)
-  end
+  if bomb then bytes = bytes:sub(#bom + 1) end
 
   local ok, text = true, bytes ---@type boolean, string|nil
   if not is_utf8(encoding) then
     ok, text = pcall(vim.iconv, bytes, encoding, "utf-8")
   end
-  if not ok or type(text) ~= "string" then
-    return nil, string.format("Failed to decode %s content", encoding)
-  end
+  if not ok or type(text) ~= "string" then return nil, string.format("Failed to decode %s content", encoding) end
 
   return M.from_text(text, { bomb = bomb, default_eol = default_eol, encoding = encoding }), nil
 end
@@ -125,14 +115,10 @@ function M.encode(document)
   if not is_utf8(encoding) then
     ok, bytes = pcall(vim.iconv, document.text, "utf-8", encoding)
   end
-  if not ok or type(bytes) ~= "string" then
-    return nil, string.format("Failed to encode %s content", encoding)
-  end
+  if not ok or type(bytes) ~= "string" then return nil, string.format("Failed to encode %s content", encoding) end
 
   local bom = document.bomb and BOMS[encoding] or nil ---@type string|nil
-  if bom and bytes:sub(1, #bom) ~= bom then
-    bytes = bom .. bytes
-  end
+  if bom and bytes:sub(1, #bom) ~= bom then bytes = bom .. bytes end
   return bytes, nil
 end
 
@@ -140,14 +126,10 @@ end
 ---@return string[]
 ---@return boolean
 local function content_lines(document)
-  if document.text == "" then
-    return {}, false
-  end
+  if document.text == "" then return {}, false end
   local has_final_eol = document.text:sub(-#document.eol) == document.eol ---@type boolean
   local lines = vim.deepcopy(document.lines) ---@type string[]
-  if has_final_eol and lines[#lines] == "" then
-    lines[#lines] = nil
-  end
+  if has_final_eol and lines[#lines] == "" then lines[#lines] = nil end
   return lines, has_final_eol
 end
 
@@ -156,9 +138,7 @@ end
 ---@param hunks                         era.m.git.Hunk[]
 ---@return string
 function M.apply_line_changes(original, modified, hunks)
-  if #hunks == 0 then
-    return original.text
-  end
+  if #hunks == 0 then return original.text end
 
   local original_lines, original_has_eol = content_lines(original) ---@type string[], boolean
   local modified_lines, modified_has_eol = content_lines(modified) ---@type string[], boolean
@@ -266,12 +246,8 @@ end
 ---@param bot                           integer
 ---@return era.m.git.Hunk|nil
 function M.intersect(hunk, top, bot)
-  if not M.touches(hunk, top, bot) then
-    return nil
-  end
-  if hunk.added.count == 0 then
-    return vim.deepcopy(hunk)
-  end
+  if not M.touches(hunk, top, bot) then return nil end
+  if hunk.added.count == 0 then return vim.deepcopy(hunk) end
 
   local modified_start = math.max(hunk.added.start, top) ---@type integer
   local modified_end = math.min(hunk.added.start + hunk.added.count - 1, bot) ---@type integer
@@ -326,15 +302,9 @@ end
 ---@param b                             era.m.git.Hunk
 ---@return boolean
 function M.less(a, b)
-  if a.added.start ~= b.added.start then
-    return a.added.start < b.added.start
-  end
-  if a.added.count ~= b.added.count then
-    return a.added.count < b.added.count
-  end
-  if a.removed.start ~= b.removed.start then
-    return a.removed.start < b.removed.start
-  end
+  if a.added.start ~= b.added.start then return a.added.start < b.added.start end
+  if a.added.count ~= b.added.count then return a.added.count < b.added.count end
+  if a.removed.start ~= b.removed.start then return a.removed.start < b.removed.start end
   return a.removed.count < b.removed.count
 end
 
@@ -349,9 +319,7 @@ function M.select_hunks(hunks, top, bot, partial)
   for _, hunk in ipairs(hunks) do
     if partial then
       local intersected = M.intersect(hunk, top, bot)
-      if intersected then
-        selected[#selected + 1] = intersected
-      end
+      if intersected then selected[#selected + 1] = intersected end
     elseif M.touches(hunk, top, bot) then
       selected[1] = hunk
       break

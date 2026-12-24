@@ -89,9 +89,7 @@ t:test("active frame preparation still applies backpressure to subsequent query 
       return Future.resolve(function() end)
     end,
     on_frame = function()
-      if view then
-        view._source_after = 0
-      end
+      if view then view._source_after = 0 end
     end,
   })
   view._source_after = 0
@@ -253,9 +251,7 @@ t:test("frame preparation preserves the old publication through retries and stal
   local view = support.attach(t, state, {
     keymaps = false,
     prepare_frame = function()
-      if not delayed then
-        return stl.c.Future.resolve(commit("initial"))
-      end
+      if not delayed then return stl.c.Future.resolve(commit("initial")) end
       return stl.c.Future.new(function(resolve, reject)
         pending[#pending + 1] = { resolve = resolve, reject = reject }
       end)

@@ -28,9 +28,7 @@ local function history(messages)
       "data " .. #message,
       message,
     })
-    if i > 1 then
-      stream[#stream + 1] = "from :" .. (i - 1)
-    end
+    if i > 1 then stream[#stream + 1] = "from :" .. (i - 1) end
     vim.list_extend(stream, { "M 100644 inline f.txt", "data " .. #content, content })
   end
   git.run(root, { "fast-import", "--quiet" }, table.concat(stream, "\n") .. "\n")
@@ -144,9 +142,7 @@ local function count_restores()
   t:patch_table(action, "refresh", function(...)
     local restores = 0 ---@type integer
     for _, report in ipairs(infos) do
-      if report.subject == "restore_file" then
-        restores = restores + 1
-      end
+      if report.subject == "restore_file" then restores = restores + 1 end
     end
     local applied = refresh(...)
     done[restores] = true
@@ -170,9 +166,7 @@ t:test("commit details popup opens above a trigger near the bottom", function()
 
   local popup_winnr = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(popup_winnr) then
-      vim.api.nvim_win_close(popup_winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(popup_winnr) then vim.api.nvim_win_close(popup_winnr, true) end
   end)
   local config = vim.api.nvim_win_get_config(popup_winnr)
   t.assert_eq("editor", config.relative, "editor-relative captured position")
@@ -214,9 +208,7 @@ t:test("reveal expands and focuses the active file, then hides Commits", functio
   state:collapse_commit(commit.hash)
   local entry = nil ---@type era.m.diffview.IFileEntry|nil
   for _, file in ipairs(commit.files) do
-    if file.filepath == "a.txt" then
-      entry = file
-    end
+    if file.filepath == "a.txt" then entry = file end
   end
   state:set_current_commit(commit)
   state:set_current_entry(assert(entry))
@@ -529,9 +521,7 @@ t:test("restore writes back the bytes of the commit, CRLF and binary content inc
     -- The refresh after a restore collapses every commit, so each file needs the commit expanded again.
     local commit = nil ---@type era.m.diffview.ICommit|nil
     for _, candidate in ipairs(session.state:get_commits()) do
-      if candidate.hash == head then
-        commit = candidate
-      end
+      if candidate.hash == head then commit = candidate end
     end
     expand(session, assert(commit))
     local row = nil ---@type integer|nil
@@ -553,9 +543,7 @@ t:test("restore writes back the bytes of the commit, CRLF and binary content inc
     t.wait_until(function()
       -- Git replaces the file, which can be missing for a moment.
       local file = io.open(root .. "/" .. path, "rb")
-      if not file then
-        return false
-      end
+      if not file then return false end
       local content = file:read("*a")
       file:close()
       return content == bytes
@@ -615,9 +603,7 @@ t:test("restore waits behind the index writes queued before it", function()
     release = resolve
   end)
   t:defer(function()
-    if release then
-      release(nil)
-    end
+    if release then release(nil) end
   end)
 
   local finished = count_restores()

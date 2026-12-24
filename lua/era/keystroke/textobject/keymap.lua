@@ -12,9 +12,7 @@ end
 ---@return string|nil
 local function read_id()
   local ok, id = pcall(vim.fn.getcharstr)
-  if not ok or id == "" or id == "\27" or id == "\3" then
-    return nil
-  end
+  if not ok or id == "" or id == "\27" or id == "\3" then return nil end
   return id
 end
 
@@ -23,9 +21,7 @@ local function read_prompt()
   local edges = {} ---@type string[]
   for _, label in ipairs({ "Left edge: ", "Right edge: " }) do
     local ok, value = pcall(vim.fn.input, { prompt = label, cancelreturn = "" })
-    if not ok or value == "" then
-      return nil
-    end
+    if not ok or value == "" then return nil end
     edges[#edges + 1] = value
   end
   return edges
@@ -36,9 +32,7 @@ end
 ---@return string
 local function selection(kind, mode)
   local id = read_id()
-  if id == nil then
-    return mode == "o" and "<Esc>" or ""
-  end
+  if id == nil then return mode == "o" and "<Esc>" or "" end
   if not Find.is_enabled(vim.api.nvim_get_current_buf()) or not Find.supports(id) then
     local key = kind .. id ---@type string
     return vim.fn.maparg(key, mode) ~= "" and ("<Ignore>" .. key) or key
@@ -46,9 +40,7 @@ local function selection(kind, mode)
   local opts = { count = vim.v.count1 } ---@type era.keystroke.textobject.IOptions
   if id == "?" then
     opts.prompt = read_prompt()
-    if opts.prompt == nil then
-      return "<Esc>"
-    end
+    if opts.prompt == nil then return "<Esc>" end
   end
   if mode == "x" then
     opts.reference = Action.visual_range()
@@ -71,16 +63,10 @@ end
 ---@return string
 local function edge(side)
   local id = read_id()
-  if id == nil then
-    return "<Esc>"
-  end
-  if not Find.is_enabled(vim.api.nvim_get_current_buf()) then
-    return ""
-  end
+  if id == nil then return "<Esc>" end
+  if not Find.is_enabled(vim.api.nvim_get_current_buf()) then return "" end
   local prompt = id == "?" and read_prompt() or nil ---@type string[]|nil
-  if id == "?" and prompt == nil then
-    return "<Esc>"
-  end
+  if id == "?" and prompt == nil then return "<Esc>" end
   return string.format(
     "<Cmd>lua era.keystroke.textobject.move_edge(%s,%s,%d,%s)<CR>",
     literal(side),

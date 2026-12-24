@@ -20,12 +20,8 @@ end
 local grid = require("__test__.support.ui_grid").new(ui, function(screen)
   if active and active.browse then
     if active.browse == "tree" then
-      if not active.first_children and screen:find("file-") then
-        active.first_children = vim.uv.hrtime()
-      end
-      if not active.first_item and screen:find("file-00000.lua") then
-        active.first_item = vim.uv.hrtime()
-      end
+      if not active.first_children and screen:find("file-") then active.first_children = vim.uv.hrtime() end
+      if not active.first_item and screen:find("file-00000.lua") then active.first_item = vim.uv.hrtime() end
     end
     return
   end
@@ -75,9 +71,7 @@ local ok, result = xpcall(function()
       ignored = ui:rpc("nvim_exec_lua", "return require('era.m.git.ignore').is_ignored(...)", {
         directory .. "/a-ignored.lua",
       })
-      if ignored then
-        break
-      end
+      if ignored then break end
       vim.wait(10, function()
         return false
       end, 10)
@@ -88,9 +82,7 @@ local ok, result = xpcall(function()
   if options.expanded or options.memory_stages then
     assert(kind == "copy" and files > 1)
     prepare("expand", entries + files)
-    if options.memory_stages and not options.expanded then
-      prepare("collapse", entries)
-    end
+    if options.memory_stages and not options.expanded then prepare("collapse", entries) end
     -- Loaded children can advance selection stamps after the expected rows appear.
     ui:wait_until(function()
       return ui:rpc(

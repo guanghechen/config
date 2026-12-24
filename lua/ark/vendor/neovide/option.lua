@@ -37,9 +37,7 @@ stl.fn.observe({ dot.context.flight.dressing_scroll }, sync_scroll_animation, tr
 ---@return nil
 local function sync_term_colors()
   local scheme = dot.context.theme.get_scheme(dot.context.theme.theme:snapshot()) ---@type stl.t.theme.IScheme|nil
-  if scheme ~= nil then
-    dot.context.theme.set_term_colors(scheme)
-  end
+  if scheme ~= nil then dot.context.theme.set_term_colors(scheme) end
 end
 
 sync_term_colors()

@@ -6,9 +6,7 @@ local offsets =
 ---@param value                         T
 ---@return T|nil
 function M.optional(value)
-  if value == vim.NIL then
-    return nil
-  end
+  if value == vim.NIL then return nil end
   return value
 end
 
@@ -17,12 +15,8 @@ end
 ---@param encoding                      string
 ---@return integer
 function M.byte_col(line, character, encoding)
-  if character == 0 then
-    return 0
-  end
-  if encoding == "utf-8" then
-    return math.min(#line, math.max(0, character))
-  end
+  if character == 0 then return 0 end
+  if encoding == "utf-8" then return math.min(#line, math.max(0, character)) end
   return vim.str_byteindex(line, encoding, math.max(0, character), false)
 end
 
@@ -54,9 +48,7 @@ function M.new(context, source, raw, client, id)
   if filter_start_col ~= nil and start_col < filter_start_col then
     local prefix = context.line:sub(start_col + 1, filter_start_col)
     -- A compound filter includes the input before the final keyword.
-    if vim.startswith(M.optional(raw.filterText) or raw.label, prefix) then
-      filter_start_col = start_col
-    end
+    if vim.startswith(M.optional(raw.filterText) or raw.label, prefix) then filter_start_col = start_col end
   end
   local details = M.optional(raw.labelDetails)
   local description = details and M.optional(details.description) or ""

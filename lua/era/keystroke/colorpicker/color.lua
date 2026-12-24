@@ -8,9 +8,7 @@ local OUTPUTS = { S.mode.output.hex, S.mode.output.rgb, S.mode.output.hsl, S.mod
 local function get_input_idx(name)
   if name then
     for i, m in ipairs(INPUTS) do
-      if m.name == name then
-        return i
-      end
+      if m.name == name then return i end
     end
   end
   return 1
@@ -21,9 +19,7 @@ end
 local function get_output_idx(name)
   if name then
     for i, m in ipairs(OUTPUTS) do
-      if m.name == name then
-        return i
-      end
+      if m.name == name then return i end
     end
   end
   return 1
@@ -137,9 +133,7 @@ end
 ---@return nil
 function M:show_alpha()
   self._show_alpha = true
-  if self._alpha == nil then
-    self._alpha = 100
-  end
+  if self._alpha == nil then self._alpha = 100 end
 end
 
 ---@return nil
@@ -150,9 +144,7 @@ end
 ---@return nil
 function M:toggle_alpha()
   self._show_alpha = not self._show_alpha
-  if self._show_alpha and self._alpha == nil then
-    self._alpha = 100
-  end
+  if self._show_alpha and self._alpha == nil then self._alpha = 100 end
 end
 
 ---@param index                         integer
@@ -173,9 +165,7 @@ end
 ---@param new_value                     integer|nil
 ---@return string
 function M:hex_at(index, new_value)
-  if not index or not new_value then
-    return self:hex()
-  end
+  if not index or not new_value then return self:hex() end
 
   local org_value = self:get()
   self:set_component(index, new_value)

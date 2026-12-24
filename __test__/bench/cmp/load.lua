@@ -14,9 +14,7 @@ local function input_plan(scenario)
   end
   for _ = 1, scenario.hide and 1 or 4 do
     for _, key in ipairs(keys) do
-      if scenario.hide and key == "<BS>" then
-        break
-      end
+      if scenario.hide and key == "<BS>" then break end
       query = key == "<BS>" and query:sub(1, -2) or query .. key
       plan[#plan + 1] = { keys = key, key = key, query = query, offset_ms = #plan * scenario.interval_ms }
     end
@@ -58,9 +56,7 @@ local function burst(ui, recorder, scenario, plan)
       ui:notify("nvim_input", step.keys)
       next_key = next_key + 1
     end
-    if next_key > #plan then
-      timer:stop()
-    end
+    if next_key > #plan then timer:stop() end
   end)
   local input_done, seen = nil, 0
   local pending_requests, last_response = {}, start
@@ -173,9 +169,7 @@ function M.run(options)
         for sample = 1, options.iterations + 5 do
           sample_index = sample
           local trace = burst(ui, recorder, scenario, plan)
-          if sample > 5 then
-            samples[#samples + 1] = trace
-          end
+          if sample > 5 then samples[#samples + 1] = trace end
         end
         result.cases[#result.cases + 1] = { scenario = scenario, engine = engine, plan = plan, iterations = samples }
         vim.fn.writefile({ vim.json.encode(result) }, options.output .. "/load.partial.json")

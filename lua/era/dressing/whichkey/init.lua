@@ -32,9 +32,7 @@ setmetatable(M, {
 ---Setup which-key with default configuration
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   M.state.setup()

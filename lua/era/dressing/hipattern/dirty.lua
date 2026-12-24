@@ -10,9 +10,7 @@ local M = {}
 ---@param to                            integer
 ---@return era.dressing.hipattern.dirty.IRange[]
 function M.add(ranges, from, to)
-  if from >= to then
-    return ranges
-  end
+  if from >= to then return ranges end
 
   local result = {} ---@type era.dressing.hipattern.dirty.IRange[]
   local pending = { from = from, to = to } ---@type era.dressing.hipattern.dirty.IRange
@@ -33,9 +31,7 @@ function M.add(ranges, from, to)
     end
   end
 
-  if not inserted then
-    result[#result + 1] = pending
-  end
+  if not inserted then result[#result + 1] = pending end
   return result
 end
 
@@ -45,20 +41,14 @@ end
 ---@param last_new                      integer
 ---@return era.dressing.hipattern.dirty.IRange[]
 function M.transform(ranges, first, last_orig, last_new)
-  if #ranges == 0 or last_orig == last_new then
-    return ranges
-  end
+  if #ranges == 0 or last_orig == last_new then return ranges end
 
   local delta = last_new - last_orig ---@type integer
   ---@param row                         integer
   ---@return integer
   local function transform_row(row)
-    if row <= first then
-      return row
-    end
-    if row >= last_orig then
-      return row + delta
-    end
+    if row <= first then return row end
+    if row >= last_orig then return row + delta end
     return first
   end
 
@@ -78,9 +68,7 @@ end
 ---@return era.dressing.hipattern.dirty.IRange[] remaining
 ---@return era.dressing.hipattern.dirty.IRange[] taken
 function M.take(ranges, from, to)
-  if from >= to then
-    return ranges, {}
-  end
+  if from >= to then return ranges, {} end
 
   local remaining = {} ---@type era.dressing.hipattern.dirty.IRange[]
   local taken = {} ---@type era.dressing.hipattern.dirty.IRange[]
@@ -88,13 +76,9 @@ function M.take(ranges, from, to)
     if range.to <= from or to <= range.from then
       remaining[#remaining + 1] = range
     else
-      if range.from < from then
-        remaining[#remaining + 1] = { from = range.from, to = from }
-      end
+      if range.from < from then remaining[#remaining + 1] = { from = range.from, to = from } end
       taken[#taken + 1] = { from = math.max(range.from, from), to = math.min(range.to, to) }
-      if to < range.to then
-        remaining[#remaining + 1] = { from = to, to = range.to }
-      end
+      if to < range.to then remaining[#remaining + 1] = { from = to, to = range.to } end
     end
   end
   return remaining, taken

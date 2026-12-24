@@ -164,9 +164,7 @@ t:test("a subtree with deep LSP identities hides completely across the native by
     local key = parent .. ":" .. depth
     source:insert(parent, key, { name = "scope" })
     tree:insert(key, { nodetype = "container" })
-    if depth == 300 then
-      composer._uuid_root = parent
-    end
+    if depth == 300 then composer._uuid_root = parent end
     parent = key
   end
   local expected = { parent }
@@ -217,9 +215,7 @@ for _, description in ipairs({ "tree: mark the node invisible", "tree: mark the 
           return function(_, ...)
             if name == "row_keys" then
               pages = pages + 1
-              if pages == 2 then
-                error("injected page failure", 0)
-              end
+              if pages == 2 then error("injected page failure", 0) end
             end
             return frame[name](frame, ...)
           end
@@ -251,9 +247,7 @@ t:test("Tab toggles the selection from the finder while a filter is being typed"
   local composer = action_fixture("finder-tab")
   local tab ---@type stl.t.IKeymap|nil
   for _, keymap in ipairs(composer.finder.keymaps) do
-    if keymap.key == "<Tab>" then
-      tab = keymap
-    end
+    if keymap.key == "<Tab>" then tab = keymap end
   end
   t.assert_eq("tree: toggle selection", tab and tab.desc, "finder Tab")
   t.assert_true(vim.list_contains(tab and tab.modes or {}, "i"), "Insert mode, like Normal mode and the result pane")

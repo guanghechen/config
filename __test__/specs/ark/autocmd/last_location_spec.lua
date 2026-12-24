@@ -77,9 +77,7 @@ local function setup()
     return 100
   end)
   t:patch_table(vim.api, "nvim_win_set_cursor", function()
-    if runtime.cursor_error then
-      error("cursor update failed")
-    end
+    if runtime.cursor_error then error("cursor update failed") end
     runtime.cursor_updates = runtime.cursor_updates + 1
   end)
 

@@ -101,9 +101,7 @@ local function create_maximize_tabline()
       end,
       is_active = stl.fn.falsy,
       on_fulfilled = function(result)
-        if vim.t.tabtype == stl.e.TabTypeEnum.MAXIMIZE and vim.o.tabline ~= result then
-          vim.o.tabline = result
-        end
+        if vim.t.tabtype == stl.e.TabTypeEnum.MAXIMIZE and vim.o.tabline ~= result then vim.o.tabline = result end
       end,
     })
     :place({
@@ -130,9 +128,7 @@ local tabline_nvimbar_map = {
 ---@param factory                        fun(): era.m.nvimbar.Nvimbar
 ---@return nil
 function M.register(tabtype, factory)
-  if tabline_nvimbar_map[tabtype] then
-    return
-  end
+  if tabline_nvimbar_map[tabtype] then return end
   tabline_nvimbar_map[tabtype] = factory
 end
 
@@ -141,9 +137,7 @@ end
 ---@return era.m.nvimbar.Nvimbar
 local function resolve_nvimbar(tabtype)
   local entry = tabline_nvimbar_map[tabtype]
-  if entry == nil then
-    return normal_tabline
-  end
+  if entry == nil then return normal_tabline end
   if type(entry) == "function" then
     local nvimbar = entry() ---@type era.m.nvimbar.Nvimbar
     tabline_nvimbar_map[tabtype] = nvimbar
@@ -159,20 +153,14 @@ end
 ---@return boolean
 local function should_show_tabline()
   local devmode = dot.context.flight.devmode:snapshot() ---@type boolean
-  if devmode then
-    return true
-  end
+  if devmode then return true end
 
   local tab_count = vim.fn.tabpagenr("$") ---@type integer
-  if tab_count > 1 then
-    return true
-  end
+  if tab_count > 1 then return true end
 
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local tabtype = vim.t[tabnr].tabtype ---@type stl.e.TabTypeEnum|nil
-  if tabtype ~= nil and tabtype ~= stl.e.TabTypeEnum.NORMAL then
-    return true
-  end
+  if tabtype ~= nil and tabtype ~= stl.e.TabTypeEnum.NORMAL then return true end
 
   local meta = dot.tab.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
   return meta == nil or #meta.bufs > 1
@@ -180,9 +168,7 @@ end
 
 ---@return boolean
 local function is_explorer_visible_in_current_tab()
-  if era.widget.explorer.widget == nil then
-    return false
-  end
+  if era.widget.explorer.widget == nil then return false end
   return era.widget.explorer.widget:has_win_in_tab()
 end
 
@@ -193,9 +179,7 @@ end
 --- Subscribe once; dirty updates own subsequent rendering and visibility transitions.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   local last_showtabline = 0 ---@type integer
@@ -203,14 +187,10 @@ function M.dressing()
     on_next = function()
       local showtabline = should_show_tabline() and 2 or 0
       -- Same-value writes also emit OptionSet; Explorer feeds that event back into this dirtier.
-      if vim.o.showtabline ~= showtabline then
-        vim.o.showtabline = showtabline
-      end
+      if vim.o.showtabline ~= showtabline then vim.o.showtabline = showtabline end
       if showtabline == 2 then
         if last_showtabline == 0 then
-          if is_explorer_visible_in_current_tab() then
-            era.widget.explorer.widget:render_winbar()
-          end
+          if is_explorer_visible_in_current_tab() then era.widget.explorer.widget:render_winbar() end
         end
 
         last_showtabline = 2
@@ -221,9 +201,7 @@ function M.dressing()
         nvimbar:refresh()
       else
         if last_showtabline ~= 0 then
-          if is_explorer_visible_in_current_tab() then
-            era.widget.explorer.widget:render_winbar()
-          end
+          if is_explorer_visible_in_current_tab() then era.widget.explorer.widget:render_winbar() end
 
           local winnrs = vim.api.nvim_list_wins() ---@type integer[]
           for _, winnr in ipairs(winnrs) do

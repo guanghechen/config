@@ -9,9 +9,7 @@ local function run_code_as_neovim_command()
     selected = table.concat(lines, "\n")
   end
 
-  if selected:match("^%s*$") then
-    return
-  end
+  if selected:match("^%s*$") then return end
 
   local ok, err = pcall(function()
     vim.api.nvim_command(selected)

@@ -101,9 +101,7 @@ function M.new(props)
   ---@return nil
   local function on_close()
     self:close()
-    if type(on_close_from_props) == "function" then
-      on_close_from_props()
-    end
+    if type(on_close_from_props) == "function" then on_close_from_props() end
   end
 
   ---@return nil
@@ -131,9 +129,7 @@ function M.new(props)
       return
     end
 
-    if on_confirm_from_props(lines) then
-      self:close()
-    end
+    if on_confirm_from_props(lines) then self:close() end
   end
 
   ---@type stl.t.IKeymap[]
@@ -251,9 +247,7 @@ end
 
 ---@return nil
 function M:close()
-  if self._winnr ~= nil and vim.api.nvim_win_is_valid(self._winnr) then
-    vim.api.nvim_win_close(self._winnr, true)
-  end
+  if self._winnr ~= nil and vim.api.nvim_win_is_valid(self._winnr) then vim.api.nvim_win_close(self._winnr, true) end
 
   if self._bufnr ~= nil and vim.api.nvim_buf_is_valid(self._bufnr) then
     vim.api.nvim_buf_delete(self._bufnr, { force = true })

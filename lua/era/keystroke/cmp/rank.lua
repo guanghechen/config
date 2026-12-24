@@ -102,9 +102,7 @@ function M.filter(context, groups, frecency)
       end
     end
   end
-  if #requests == 0 then
-    return {}
-  end
+  if #requests == 0 then return {} end
   local nearby = ""
   local first = math.max(0, context.row - 30)
   local last = math.min(vim.api.nvim_buf_line_count(context.bufnr), context.row + 31)
@@ -112,9 +110,7 @@ function M.filter(context, groups, frecency)
   -- Offsets may include a final EOL that is absent from the joined text.
   if size >= 0 and size <= 10001 then
     nearby = table.concat(vim.api.nvim_buf_get_lines(context.bufnr, first, last, false), "\n")
-    if #nearby > 10000 then
-      nearby = ""
-    end
+    if #nearby > 10000 then nearby = "" end
   end
   local sources, indexes, scores = yoz.completion.rank(requests, nearby, frecency)
   local ranked = {} ---@type era.keystroke.cmp.IItem[]

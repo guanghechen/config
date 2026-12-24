@@ -11,9 +11,7 @@ local M = {}
 function M.open(path, options)
   local native = (rawget(_G, "yoz") or require("yoz")).ux.filetree
   return async.run(native.open(path)):map(function(value)
-    if type(value) ~= "userdata" then
-      return value
-    end
+    if type(value) ~= "userdata" then return value end
     return Data.new(value, options)
   end)
 end
@@ -27,9 +25,7 @@ function M.attach(state, options)
   options = vim.tbl_extend("force", options or {}, {
     on_attach = function(view)
       annotations.attach(view)
-      if on_attach then
-        on_attach(view)
-      end
+      if on_attach then on_attach(view) end
     end,
     prepare_frame = function(view, frame, first, last)
       return annotations.prepare(view, native, frame, first, last)

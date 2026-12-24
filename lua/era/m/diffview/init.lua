@@ -15,9 +15,7 @@ local pane__mods = {
 local pane = setmetatable({ __mods = pane__mods }, {
   __index = function(t, k)
     local m = pane__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -43,9 +41,7 @@ local view_workspace__mods = {
 local view_workspace = setmetatable({ __mods = view_workspace__mods }, {
   __index = function(t, k)
     local m = view_workspace__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -71,9 +67,7 @@ local view_commits__mods = {
 local view_commits = setmetatable({ __mods = view_commits__mods }, {
   __index = function(t, k)
     local m = view_commits__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -97,9 +91,7 @@ local view = setmetatable({
 }, {
   __index = function(t, k)
     local m = view__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -135,9 +127,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })

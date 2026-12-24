@@ -65,9 +65,7 @@ local variants = {
     matchparen = function()
       local callback ---@type function|nil
       for _, autocmd in ipairs(vim.api.nvim_get_autocmds({ event = "CursorMoved" })) do
-        if autocmd.group_name == "guanghechen_era.dressing.pairs" then
-          callback = autocmd.callback
-        end
+        if autocmd.group_name == "guanghechen_era.dressing.pairs" then callback = autocmd.callback end
       end
       assert(callback, "no era.dressing.pairs matchparen autocmd")
       return function()
@@ -92,9 +90,7 @@ local function time_providers(names)
   vim.api.nvim_set_decoration_provider = function(namespace, callbacks)
     local name ---@type string|nil
     for key, id in pairs(vim.api.nvim_get_namespaces()) do
-      if id == namespace then
-        name = key
-      end
+      if id == namespace then name = key end
     end
     if name and timed[name] then
       for _, event in ipairs({ "on_start", "on_buf", "on_win", "on_line", "on_range", "on_end" }) do
@@ -121,9 +117,7 @@ function M.setup(name, arg, parser_dir)
   M.variant = assert(variants[name], "unknown variant " .. name)
   -- `-u NONE` skips the filetype detection and plugins that a normal startup enables.
   vim.cmd("filetype plugin indent on")
-  if parser_dir and vim.uv.fs_stat(parser_dir) then
-    vim.opt.runtimepath:append(parser_dir)
-  end
+  if parser_dir and vim.uv.fs_stat(parser_dir) then vim.opt.runtimepath:append(parser_dir) end
   time_providers(M.variant.namespaces)
   M.variant.setup(arg)
 end
@@ -139,9 +133,7 @@ function M.open(path, row)
   M.bufnr, M.winnr = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
   vim.api.nvim_win_set_cursor(M.winnr, { row + 1, 0 })
   vim.cmd("normal! zz")
-  if M.variant.attach then
-    M.variant.attach(M.bufnr)
-  end
+  if M.variant.attach then M.variant.attach(M.bufnr) end
   vim.api.nvim__redraw({ win = M.winnr, valid = false, flush = true })
   return vim.bo[M.bufnr].filetype, (hrtime() - started) / 1e6
 end
@@ -154,9 +146,7 @@ local function collect(warmups, iterations, sample)
   local samples = {} ---@type number[]
   for index = 1, warmups + iterations do
     local value = sample(index)
-    if index > warmups and value then
-      samples[#samples + 1] = value
-    end
+    if index > warmups and value then samples[#samples + 1] = value end
   end
   return samples
 end
@@ -165,9 +155,7 @@ end
 ---@return number[]|nil
 function M.parse(iterations)
   local parse = M.variant.parse
-  if not parse then
-    return nil
-  end
+  if not parse then return nil end
   return collect(2, iterations, function()
     local started = hrtime()
     parse(M.bufnr)
@@ -211,9 +199,7 @@ function M.edit(kind, row, col, iterations)
     apply()
     local applied = hrtime()
     revert()
-    if index > 5 then
-      reverts[#reverts + 1] = (hrtime() - applied) / 1e6
-    end
+    if index > 5 then reverts[#reverts + 1] = (hrtime() - applied) / 1e6 end
     return (applied - started) / 1e6
   end)
   return { edit = edits, revert = reverts }
@@ -249,22 +235,16 @@ function M.redraw(mode, row, col, iterations)
       end
     elseif mode == "scroll" then
       top = top + height
-      if top + height > count then
-        top = 1
-      end
+      if top + height > count then top = 1 end
       vim.api.nvim_win_call(M.winnr, function()
         vim.fn.winrestview({ topline = top, lnum = top })
       end)
     end
     local elapsed, provider = redraw()
-    if index > 10 then
-      providers[#providers + 1] = provider
-    end
+    if index > 10 then providers[#providers + 1] = provider end
     return elapsed
   end)
-  if mode == "edit" and (10 + iterations) % 2 == 1 then
-    revert()
-  end
+  if mode == "edit" and (10 + iterations) % 2 == 1 then revert() end
   return { redraw = redraws, provider = providers }
 end
 
@@ -308,9 +288,7 @@ function M.load(paths)
     local bufnr = vim.fn.bufadd(path)
     vim.fn.bufload(bufnr)
     vim.api.nvim_set_option_value("filetype", "lua", { buf = bufnr })
-    if M.variant.attach then
-      M.variant.attach(bufnr)
-    end
+    if M.variant.attach then M.variant.attach(bufnr) end
   end
   local elapsed = (hrtime() - started) / 1e6
   collectgarbage("collect")
@@ -323,9 +301,7 @@ end
 ---@param iterations                    integer
 ---@return number[]|nil
 function M.matchparen(row, col, iterations)
-  if not M.variant.matchparen then
-    return nil
-  end
+  if not M.variant.matchparen then return nil end
   local callback = M.variant.matchparen()
   vim.api.nvim_win_set_cursor(M.winnr, { row + 1, col })
   return collect(10, iterations, function()

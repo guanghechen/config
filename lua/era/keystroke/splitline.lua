@@ -126,9 +126,7 @@ function M.textobject(ai_type)
   local start_line = lft + 1 ---@type integer
   local end_line = rht - 1 ---@type integer
 
-  if start_line > end_line then
-    return nil
-  end
+  if start_line > end_line then return nil end
 
   return { start_line - 1, 0, end_line - 1, #lines[end_line] }
 end

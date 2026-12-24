@@ -23,9 +23,7 @@ for _, case in ipairs({
 }) do
   t:test(case.name, function()
     local token = CancellationToken.new()
-    if case.cancel then
-      token:cancel()
-    end
+    if case.cancel then token:cancel() end
     t.assert_eq(case.cancel, token[case.method](token), case.method)
   end)
 end

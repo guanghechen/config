@@ -78,9 +78,7 @@ t:test("ancestor rename preserves identity while invalidating full-path filetype
 end)
 
 t:test("a retained symlink gets a directory icon when its missing target appears", function()
-  if stl.env.IS_WIN then
-    t.skip("needs Unix symbolic links and aliases")
-  end
+  if stl.env.IS_WIN then t.skip("needs Unix symbolic links and aliases") end
   local path = t:tempdir()
   assert(vim.uv.fs_symlink("target", path .. "/link"))
   local widget = fixture.widget(path)
@@ -240,9 +238,7 @@ t:test("a superseded first publication reuses completed icon work without publis
   local annotations = require("ux.filetree.annotations")
   local original_annotations = annotations.prepare
   t:patch_table(annotations, "prepare", function(...)
-    if not hold then
-      return original_annotations(...)
-    end
+    if not hold then return original_annotations(...) end
     return require("stl.c.future").new(function(resolve)
       pending[#pending + 1] = resolve
     end)

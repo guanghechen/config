@@ -209,9 +209,7 @@ for _, failure in ipairs({ "throw", "invalid future" }) do
             pending = resolve
           end)
         elseif mode == "failed" then
-          if failure == "throw" then
-            error("retargeted preparation failed", 0)
-          end
+          if failure == "throw" then error("retargeted preparation failed", 0) end
           return nil
         end
         return stl.c.Future.resolve(function() end)

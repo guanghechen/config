@@ -142,9 +142,7 @@ function M.new(props)
       comp_sep_hlname_active = winline_hl,
       get_max_width = function()
         local winnr = self._winnr ---@type integer|nil
-        if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-          return vim.api.nvim_win_get_width(winnr)
-        end
+        if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return vim.api.nvim_win_get_width(winnr) end
         return 0
       end,
       get_preset_context = function()
@@ -255,27 +253,19 @@ function M.new(props)
     value = stl.c.Observable.from_value(true),
     task = function()
       local bufnr = self._bufnr ---@type integer|nil
-      if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-        return
-      end
+      if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
       local ok, error = pcall(draw, bufnr)
-      if not ok then
-        stl.reporter.error({ from = fullname, subject = "Treeview", message = tostring(error) })
-      end
+      if not ok then stl.reporter.error({ from = fullname, subject = "Treeview", message = tostring(error) }) end
     end,
   })
 
   self.fullname = name
   self.draw = function(bufnr)
     local future = draw(bufnr)
-    if not future then
-      return Future.resolve(nil)
-    end
+    if not future then return Future.resolve(nil) end
     return future:then_(function(reply)
-      if reply and reply.kind == "Superseded" then
-        return native_tree:ready()
-      end
+      if reply and reply.kind == "Superseded" then return native_tree:ready() end
       return reply
     end)
   end
@@ -306,26 +296,20 @@ function M.new(props)
   end, true)
 
   stl.fn.observe({ _o_lnum_current }, function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
 
     local winnr = self._winnr ---@type integer|nil
     if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
       local cursor = vim.api.nvim_win_get_cursor(winnr) ---@type integer[]
       local lnum_current = _o_lnum_current:snapshot() ---@type integer
-      if cursor[1] ~= lnum_current and native_tree.view then
-        native_tree.view:set_cursor(lnum_current)
-      end
+      if cursor[1] ~= lnum_current and native_tree.view then native_tree.view:set_cursor(lnum_current) end
       self:mark_nvimbar_dirty()
     end
     self._scheduler_lnum_current:schedule()
   end, true)
 
   stl.fn.observe({ _o_lnum_present }, function()
-    if not self._disposed then
-      self._scheduler_lnum_present:schedule()
-    end
+    if not self._disposed then self._scheduler_lnum_present:schedule() end
   end, true)
 
   -- Insert mode reaches the window with a focus move and moves the cursor there as Normal mode does.
@@ -357,9 +341,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return nil
-  end
+  if self._disposed then return nil end
   self._disposed = true
 
   local fullname = self.fullname ---@type string
@@ -397,9 +379,7 @@ function M:dispose()
   local ok5, error5 = pcall(stl.nvim.buf.close, bufnr)
   local ok6, error6 = pcall(vim.api.nvim_clear_autocmds, { group = augroup_CursorMoved })
   local ok7, error7 = pcall(function()
-    if owned_nvimbar then
-      owned_nvimbar:dispose()
-    end
+    if owned_nvimbar then owned_nvimbar:dispose() end
   end)
   local ok8, error8 = pcall(scheduler_content.dispose, scheduler_content)
   local ok9, error9 = pcall(scheduler_lnum_current.dispose, scheduler_lnum_current)
@@ -472,9 +452,7 @@ function M:create_buf()
   self:__health__()
 
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    return bufnr, false
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then return bufnr, false end
 
   bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   self._bufnr = bufnr
@@ -499,9 +477,7 @@ function M:create_win(winopts, dimension)
   self:__health__()
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    return winnr, false
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return winnr, false end
 
   local bufnr, created = self:create_buf()
   local wincfg = {
@@ -535,9 +511,7 @@ function M:create_win(winopts, dimension)
   vim.api.nvim_set_option_value("wrap", false, { win = winnr, scope = "local" })
 
   self._tree:mount(winnr, bufnr, function(frame)
-    if self._disposed or self._winnr ~= winnr or not vim.api.nvim_win_is_valid(winnr) then
-      return
-    end
+    if self._disposed or self._winnr ~= winnr or not vim.api.nvim_win_is_valid(winnr) then return end
     local header = frame:header()
     self.lnum_total:next(header.row_count)
     -- A Visual gesture can be ahead of the native cursor acknowledgement; preserve its surface endpoint.
@@ -549,9 +523,7 @@ function M:create_win(winopts, dimension)
     vim.api.nvim_set_option_value("relativenumber", winopts.number, { win = winnr })
     vim.api.nvim_set_option_value("signcolumn", "yes", { win = winnr })
   end)
-  if not created then
-    self._scheduler_content:schedule({ immediate = true })
-  end
+  if not created then self._scheduler_content:schedule({ immediate = true }) end
   return winnr, true
 end
 
@@ -599,9 +571,7 @@ function M:resize(dimension)
   self:mark_nvimbar_dirty()
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return self
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return self end
 
   local wincfg = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
   wincfg.row = dimension.row
@@ -629,9 +599,7 @@ end
 function M:draw_now()
   self:__health__()
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-    return Future.resolve(nil)
-  end
+  if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return Future.resolve(nil) end
   self._scheduler_content:cancel()
   return self.draw(bufnr)
 end
@@ -639,9 +607,7 @@ end
 ---@return era.view.PickerResult
 function M:mark_nvimbar_dirty()
   self:__health__()
-  if self._nvimbar then
-    self._nvimbar:refresh()
-  end
+  if self._nvimbar then self._nvimbar:refresh() end
   return self
 end
 
@@ -672,9 +638,7 @@ function M:set_lnum_current(lnum)
   self:__health__()
   local total = self.lnum_total:snapshot() ---@type integer
   lnum = math.min(total, math.max(0, lnum)) ---@type integer
-  if self._tree.view then
-    self._tree.view:set_cursor(lnum)
-  end
+  if self._tree.view then self._tree.view:set_cursor(lnum) end
   self.lnum_current:next(lnum, { force = true })
   return self
 end

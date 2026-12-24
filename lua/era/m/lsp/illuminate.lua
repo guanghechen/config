@@ -83,9 +83,7 @@ local function get_reference_words(bufnr)
   end
 
   table.sort(words, function(a, b)
-    if a.from[1] ~= b.from[1] then
-      return a.from[1] < b.from[1]
-    end
+    if a.from[1] ~= b.from[1] then return a.from[1] < b.from[1] end
     return a.from[2] < b.from[2]
   end)
 
@@ -105,12 +103,8 @@ local function update_highlight()
   timer:stop()
   timer:start(config.debounce, 0, function()
     vim.schedule(function()
-      if vim.api.nvim_get_current_buf() ~= bufnr or not attached_buffers[bufnr] then
-        return
-      end
-      if not is_mode_enabled() or not has_highlight_capability(bufnr) then
-        return
-      end
+      if vim.api.nvim_get_current_buf() ~= bufnr or not attached_buffers[bufnr] then return end
+      if not is_mode_enabled() or not has_highlight_capability(bufnr) then return end
       vim.lsp.buf.clear_references()
       vim.lsp.buf.document_highlight()
     end)
@@ -124,9 +118,7 @@ local function clear_highlight()
     return
   end
   local _, current = get_reference_words(vim.api.nvim_get_current_buf())
-  if not current then
-    update_highlight()
-  end
+  if not current then update_highlight() end
 end
 
 ---@class era.m.lsp.illuminate
@@ -149,16 +141,12 @@ function M.jump(step, cycle)
   end
 
   local new_index = current_index + step
-  if cycle then
-    new_index = (new_index - 1) % #words + 1
-  end
+  if cycle then new_index = (new_index - 1) % #words + 1 end
 
   local target = words[new_index]
   if target then
     local winnr = vim.api.nvim_get_current_win() ---@type integer
-    if config.jumplist then
-      vim.cmd.normal({ "m`", bang = true })
-    end
+    if config.jumplist then vim.cmd.normal({ "m`", bang = true }) end
     vim.api.nvim_win_set_cursor(winnr, target.from)
     if config.notify_jump then
       stl.reporter.info({
@@ -167,9 +155,7 @@ function M.jump(step, cycle)
         message = ("Reference [%d/%d]"):format(new_index, #words),
       })
     end
-    if config.foldopen then
-      vim.cmd.normal({ "zv", bang = true })
-    end
+    if config.foldopen then vim.cmd.normal({ "zv", bang = true }) end
   elseif config.notify_end then
     stl.reporter.warn({
       from = __module_name__,
@@ -183,13 +169,9 @@ end
 ---@return nil
 function M.dressing(bufnr)
   local enabled = dot.context.flight.dressing_illuminate:snapshot() ---@type boolean
-  if not enabled or attached_buffers[bufnr] then
-    return
-  end
+  if not enabled or attached_buffers[bufnr] then return end
 
-  if not has_highlight_capability(bufnr) then
-    return
-  end
+  if not has_highlight_capability(bufnr) then return end
 
   attached_buffers[bufnr] = true
 
@@ -198,9 +180,7 @@ function M.dressing(bufnr)
     buf = bufnr,
     callback = function(ev)
       -- A completion menu switches between Insert submodes (i, ic) on every update.
-      if ev.event == "ModeChanged" and ev.match:find("^i[^:]*:i") then
-        return
-      end
+      if ev.event == "ModeChanged" and ev.match:find("^i[^:]*:i") then return end
       clear_highlight()
     end,
   })
@@ -230,9 +210,7 @@ end
 stl.fn.observe({ dot.context.flight.dressing_illuminate }, function()
   if dot.context.flight.dressing_illuminate:snapshot() then
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-      if vim.api.nvim_buf_is_loaded(bufnr) then
-        M.dressing(bufnr)
-      end
+      if vim.api.nvim_buf_is_loaded(bufnr) then M.dressing(bufnr) end
     end
     update_highlight()
   else

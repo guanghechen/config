@@ -90,16 +90,12 @@ function M.open(root, display, data, workspace)
             break
           elseif component ~= "." then
             node = source:node(node).parent
-            if not node then
-              break
-            end
+            if not node then break end
           end
         end
       end
     end
-    if node then
-      workspace_input = node == resource:node() and resource or self.data:inspect(source, node)
-    end
+    if node then workspace_input = node == resource:node() and resource or self.data:inspect(source, node) end
     self.state = M.await(self.data:create_state({ kind = "children_of", node = resource:node() }, display))
     -- Keep an observed occurrence even if another owner renames it before this state is created.
     self.native = yoz.ux.explorer.new(self.data:native(), self.state:native(), workspace_input)
@@ -125,9 +121,7 @@ end
 ---@return yoz.ux.filetree.Resource|nil
 function M:cursor(view)
   local frame = view:frame()
-  if not frame or not vim.api.nvim_win_is_valid(view.winnr) then
-    return nil
-  end
+  if not frame or not vim.api.nvim_win_is_valid(view.winnr) then return nil end
   local node = frame:node_at(vim.api.nvim_win_get_cursor(view.winnr)[1])
   return node and self.data:inspect(frame:source(), node) or nil
 end
@@ -136,12 +130,8 @@ end
 ---@return yoz.ux.filetree.Resource
 function M:target(view)
   local resource = self:cursor(view)
-  if not resource then
-    return self:root(view:frame())
-  end
-  if resource:info().directory then
-    return resource
-  end
+  if not resource then return self:root(view:frame()) end
+  if resource:info().directory then return resource end
   local source = resource:source()
   local parent = source:node(resource:node()).parent
   return parent and self.data:inspect(source, parent) or self:root(view:frame())
@@ -182,9 +172,7 @@ end
 function M:navigate(node, reveal)
   self._navigation_generation = (self._navigation_generation or 0) + 1
   return native_async.run(self.native:navigate(node, reveal)):map(function(value)
-    if value.kind ~= "Rejected" then
-      self._root_error = nil
-    end
+    if value.kind ~= "Rejected" then self._root_error = nil end
     return value
   end)
 end
@@ -193,9 +181,7 @@ end
 function M:navigate_parent()
   self._navigation_generation = (self._navigation_generation or 0) + 1
   return native_async.run(self.native:navigate_parent()):map(function(value)
-    if value.kind ~= "Rejected" then
-      self._root_error = nil
-    end
+    if value.kind ~= "Rejected" then self._root_error = nil end
     return value
   end)
 end
@@ -212,21 +198,13 @@ function M:navigate_path(path, reveal, valid)
     return not self._disposed and generation == self._navigation_generation and (not valid or valid())
   end
   return async.run_future(function()
-    if not current() then
-      return { kind = "NoChange" }
-    end
-    if reveal then
-      path = M.await(native_async.run(self.native:reveal_path(path)))
-    end
+    if not current() then return { kind = "NoChange" } end
+    if reveal then path = M.await(native_async.run(self.native:reveal_path(path))) end
     local resource ---@type yoz.ux.filetree.Resource|nil
     for attempt = 1, 3 do
-      if not current() then
-        return { kind = "NoChange" }
-      end
+      if not current() then return { kind = "NoChange" } end
       local result = self.data:resolve(path):await()
-      if not current() then
-        return { kind = "NoChange" }
-      end
+      if not current() then return { kind = "NoChange" } end
       if type(result) ~= "table" or result.kind ~= "Rejected" then
         resource = result
         break
@@ -245,9 +223,7 @@ end
 
 ---@return stl.c.Future
 function M:refresh()
-  if self._subscriptions then
-    self._subscriptions:refresh()
-  end
+  if self._subscriptions then self._subscriptions:refresh() end
   return self.data:refresh(self.state)
 end
 
@@ -266,38 +242,26 @@ end
 ---@param frame                         yoz.ux.treeview.Frame
 ---@return nil
 function M:observe_root(frame)
-  if not self.state:native():applicable(frame) then
-    return
-  end
+  if not self.state:native():applicable(frame) then return end
   local root = assert(frame:header().root.node, "Explorer requires a directory display root")
   local node = frame:source():node(root)
   local error = node and node.error
   local key = error and table.concat({ root, error.code, error.message }, "\0") or nil
-  if key == self._reported_root_error then
-    return
-  end
+  if key == self._reported_root_error then return end
   self._reported_root_error = key
-  if error then
-    M.report("Directory scan failed: " .. error.message .. "\nPress R in Explorer to retry.")
-  end
+  if error then M.report("Directory scan failed: " .. error.message .. "\nPress R in Explorer to retry.") end
 end
 
 ---@return string
 ---@return "error"|"progress"|nil priority
 function M:status_text()
-  if self._root_error then
-    return "root unavailable · <BS> parent"
-  end
-  if self.preparing then
-    return self._preparation.label, "progress"
-  end
+  if self._root_error then return "root unavailable · <BS> parent" end
+  if self.preparing then return self._preparation.label, "progress" end
   if self.job and self.progress then
     if self.progress.confirmation then
       return self.progress.confirmation.kind == "prepare_move" and "preparing rename" or "confirm overwrite", "progress"
     end
-    if self.progress.cancelling then
-      return "stopping", "progress"
-    end
+    if self.progress.cancelling then return "stopping", "progress" end
     local progress = self.progress
     ---@cast progress -?
     local size = string.format("%d B", progress.bytes)
@@ -315,17 +279,13 @@ function M:status_text()
   if root and root.error then
     return root.child_count > 0 and "read failed · cached · R" or "read failed · R retry", "error"
   end
-  if self.watch and (self.watch.error or self.watch.limited) then
-    return "watch limited · R refresh"
-  end
+  if self.watch and (self.watch.error or self.watch.limited) then return "watch limited · R refresh" end
   return self:mode(frame) or ""
 end
 
 ---@return string
 function M:result_text()
-  if not self.operation then
-    return "No Explorer operations."
-  end
+  if not self.operation then return "No Explorer operations." end
   local counts = self._counts
   local editor = counts.editor_failed > 0
       and string.format(", %d editor sync issue%s", counts.editor_failed, counts.editor_failed == 1 and "" or "s")
@@ -348,9 +308,7 @@ function M:operate(view, request)
   local jobs = require("era.m.explorer.jobs")
   self._operation_sequence = (self._operation_sequence or 0) + 1
   local operation_sequence = self._operation_sequence
-  if request.kind ~= "copy_to_path" and request.kind ~= "move_to_path" then
-    return jobs.start(self, view, request)
-  end
+  if request.kind ~= "copy_to_path" and request.kind ~= "move_to_path" then return jobs.start(self, view, request) end
   local state = self.state
   local sequence = state:navigation_sequence()
   local generation = self._navigation_generation
@@ -425,18 +383,14 @@ function M:operate(view, request)
     })
   )
   operation:finally(function(ok, job)
-    if not ok or not job then
-      clear_focus_watch()
-    end
+    if not ok or not job then clear_focus_watch() end
   end)
   return operation
 end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   for view in pairs(self.views) do
     view:detach()
@@ -446,9 +400,7 @@ function M:dispose()
     self._subscriptions:dispose(self)
     self._subscriptions = nil
   end
-  if self.preparing then
-    require("era.m.explorer.jobs").cancel(self)
-  end
+  if self.preparing then require("era.m.explorer.jobs").cancel(self) end
   -- The job registry retains this session until IO has reached its terminal state.
   self:_release()
 end

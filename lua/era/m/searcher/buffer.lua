@@ -93,36 +93,24 @@ end
 ---@param match                         yoz.search.ITextRange
 ---@return nil
 local function highlight_text_match(bufnr, namespace, hlgroup, match)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local line_count = vim.api.nvim_buf_line_count(bufnr) ---@type integer
-  if line_count == 0 then
-    return
-  end
+  if line_count == 0 then return end
 
   local start_row = math.max(0, (match.lx or 1) - 1) ---@type integer
   local end_row = math.max(0, (match.ly or match.lx or 1) - 1) ---@type integer
-  if start_row >= line_count then
-    return
-  end
-  if end_row >= line_count then
-    end_row = line_count - 1
-  end
+  if start_row >= line_count then return end
+  if end_row >= line_count then end_row = line_count - 1 end
 
   local function line_length(row)
-    if row < 0 or row >= line_count then
-      return 0
-    end
+    if row < 0 or row >= line_count then return 0 end
     local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] or ""
     return #line
   end
 
   local function highlight_range(row, col_start, col_end)
-    if row < 0 or row >= line_count then
-      return
-    end
+    if row < 0 or row >= line_count then return end
     col_start = math.max(0, col_start)
     col_end = math.max(col_start, col_end)
     vim.api.nvim_buf_set_extmark(bufnr, namespace, row, col_start, {
@@ -198,9 +186,7 @@ local function set_preview(bufnr, current, sr, sc, er, ec, replacement, marks)
     hl_group = current and "m_sr_search_cur" or "m_sr_search",
     priority = vim.hl.priorities.user,
   })
-  if replacement == "" then
-    return { struck }
-  end
+  if replacement == "" then return { struck } end
   local inline = vim.api.nvim_buf_set_extmark(bufnr, NSNR_REPLACE_PREVIEW, er, ec, {
     id = marks and marks[2],
     virt_text = { { replacement, current and "m_sr_replace_cur" or "m_sr_replace" } },
@@ -216,14 +202,10 @@ end
 ---@param current                       boolean
 ---@return nil
 local function restyle_preview(bufnr, marks, current)
-  if marks == nil then
-    return
-  end
+  if marks == nil then return end
   local struck = vim.api.nvim_buf_get_extmark_by_id(bufnr, NSNR_REPLACE_PREVIEW, marks[1], { details = true })
   local details = struck[3] ---@type vim.api.keyset.extmark_details|nil
-  if details == nil then
-    return
-  end
+  if details == nil then return end
   local replacement = "" ---@type string
   if marks[2] ~= nil then
     local inline = vim.api.nvim_buf_get_extmark_by_id(bufnr, NSNR_REPLACE_PREVIEW, marks[2], { details = true })
@@ -359,9 +341,7 @@ end
 
 ---@param winnr_source                  integer
 function M:attach(winnr_source)
-  if not vim.api.nvim_win_is_valid(winnr_source) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr_source) then return end
 
   self:__clear__()
 
@@ -377,9 +357,7 @@ function M:attach(winnr_source)
     local mode = vim.fn.mode() ---@type string
     if mode == "v" or mode == "V" or mode == "\22" then -- visual, visual-line, visual-block
       local selected_text = stl.nvim.buf.retrieve_selected_text() ---@type string|nil
-      if selected_text ~= nil and selected_text ~= "" then
-        self.o_search_pattern:next(selected_text)
-      end
+      if selected_text ~= nil and selected_text ~= "" then self.o_search_pattern:next(selected_text) end
     end
   end
 
@@ -387,9 +365,7 @@ function M:attach(winnr_source)
 
   -- Create replacer window if replace mode is enabled
   local flag_replace = self.o_flag_replace:snapshot() ---@type boolean
-  if flag_replace then
-    self:__create_replacer_window_as_needed__()
-  end
+  if flag_replace then self:__create_replacer_window_as_needed__() end
 
   vim.api.nvim_set_current_win(winnr_finder)
 
@@ -412,9 +388,7 @@ function M:close()
   local bufnr_source = self._bufnr_source ---@type integer|nil
 
   self._winnr_finder = nil
-  if winnr_finder ~= nil and vim.api.nvim_win_is_valid(winnr_finder) then
-    vim.api.nvim_win_close(winnr_finder, true)
-  end
+  if winnr_finder ~= nil and vim.api.nvim_win_is_valid(winnr_finder) then vim.api.nvim_win_close(winnr_finder, true) end
 
   self._bufnr_finder = nil
   if bufnr_finder ~= nil and vim.api.nvim_buf_is_valid(bufnr_finder) then
@@ -466,9 +440,7 @@ end
 ---@return nil
 function M:focus_source()
   local winnr = self._winnr_source ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_set_current_win(winnr)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_set_current_win(winnr) end
 end
 
 ---@return nil
@@ -520,24 +492,16 @@ end
 ---@return nil
 function M:goto_prev_match()
   local matches = self._matches ---@type yoz.search.ITextRange[]|nil
-  if matches == nil then
-    return
-  end
+  if matches == nil then return end
 
   local N = #matches ---@type integer
-  if N < 1 then
-    return
-  end
+  if N < 1 then return end
 
   local winnr = self._winnr_source ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
-  if bufnr ~= self._bufnr_source then
-    return
-  end
+  if bufnr ~= self._bufnr_source then return end
 
   local index_current = self.o_match_index:snapshot() ---@type integer
   local index = stl.fn.navigate_circular(index_current, -1, N) ---@type integer
@@ -557,24 +521,16 @@ end
 ---@return nil
 function M:goto_next_match()
   local matches = self._matches ---@type yoz.search.ITextRange[]|nil
-  if matches == nil then
-    return
-  end
+  if matches == nil then return end
 
   local N = #matches ---@type integer
-  if N < 1 then
-    return
-  end
+  if N < 1 then return end
 
   local winnr = self._winnr_source ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
-  if bufnr ~= self._bufnr_source then
-    return
-  end
+  if bufnr ~= self._bufnr_source then return end
 
   local index_current = self.o_match_index:snapshot() ---@type integer
   local index = stl.fn.navigate_circular(index_current, 1, N) ---@type integer
@@ -597,9 +553,7 @@ function M:set_prompt()
   local winnr = self._winnr_finder ---@type integer|nil
   local lnum = 1 ---@type integer
 
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    lnum = vim.fn.line("w0", winnr)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then lnum = vim.fn.line("w0", winnr) end
 
   local group = dot.var.sign.GROUP_SEARCHER_BUFFER_PROMPT ---@type string
   local sign = dot.var.sign.SEARCHER_BUFFER_PROMPT ---@type string
@@ -668,9 +622,7 @@ function M:replace_current_match()
     return
   end
 
-  if not self:__require_fresh_matches__("Replace Current Match") then
-    return
-  end
+  if not self:__require_fresh_matches__("Replace Current Match") then return end
 
   local lines = vim.api.nvim_buf_get_lines(bufnr_source, 0, -1, true) ---@type string[]
   local replacements, replace_err = self:__expand__(lines, { current_match })
@@ -767,9 +719,7 @@ function M:replace_all_matches()
     return
   end
 
-  if not self:__require_fresh_matches__("Replace All Matches") then
-    return
-  end
+  if not self:__require_fresh_matches__("Replace All Matches") then return end
 
   local lines = vim.api.nvim_buf_get_lines(bufnr_source, 0, -1, true) ---@type string[]
   local replacements, replace_err = self:__expand__(lines, matches)
@@ -829,9 +779,7 @@ end
 ---@return boolean
 function M:__create_finder_buffer_as_needed__()
   local bufnr = self._bufnr_finder ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    return bufnr, false
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then return bufnr, false end
 
   bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   self._bufnr_finder = bufnr
@@ -872,9 +820,7 @@ end
 ---@return boolean
 function M:__create_replacer_buffer_as_needed__()
   local bufnr = self._bufnr_replacer ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    return bufnr, false
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then return bufnr, false end
 
   bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   self._bufnr_replacer = bufnr
@@ -913,9 +859,7 @@ end
 ---@return boolean
 function M:__create_finder_window_as_needed__()
   local winnr = self._winnr_finder ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    return winnr, false
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return winnr, false end
 
   local pattern_line_count = self.o_search_pattern_linecount:snapshot() ---@type integer
   local height = calculate_dynamic_height(pattern_line_count) ---@type integer
@@ -968,15 +912,11 @@ end
 ---@return boolean
 function M:__create_replacer_window_as_needed__()
   local winnr = self._winnr_replacer ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    return winnr, false
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return winnr, false end
 
   -- Get finder window config to position replacer below it
   local finder_winnr = self._winnr_finder ---@type integer|nil
-  if finder_winnr == nil or not vim.api.nvim_win_is_valid(finder_winnr) then
-    return -1, false
-  end
+  if finder_winnr == nil or not vim.api.nvim_win_is_valid(finder_winnr) then return -1, false end
 
   local finder_config = vim.api.nvim_win_get_config(finder_winnr)
   local width = finder_config.width ---@type integer
@@ -1105,9 +1045,7 @@ function M:__create_keymaps__(raw_flags, window_type)
       aliases = { "<D-j>", "<M-j>" },
       desc = "search_buffer: focus replacer window (move down)",
       callback = function()
-        if window_type == "finder" then
-          self:focus_replacer()
-        end
+        if window_type == "finder" then self:focus_replacer() end
       end,
     },
     {
@@ -1116,9 +1054,7 @@ function M:__create_keymaps__(raw_flags, window_type)
       aliases = { "<D-k>", "<M-k>" },
       desc = "search_buffer: focus finder window (move up)",
       callback = function()
-        if window_type == "replacer" then
-          self:focus_finder()
-        end
+        if window_type == "replacer" then self:focus_finder() end
       end,
     },
     {
@@ -1188,16 +1124,12 @@ function M:__create_nvimbar__(o_match_index, o_match_total, flags)
     comp_sep_hlname_active = "f_wl_searcher",
     get_max_width = function()
       local winnr = self._winnr_finder ---@type integer|nil
-      if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-        return vim.api.nvim_win_get_width(winnr)
-      end
+      if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return vim.api.nvim_win_get_width(winnr) end
       return 0
     end,
     get_preset_context = function()
       local winnr = self._winnr_finder ---@type integer|nil
-      if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-        return { winnr = winnr }
-      end
+      if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return { winnr = winnr } end
       return {}
     end,
     is_active = function()
@@ -1212,9 +1144,7 @@ function M:__create_nvimbar__(o_match_index, o_match_total, flags)
     end,
     validate = function()
       local winnr = self._winnr_finder ---@type integer|nil
-      if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-        return "The finder window is not valid."
-      end
+      if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return "The finder window is not valid." end
     end,
   })
     :place({
@@ -1342,9 +1272,7 @@ end
 ---@return nil
 function M:__resize__()
   local winnr = self._winnr_finder ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return end
 
   -- Calculate new dynamic height based on current search pattern
   local pattern_line_count = self.o_search_pattern_linecount:snapshot() ---@type integer
@@ -1365,14 +1293,10 @@ end
 ---@return nil
 function M:__search__()
   local bufnr_finder = self._bufnr_finder ---@type integer|nil
-  if bufnr_finder == nil or not vim.api.nvim_buf_is_valid(bufnr_finder) then
-    return
-  end
+  if bufnr_finder == nil or not vim.api.nvim_buf_is_valid(bufnr_finder) then return end
 
   local bufnr_source = self._bufnr_source ---@type integer|nil
-  if bufnr_source == nil or not vim.api.nvim_buf_is_valid(bufnr_source) then
-    return
-  end
+  if bufnr_source == nil or not vim.api.nvim_buf_is_valid(bufnr_source) then return end
 
   self._changedtick = vim.api.nvim_buf_get_changedtick(bufnr_source)
   local pattern = self.o_search_pattern:snapshot() ---@type string
@@ -1469,9 +1393,7 @@ function M:__search__()
   elseif not pattern_changed and not buffer_changed then
     -- Pattern and buffer unchanged - preserve current match index
     local current_index = self.o_match_index:snapshot() ---@type integer
-    if current_index > 0 then
-      match_index = math.min(current_index, #matches)
-    end
+    if current_index > 0 then match_index = math.min(current_index, #matches) end
   end
   self.o_match_index:next(match_index)
 
@@ -1526,9 +1448,7 @@ end
 ---@param subject                       string
 ---@return boolean
 function M:__require_fresh_matches__(subject)
-  if vim.api.nvim_buf_get_changedtick(self._bufnr_source) == self._changedtick then
-    return true
-  end
+  if vim.api.nvim_buf_get_changedtick(self._bufnr_source) == self._changedtick then return true end
 
   self:__search__()
   stl.reporter.warn({
@@ -1543,18 +1463,14 @@ end
 ---@return nil
 function M:__update_replace_preview__()
   local bufnr_source = self._bufnr_source ---@type integer|nil
-  if bufnr_source == nil or not vim.api.nvim_buf_is_valid(bufnr_source) then
-    return
-  end
+  if bufnr_source == nil or not vim.api.nvim_buf_is_valid(bufnr_source) then return end
 
   self:__clear_replace_preview__(bufnr_source)
 
   local flag_replace = self.o_flag_replace:snapshot() ---@type boolean
 
   -- Only show replace preview if replace mode is enabled
-  if not flag_replace then
-    return
-  end
+  if not flag_replace then return end
 
   -- Ensure replacer window exists if replace mode is enabled
   local winnr_replacer = self._winnr_replacer ---@type integer|nil
@@ -1568,21 +1484,15 @@ function M:__update_replace_preview__()
   end
 
   -- Still need a valid replacer window to show preview
-  if winnr_replacer == nil or not vim.api.nvim_win_is_valid(winnr_replacer) then
-    return
-  end
+  if winnr_replacer == nil or not vim.api.nvim_win_is_valid(winnr_replacer) then return end
 
   local search_pattern = self.o_search_pattern:snapshot() ---@type string
 
   -- Don't show preview if search pattern is empty
-  if search_pattern == "" then
-    return
-  end
+  if search_pattern == "" then return end
 
   local matches = self._matches ---@type yoz.search.ITextRange[]|nil
-  if not matches or #matches == 0 then
-    return
-  end
+  if not matches or #matches == 0 then return end
 
   -- The matches are positions in the text the search saw; after an edit the search runs again and renders the preview.
   if vim.api.nvim_buf_get_changedtick(bufnr_source) ~= self._changedtick then
@@ -1632,9 +1542,7 @@ function M:__restyle_current_preview__()
   local bufnr = self._bufnr_source ---@type integer|nil
   local marks = self._preview_marks ---@type table<integer, integer[]>|nil
   local current = self.o_match_index:snapshot() ---@type integer
-  if bufnr == nil or marks == nil or current == self._preview_current then
-    return
-  end
+  if bufnr == nil or marks == nil or current == self._preview_current then return end
 
   restyle_preview(bufnr, marks[self._preview_current], false)
   restyle_preview(bufnr, marks[current], true)
@@ -1645,9 +1553,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 function M:__setup_source_keymaps__(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   local keymap_opts = { buf = bufnr, noremap = true, silent = true }
 
@@ -1690,9 +1596,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 function M:__cleanup_source_keymaps__(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
 
   pcall(vim.keymap.del, "n", "n", { buf = bufnr })
   pcall(vim.keymap.del, "n", "N", { buf = bufnr })

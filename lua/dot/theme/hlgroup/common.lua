@@ -128,9 +128,7 @@ function M.on_mode_changed()
   local mode = M.resolve_mode() ---@type string
   -- Every nvim_set_hl forces a full redraw even for an unchanged link, and transitions within one
   -- category (i/ic, n/no) fire on most keystrokes.
-  if mode == linked_mode then
-    return
-  end
+  if mode == linked_mode then return end
   linked_mode = mode
 
   for _, color in ipairs(colors) do

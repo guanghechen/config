@@ -79,9 +79,7 @@ local function get_whitespace_style(winnr)
     local listchars = vim.opt_local.listchars:get() --[[@as table<string, string>]]
     local tab_chars = split_chars(listchars.tab or "") ---@type string[]
     local leading_multispace = listchars.leadmultispace ---@type string|nil
-    if leading_multispace == nil and listchars.lead == nil then
-      leading_multispace = listchars.multispace
-    end
+    if leading_multispace == nil and listchars.lead == nil then leading_multispace = listchars.multispace end
     local multispace = split_chars(leading_multispace or "") ---@type string[]
     local blank_multispace = split_chars(listchars.multispace or "") ---@type string[]
     return {
@@ -114,13 +112,9 @@ end
 ---@param options                       era.dressing.indentline.parser.IOptions
 ---@return integer|nil
 local function get_line_level(bufnr, lnum, options)
-  if lnum <= 0 then
-    return nil
-  end
+  if lnum <= 0 then return nil end
   local line = vim.api.nvim_buf_get_lines(bufnr, lnum - 1, lnum, false)[1] ---@type string|nil
-  if line == nil then
-    return nil
-  end
+  if line == nil then return nil end
   local level = parser.get_indent_level(line, options) ---@type integer
   return level
 end
@@ -143,19 +137,13 @@ local function get_parse_context(bufnr, lines, parse_start_row, parse_end_row, l
   local last_line = lines[#lines] ---@type string|nil
   local needs_previous = parse_start_row > 0 and first_line ~= nil and first_line:find("^%s*$") ~= nil ---@type boolean
   local needs_following = parse_end_row < line_count and last_line ~= nil and last_line:find("^%s*$") ~= nil ---@type boolean
-  if not needs_previous and not needs_following then
-    return nil, cached
-  end
+  if not needs_previous and not needs_following then return nil, cached end
 
   local previous_lnum = 0 ---@type integer
   local following_lnum = 0 ---@type integer
   vim.api.nvim_buf_call(bufnr, function()
-    if needs_previous then
-      previous_lnum = vim.fn.prevnonblank(parse_start_row)
-    end
-    if needs_following then
-      following_lnum = vim.fn.nextnonblank(parse_end_row + 1)
-    end
+    if needs_previous then previous_lnum = vim.fn.prevnonblank(parse_start_row) end
+    if needs_following then following_lnum = vim.fn.nextnonblank(parse_end_row + 1) end
   end)
 
   ---@type era.dressing.indentline.parser.IContext
@@ -166,9 +154,7 @@ local function get_parse_context(bufnr, lines, parse_start_row, parse_end_row, l
 
   for _, line in ipairs(lines) do
     -- Native nonblank searches only skip spaces/tabs, unlike Lua's broader %s.
-    if line:find("^[ \t]*$") == nil then
-      return context, cached
-    end
+    if line:find("^[ \t]*$") == nil then return context, cached end
   end
 
   return context,
@@ -245,9 +231,7 @@ function M.build_frame(winnr, bufnr, start_row, end_row)
   local leftcol = get_leftcol(winnr) ---@type integer
   local cached = frames[winnr] ---@type era.dressing.indentline.render.IFrame|nil
   if cached ~= nil and content_matches(cached, bufnr, changedtick, start_row, end_row) then
-    if cached.leftcol == leftcol then
-      return cached, false
-    end
+    if cached.leftcol == leftcol then return cached, false end
     cached.leftcol = leftcol
     cached.row_virt_texts = {}
     return cached, true
@@ -342,14 +326,10 @@ function M.make_virt_text(frame, row, config)
   local level = frame.levels[row] or 0 ---@type integer
   local shiftwidth = frame.indent_options.shiftwidth ---@type integer
   local target_width = level * shiftwidth ---@type integer
-  if level < 1 or target_width <= frame.leftcol then
-    return nil, nil
-  end
+  if level < 1 or target_width <= frame.leftcol then return nil, nil end
 
   local cached = frame.row_virt_texts[row] ---@type string|false|nil
-  if cached == false then
-    return nil, nil
-  end
+  if cached == false then return nil, nil end
   local virt_text = cached ---@type string|nil
   if virt_text == nil then
     local tab_whitespace = frame.tab_whitespaces[row] ---@type string|nil
@@ -460,16 +440,12 @@ end
 ---@return nil
 local function draw_range(winnr, bufnr, begin_row, end_row, end_col, config)
   local frame = frames[winnr] ---@type era.dressing.indentline.render.IFrame|nil
-  if frame == nil or frame.bufnr ~= bufnr then
-    return
-  end
+  if frame == nil or frame.bufnr ~= bufnr then return end
 
   local last_row = end_col == 0 and end_row - 1 or end_row ---@type integer
   begin_row = math.max(begin_row, frame.start_row)
   last_row = math.min(last_row, frame.end_row - 1)
-  if begin_row > last_row then
-    return
-  end
+  if begin_row > last_row then return end
 
   if frame.is_current then
     draw_rows(frame, bufnr, begin_row, last_row, config)
@@ -495,9 +471,7 @@ end
 ---@param is_enabled                    fun(bufnr: integer): boolean
 ---@return nil
 function M.setup(config, is_enabled)
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   vim.api.nvim_set_decoration_provider(namespace, {
@@ -509,13 +483,9 @@ function M.setup(config, is_enabled)
       -- on_win's exclusive bottom is clamped to the last buffer row at EOF.
       -- Normalize it to the half-open ranges used by frames and on_range.
       local line_count = vim.api.nvim_buf_line_count(bufnr) ---@type integer
-      if end_row == line_count - 1 then
-        end_row = line_count
-      end
+      if end_row == line_count - 1 then end_row = line_count end
       local frame, rebuilt = M.build_frame(winnr, bufnr, start_row, end_row)
-      if frame == nil then
-        return false
-      end
+      if frame == nil then return false end
       frame.is_current = vim.api.nvim_get_current_win() == winnr
       if rebuilt then
         draw_range(winnr, bufnr, frame.start_row, frame.end_row, 0, config)

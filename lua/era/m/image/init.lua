@@ -26,9 +26,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -46,18 +44,12 @@ end
 ---@return nil
 function M.dressing()
   -- Graphics-protocol image/math preview is only enabled on macOS by choice.
-  if not stl.env.IS_OSX then
-    return
-  end
+  if not stl.env.IS_OSX then return end
 
   local state = require("era.m.image.state")
-  if not state.is_support_terminal() then
-    return
-  end
+  if not state.is_support_terminal() then return end
 
-  if state.did_setup then
-    return
-  end
+  if state.did_setup then return end
 
   -- The pane's own `allow-passthrough` (empty when it follows its window), given back whenever this Neovim stops
   -- drawing: the shell then in the pane must not pass every escape sequence a program prints on to the terminal.
@@ -65,9 +57,7 @@ function M.dressing()
   if stl.env.IS_TMUX then
     -- Popups have no owning pane to enable passthrough for.
     local pane = vim.env.TMUX_PANE
-    if pane == nil then
-      return
-    end
+    if pane == nil then return end
 
     local shown = vim
       .system({ "tmux", "show-options", "-p", "-q", "-v", "-t", pane, "allow-passthrough" }, { text = true, timeout = 1000 })
@@ -84,9 +74,7 @@ function M.dressing()
 
   ---@return nil
   local function give_back_passthrough()
-    if passthrough ~= nil then
-      set_passthrough(vim.env.TMUX_PANE, passthrough)
-    end
+    if passthrough ~= nil then set_passthrough(vim.env.TMUX_PANE, passthrough) end
   end
 
   state.did_setup = true
@@ -96,9 +84,7 @@ function M.dressing()
   stl.fn.observe({ dot.context.theme.theme }, function()
     vim.schedule(function()
       local Image = package.loaded["era.m.image.image"]
-      if Image ~= nil then
-        Image.recolor()
-      end
+      if Image ~= nil then Image.recolor() end
     end)
   end, true)
 
@@ -109,9 +95,7 @@ function M.dressing()
       vim.schedule(function()
         local Placement = package.loaded["era.m.image.placement"]
         -- A buffer read again meanwhile (`:bdelete | edit`) already replaced its placements.
-        if Placement ~= nil and not vim.api.nvim_buf_is_loaded(e.buf) then
-          Placement.clean(e.buf)
-        end
+        if Placement ~= nil and not vim.api.nvim_buf_is_loaded(e.buf) then Placement.clean(e.buf) end
       end)
     end,
   })
@@ -121,9 +105,7 @@ function M.dressing()
     once = true,
     callback = function()
       local Placement = package.loaded["era.m.image.placement"]
-      if Placement ~= nil then
-        Placement.clean()
-      end
+      if Placement ~= nil then Placement.clean() end
       -- Only after the deletions above, which still pass through.
       give_back_passthrough()
     end,
@@ -183,9 +165,7 @@ function M.dressing()
       vim.system(command, { text = true, timeout = 1000 }, function(result)
         local id = vim.trim(result.stdout or "") ---@type string
         -- Without a client the format reads ":" (nothing to resend for).
-        if result.code ~= 0 or id == "" or id == ":" or id == client then
-          return
-        end
+        if result.code ~= 0 or id == "" or id == ":" or id == client then return end
         local changed = client ~= nil
         client = id
         if changed then
@@ -229,17 +209,13 @@ function M.dressing()
     local supported_lang_set = {} ---@type table<string, true>
     for _, query in ipairs(queries) do
       local lang = query:match("queries/(.-)/images%.scm") ---@type string|nil
-      if lang then
-        supported_lang_set[lang] = true
-      end
+      if lang then supported_lang_set[lang] = true end
     end
 
     ---@param bufnr                      integer
     ---@return boolean
     local function is_doc_supported(bufnr)
-      if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
-        return false
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then return false end
 
       local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
       -- Resolve aliases without loading the parser stack.
@@ -250,14 +226,10 @@ function M.dressing()
     ---@param bufnr                      integer
     ---@return nil
     local function attach_doc(bufnr)
-      if not is_doc_supported(bufnr) then
-        return
-      end
+      if not is_doc_supported(bufnr) then return end
 
       vim.schedule(function()
-        if is_doc_supported(bufnr) then
-          require("era.m.image.doc").attach(bufnr)
-        end
+        if is_doc_supported(bufnr) then require("era.m.image.doc").attach(bufnr) end
       end)
     end
 

@@ -27,24 +27,18 @@ end
 ---@return integer[] One-based row, zero-based byte column
 function M.end_position(bufnr, range, motion)
   local row, col = range[3], range[4]
-  if row == range[1] and col == range[2] then
-    return { row + 1, col }
-  end
+  if row == range[1] and col == range[2] then return { row + 1, col } end
   if col == 0 then
     row = row - 1
     local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, true)[1] ---@type string
-    if not motion then
-      return { row + 1, #line }
-    end
+    if not motion then return { row + 1, #line } end
     col = #line
   end
   local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, true)[1] ---@type string
   col = math.max(0, col - 1)
   while col > 0 do
     local byte = line:byte(col + 1) ---@type integer|nil
-    if byte == nil or byte < 128 or byte >= 192 then
-      break
-    end
+    if byte == nil or byte < 128 or byte >= 192 then break end
     col = col - 1
   end
   return { row + 1, col }
@@ -77,18 +71,12 @@ end
 ---@param id                            integer
 ---@return nil
 function M.finish_select(id)
-  if id ~= selection_id then
-    return
-  end
+  if id ~= selection_id then return end
   local registers = pending_registers
   pending_registers = nil
-  if registers == nil then
-    return
-  end
+  if registers == nil then return end
   for name, info in pairs(registers) do
-    if name ~= '"' then
-      vim.fn.setreg(name, info.regcontents or {}, info.regtype or "v")
-    end
+    if name ~= '"' then vim.fn.setreg(name, info.regcontents or {}, info.regtype or "v") end
   end
   local unnamed = registers['"']
   vim.fn.setreg('"', unnamed.regcontents and unnamed or { regcontents = {}, regtype = "v" })
@@ -106,9 +94,7 @@ function M.select(kind, id, opts)
   opts = opts or {}
   local register = vim.v.register:lower() ---@type string
   normal_mode()
-  if not Find.is_enabled(vim.api.nvim_get_current_buf()) then
-    return
-  end
+  if not Find.is_enabled(vim.api.nvim_get_current_buf()) then return end
   local range, reason = Find.find(kind, id, opts)
   if range == nil then
     notify(reason or ("No " .. kind .. id .. " textobject found"))
@@ -132,9 +118,7 @@ function M.select(kind, id, opts)
     vim.cmd("normal! zv")
     vim.cmd.normal({ args = { vis_mode }, bang = true })
     local ending = M.end_position(bufnr, range)
-    if vim.o.selection == "exclusive" and vis_mode == "v" and not empty then
-      ending = { range[3] + 1, range[4] }
-    end
+    if vim.o.selection == "exclusive" and vis_mode == "v" and not empty then ending = { range[3] + 1, range[4] } end
     vim.api.nvim_win_set_cursor(winnr, ending)
     vim.cmd("normal! zv")
     vim.fn.winrestview({ leftcol = leftcol })
@@ -144,15 +128,11 @@ function M.select(kind, id, opts)
         ['"'] = vim.fn.getreginfo('"'),
         ["-"] = vim.fn.getreginfo("-"),
       }
-      if register ~= "_" then
-        pending_registers[register] = vim.fn.getreginfo(register)
-      end
+      if register ~= "_" then pending_registers[register] = vim.fn.getreginfo(register) end
       -- Clipboard routing may be resolved by the native operator after this command returns.
       for flag in vim.o.clipboard:gmatch("[^,]+") do
         local name = flag == "unnamedplus" and "+" or flag == "unnamed" and "*" or nil
-        if name ~= nil then
-          pending_registers[name] = vim.fn.getreginfo(name)
-        end
+        if name ~= nil then pending_registers[name] = vim.fn.getreginfo(name) end
       end
       vim.o.eventignore = "all"
       local keys = vim.api.nvim_replace_termcodes("<Esc>i <Esc>v", true, false, true) ---@type string
@@ -183,9 +163,7 @@ end
 ---@param prompt                        string[]|nil
 ---@return nil
 function M.move_edge(side, id, count, prompt)
-  if not Find.is_enabled(vim.api.nvim_get_current_buf()) then
-    return
-  end
+  if not Find.is_enabled(vim.api.nvim_get_current_buf()) then return end
   -- n remains available for numeric edge motions; an/in belong to native selection.
   id = id == "n" and "N" or id
   local range, reason = Find.find("a", id, { prompt = prompt })
@@ -197,14 +175,10 @@ function M.move_edge(side, id, count, prompt)
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local position = side == "left" and { range[1] + 1, range[2] } or M.end_position(bufnr, range, true)
   local cursor = vim.api.nvim_win_get_cursor(winnr)
-  if cursor[1] == position[1] and cursor[2] == position[2] then
-    count = count + 1
-  end
+  if cursor[1] == position[1] and cursor[2] == position[2] then count = count + 1 end
   if count > 1 then
     range = Find.find("a", id, { count = count, prompt = prompt })
-    if range == nil then
-      return
-    end
+    if range == nil then return end
     position = side == "left" and { range[1] + 1, range[2] } or M.end_position(bufnr, range, true)
   end
   vim.cmd("normal! m'")
@@ -221,9 +195,7 @@ end
 function M.move(captures, group, direction, use_end, count)
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
-  if not Find.is_enabled(bufnr) then
-    return
-  end
+  if not Find.is_enabled(bufnr) then return end
   local cursor = vim.api.nvim_win_get_cursor(winnr)
   for attempt = 1, 2 do
     local rows = attempt == 1 and { math.max(0, cursor[1] - 501), cursor[1] + 500 } or nil ---@type integer[]|nil
@@ -254,16 +226,12 @@ function M.move(captures, group, direction, use_end, count)
       -- as with `e`; a motion to a start stays exclusive, as with `w` and `]]`.
       local mode = vim.api.nvim_get_mode().mode ---@type string
       vim.cmd("normal! m'")
-      if mode == "no" and use_end then
-        vim.cmd("normal! v")
-      end
+      if mode == "no" and use_end then vim.cmd("normal! v") end
       vim.api.nvim_win_set_cursor(winnr, target)
       vim.cmd("normal! zv")
       return
     end
-    if complete then
-      return
-    end
+    if complete then return end
   end
 end
 
@@ -280,9 +248,7 @@ end
 function M.swap_operator(_)
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
-  if not Find.is_enabled(bufnr) then
-    return
-  end
+  if not Find.is_enabled(bufnr) then return end
   if
     not vim.api.nvim_get_option_value("modifiable", { buf = bufnr })
     or vim.api.nvim_get_option_value("readonly", { buf = bufnr })

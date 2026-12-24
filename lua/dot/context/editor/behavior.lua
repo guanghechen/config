@@ -27,12 +27,8 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.behavior.data
   if type(data) == "table" then
-    if type(data.auto_im) == "boolean" then
-      resolved.auto_im = data.auto_im
-    end
-    if type(data.bufs_relative) == "boolean" then
-      resolved.bufs_relative = data.bufs_relative
-    end
+    if type(data.auto_im) == "boolean" then resolved.auto_im = data.auto_im end
+    if type(data.bufs_relative) == "boolean" then resolved.bufs_relative = data.bufs_relative end
   end
   return resolved
 end

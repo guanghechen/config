@@ -72,9 +72,7 @@ function M:decorate_row(view, frame, row, id, col, label, expanded)
   local node = ResultTree.decorate_row(self, view, frame, row, id, col, label, expanded)
   local version = self._versions[self:_read_frame(frame).header.data_revision]
   local entry = node and version and version.entries[node.key]
-  if not entry or entry.nodetype ~= "location" then
-    return node
-  end
+  if not entry or entry.nodetype ~= "location" then return node end
   local text, highlights = M.present_location(entry)
   local offset = #label - #text
   for _, highlight in ipairs(highlights) do
@@ -119,9 +117,7 @@ function M:insert_filepath(path, with_locations)
   end
   local key = self.source:insert_file_absolute(path)
   self:_sync_entries()
-  if lnum then
-    self:add_location(key, { lnum = lnum, col = col, col_end = col_end })
-  end
+  if lnum then self:add_location(key, { lnum = lnum, col = col, col_end = col_end }) end
 end
 
 ---@param key                           string
@@ -163,9 +159,7 @@ function M:reset_filepaths(cwd, paths, with_locations)
     for _, value in ipairs(paths) do
       local path, lnum, col, col_end = stl.string.parse_filepath_with_location(value)
       if lnum then
-        if not yoz.canonical_path.is_absolute(path) then
-          path = yoz.canonical_path.join(cwd, path, false)
-        end
+        if not yoz.canonical_path.is_absolute(path) then path = yoz.canonical_path.join(cwd, path, false) end
         self:add_location(Paths.key(path), { lnum = lnum, col = col, col_end = col_end })
       end
     end
@@ -201,9 +195,7 @@ function M:traverse_filenode(root, visit)
   for _, key in ipairs(self:collect_leafs(root)) do
     -- Keys were collected from the source; skip any that an earlier visit removed.
     local data = self.source:get(key)
-    if data then
-      visit(key, data, self.entries[key])
-    end
+    if data then visit(key, data, self.entries[key]) end
   end
 end
 

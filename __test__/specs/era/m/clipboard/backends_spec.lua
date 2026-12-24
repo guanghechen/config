@@ -161,24 +161,16 @@ for _, case in ipairs({
     local reports = bootstrap.with_reporter(t)
     t:patch_table(vim, "system", case.system)
 
-    if case.paste_filepath ~= nil then
-      t.assert_false(case.backend.has_image(), "image availability")
-    end
+    if case.paste_filepath ~= nil then t.assert_false(case.backend.has_image(), "image availability") end
     t.assert_nil(case.backend.get_image_as_base64(), "base64 output")
     if case.paste_filepath ~= nil then
       t.assert_false(case.backend.paste_image_from_clipboard(case.paste_filepath), "paste result")
     end
     t.assert_eq(case.errors, #reports.error, "error count")
     local details = reports.error[1].details
-    if case.exit_code ~= nil then
-      t.assert_eq(case.exit_code, details.exit_code, "exit code")
-    end
-    if case.stderr ~= nil then
-      t.assert_eq(case.stderr, details.error, "stderr")
-    end
-    if case.reported ~= nil then
-      t.assert_eq(case.reported, details.error:match(case.reported), "reported error")
-    end
+    if case.exit_code ~= nil then t.assert_eq(case.exit_code, details.exit_code, "exit code") end
+    if case.stderr ~= nil then t.assert_eq(case.stderr, details.error, "stderr") end
+    if case.reported ~= nil then t.assert_eq(case.reported, details.error:match(case.reported), "reported error") end
   end)
 end
 

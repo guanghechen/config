@@ -10,13 +10,9 @@ local Git = require("era.m.git.state")
 local function annotation(widget, name)
   local _, view = widget:context()
   local frame, cache = view:frame(), view._filetree_annotations
-  if not cache or cache.frame ~= frame:id() then
-    return nil
-  end
+  if not cache or cache.frame ~= frame:id() then return nil end
   for row, label in ipairs(frame:rows(1, frame:header().row_count).labels) do
-    if label == name then
-      return cache.rows[row - cache.first + 1]
-    end
+    if label == name then return cache.rows[row - cache.first + 1] end
   end
   return nil
 end

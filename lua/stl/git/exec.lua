@@ -63,9 +63,7 @@ function M.exec(args, opts, token)
     }
     local proc = vim.system(cmd, system_opts, function(obj)
       vim.schedule(function()
-        if token and token:is_cancelled() then
-          return
-        end
+        if token and token:is_cancelled() then return end
 
         local code = exit_code(obj) ---@type integer
         local lines = {}
@@ -74,9 +72,7 @@ function M.exec(args, opts, token)
             lines = obj.stdout == "" and {} or { obj.stdout }
           else
             lines = vim.split(obj.stdout, "\n", { plain = true })
-            if lines[#lines] == "" then
-              lines[#lines] = nil
-            end
+            if lines[#lines] == "" then lines[#lines] = nil end
           end
         end
         resolve({ lines = lines, code = code, signal = obj.signal or 0, stderr = obj.stderr or "" })
@@ -105,9 +101,7 @@ function M.exec_async(args, opts, callback)
       local lines = {}
       if code == 0 and obj.stdout then
         lines = vim.split(obj.stdout, "\n", { plain = true })
-        if lines[#lines] == "" then
-          lines[#lines] = nil
-        end
+        if lines[#lines] == "" then lines[#lines] = nil end
       end
       callback(lines, code, obj.stderr or "")
     end)
@@ -127,9 +121,7 @@ function M.exec_sync(args, opts)
   local lines = {}
   if code == 0 and obj.stdout then
     lines = vim.split(obj.stdout, "\n", { plain = true })
-    if lines[#lines] == "" then
-      lines[#lines] = nil
-    end
+    if lines[#lines] == "" then lines[#lines] = nil end
   end
   return lines, code
 end

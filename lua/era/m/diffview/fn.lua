@@ -59,17 +59,13 @@ end
 ---Close current Diffview
 function M.close()
   local current = session.current()
-  if current then
-    current:close()
-  end
+  if current then current:close() end
 end
 
 ---Refresh current Diffview
 function M.refresh()
   local current = session.current()
-  if current then
-    current:refresh()
-  end
+  if current then current:refresh() end
 end
 
 ---Handle window navigation that depends on the active Diffview layout.
@@ -83,25 +79,19 @@ end
 ---Reveal the active item in the view's navigation panel, or hide that panel when already focused.
 function M.reveal()
   local current = session.current()
-  if current then
-    current:reveal()
-  end
+  if current then current:reveal() end
 end
 
 ---Toggle repository History in workspace or commits in the standalone log view.
 function M.toggle_commits()
   local current = session.current()
-  if current then
-    current:toggle_commits()
-  end
+  if current then current:toggle_commits() end
 end
 
 ---Toggle the workspace sidebar or the standalone commits filetree.
 function M.toggle_files()
   local current = session.current()
-  if current then
-    current:toggle_files()
-  end
+  if current then current:toggle_files() end
 end
 
 return M

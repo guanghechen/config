@@ -58,9 +58,7 @@ local function unscoped(desc, title)
   while desc ~= previous do
     previous = desc
     desc = desc:gsub("^Treeview:?%s+", ""):gsub("^[%w%.#_%-%(%)]+:%s+", "")
-    if scope then
-      desc = desc:gsub(scope, "")
-    end
+    if scope then desc = desc:gsub(scope, "") end
   end
   return desc
 end
@@ -188,9 +186,7 @@ end
 ---@return boolean
 local function shadowed(own, lhs)
   for own_lhs, nowait in pairs(own) do
-    if own_lhs == lhs or nowait and vim.startswith(lhs, own_lhs) then
-      return true
-    end
+    if own_lhs == lhs or nowait and vim.startswith(lhs, own_lhs) then return true end
   end
   return false
 end
@@ -199,9 +195,7 @@ end
 ---@param width                         integer
 ---@return string
 local function truncated(text, width)
-  if vim.api.nvim_strwidth(text) <= width then
-    return text
-  end
+  if vim.api.nvim_strwidth(text) <= width then return text end
   local chars = vim.fn.strchars(text) ---@type integer
   local kept = text ---@type string
   while vim.api.nvim_strwidth(kept) > width - 1 do
@@ -239,9 +233,7 @@ function M.for_buffer(props)
   for _, mode in ipairs({ "n", "x" }) do
     local own = {} ---@type table<string, boolean>
     for _, mapping in ipairs(vim.api.nvim_buf_get_keymap(props.bufnr, mode)) do
-      if mapping.desc ~= "wk-trigger" then
-        own[mapping.lhsraw] = mapping.nowait == true or mapping.nowait == 1
-      end
+      if mapping.desc ~= "wk-trigger" then own[mapping.lhsraw] = mapping.nowait == true or mapping.nowait == 1 end
       local desc = unscoped(mapping.desc or "", props.title) ---@type string
       if listed(desc) and (props.in_effect == nil or props.in_effect(mapping)) then
         add(pane, pane_entries, mode, mapping, desc)
@@ -263,9 +255,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self:close()
 end
@@ -288,24 +278,16 @@ function M:close()
   self._winnr = nil
   self._bufnr = nil
 
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    pcall(vim.api.nvim_win_close, winnr, true)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then pcall(vim.api.nvim_win_close, winnr, true) end
 
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then pcall(vim.api.nvim_buf_delete, bufnr, { force = true }) end
 end
 
 ---@return nil
 function M:open()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
-  if self:isvisible() then
-    return
-  end
+  if self:isvisible() then return end
 
   self:close()
 
@@ -319,9 +301,7 @@ function M:open()
   vim.api.nvim_set_option_value("swapfile", false, { buf = bufnr })
 
   -- A read-only pane keeps the Insert mode a focus move brought in; the sheet takes its keys in Normal mode.
-  if vim.api.nvim_get_mode().mode:match("^[iR]") then
-    vim.cmd("stopinsert")
-  end
+  if vim.api.nvim_get_mode().mode:match("^[iR]") then vim.cmd("stopinsert") end
   local winnr = vim.api.nvim_open_win(bufnr, true, {
     zindex = dot.win.resolve_zindex(),
     relative = "editor",
@@ -364,9 +344,7 @@ end
 ---Shows the sections on demand, or hides them again.
 ---@return nil
 function M:toggle_more()
-  if #self._more == 0 or not self:isvisible() then
-    return
-  end
+  if #self._more == 0 or not self:isvisible() then return end
   self._expanded = not self._expanded
   self:__draw__()
 end
@@ -390,9 +368,7 @@ local function cells_of(section)
   local cells = {} ---@type era.view.keysheet.ICell[]
   for _, group in ipairs(section.groups or { section }) do
     if section.groups then
-      if #cells > 0 then
-        cells[#cells + 1] = {}
-      end
+      if #cells > 0 then cells[#cells + 1] = {} end
       cells[#cells + 1] = { title = group.title }
     end
     for _, km in ipairs(group.keymaps or {}) do
@@ -502,14 +478,10 @@ local function fit(cells, content_width, floor)
   for count = math.min(#cells, most), 2, -1 do
     local columns, rows, widths = arrange(cells, count, floor ~= nil)
     if floor == nil then
-      if total(widths, math.huge) <= content_width then
-        return columns, rows, widths, math.huge
-      end
+      if total(widths, math.huge) <= content_width then return columns, rows, widths, math.huge end
     else
       for cap = DESC_MAX_WIDTH, floor, -1 do
-        if total(widths, cap) <= content_width then
-          return columns, rows, widths, cap
-        end
+        if total(widths, cap) <= content_width then return columns, rows, widths, cap end
       end
     end
   end
@@ -531,13 +503,9 @@ end
 ---@return era.view.keysheet.IColumnWidths[] widths
 ---@return number cap
 local function layout(cells, content_width, height, compact)
-  if not compact then
-    return fit(cells, content_width, nil)
-  end
+  if not compact then return fit(cells, content_width, nil) end
   local columns, rows, widths, cap = fit(cells, content_width, DESC_MAX_WIDTH)
-  if rows > height then
-    return fit(cells, content_width, DESC_MIN_WIDTH)
-  end
+  if rows > height then return fit(cells, content_width, DESC_MIN_WIDTH) end
   return columns, rows, widths, cap
 end
 
@@ -551,9 +519,7 @@ end
 local function render_section(section, available_width, available_height, lines, highlights)
   local strwidth = vim.api.nvim_strwidth ---@type fun(str: string): integer
   local cells = cells_of(section) ---@type era.view.keysheet.ICell[]
-  if #cells == 0 then
-    return
-  end
+  if #cells == 0 then return end
   local content_width = available_width - PADDING_LEFT - PADDING_RIGHT ---@type integer
   local columns, rows, widths, cap = layout(cells, content_width, available_height - 2, section.compact == true)
 
@@ -579,9 +545,7 @@ local function render_section(section, available_width, available_height, lines,
       text = text .. value .. string.rep(" ", width - strwidth(value))
     end
     for index, column in ipairs(columns) do
-      if index > 1 then
-        text = text .. string.rep(" ", COLUMN_GAP)
-      end
+      if index > 1 then text = text .. string.rep(" ", COLUMN_GAP) end
       local width = widths[index] ---@type era.view.keysheet.IColumnWidths
       local desc_width = math.min(width.desc, cap) ---@type integer
       local cell_width = math.max(width.key + 2 + width.modes + 2 + desc_width, width.title) ---@type integer

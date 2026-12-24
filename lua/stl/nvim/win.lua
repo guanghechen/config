@@ -4,9 +4,7 @@ local M = {}
 ---@param winnr                         ?integer
 ---@return nil
 function M.close(winnr)
-  if winnr == nil or winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then return end
   vim.api.nvim_win_close(winnr, true)
 end
 

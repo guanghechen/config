@@ -16,15 +16,9 @@ end
 ---@param target                        era.keystroke.surrounds.ISpan|nil
 ---@return boolean
 local function is_covering(span, target)
-  if span == nil or target == nil then
-    return false
-  end
-  if span.from == span.to then
-    return span.from == target.from and target.to == span.to
-  end
-  if target.from == target.to then
-    return span.from <= target.from and target.to < span.to
-  end
+  if span == nil or target == nil then return false end
+  if span.from == span.to then return span.from == target.from and target.to == span.to end
+  if target.from == target.to then return span.from <= target.from and target.to < span.to end
   return span.from <= target.from and target.to <= span.to
 end
 
@@ -52,12 +46,8 @@ local function compare_covering(candidate, current, reference)
   if candidate_covering and current_covering and current ~= nil then
     return candidate.to - candidate.from < current.to - current.from
   end
-  if candidate_covering then
-    return true
-  end
-  if current_covering then
-    return false
-  end
+  if candidate_covering then return true end
+  if current_covering then return false end
 end
 
 ---@param candidate                     era.keystroke.surrounds.ISpan
@@ -65,20 +55,12 @@ end
 ---@param reference                     era.keystroke.surrounds.ISpan
 ---@return boolean
 local function is_better(candidate, current, reference)
-  if is_covering(reference, candidate) or is_equal(candidate, reference) then
-    return false
-  end
+  if is_covering(reference, candidate) or is_equal(candidate, reference) then return false end
 
   local covering = compare_covering(candidate, current, reference) ---@type boolean|nil
-  if covering ~= nil then
-    return covering
-  end
-  if not is_on_left(reference, candidate) then
-    return false
-  end
-  if current == nil then
-    return true
-  end
+  if covering ~= nil then return covering end
+  if not is_on_left(reference, candidate) then return false end
+  if current == nil then return true end
   return math.abs(candidate.from - reference.from) < math.abs(current.from - reference.from)
 end
 
@@ -90,22 +72,16 @@ end
 local function string_find(text, pattern, init)
   init = init or 1
   if pattern:sub(1, 1) == "^" then
-    if init > 1 then
-      return nil, nil
-    end
+    if init > 1 then return nil, nil end
     return string.find(text, pattern)
   end
 
   local special_start, _, previous = string.find(pattern, "(.)%.%-")
   local is_special = special_start ~= nil and previous ~= "%" ---@type boolean
-  if not is_special then
-    return string.find(text, pattern, init)
-  end
+  if not is_special then return string.find(text, pattern, init) end
 
   local from, to = string.find(text, pattern, init)
-  if from == nil then
-    return nil, nil
-  end
+  if from == nil then return nil, nil end
 
   local next_from, next_to = from, to ---@type integer|nil, integer|nil
   while next_to == to do
@@ -118,9 +94,7 @@ end
 ---@param patterns                      table
 ---@return string[][]
 local function cartesian_product(patterns)
-  if #patterns == 0 then
-    return {}
-  end
+  if #patterns == 0 then return {} end
 
   local steps = {} ---@type string[][]
   for index, value in ipairs(patterns) do
@@ -162,9 +136,7 @@ local function iterate_matches(text, patterns, callback)
     local init = 1 ---@type integer
     while init <= #level_text do
       local from, to = string_find(level_text, pattern, init)
-      if from == nil or to == nil then
-        break
-      end
+      if from == nil or to == nil then break end
 
       if level == max_level then
         local span = new_span(from + offset, to + offset) ---@type era.keystroke.surrounds.ISpan
@@ -233,9 +205,7 @@ end
 ---@param opts                          era.keystroke.surrounds.ISearchOptions
 ---@return era.keystroke.surrounds.IRegionPair|nil
 function M.find(patterns, opts)
-  if opts.n_times == 0 then
-    return nil
-  end
+  if opts.n_times == 0 then return nil end
 
   local neighborhood = Buffer.get_neighborhood(opts.reference_region, 0) ---@type era.keystroke.surrounds.INeighborhood
   local reference = neighborhood.region_to_span(opts.reference_region) ---@type era.keystroke.surrounds.ISpan
@@ -245,9 +215,7 @@ function M.find(patterns, opts)
   local function find_next(current)
     local result = find_best(neighborhood, patterns, current)
     if result.span == nil then
-      if opts.n_lines == 0 or neighborhood.n_neighbors > 0 then
-        return result
-      end
+      if opts.n_lines == 0 or neighborhood.n_neighbors > 0 then return result end
 
       local current_region = neighborhood.span_to_region(current) ---@type era.keystroke.surrounds.IRegion
       neighborhood = Buffer.get_neighborhood(opts.reference_region, opts.n_lines)
@@ -261,9 +229,7 @@ function M.find(patterns, opts)
   local result = { span = reference, extract_pattern = nil } ---@type { span: era.keystroke.surrounds.ISpan|nil, extract_pattern: string|nil }
   for _ = 1, opts.n_times do
     result = find_next(result.span)
-    if result.span == nil then
-      return nil
-    end
+    if result.span == nil then return nil end
   end
 
   ---@param span                        era.keystroke.surrounds.ISpan
@@ -283,14 +249,10 @@ function M.find(patterns, opts)
   local outer = { from = spans.left.from, to = spans.right.to } ---@type era.keystroke.surrounds.ISpan
   if is_covering(reference, outer) then
     result = find_next(result.span)
-    if result.span == nil then
-      return nil
-    end
+    if result.span == nil then return nil end
     spans = extract(result.span, result.extract_pattern)
     outer = { from = spans.left.from, to = spans.right.to }
-    if is_covering(reference, outer) then
-      return nil
-    end
+    if is_covering(reference, outer) then return nil end
   end
 
   return {

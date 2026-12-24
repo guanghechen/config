@@ -172,9 +172,7 @@ function M.menu(ui, grid)
   state.matches = {}
   for _, cell in ipairs(state.cells) do
     local attribute = grid.highlights[cell.attribute] or {}
-    if attribute.background == 0x2b2b2b then
-      state.thumb[#state.thumb + 1] = cell
-    end
+    if attribute.background == 0x2b2b2b then state.thumb[#state.thumb + 1] = cell end
     if attribute.foreground == 0xf5a9b8 then
       cell.style = attribute
       state.matches[#state.matches + 1] = cell

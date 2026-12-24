@@ -27,13 +27,9 @@ end
 local function collect_pattern(text, pattern, extraction, result, disjoint)
   local init = 1 ---@type integer
   while init <= #text do
-    if init > 1 and pattern:sub(1, 1) == "^" then
-      break
-    end
+    if init > 1 and pattern:sub(1, 1) == "^" then break end
     local from, to = text:find(pattern, init)
-    if from == nil or to == nil then
-      break
-    end
+    if from == nil or to == nil then break end
     local outer = { from = from, to = to + 1 } ---@type era.keystroke.textobject.ISpan
     local inner = outer ---@type era.keystroke.textobject.ISpan
     if extraction ~= nil then
@@ -183,9 +179,7 @@ function M.collect(text, id, prompt)
   elseif QUOTES[id] or id == "q" then
     for _, quote in ipairs(id == "q" and { "'", '"', "`" } or { id }) do
       collect_quote(text, quote, result)
-      if quote == "`" then
-        collect_quote(text, quote, result, true)
-      end
+      if quote == "`" then collect_quote(text, quote, result, true) end
     end
   elseif id == "a" then
     collect_arguments(text, result)

@@ -57,14 +57,10 @@ local M = {}
 ---@param winnr                         integer
 ---@return boolean
 function M.is_focusable(winnr)
-  if not stl.nvim.win.is_valid(winnr) then
-    return false
-  end
+  if not stl.nvim.win.is_valid(winnr) then return false end
 
   local wintype = vim.w[winnr].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype ~= nil then
-    return wintype_attrs.focusable[wintype] == true
-  end
+  if wintype ~= nil then return wintype_attrs.focusable[wintype] == true end
 
   local config = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
   return config.focusable == true
@@ -73,18 +69,12 @@ end
 ---@param winnr                         integer
 ---@return boolean
 function M.is_projectable(winnr)
-  if not stl.nvim.win.is_valid(winnr) then
-    return false
-  end
+  if not stl.nvim.win.is_valid(winnr) then return false end
 
   local wintype = vim.w[winnr].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype ~= nil then
-    return wintype_attrs.projectable[wintype] == true
-  end
+  if wintype ~= nil then return wintype_attrs.projectable[wintype] == true end
 
-  if vim.api.nvim_get_option_value("winfixbuf", { win = winnr }) or stl.nvim.win.is_float(winnr) then
-    return false
-  end
+  if vim.api.nvim_get_option_value("winfixbuf", { win = winnr }) or stl.nvim.win.is_float(winnr) then return false end
 
   return true
 end
@@ -92,18 +82,12 @@ end
 ---@param winnr                         integer
 ---@return boolean
 function M.is_sourcefile(winnr)
-  if not stl.nvim.win.is_valid(winnr) then
-    return false
-  end
+  if not stl.nvim.win.is_valid(winnr) then return false end
 
   local wintype = vim.w[winnr].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype ~= nil then
-    return wintype_attrs.sourcefile[wintype] == true
-  end
+  if wintype ~= nil then return wintype_attrs.sourcefile[wintype] == true end
 
-  if vim.api.nvim_get_option_value("winfixbuf", { win = winnr }) or stl.nvim.win.is_float(winnr) then
-    return false
-  end
+  if vim.api.nvim_get_option_value("winfixbuf", { win = winnr }) or stl.nvim.win.is_float(winnr) then return false end
 
   return true
 end
@@ -111,18 +95,12 @@ end
 ---@param winnr                         integer
 ---@return boolean
 function M.is_swappable(winnr)
-  if not stl.nvim.win.is_valid(winnr) then
-    return false
-  end
+  if not stl.nvim.win.is_valid(winnr) then return false end
 
   local wintype = vim.w[winnr].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype ~= nil then
-    return wintype_attrs.swappable[wintype] == true
-  end
+  if wintype ~= nil then return wintype_attrs.swappable[wintype] == true end
 
-  if stl.nvim.win.is_float(winnr) then
-    return false
-  end
+  if stl.nvim.win.is_float(winnr) then return false end
 
   return true
 end
@@ -134,9 +112,7 @@ function M.resolve_zindex(winnr)
   local wincfg = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
   local base_zindex = wincfg.zindex or 50 ---@type integer
   local wintype = vim.w[winnr].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype == stl.e.WinTypeEnum.CMDLINE or wintype == stl.e.WinTypeEnum.NOTIFY then
-    return base_zindex - 1
-  end
+  if wintype == stl.e.WinTypeEnum.CMDLINE or wintype == stl.e.WinTypeEnum.NOTIFY then return base_zindex - 1 end
   return base_zindex + 1
 end
 
@@ -185,22 +161,16 @@ function M.fork(winnr_source, winnr_target)
   end
 
   local meta_source = M.resolve(winnr_source, false) ---@type dot.win.IMeta|nil
-  if meta_source == nil then
-    return nil
-  end
+  if meta_source == nil then return nil end
 
   local meta_target = meta_map[winnr_target] or {} ---@type dot.win.IMeta
   meta_map[winnr_target] = meta_target
 
   local wintype_source = vim.w[winnr_source].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype_source ~= nil then
-    vim.w[winnr_target].wintype = wintype_source
-  end
+  if wintype_source ~= nil then vim.w[winnr_target].wintype = wintype_source end
 
   if meta_source.history ~= nil then
-    if meta_target.history ~= nil then
-      meta_target.history:clear()
-    end
+    if meta_target.history ~= nil then meta_target.history:clear() end
     local history_forked = meta_source.history:fork({ name = "win_filepath" }) ---@type stl.c.History
     meta_target.history = history_forked
   end
@@ -211,9 +181,7 @@ function M.fork(winnr_source, winnr_target)
     if ok and nvimbar ~= nil and not nvimbar:isdisposed() then
       source_winline.forks = source_winline.forks or {}
       source_winline.forks[winnr_target] = nvimbar
-      if meta_target.winline ~= nil then
-        meta_target.winline.fork_source_winnr = winnr_source
-      end
+      if meta_target.winline ~= nil then meta_target.winline.fork_source_winnr = winnr_source end
       nvimbar:refresh()
     elseif not ok then
       stl.reporter.error({
@@ -234,13 +202,9 @@ end
 function M.render_winline(winnr)
   local meta = M.resolve(winnr, false)
   local winline = meta and meta.winline or nil ---@type dot.win.IWinline|nil
-  if winline == nil then
-    return
-  end
+  if winline == nil then return end
 
-  if not winline.nvimbar:isdisposed() then
-    winline.nvimbar:refresh()
-  end
+  if not winline.nvimbar:isdisposed() then winline.nvimbar:refresh() end
   local forks = winline.forks
   if forks ~= nil then
     for fork_winnr, nvimbar in pairs(forks) do
@@ -257,22 +221,16 @@ end
 ---@param force                         boolean
 ---@return dot.win.IMeta|nil
 function M.resolve(winnr, force)
-  if winnr == nil or winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then
-    return nil
-  end
+  if winnr == nil or winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then return nil end
 
   local meta = meta_map[winnr] ---@type dot.win.IMeta|nil
-  if meta ~= nil and not force then
-    return meta
-  end
+  if meta ~= nil and not force then return meta end
 
   meta = meta or {} ---@type dot.win.IMeta
   meta_map[winnr] = meta
 
   local wintype = vim.w[winnr].wintype ---@type stl.e.WinTypeEnum|nil
-  if wintype ~= nil or stl.nvim.win.is_float(winnr) then
-    return meta
-  end
+  if wintype ~= nil or stl.nvim.win.is_float(winnr) then return meta end
 
   if meta.history == nil then
     meta.history = stl.c.History.new({
@@ -297,25 +255,17 @@ end
 ---@return boolean
 function M.open_filepath(winnr_source, filepath, lnum, col)
   local bufnr = dot.buf.loadfile(filepath) ---@type integer|nil
-  if bufnr == nil then
-    return false
-  end
+  if bufnr == nil then return false end
 
   local winnr = M.pick_sourcefile(winnr_source) ---@type integer|nil
-  if winnr == nil then
-    return false
-  end
+  if winnr == nil then return false end
 
   vim.api.nvim_win_set_buf(winnr, bufnr)
   vim.schedule(function()
-    if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then
-      return
-    end
+    if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then return end
     vim.cmd("stopinsert")
 
-    if lnum ~= nil and col ~= nil then
-      pcall(vim.api.nvim_win_set_cursor, winnr, { lnum, col })
-    end
+    if lnum ~= nil and col ~= nil then pcall(vim.api.nvim_win_set_cursor, winnr, { lnum, col }) end
   end)
   return true
 end
@@ -326,9 +276,7 @@ end
 ---@param col                           ?integer
 ---@return nil
 function M.open_filepaths(winnr_source, filepaths, lnum, col)
-  if #filepaths < 1 then
-    return
-  end
+  if #filepaths < 1 then return end
 
   ---@type integer|nil
   local winnr = (
@@ -340,9 +288,7 @@ function M.open_filepaths(winnr_source, filepaths, lnum, col)
       and winnr_source
     or dot.winpicker.pick(M.is_sourcefile, winnr_source, true)
 
-  if winnr == nil then
-    return
-  end
+  if winnr == nil then return end
 
   local tabnr = vim.api.nvim_win_get_tabpage(winnr) ---@type integer
   local last_bufnr ---@type integer|nil
@@ -355,20 +301,14 @@ function M.open_filepaths(winnr_source, filepaths, lnum, col)
     end
   end
 
-  if last_bufnr == nil then
-    return
-  end
+  if last_bufnr == nil then return end
   vim.api.nvim_win_set_buf(winnr, last_bufnr)
 
   vim.schedule(function()
-    if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= last_bufnr then
-      return
-    end
+    if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= last_bufnr then return end
     vim.cmd("stopinsert")
 
-    if lnum ~= nil and col ~= nil then
-      pcall(vim.api.nvim_win_set_cursor, winnr, { lnum, col })
-    end
+    if lnum ~= nil and col ~= nil then pcall(vim.api.nvim_win_set_cursor, winnr, { lnum, col }) end
   end)
 end
 
@@ -377,39 +317,27 @@ end
 ---@param winnr                         ?integer
 ---@return nil
 function M.on_close(winnr)
-  if winnr == nil then
-    return
-  end
+  if winnr == nil then return end
 
   local meta = meta_map[winnr] ---@type dot.win.IMeta|nil
-  if meta == nil then
-    return
-  end
+  if meta == nil then return end
 
   local fork_source_winnr = meta.winline and meta.winline.fork_source_winnr or nil ---@type integer|nil
   local fork_source = fork_source_winnr and meta_map[fork_source_winnr] or nil ---@type dot.win.IMeta|nil
-  if fork_source and fork_source.winline and fork_source.winline.forks then
-    fork_source.winline.forks[winnr] = nil
-  end
+  if fork_source and fork_source.winline and fork_source.winline.forks then fork_source.winline.forks[winnr] = nil end
 
   meta_map[winnr] = nil
 
-  if meta.history ~= nil then
-    meta.history:clear()
-  end
+  if meta.history ~= nil then meta.history:clear() end
 
   if meta.winline ~= nil then
-    if meta.winline.nvimbar ~= nil then
-      meta.winline.nvimbar:dispose()
-    end
+    if meta.winline.nvimbar ~= nil then meta.winline.nvimbar:dispose() end
 
     local forks = meta.winline.forks
     if forks ~= nil then
       for fork_winnr in pairs(forks) do
         local fork_meta = meta_map[fork_winnr] ---@type dot.win.IMeta|nil
-        if fork_meta and fork_meta.winline then
-          fork_meta.winline.fork_source_winnr = nil
-        end
+        if fork_meta and fork_meta.winline then fork_meta.winline.fork_source_winnr = nil end
       end
     end
     meta.winline.forks = nil
@@ -421,14 +349,10 @@ end
 ---@return nil
 function M.on_buf_enter(winnr, bufnr)
   local meta_win = M.resolve(winnr, false) ---@type dot.win.IMeta|nil
-  if meta_win == nil or meta_win.history == nil then
-    return
-  end
+  if meta_win == nil or meta_win.history == nil then return end
 
   local meta_buf = dot.buf.resolve(bufnr, false) ---@type dot.buf.IMeta|nil
-  if meta_buf == nil then
-    return
-  end
+  if meta_buf == nil then return end
 
   if meta_win.winline ~= nil and meta_win.winline.lsp_symbols ~= nil then
     if meta_win.winline.bufnr ~= bufnr then

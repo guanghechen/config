@@ -293,9 +293,7 @@ t:test("cmdline render updates syntax only when the target changes", function()
     return candidate == winnr
   end)
   t:patch_table(vim.api, "nvim_get_option_value", function(name, ...)
-    if name == "syntax" then
-      return syntax
-    end
+    if name == "syntax" then return syntax end
     return get_option_value(name, ...)
   end)
   t:patch_table(vim.api, "nvim_set_option_value", function(name, value)

@@ -38,12 +38,8 @@ end
 ---@param item                          era.m.diffview.ICommitsItem
 ---@return era.m.diffview.ICommit|nil
 local function get_item_commit(ctx, item)
-  if item.commit or not item.entry then
-    return item.commit
-  end
-  if vim.api.nvim_get_current_buf() == ctx.layout.filetree_bufnr then
-    return ctx.state:get_current_commit()
-  end
+  if item.commit or not item.entry then return item.commit end
+  if vim.api.nvim_get_current_buf() == ctx.layout.filetree_bufnr then return ctx.state:get_current_commit() end
   return nil
 end
 
@@ -54,14 +50,10 @@ end
 local function update_lnum_present(ctx, hash)
   local lyt = ctx.layout
 
-  if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then
-    return
-  end
+  if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then return end
 
   local lnum = pane_commits.find_commit_line(lyt.commits_bufnr, hash)
-  if lnum then
-    ctx.state:set_lnum_present(lnum)
-  end
+  if lnum then ctx.state:set_lnum_present(lnum) end
 end
 
 ---@param commits                        era.m.diffview.ICommit[]
@@ -69,9 +61,7 @@ end
 ---@return era.m.diffview.ICommit|nil
 local function find_commit(commits, hash)
   for _, c in ipairs(commits) do
-    if c.hash == hash then
-      return c
-    end
+    if c.hash == hash then return c end
   end
   return nil
 end
@@ -89,13 +79,9 @@ end
 ---@return string|nil
 local function get_current_entry_filepath(ctx, commit)
   local current = ctx.state:get_current_entry()
-  if not current or not commit.files then
-    return nil
-  end
+  if not current or not commit.files then return nil end
   for _, entry in ipairs(commit.files) do
-    if rawequal(entry, current) then
-      return entry.filepath
-    end
+    if rawequal(entry, current) then return entry.filepath end
   end
   return nil
 end
@@ -108,14 +94,10 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.set_active_commit(ctx)
   local item = get_item_at_cursor()
-  if not item or not item.commit then
-    return
-  end
+  if not item or not item.commit then return end
 
   local actual_commit = find_commit_in_state(ctx, item.commit.hash)
-  if not actual_commit then
-    return
-  end
+  if not actual_commit then return end
 
   ctx.state:set_current_commit(actual_commit)
   update_lnum_present(ctx, actual_commit.hash)
@@ -145,9 +127,7 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.select(ctx)
   local item = get_item_at_cursor()
-  if not item then
-    return
-  end
+  if not item then return end
 
   if item.type == "directory" then
     M.toggle_expand(ctx)
@@ -176,9 +156,7 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.view_diff(ctx)
   local item = get_item_at_cursor()
-  if not item then
-    return
-  end
+  if not item then return end
 
   if item.type == "commit" and item.commit then
     -- Expand commit first if not expanded
@@ -189,18 +167,14 @@ function M.view_diff(ctx)
     end
   elseif item.type == "file" and item.entry then
     local commit = get_item_commit(ctx, item)
-    if not commit then
-      return
-    end
+    if not commit then return end
     -- Open file in side-by-side view
     ctx.state:set_current_commit(commit)
     ctx.state:set_current_entry(item.entry)
     update_lnum_present(ctx, commit.hash)
     dot.state.status.dirtier_tabline:mark_dirty()
     -- Layout 5 has no side-by-side windows: the diff shows in layout 2, which keeps Commits on the left.
-    if ctx.layout.layout_type == 5 then
-      M.switch_to_layout(ctx, 2)
-    end
+    if ctx.layout.layout_type == 5 then M.switch_to_layout(ctx, 2) end
 
     stl.async.run(function()
       commits_view.open_entry(ctx, commit, item.entry)
@@ -217,17 +191,13 @@ end
 ---@return nil
 function M.toggle_expand(ctx)
   local item = get_item_at_cursor()
-  if not item or not item.commit then
-    return
-  end
+  if not item or not item.commit then return end
 
   if item.type == "directory" and item.uuid then
     ctx.state:toggle_commit_dir(item.commit.hash, item.uuid)
     return
   end
-  if item.type ~= "commit" then
-    return
-  end
+  if item.type ~= "commit" then return end
 
   local is_expanded = ctx.state:is_commit_expanded(item.commit.hash)
   if is_expanded then
@@ -246,17 +216,13 @@ end
 ---@return nil
 function M.expand(ctx)
   local item = get_item_at_cursor()
-  if not item or not item.commit then
-    return
-  end
+  if not item or not item.commit then return end
 
   if item.type == "directory" and item.uuid then
     ctx.state:expand_commit_dir(item.commit.hash, item.uuid)
     return
   end
-  if item.type ~= "commit" then
-    return
-  end
+  if item.type ~= "commit" then return end
 
   if not ctx.state:is_commit_expanded(item.commit.hash) then
     stl.async.run(function()
@@ -271,9 +237,7 @@ end
 function M.expand_recursive(ctx)
   local item = get_item_at_cursor()
   local commit = item and item.commit
-  if not item or not commit then
-    return
-  end
+  if not item or not commit then return end
   if item.type == "directory" and item.uuid then
     ctx.state:expand_commit_dir(commit.hash, item.uuid, true)
   elseif item.type == "commit" then
@@ -309,18 +273,14 @@ end
 function M.collapse_or_parent(ctx, recursive)
   local bufnr, lnum = get_cursor_info()
   local item = pane_commits.get_item_at_line(bufnr, lnum)
-  if not item or not item.commit then
-    return
-  end
+  if not item or not item.commit then return end
   local hash = item.commit.hash
   local expanded = item.type == "commit" and ctx.state:is_commit_expanded(hash)
     or item.type == "directory" and item.uuid ~= nil and not ctx.state:is_commit_dir_collapsed(hash, item.uuid)
   if not expanded then
     local row = pane_commits.resolve_parent_lnum(pane_commits.get_navigation(bufnr), lnum)
     item = row and pane_commits.get_item_at_line(bufnr, row)
-    if not item or not item.commit then
-      return
-    end
+    if not item or not item.commit then return end
     pane_commits.goto_parent_node()
   end
   if item.type == "directory" and item.uuid then
@@ -337,33 +297,23 @@ function M.expand_all(ctx)
   local generation = ctx.state:content_generation()
   stl.async.run(function()
     ctx.state:materialization():run(function()
-      if not ctx.state:owns_content_request(generation) then
-        return
-      end
+      if not ctx.state:owns_content_request(generation) then return end
       local commits = ctx.state:get_commits()
       local loaded = false
       local include_files = {}
       local owner = ctx.state:get_tree("commits")
       for _, commit in stl.async.ipairs(commits) do
-        if not ctx.state:owns_content_request(generation) then
-          return
-        end
-        if not commit.files then
-          commit.files = data.fetch_commit_files(commit.hash)
-        end
+        if not ctx.state:owns_content_request(generation) then return end
+        if not commit.files then commit.files = data.fetch_commit_files(commit.hash) end
         include_files[commit.hash] = true
         local record = owner:frame() and owner:data("commit:" .. commit.hash)
         loaded = loaded or not record or not record.files_loaded or not owner:is_current()
       end
       stl.async.scheduler()
-      if not ctx.state:owns_content_request(generation) then
-        return
-      end
+      if not ctx.state:owns_content_request(generation) then return end
       if loaded then
         local future = commits_view.render_commits(ctx, include_files)
-        if future then
-          future:await()
-        end
+        if future then future:await() end
       end
       if ctx.state:owns_content_request(generation) then
         for _, commit in ipairs(ctx.state:get_commits()) do
@@ -391,32 +341,22 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.search_commit(ctx)
   vim.ui.input({ prompt = "Commit hash or message: " }, function(input)
-    if input == nil then
-      return
-    end
+    if input == nil then return end
 
     local query = vim.trim(input)
-    if query == "" then
-      return
-    end
+    if query == "" then return end
 
     local generation = ctx.state:begin_content_request()
-    if generation == nil then
-      return
-    end
+    if generation == nil then return end
     ctx.state:reset_commits_page()
     stl.async.run(function()
       local path_filter = ctx.state:get_path_filter()
       local match, err = data.find_log_commit(query, path_filter)
 
-      if not ctx.state:owns_content_request(generation) then
-        return
-      end
+      if not ctx.state:owns_content_request(generation) then return end
       if match == nil then
         stl.async.scheduler()
-        if not ctx.state:owns_content_request(generation) then
-          return
-        end
+        if not ctx.state:owns_content_request(generation) then return end
         stl.reporter.warn({
           from = __module_name__,
           subject = "search_commit",
@@ -433,9 +373,7 @@ function M.search_commit(ctx)
       local commit = find_commit(commits, match.hash)
 
       stl.async.scheduler()
-      if not ctx.state:owns_content_request(generation) then
-        return
-      end
+      if not ctx.state:owns_content_request(generation) then return end
       if commit == nil then
         stl.reporter.warn({
           from = __module_name__,
@@ -457,9 +395,7 @@ function M.search_commit(ctx)
       -- The match may be on another page: its row and tree node exist only once the page is published.
       if rendered then
         rendered:await()
-        if not ctx.state:owns_content_request(generation) then
-          return
-        end
+        if not ctx.state:owns_content_request(generation) then return end
       end
       update_lnum_present(ctx, commit.hash)
       M.__update_commits_cursor__(ctx, commit.hash)
@@ -474,15 +410,11 @@ function M.next_page(ctx)
   local page = ctx.state:get_commits_page()
   local page_count = ctx.state:get_commits_page_count()
 
-  if page >= page_count then
-    return
-  end
+  if page >= page_count then return end
 
   local next_page = page + 1
   local generation = ctx.state:begin_content_request()
-  if generation == nil then
-    return
-  end
+  if generation == nil then return end
   ctx.state:request_commits_page(next_page)
   ctx.state:collapse_all()
   stl.async.run(function()
@@ -495,15 +427,11 @@ end
 function M.prev_page(ctx)
   local page = ctx.state:get_commits_page()
 
-  if page <= 1 then
-    return
-  end
+  if page <= 1 then return end
 
   local prev_page = page - 1
   local generation = ctx.state:begin_content_request()
-  if generation == nil then
-    return
-  end
+  if generation == nil then return end
   ctx.state:request_commits_page(prev_page)
   ctx.state:collapse_all()
   stl.async.run(function()
@@ -517,9 +445,7 @@ function M.goto_next_commit(ctx)
   local commits = ctx.state:get_commits()
   local current = ctx.state:get_current_commit()
 
-  if #commits == 0 then
-    return
-  end
+  if #commits == 0 then return end
 
   local current_idx = 0
   if current then
@@ -532,9 +458,7 @@ function M.goto_next_commit(ctx)
   end
 
   local next_idx = current_idx + 1
-  if next_idx > #commits then
-    next_idx = 1
-  end
+  if next_idx > #commits then next_idx = 1 end
 
   local next_commit = commits[next_idx]
   ctx.state:set_current_commit(next_commit)
@@ -554,9 +478,7 @@ function M.goto_prev_commit(ctx)
   local commits = ctx.state:get_commits()
   local current = ctx.state:get_current_commit()
 
-  if #commits == 0 then
-    return
-  end
+  if #commits == 0 then return end
 
   local current_idx = 0
   if current then
@@ -569,9 +491,7 @@ function M.goto_prev_commit(ctx)
   end
 
   local prev_idx = current_idx - 1
-  if prev_idx < 1 then
-    prev_idx = #commits
-  end
+  if prev_idx < 1 then prev_idx = #commits end
 
   local prev_commit = commits[prev_idx]
   ctx.state:set_current_commit(prev_commit)
@@ -593,13 +513,9 @@ end
 ---@param _                             era.m.diffview.view.commits.IContext
 function M.copy_filepath(_)
   local item = get_item_at_cursor()
-  if not item then
-    return
-  end
+  if not item then return end
   local filepath = item.entry and item.entry.filepath or item.filepath ---@type string|nil
-  if not filepath then
-    return
-  end
+  if not filepath then return end
 
   local paths = require("ux.filetree.path")
   era.fn.select_copy_filepath({
@@ -614,9 +530,7 @@ end
 ---@param _                             era.m.diffview.view.commits.IContext
 function M.yank_hash(_)
   local item = get_item_at_cursor()
-  if not item or not item.commit then
-    return
-  end
+  if not item or not item.commit then return end
 
   local hash = item.commit.hash
   stl.nvim.fn.copy(hash)
@@ -631,9 +545,7 @@ end
 ---@param _                             era.m.diffview.view.commits.IContext
 function M.show_details(_)
   local item = get_item_at_cursor()
-  if not item or not item.commit then
-    return
-  end
+  if not item or not item.commit then return end
 
   local commit = item.commit ---@type era.m.diffview.ICommit
   local hash = commit.hash
@@ -685,16 +597,12 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.restore_file(ctx)
   local item = get_item_at_cursor()
-  if not item then
-    return
-  end
+  if not item then return end
 
   local commit = get_item_commit(ctx, item)
   local entry = item.entry
 
-  if not commit or not entry then
-    return
-  end
+  if not commit or not entry then return end
 
   local filepath = entry.filepath
 
@@ -702,9 +610,7 @@ function M.restore_file(ctx)
   vim.ui.select({ "Yes", "No" }, {
     prompt = string.format("Restore %s to commit %s?", filepath, commit.abbrev_hash),
   }, function(choice)
-    if choice ~= "Yes" then
-      return
-    end
+    if choice ~= "Yes" then return end
 
     -- Git's own checkout writes the file, so line endings, binary content and filters come out as committed.
     -- The restore takes the index lock, so it waits behind the other index writers of the repository.
@@ -761,15 +667,11 @@ function M.reveal(ctx)
     local generation = ctx.state:content_generation()
     stl.async.run(function()
       M.__expand_commit__(ctx, current)
-      if ctx.state:owns_content_request(generation) then
-        M.__update_commits_cursor__(ctx, current.hash, filepath)
-      end
+      if ctx.state:owns_content_request(generation) then M.__update_commits_cursor__(ctx, current.hash, filepath) end
     end)
   else
     commits_view.render_commits(ctx)
-    if current then
-      M.__update_commits_cursor__(ctx, current.hash)
-    end
+    if current then M.__update_commits_cursor__(ctx, current.hash) end
   end
   commits_view.focus_commits(ctx.layout)
 end
@@ -863,14 +765,10 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 ---@param layout_type                    integer                         1-5
 function M.switch_to_layout(ctx, layout_type)
-  if layout_type < 1 or layout_type > 5 then
-    return
-  end
+  if layout_type < 1 or layout_type > 5 then return end
 
   local current_layout_type = ctx.layout.layout_type or 1
-  if current_layout_type == layout_type then
-    return
-  end
+  if current_layout_type == layout_type then return end
 
   -- Save to context
   dot.context.diffview.commits_layout:next(layout_type)
@@ -1067,9 +965,7 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.goto_file(ctx)
   local entry = ctx.state:get_current_entry()
-  if not entry then
-    return
-  end
+  if not entry then return end
 
   local filepath = dot.path.join(dot.path.workspace(), entry.filepath)
   if not vim.uv.fs_stat(filepath) then
@@ -1111,9 +1007,7 @@ end
 ---@param ctx                            era.m.diffview.view.commits.IContext
 function M.goto_file_tab(ctx)
   local entry = ctx.state:get_current_entry()
-  if not entry then
-    return
-  end
+  if not entry then return end
 
   local filepath = dot.path.join(dot.path.workspace(), entry.filepath)
   if not vim.uv.fs_stat(filepath) then
@@ -1142,18 +1036,14 @@ end
 ---@return boolean
 function M.refresh(ctx, token)
   local generation = ctx.state:begin_content_request()
-  if generation == nil then
-    return false
-  end
+  if generation == nil then return false end
   ctx.state:reset_commits_page()
   local path_filter = ctx.state:get_path_filter()
 
   -- Fetch total count first
   local total = data.fetch_log_count(path_filter, token)
 
-  if (token and token:is_cancelled()) or not ctx.state:owns_content_request(generation) then
-    return false
-  end
+  if (token and token:is_cancelled()) or not ctx.state:owns_content_request(generation) then return false end
 
   local commits = data.fetch_log_page(1, config.COMMITS_PER_PAGE, path_filter, token)
   return M.apply_page(ctx, 1, commits, generation, token, total)
@@ -1170,14 +1060,10 @@ end
 ---@param total                          ?integer
 ---@return boolean applied
 function M.apply_page(ctx, page, commits, generation, token, total)
-  if (token and token:is_cancelled()) or not ctx.state:owns_content_request(generation) then
-    return false
-  end
+  if (token and token:is_cancelled()) or not ctx.state:owns_content_request(generation) then return false end
 
   stl.async.scheduler()
-  if not ctx.state:owns_content_request(generation) then
-    return false
-  end
+  if not ctx.state:owns_content_request(generation) then return false end
   if total then
     ctx.state:set_commits_total(total)
     ctx.state:collapse_all()
@@ -1224,28 +1110,18 @@ end
 function M.__expand_commit__(ctx, commit, token, recursive)
   local generation = ctx.state:content_generation()
   ctx.state:materialization():run(function()
-    if not ctx.state:owns_content_request(generation) then
-      return
-    end
+    if not ctx.state:owns_content_request(generation) then return end
     local actual_commit = find_commit_in_state(ctx, commit.hash)
-    if not actual_commit then
-      return
-    end
-    if not actual_commit.files then
-      actual_commit.files = data.fetch_commit_files(actual_commit.hash, token)
-    end
+    if not actual_commit then return end
+    if not actual_commit.files then actual_commit.files = data.fetch_commit_files(actual_commit.hash, token) end
     stl.async.scheduler()
-    if not ctx.state:owns_content_request(generation) or token and token:is_cancelled() then
-      return
-    end
+    if not ctx.state:owns_content_request(generation) or token and token:is_cancelled() then return end
     local owner = ctx.state:get_tree("commits")
     local record = owner:frame() and owner:data("commit:" .. actual_commit.hash)
     local producer = owner.source:get("commit:" .. actual_commit.hash)
     if not record or not record.files_loaded or not producer or not producer.files_loaded or not owner:is_current() then
       local future = commits_view.render_commits(ctx, { [actual_commit.hash] = true })
-      if future then
-        future:await()
-      end
+      if future then future:await() end
     end
     if ctx.state:owns_content_request(generation) and find_commit_in_state(ctx, actual_commit.hash) then
       ctx.state:materialization():restore(owner, actual_commit.hash)
@@ -1263,9 +1139,7 @@ end
 ---@return nil
 function M.__load_commit_files_and_render_filetree__(ctx, commit, token)
   local actual_commit = find_commit_in_state(ctx, commit.hash)
-  if not actual_commit then
-    return
-  end
+  if not actual_commit then return end
 
   if actual_commit.files then
     stl.async.scheduler()
@@ -1274,9 +1148,7 @@ function M.__load_commit_files_and_render_filetree__(ctx, commit, token)
   end
 
   local files = data.fetch_commit_files(actual_commit.hash, token)
-  if token and token:is_cancelled() then
-    return
-  end
+  if token and token:is_cancelled() then return end
 
   stl.async.scheduler()
   actual_commit.files = files
@@ -1290,9 +1162,7 @@ end
 ---@return nil
 function M.__open_target_file_diff__(ctx, commit, path_filter)
   local actual_commit = find_commit_in_state(ctx, commit.hash)
-  if not actual_commit then
-    return
-  end
+  if not actual_commit then return end
 
   ctx.state:set_current_commit(actual_commit)
   update_lnum_present(ctx, actual_commit.hash)
@@ -1305,9 +1175,7 @@ function M.__open_target_file_diff__(ctx, commit, path_filter)
       loaded = true
     end
     stl.async.scheduler()
-    if loaded then
-      commits_view.render_commits(ctx)
-    end
+    if loaded then commits_view.render_commits(ctx) end
 
     -- A commit before a rename has the file under its old name, which the log recorded while following it.
     local filepath = actual_commit.filepath or path_filter ---@type string
@@ -1338,9 +1206,7 @@ end
 ---@param commit                         era.m.diffview.ICommit
 function M.__select_commit_for_filetree__(ctx, commit)
   local actual_commit = find_commit_in_state(ctx, commit.hash)
-  if not actual_commit then
-    return
-  end
+  if not actual_commit then return end
 
   ctx.state:set_current_commit(actual_commit)
   update_lnum_present(ctx, actual_commit.hash)
@@ -1374,9 +1240,7 @@ end
 function M.__update_commits_cursor__(ctx, hash, filepath)
   local lyt = ctx.layout
 
-  if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then
-    return
-  end
+  if not lyt.commits_bufnr or not vim.api.nvim_buf_is_valid(lyt.commits_bufnr) then return end
 
   local tree = ctx.state:get_tree("commits")
   local commit_key = "commit:" .. hash
@@ -1402,15 +1266,11 @@ function M.__show_commit_popup__(abbrev_hash, lines, anchor)
   local width = math.min(80, vim.o.columns - 4)
   local height = math.min(#lines + 2, vim.o.lines - 4)
   local row = anchor.row + 1 ---@type integer
-  if row + height + 2 > vim.o.lines then
-    row = anchor.row - height - 2
-  end
+  if row + height + 2 > vim.o.lines then row = anchor.row - height - 2 end
   row = math.max(0, math.min(row, vim.o.lines - height - 2))
 
   local col = anchor.col + 2 ---@type integer
-  if col + width + 2 > vim.o.columns then
-    col = anchor.col - width - 2
-  end
+  if col + width + 2 > vim.o.columns then col = anchor.col - width - 2 end
   col = math.max(0, math.min(col, vim.o.columns - width - 2))
 
   local winnr = vim.api.nvim_open_win(bufnr, true, {
@@ -1431,14 +1291,10 @@ function M.__show_commit_popup__(abbrev_hash, lines, anchor)
 
   -- Close on q or Esc
   vim.keymap.set("n", "q", function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end, { buf = bufnr, nowait = true })
   vim.keymap.set("n", "<Esc>", function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end, { buf = bufnr, nowait = true })
 end
 

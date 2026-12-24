@@ -19,9 +19,7 @@ M.renderers = {} ---@type table<string, dot.winpicker>
 ---@param char                          string
 ---@return dot.winpicker
 function M.new(char)
-  if M.renderers[char] ~= nil then
-    return M.renderers[char]
-  end
+  if M.renderers[char] ~= nil then return M.renderers[char] end
 
   local hint = stl.winhint[char] ---@type string[]
 
@@ -113,9 +111,7 @@ function M:hide()
   local winnr_hint = self.winnr_hint ---@type integer|nil
   self.winnr_hint = nil
 
-  if winnr_hint ~= nil and vim.api.nvim_win_is_valid(winnr_hint) then
-    vim.api.nvim_win_close(winnr_hint, true)
-  end
+  if winnr_hint ~= nil and vim.api.nvim_win_is_valid(winnr_hint) then vim.api.nvim_win_close(winnr_hint, true) end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -146,9 +142,7 @@ local PICK_CHARS = {
 local function get_user_input_char()
   local ok, c = pcall(vim.fn.getchar)
 
-  if not ok then
-    return
-  end
+  if not ok then return end
 
   while type(c) ~= "number" do
     c = vim.fn.getchar()
@@ -207,9 +201,7 @@ function M.pick(filter, winnr_candidate, split_as_needed)
     return nil
   end
 
-  if N == 1 then
-    return winnrs[1]
-  end
+  if N == 1 then return winnrs[1] end
 
   local masks = {} ---@type table<integer, dot.winpicker>
   local winnr_target = nil ---@type integer|nil
@@ -246,9 +238,7 @@ function M.pick(filter, winnr_candidate, split_as_needed)
   vim.api.nvim__redraw({ flush = true })
 
   --- Refocus the original window if no window selected.
-  if winnr_target == nil then
-    vim.api.nvim_set_current_win(winnr_original)
-  end
+  if winnr_target == nil then vim.api.nvim_set_current_win(winnr_original) end
 
   return winnr_target
 end

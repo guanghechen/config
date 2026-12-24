@@ -9,9 +9,7 @@ local keymap = require("era.m.diffview.view.workspace.keymap")
 ---@return stl.t.IKeymap|nil
 local function find(keymaps, key, mode)
   for _, mapping in ipairs(keymaps) do
-    if mapping.key == key and (mode == nil or vim.list_contains(mapping.modes, mode)) then
-      return mapping
-    end
+    if mapping.key == key and (mode == nil or vim.list_contains(mapping.modes, mode)) then return mapping end
   end
 end
 

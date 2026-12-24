@@ -65,13 +65,9 @@ local function lines_of(paths, target)
     for _, path in ipairs(paths) do
       for _, line in ipairs(vim.fn.readfile(path)) do
         bytes = bytes + #line + 1
-        if bytes > MAX_BYTES then
-          return lines
-        end
+        if bytes > MAX_BYTES then return lines end
         lines[#lines + 1] = line
-        if target and #lines >= target then
-          return lines
-        end
+        if target and #lines >= target then return lines end
       end
     end
   until not target
@@ -108,9 +104,7 @@ local function corpus_lines(name)
     end),
     "no corpus " .. name
   )
-  if corpus.files then
-    return lines_of(git_files(corpus.files, corpus.exclude), corpus.target)
-  end
+  if corpus.files then return lines_of(git_files(corpus.files, corpus.exclude), corpus.target) end
   local snippets = vim.fs.find(function(file)
     return file:match("%.json$") ~= nil
   end, { path = vim.fn.stdpath("data") .. "/lazy/friendly-snippets/snippets", type = "file", limit = math.huge })
@@ -151,9 +145,7 @@ local function positions(lines)
         if top and top[3] == CLOSERS[byte] then
           stack[#stack] = nil
           top[4] = row
-          if first and top[1] == row and top[2] == first - 1 then
-            near[row] = top[2]
-          end
+          if first and top[1] == row and top[2] == first - 1 then near[row] = top[2] end
         end
       end
     end
@@ -166,9 +158,7 @@ local function positions(lines)
   local function near_middle(predicate)
     for offset = 0, count do
       for _, row in ipairs({ middle + offset, middle - offset }) do
-        if row >= 1 and row <= count and predicate(row) then
-          return row
-        end
+        if row >= 1 and row <= count and predicate(row) then return row end
       end
     end
   end
@@ -177,9 +167,7 @@ local function positions(lines)
   local function plain_column(line)
     for col = 1, #line do
       local byte = line:byte(col)
-      if byte ~= 32 and byte ~= 9 and not OPENERS[byte] and not CLOSERS[byte] then
-        return col - 1
-      end
+      if byte ~= 32 and byte ~= 9 and not OPENERS[byte] and not CLOSERS[byte] then return col - 1 end
     end
   end
   ---Column of an identifier that starts the line, so the cursor is on no token at all.
@@ -214,9 +202,7 @@ local function positions(lines)
   local on_near = near_middle(function(row)
     return near[row] ~= nil
   end)
-  if on_near then
-    result.matchparen.on_near = { on_near - 1, near[on_near] }
-  end
+  if on_near then result.matchparen.on_near = { on_near - 1, near[on_near] } end
   local far, span = nil, 0 ---@type integer[]|nil, integer
   for _, opener in ipairs(openers) do
     local closer = opener[4]
@@ -224,24 +210,18 @@ local function positions(lines)
       far, span = opener, closer - opener[1]
     end
   end
-  if far then
-    result.matchparen.on_far = { far[1] - 1, far[2] }
-  end
+  if far then result.matchparen.on_far = { far[1] - 1, far[2] } end
   local deepest, depth = nil, 0 ---@type integer|nil, integer
   for row = math.max(1, middle - 2000), math.min(count, middle + 2000) do
     if depth_at[row] > depth and word_column(lines[row]) then
       deepest, depth = row, depth_at[row]
     end
   end
-  if deepest then
-    result.matchparen.inside_deep = { deepest - 1, assert(word_column(lines[deepest])) }
-  end
+  if deepest then result.matchparen.inside_deep = { deepest - 1, assert(word_column(lines[deepest])) } end
   local outside = near_middle(function(row)
     return depth_at[row] == 0 and depth_at[row + 1] == 0 and bracketless(lines[row]) and word_column(lines[row])
   end)
-  if outside then
-    result.matchparen.top_level = { outside - 1, assert(word_column(lines[outside])) }
-  end
+  if outside then result.matchparen.top_level = { outside - 1, assert(word_column(lines[outside])) } end
   return result
 end
 
@@ -485,9 +465,7 @@ local runs = {} ---@type table[]
 ---@return nil
 local function run_case(run, lines, ext, measure)
   local path = lines and string.format("%s/%s.%s", directory, run.corpus, ext) ---@type string|nil
-  if path then
-    assert(vim.fn.writefile(lines, path) == 0, "cannot write " .. path)
-  end
+  if path then assert(vim.fn.writefile(lines, path) == 0, "cannot write " .. path) end
   run.lines, run.variants = lines and #lines, {}
   for _, variant in ipairs(variants) do
     print(string.format("%s / %s", run.corpus, variant))
@@ -537,9 +515,7 @@ local path = Record.write("pairs", {
 ---@param value                         table|nil
 ---@return string
 local function cell(value)
-  if not value then
-    return "—"
-  end
+  if not value then return "—" end
   return value.p95 and string.format("%.3f / %.3f", value.median, value.p95) or string.format("%.3f", value.median)
 end
 
@@ -549,9 +525,7 @@ for _, run in ipairs(runs) do
   local metrics = {} ---@type string[]
   for _, result in pairs(run.variants) do
     for key in pairs(result) do
-      if key ~= "filetype" and not vim.tbl_contains(metrics, key) then
-        metrics[#metrics + 1] = key
-      end
+      if key ~= "filetype" and not vim.tbl_contains(metrics, key) then metrics[#metrics + 1] = key end
     end
   end
   table.sort(metrics)

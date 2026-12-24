@@ -84,9 +84,7 @@ t:test("attaching reads each mode's mappings once and leaves mapped keys alone",
 
   local bound = {} ---@type table<string, boolean>
   for _, trigger in pairs(Input.triggers) do
-    if trigger.bufnr == bufnr and trigger.mode == "n" then
-      bound[trigger.trigger_key] = true
-    end
+    if trigger.bufnr == bufnr and trigger.mode == "n" then bound[trigger.trigger_key] = true end
   end
   for key, count in pairs(reads) do
     t.assert_eq(1, count, key .. " is read once per attach")
@@ -114,18 +112,14 @@ local function loop(node, get_keymap)
   local result = { prefixes = {}, reads = 0, executed = false, stopped = false }
   t:patch_table(vim.fn, "getcharstr", function()
     result.reads = result.reads + 1
-    if result.reads == 1 then
-      return "s"
-    end
+    if result.reads == 1 then return "s" end
     error("no further key")
   end)
   t:patch_table(State, "get_node", function(keys)
     result.prefixes[#result.prefixes + 1] = keys
     return node
   end)
-  if get_keymap ~= nil then
-    t:patch_table(State, "__get_keymap__", get_keymap)
-  end
+  if get_keymap ~= nil then t:patch_table(State, "__get_keymap__", get_keymap) end
   t:patch_table(State, "keys", "")
   t:patch_table(State, "show_popup", false)
   t:patch_table(Input, "__cancel_delay__", function() end)
@@ -229,9 +223,7 @@ t:test("a mapping with special keys stays under its own keys, and triggers stay 
   t.assert_true(Tree.find(tree, "<C-W>X1") ~= nil, "the mapping under <C-W>")
   local bound = {} ---@type table<string, true>
   for _, trigger in pairs(Input.triggers) do
-    if trigger.bufnr == bufnr then
-      bound[trigger.mode .. " " .. trigger.trigger_key] = true
-    end
+    if trigger.bufnr == bufnr then bound[trigger.mode .. " " .. trigger.trigger_key] = true end
   end
   t.assert_true(bound["n g"] ~= nil, "a typed prefix keeps its trigger")
   for key in pairs(bound) do
@@ -271,9 +263,7 @@ for _, case in ipairs({
     local reads = 0 ---@type integer
     t:patch_table(vim.fn, "getcharstr", function()
       reads = reads + 1
-      if reads == 1 then
-        return "v"
-      end
+      if reads == 1 then return "v" end
       error("no further key")
     end)
     t:patch_table(State, "get_node", function(keys)

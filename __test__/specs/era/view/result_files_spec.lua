@@ -115,9 +115,7 @@ t:test("fuzzy highlights map root-relative positions onto displayed path columns
     treeview.publish(view, { mode = "list", rootuuid = root, orders = view._result, list_text = "ancestry" })
   local spans = {}
   t:patch_table(vim.api, "nvim_buf_set_extmark", function(_, _, _, col, options)
-    if options.hl_group == "TreeviewMatch" then
-      spans[#spans + 1] = { col, options.end_col }
-    end
+    if options.hl_group == "TreeviewMatch" then spans[#spans + 1] = { col, options.end_col } end
     return 0
   end)
   local bufnr = t:buffer()
@@ -136,9 +134,7 @@ t:test("highlights follow the latest query while unchanged orders keep their ide
   t.assert_true(rawequal(orders, view:match(vim.tbl_extend("force", params, { pattern = "one" }))))
   local spans = {}
   t:patch_table(vim.api, "nvim_buf_set_extmark", function(_, _, _, col, options)
-    if options.hl_group == "TreeviewMatch" then
-      spans[#spans + 1] = { col, options.end_col }
-    end
+    if options.hl_group == "TreeviewMatch" then spans[#spans + 1] = { col, options.end_col } end
     return 0
   end)
   local bufnr = t:buffer()

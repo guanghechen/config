@@ -90,12 +90,8 @@ end
 ---@param bufnr                         integer
 ---@return nil
 local function apply_action(client, action, bufnr)
-  if action.edit then
-    vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
-  end
-  if action.command then
-    client:exec_cmd(action.command, { bufnr = bufnr })
-  end
+  if action.edit then vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding) end
+  if action.command then client:exec_cmd(action.command, { bufnr = bufnr }) end
 end
 
 ---@param client                        vim.lsp.Client
@@ -126,9 +122,7 @@ local function handle_fix_all_action(client, command, bufnr)
   vim.ui.select(scopes, {
     prompt = "Fix All Scope:",
   }, function(scope)
-    if scope == nil then
-      return
-    end
+    if scope == nil then return end
 
     ---@diagnostic disable-next-line: param-type-mismatch
     client:request("codeAction/resolveFixAll", {
@@ -144,9 +138,7 @@ local function handle_fix_all_action(client, command, bufnr)
         })
         return
       end
-      if resolved then
-        apply_action(client, resolved, bufnr)
-      end
+      if resolved then apply_action(client, resolved, bufnr) end
     end, bufnr)
   end)
 end
@@ -162,17 +154,11 @@ local function cursor_from_utf16_offset(bufnr, utf16_offset)
 
   for row, line in ipairs(lines) do
     local line_width = vim.str_utfindex(line, "utf-16")
-    if remaining <= line_width then
-      return { row, vim.str_byteindex(line, "utf-16", remaining, false) }
-    end
-    if row == #lines then
-      return { row, #line }
-    end
+    if remaining <= line_width then return { row, vim.str_byteindex(line, "utf-16", remaining, false) } end
+    if row == #lines then return { row, #line } end
 
     remaining = remaining - line_width
-    if remaining <= newline_width then
-      return { row + 1, 0 }
-    end
+    if remaining <= newline_width then return { row + 1, 0 } end
     remaining = remaining - newline_width
   end
 
@@ -256,9 +242,7 @@ local function handle_completion_complex_edit(client, command, bufnr)
     end
 
     vim.lsp.util.apply_text_edits({ edit }, bufnr, client.offset_encoding)
-    if new_offset >= 0 then
-      vim.api.nvim_win_set_cursor(winnr, cursor_from_utf16_offset(bufnr, new_offset))
-    end
+    if new_offset >= 0 then vim.api.nvim_win_set_cursor(winnr, cursor_from_utf16_offset(bufnr, new_offset)) end
   end)
   if not ok then
     stl.reporter.error({
@@ -291,9 +275,7 @@ local function get_commands()
       end
 
       local function handle(action)
-        if action == nil then
-          return
-        end
+        if action == nil then return end
 
         if action.data and not action.edit and not action.command then
           client:request("codeAction/resolve", action, function(err, resolved)
@@ -343,9 +325,7 @@ end
 ---@return boolean
 local function is_decompiled(bufname)
   local _, endpos = bufname:find("[/\\]MetadataAsSource[/\\]")
-  if endpos == nil then
-    return false
-  end
+  if endpos == nil then return false end
   return vim.fn.finddir(bufname:sub(1, endpos), vim.uv.os_tmpdir()) ~= ""
 end
 
@@ -363,9 +343,7 @@ local function root_dir(bufnr, on_dir)
         return name:match("%.csproj$") ~= nil
       end)
     end
-    if rootdir then
-      on_dir(rootdir)
-    end
+    if rootdir then on_dir(rootdir) end
     return
   end
 
@@ -374,9 +352,7 @@ local function root_dir(bufnr, on_dir)
     name = "roslyn_ls",
     bufnr = previous_bufnr ~= -1 and previous_bufnr or nil,
   })[1]
-  if client then
-    on_dir(client.config.root_dir)
-  end
+  if client then on_dir(client.config.root_dir) end
 end
 
 ---@param client                        vim.lsp.Client
@@ -388,18 +364,14 @@ local function on_attach(client, bufnr)
     group = augroup_diagnostics,
     buf = bufnr,
     callback = function()
-      if client.attached_buffers[bufnr] then
-        refresh_diagnostics(client, bufnr)
-      end
+      if client.attached_buffers[bufnr] then refresh_diagnostics(client, bufnr) end
     end,
   })
   vim.api.nvim_create_autocmd("BufWritePost", {
     group = augroup_diagnostics,
     buf = bufnr,
     callback = function()
-      if client.attached_buffers[bufnr] then
-        refresh_diagnostics(client)
-      end
+      if client.attached_buffers[bufnr] then refresh_diagnostics(client) end
     end,
   })
   vim.api.nvim_create_autocmd("LspDetach", {
@@ -407,9 +379,7 @@ local function on_attach(client, bufnr)
     buf = bufnr,
     callback = function(args)
       local client_id = args.data and args.data.client_id or nil
-      if client_id == client.id then
-        vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buf = bufnr })
-      end
+      if client_id == client.id then vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buf = bufnr }) end
     end,
   })
 
@@ -420,9 +390,7 @@ end
 ---@return nil
 local function on_init(client)
   local rootdir = client.config.root_dir
-  if type(rootdir) ~= "string" or rootdir == "" then
-    return
-  end
+  if type(rootdir) ~= "string" or rootdir == "" then return end
 
   local solution_paths = {} ---@type string[]
   local project_paths = {} ---@type string[]

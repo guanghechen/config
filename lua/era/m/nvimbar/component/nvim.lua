@@ -11,12 +11,8 @@ local location_step = 100 / (#location_levels - 1) ---@type number
 ---@param max_width                     integer
 ---@return string
 local function truncate_middle(text, max_width)
-  if vim.api.nvim_strwidth(text) <= max_width then
-    return text
-  end
-  if max_width <= 1 then
-    return "…"
-  end
+  if vim.api.nvim_strwidth(text) <= max_width then return text end
+  if max_width <= 1 then return "…" end
 
   local chars = vim.fn.strchars(text) ---@type integer
   local content_width = max_width - 1
@@ -29,9 +25,7 @@ local function truncate_middle(text, max_width)
   while left_chars < chars do
     local char = vim.fn.strcharpart(text, left_chars, 1) ---@type string
     local width = vim.api.nvim_strwidth(char) ---@type integer
-    if left_width + width > left_max_width then
-      break
-    end
+    if left_width + width > left_max_width then break end
     left = left .. char
     left_width = left_width + width
     left_chars = left_chars + 1
@@ -43,9 +37,7 @@ local function truncate_middle(text, max_width)
   while left_chars + right_chars < chars do
     local char = vim.fn.strcharpart(text, chars - right_chars - 1, 1) ---@type string
     local width = vim.api.nvim_strwidth(char) ---@type integer
-    if right_width + width > right_max_width then
-      break
-    end
+    if right_width + width > right_max_width then break end
     right = char .. right
     right_width = right_width + width
     right_chars = right_chars + 1
@@ -68,9 +60,7 @@ local function calc_cursor_location(context)
   local percent = math.floor(math.max(total_lines - row, 0) * 100 / denom) ---@type integer
 
   local icon_index = math.floor((percent / location_step) + 0.5) + 1 ---@type integer
-  if icon_index > #location_levels then
-    icon_index = #location_levels
-  end
+  if icon_index > #location_levels then icon_index = #location_levels end
 
   local location_icon = location_levels[icon_index] ---@type string
   return row, col, percent, location_icon, icon_index
@@ -123,9 +113,7 @@ function M.msg_transient(position)
       return dot.state.status.msg_transient:snapshot()
     end,
     render = function(text, _, remain_width)
-      if text == "" or remain_width < MIN_TRANSIENT_WIDTH then
-        return "", ""
-      end
+      if text == "" or remain_width < MIN_TRANSIENT_WIDTH then return "", "" end
 
       text = truncate_middle(text, remain_width)
       local hl_text = txt(text, hln_text) ---@type string
@@ -146,9 +134,7 @@ function M.msg_command(position)
 
     refresh = function()
       local text = dot.state.status.msg_command:snapshot() ---@type string
-      if text == "" then
-        return { text = "", hltext = "" }
-      end
+      if text == "" then return { text = "", hltext = "" } end
 
       local hl_text = txt(text, hln_text) ---@type string
       return { text = text, hltext = hl_text }
@@ -168,9 +154,7 @@ function M.msg_lsp(position)
 
     refresh = function()
       local text = dot.state.status.msg_lsp:snapshot() ---@type string
-      if text == "" then
-        return { text = "", hltext = "" }
-      end
+      if text == "" then return { text = "", hltext = "" } end
 
       local hl_text = txt(text, hln_text) ---@type string
       return { text = text, hltext = hl_text }
@@ -190,9 +174,7 @@ function M.msg_mode(position)
 
     refresh = function()
       local text = dot.state.status.msg_mode:snapshot() ---@type string
-      if text == "" then
-        return { text = "", hltext = "" }
-      end
+      if text == "" then return { text = "", hltext = "" } end
 
       local hl_text = txt(text, hln_text) ---@type string
       return { text = text, hltext = hl_text }
@@ -215,14 +197,10 @@ function M.search_count(position)
     end,
     refresh = function(context)
       local pattern, count = dot.state.status.get_search(context.winnr) ---@type string|nil, string|nil
-      if pattern == nil then
-        return nil
-      end
+      if pattern == nil then return nil end
 
       local text = string.format(" %s %s", stl.icon.ui.Search, pattern) ---@type string
-      if count ~= nil then
-        text = string.format("%s %s", text, count)
-      end
+      if count ~= nil then text = string.format("%s %s", text, count) end
       return text
     end,
     render = function(text, _, remain_width)
@@ -272,15 +250,11 @@ function M.pid(position)
     refresh = function(context)
       local bufnr = context.bufnr ---@type integer
       local channel = vim.api.nvim_get_option_value("channel", { buf = bufnr }) ---@type integer
-      if channel == 0 then
-        return { text = "", hltext = "" }
-      end
+      if channel == 0 then return { text = "", hltext = "" } end
 
       -- The channel of an exited job no longer resolves to a process.
       local ok, pid = pcall(vim.fn.jobpid, channel)
-      if not ok then
-        return { text = "", hltext = "" }
-      end
+      if not ok then return { text = "", hltext = "" } end
 
       local text = string.format("%s %d", "", pid) ---@type string
       local hl_text = txt(text, hln_text) ---@type string
@@ -391,9 +365,7 @@ function M.tabs(position)
       local last_tab_cur = vim.api.nvim_tabpage_get_number(context.tabnr)
       local tabnrs = vim.api.nvim_list_tabpages()
       local last_tab_count = #tabnrs
-      if last_tab_count <= 1 then
-        return { text = "", hltext = "", tabnrs = tabnrs, folded = folded }
-      end
+      if last_tab_count <= 1 then return { text = "", hltext = "", tabnrs = tabnrs, folded = folded } end
 
       if folded then
         local text = " 󰅁 "

@@ -117,9 +117,7 @@ scenario("completion shows the server's candidates and accepts one", function()
   for _ = 1, 20 do
     ui:lua([[require('__test__.specs.era.keystroke.cmp._support.runtime').suggest()]])
     ready = pcall(ui.wait_lua, ui, [[return cmp_smoke_menu('[lsp]')]], 500)
-    if ready then
-      break
-    end
+    if ready then break end
   end
   assert(ready, "real LSP candidates after indexing")
   ui:rpc("nvim_input", "<C-1>")

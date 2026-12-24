@@ -5,9 +5,7 @@ local M = {}
 ---@param char                          string
 ---@return string
 local function get_char_category(char)
-  if not char or #char == 0 then
-    return "other"
-  end
+  if not char or #char == 0 then return "other" end
   local byte = char:byte(1) ---@type integer
   if byte >= 97 and byte <= 122 then
     return "word_lower"
@@ -28,9 +26,7 @@ end
 ---@param pos                           integer
 ---@return boolean
 local function is_word_boundary(text, pos)
-  if pos <= 1 or pos > #text then
-    return true
-  end
+  if pos <= 1 or pos > #text then return true end
   local prev_cat = get_char_category(text:sub(pos - 1, pos - 1)) ---@type string
   local curr_cat = get_char_category(text:sub(pos, pos)) ---@type string
   return prev_cat ~= curr_cat or (prev_cat == "word_lower" and curr_cat == "word_upper")
@@ -50,17 +46,11 @@ end
 ---@param new_text                      string
 ---@return era.m.git.WordChange[]
 function M.compute_word_diff(old_text, new_text)
-  if old_text == new_text then
-    return {}
-  end
+  if old_text == new_text then return {} end
 
-  if #old_text == 0 then
-    return { { old_start = 0, old_end = 0, new_start = 0, new_end = #new_text } }
-  end
+  if #old_text == 0 then return { { old_start = 0, old_end = 0, new_start = 0, new_end = #new_text } } end
 
-  if #new_text == 0 then
-    return { { old_start = 0, old_end = #old_text, new_start = 0, new_end = 0 } }
-  end
+  if #new_text == 0 then return { { old_start = 0, old_end = #old_text, new_start = 0, new_end = 0 } } end
 
   local max_len = 500 ---@type integer
   local a = #old_text > max_len and old_text:sub(1, max_len) or old_text ---@type string
@@ -71,9 +61,7 @@ function M.compute_word_diff(old_text, new_text)
     algorithm = "histogram",
     result_type = "indices",
   })
-  if not ok or type(raw) ~= "table" then
-    return { { old_start = 0, old_end = #a, new_start = 0, new_end = #b } }
-  end
+  if not ok or type(raw) ~= "table" then return { { old_start = 0, old_end = #a, new_start = 0, new_end = #b } } end
 
   for _, result in ipairs(raw) do
     local old_start = result[2] == 0 and result[1] or (result[1] - 1) ---@type integer
@@ -86,9 +74,7 @@ function M.compute_word_diff(old_text, new_text)
     }
   end
 
-  if #changes == 0 then
-    return {}
-  end
+  if #changes == 0 then return {} end
 
   local merged = { changes[1] } ---@type era.m.git.WordChange[]
   for i = 2, #changes do
@@ -155,9 +141,7 @@ end
 function M.compute_hunk_word_diff(hunk)
   local result = {} ---@type era.m.git.LineWordDiff[]
 
-  if hunk.type ~= "change" then
-    return result
-  end
+  if hunk.type ~= "change" then return result end
 
   local removed = hunk.removed.lines ---@type string[]
   local added = hunk.added.lines ---@type string[]

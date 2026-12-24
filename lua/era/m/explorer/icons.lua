@@ -93,9 +93,7 @@ function M.prepare(session, frame, rows, previous, current)
         if index <= #rows.ids and vim.uv.hrtime() - started >= 2000000 then
           vim.schedule(function()
             local ok, error = pcall(step) ---@type boolean, any
-            if not ok then
-              reject(error)
-            end
+            if not ok then reject(error) end
           end)
           return
         end

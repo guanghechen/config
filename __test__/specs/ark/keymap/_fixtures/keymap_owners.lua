@@ -31,12 +31,8 @@ local MODES = { [""] = { "n", "x", "s", "o" }, v = { "x", "s" }, ["!"] = { "i", 
 local function caller()
   for level = 2, 60 do
     local info = debug.getinfo(level, "S")
-    if info == nil then
-      break
-    end
-    if info.what ~= "C" and not HELPERS[info.source] then
-      return info.source
-    end
+    if info == nil then break end
+    if info.what ~= "C" and not HELPERS[info.source] then return info.source end
   end
   return "?"
 end
@@ -76,9 +72,7 @@ end
 ---@param buffer                        integer|boolean|nil
 ---@return integer|false
 local function bufnr_of(buffer)
-  if buffer == true or buffer == 0 then
-    return vim.api.nvim_get_current_buf()
-  end
+  if buffer == true or buffer == 0 then return vim.api.nvim_get_current_buf() end
   return type(buffer) == "number" and buffer or false
 end
 
@@ -123,26 +117,18 @@ function M.install()
   local del_keymap, buf_del_keymap = api.nvim_del_keymap, api.nvim_buf_del_keymap
   api.nvim_set_keymap = function(mode, lhs, rhs, opts)
     set_keymap(mode, lhs, rhs, opts)
-    if nested == 0 then
-      record("set", mode, lhs, false)
-    end
+    if nested == 0 then record("set", mode, lhs, false) end
   end
   api.nvim_buf_set_keymap = function(buffer, mode, lhs, rhs, opts)
     buf_set_keymap(buffer, mode, lhs, rhs, opts)
-    if nested == 0 then
-      record("set", mode, lhs, bufnr_of(buffer))
-    end
+    if nested == 0 then record("set", mode, lhs, bufnr_of(buffer)) end
   end
   api.nvim_del_keymap = function(mode, lhs)
-    if nested == 0 then
-      record("del", mode, lhs, false)
-    end
+    if nested == 0 then record("del", mode, lhs, false) end
     del_keymap(mode, lhs)
   end
   api.nvim_buf_del_keymap = function(buffer, mode, lhs)
-    if nested == 0 then
-      record("del", mode, lhs, bufnr_of(buffer))
-    end
+    if nested == 0 then record("del", mode, lhs, bufnr_of(buffer)) end
     buf_del_keymap(buffer, mode, lhs)
   end
 end
@@ -155,17 +141,11 @@ local function owner_of(source)
   end
   local path = source:sub(2)
   for _, prefix in ipairs({ CONFIG .. "/lua/", ROOT .. "/lua/" }) do
-    if vim.startswith(path, prefix) then
-      return path:sub(#prefix + 1)
-    end
+    if vim.startswith(path, prefix) then return path:sub(#prefix + 1) end
   end
   local plugin_root = require("era.m.plugin.state").options.root .. "/"
-  if vim.startswith(path, plugin_root) then
-    return "plugin:" .. path:sub(#plugin_root + 1):match("^[^/]+")
-  end
-  if vim.startswith(path, vim.env.VIMRUNTIME .. "/") then
-    return "nvim"
-  end
+  if vim.startswith(path, plugin_root) then return "plugin:" .. path:sub(#plugin_root + 1):match("^[^/]+") end
+  if vim.startswith(path, vim.env.VIMRUNTIME .. "/") then return "nvim" end
   return path
 end
 
@@ -174,9 +154,7 @@ end
 local function report(out_path)
   local missing = {} ---@type string[]
   for name, plugin in pairs(require("era.m.plugin.loader").plugins) do
-    if plugin.path ~= nil and vim.uv.fs_stat(plugin.path) == nil then
-      missing[#missing + 1] = name
-    end
+    if plugin.path ~= nil and vim.uv.fs_stat(plugin.path) == nil then missing[#missing + 1] = name end
   end
   if #missing > 0 then
     table.sort(missing)
@@ -200,9 +178,7 @@ local function report(out_path)
     if event.bufnr == false then
       local chain = chains[event.key] or (defaults[event.key] and { "nvim" } or {})
       local step = (event.op == "del" and "-" or "") .. owner
-      if chain[#chain] ~= step then
-        chain[#chain + 1] = step
-      end
+      if chain[#chain] ~= step then chain[#chain + 1] = step end
       chains[event.key] = chain
       global_owner[event.key] = event.op == "set" and owner or nil
     elseif event.bufnr == bufnr and event.op == "set" then
@@ -212,9 +188,7 @@ local function report(out_path)
 
   local overrides = {} ---@type table<string, string>
   for key, chain in pairs(chains) do
-    if #chain >= 2 then
-      overrides[key] = table.concat(chain, " -> ")
-    end
+    if #chain >= 2 then overrides[key] = table.concat(chain, " -> ") end
   end
 
   local shadows = {} ---@type table<string, string>
@@ -279,9 +253,7 @@ function M.run(out_path)
       -- After the startup work the configuration schedules, as with a UI, where VeryLazy follows UIEnter.
       vim.schedule(function()
         local ok, err = pcall(report, out_path)
-        if not ok then
-          vim.fn.writefile({ vim.json.encode({ error = tostring(err) }) }, out_path)
-        end
+        if not ok then vim.fn.writefile({ vim.json.encode({ error = tostring(err) }) }, out_path) end
         vim.cmd("qa!")
       end)
     end,

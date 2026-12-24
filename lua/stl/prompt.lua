@@ -87,19 +87,13 @@ local BUILTIN_COMMANDS = {
 ---@return integer|nil
 local function match_slash_command(text, i)
   local is_valid_start = (i == 1) or text:sub(i - 1, i - 1):match("[%s]")
-  if not is_valid_start or text:sub(i, i) ~= "/" then
-    return nil, nil
-  end
+  if not is_valid_start or text:sub(i, i) ~= "/" then return nil, nil end
 
   local cmd = text:match("^(/[%w%-]+)", i)
-  if not cmd then
-    return nil, nil
-  end
+  if not cmd then return nil, nil end
 
   local after_pos = i + #cmd
-  if text:sub(after_pos, after_pos) == "/" then
-    return nil, nil
-  end
+  if text:sub(after_pos, after_pos) == "/" then return nil, nil end
 
   return cmd, after_pos
 end
@@ -142,13 +136,9 @@ local SLASH_TRANSFORMERS = {
 ---Get current tmux window id (e.g., "@1").
 ---@return string
 local function get_tmux_window_id()
-  if not stl.env.IS_TMUX then
-    return ""
-  end
+  if not stl.env.IS_TMUX then return "" end
   local ok, result = pcall(vim.fn.system, { "tmux", "display-message", "-p", "#{window_id}" })
-  if not ok or vim.v.shell_error ~= 0 then
-    return ""
-  end
+  if not ok or vim.v.shell_error ~= 0 then return "" end
   local window_id = result:gsub("%s+$", "") ---@type string
   return window_id
 end
@@ -293,9 +283,7 @@ M.templates = {
 2. **保持耐心**：此过程可能需要多轮迭代，请从容应对
 3. **谨慎修复**：确保修复不会引入新问题或改变原有逻辑]],
     conditional = function()
-      if not stl.env.IS_TMUX then
-        return false
-      end
+      if not stl.env.IS_TMUX then return false end
       local cwd = yoz.path.normalize(vim.fn.getcwd(), false, "/")
       local config_home = vim.env.XDG_CONFIG_HOME or (vim.env.HOME .. "/.config")
       local nvim_config = yoz.path.normalize(config_home .. "/nvim", false, "/")
@@ -368,9 +356,7 @@ function M.substitute(text)
     local var_name, var_value = line:match(VAR_ASSIGN_PATTERN)
     if var_name and var_name:match(VAR_NAME_PATTERN) then
       -- Handle quoted values
-      if var_value:match('^"(.*)"$') then
-        var_value = var_value:match('^"(.*)"$')
-      end
+      if var_value:match('^"(.*)"$') then var_value = var_value:match('^"(.*)"$') end
       vars[var_name] = var_value
     else
       output_lines[#output_lines + 1] = line
@@ -382,9 +368,7 @@ function M.substitute(text)
   -- Replace references (only if variable exists)
   result = result:gsub(VAR_REF_PATTERN, function(var_name)
     local value = vars[var_name]
-    if value then
-      return value
-    end
+    if value then return value end
     return "${" .. var_name .. "}"
   end)
 

@@ -40,9 +40,7 @@ end
 ---@return string|nil
 function M:__cursor_plugin__()
   local winnr = self._view.winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return nil
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return nil end
   local cursor = vim.api.nvim_win_get_cursor(winnr) ---@type integer[]
   return self._line_to_plugin[cursor[1]]
 end
@@ -50,13 +48,9 @@ end
 ---@param plugin_name                   string|nil
 ---@return nil
 function M:__restore_cursor__(plugin_name)
-  if plugin_name == nil then
-    return
-  end
+  if plugin_name == nil then return end
   local winnr = self._view.winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return end
   for line = 1, #self._lines do
     if self._line_to_plugin[line] == plugin_name then
       vim.api.nvim_win_set_cursor(winnr, { line, 0 })
@@ -71,9 +65,7 @@ end
 ---@param hl                            string|nil
 ---@return era.m.plugin.Widget
 function M:__append__(str, hl)
-  if #self._lines == 0 then
-    self:__nl__()
-  end
+  if #self._lines == 0 then self:__nl__() end
   table.insert(self._lines[#self._lines], { str = str, hl = hl })
   return self
 end
@@ -93,9 +85,7 @@ function M:__render__(bufnr)
     for _, segment in ipairs(line) do
       str = str .. segment.str
     end
-    if str:match("^%s*$") then
-      str = ""
-    end
+    if str:match("^%s*$") then str = "" end
     table.insert(lines, str)
   end
 
@@ -185,12 +175,8 @@ function M:__header__()
     local completed = progress.done + progress.error ---@type integer
     self:__append__("    " .. (labels[progress.action] or "Running"), "m_pl_bold")
     self:__append__(string.format(" %d/%d", completed, progress.total), "m_pl_comment")
-    if progress.queued > 0 then
-      self:__append__("    Queued " .. progress.queued, "m_pl_comment")
-    end
-    if progress.error > 0 then
-      self:__append__("    Failed " .. progress.error, "m_pl_error")
-    end
+    if progress.queued > 0 then self:__append__("    Queued " .. progress.queued, "m_pl_comment") end
+    if progress.error > 0 then self:__append__("    Failed " .. progress.error, "m_pl_error") end
   end
 
   self:__nl__():__nl__()
@@ -229,9 +215,7 @@ function M:__append_triggers__(spec)
     for _, key_spec in ipairs(spec.keys) do
       local lhs = key_spec.lhs ---@type string
       local modes = key_spec.mode or { "n" }
-      if type(modes) == "string" then
-        modes = { modes }
-      end
+      if type(modes) == "string" then modes = { modes } end
       for _, mode in ipairs(modes) do
         self:__append__(" " .. icons.keys, "m_pl_icon_key")
         if mode == "n" then
@@ -254,9 +238,7 @@ end
 ---@param task                          era.m.plugin.ITaskState|nil
 ---@return boolean
 function M:__task_is_visible__(task)
-  if task == nil then
-    return false
-  end
+  if task == nil then return false end
   return task.status ~= "done" or task.from_commit == nil or task.from_commit ~= task.to_commit
 end
 
@@ -341,9 +323,7 @@ function M:__render_plugin__(state, task)
   self._line_to_plugin[#self._lines] = spec.name
   self:__nl__()
 
-  if task ~= nil and self:__task_is_visible__(task) then
-    self:__render_task__(task)
-  end
+  if task ~= nil and self:__task_is_visible__(task) then self:__render_task__(task) end
 end
 
 ---@param name                          string
@@ -356,9 +336,7 @@ function M:__render_orphan__(name, task)
   self._line_to_plugin[#self._lines] = name
   self:__nl__()
 
-  if task ~= nil and self:__task_is_visible__(task) then
-    self:__render_task__(task)
-  end
+  if task ~= nil and self:__task_is_visible__(task) then self:__render_task__(task) end
 end
 
 ---@param task                          era.m.plugin.ITaskState
@@ -375,9 +353,7 @@ function M:__render_operation_task__(task)
     self:__append__(task.step, "m_pl_step")
     self:__append__("]", "m_pl_comment")
   end
-  if task.message and task.message ~= "" then
-    self:__append__(" " .. task.message, "m_pl_comment")
-  end
+  if task.message and task.message ~= "" then self:__append__(" " .. task.message, "m_pl_comment") end
   self._line_to_plugin[#self._lines] = task.name
   self:__nl__()
 
@@ -395,9 +371,7 @@ end
 ---@param tasks                         era.m.plugin.ITaskState[]
 ---@return nil
 function M:__render_task_section__(title, tasks)
-  if #tasks == 0 then
-    return
-  end
+  if #tasks == 0 then return end
   table.sort(tasks, function(a, b)
     return a.name < b.name
   end)
@@ -496,13 +470,9 @@ end
 function M:__render_plugin_section__(title, states, tasks, excluded, show_load_time)
   local visible = {} ---@type era.m.plugin.IPluginState[]
   for _, state in ipairs(states) do
-    if not excluded[state.spec.name] then
-      visible[#visible + 1] = state
-    end
+    if not excluded[state.spec.name] then visible[#visible + 1] = state end
   end
-  if #visible == 0 then
-    return
-  end
+  if #visible == 0 then return end
 
   self:__append__(title, "m_pl_h2"):__append__(" (" .. #visible .. ")", "m_pl_comment")
   if show_load_time then
@@ -523,9 +493,7 @@ end
 function M:__render_dressings__()
   local timings = era.dressing.get_load_times() ---@type table<string, number>
   local names = vim.tbl_keys(timings) ---@type string[]
-  if #names == 0 then
-    return
-  end
+  if #names == 0 then return end
 
   table.sort(names, function(left, right)
     return timings[left] == timings[right] and left < right or timings[left] > timings[right]
@@ -563,18 +531,14 @@ function M:__home__()
     orphan_set[name] = true
   end
   for name, task in pairs(tasks) do
-    if groups.by_name[name] == nil and self:__task_is_visible__(task) then
-      orphan_set[name] = true
-    end
+    if groups.by_name[name] == nil and self:__task_is_visible__(task) then orphan_set[name] = true end
   end
 
   local orphans = vim.tbl_keys(orphan_set) ---@type string[]
   table.sort(orphans)
   local visible_orphans = {} ---@type string[]
   for _, name in ipairs(orphans) do
-    if not active[name] then
-      visible_orphans[#visible_orphans + 1] = name
-    end
+    if not active[name] then visible_orphans[#visible_orphans + 1] = name end
   end
   if #visible_orphans > 0 then
     self:__append__("Orphans", "m_pl_h2"):__append__(" (" .. #visible_orphans .. ")", "m_pl_comment"):__nl__()
@@ -588,9 +552,7 @@ function M:__home__()
   self:__render_plugin_section__("Runtime Loaded", groups.runtime, tasks, active, true)
   self:__render_plugin_section__("Not Loaded", groups.not_loaded, tasks, active)
 
-  if total == 0 then
-    self:__append__("  No plugins found", "m_pl_comment"):__nl__()
-  end
+  if total == 0 then self:__append__("  No plugins found", "m_pl_comment"):__nl__() end
 
   self:__render_dressings__()
 end

@@ -103,9 +103,7 @@ t:test("tabline visibility and Explorer OptionSet settle without a redraw feedba
 end)
 
 t:test("root scan failures preserve cached rows and shared views report each transition once", function()
-  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory reads to root or on Windows")
-  end
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then t.skip("chmod cannot deny directory reads to root or on Windows") end
   local before_tabline = vim.o.showtabline
   vim.o.showtabline = 0
   t:defer(function()
@@ -147,9 +145,7 @@ t:test("root scan failures preserve cached rows and shared views report each tra
       local text = vim.api.nvim_eval_statusline(title, { winid = view.winnr, use_winbar = true, maxwidth = width }).str
       t.assert_true(text:find(width < 30 and "error" or "read failed", 1, true) ~= nil, text)
       t.assert_true(text:find("R", 1, true) ~= nil, text)
-      if width >= 30 then
-        t.assert_true(text:find("cached", 1, true) ~= nil, text)
-      end
+      if width >= 30 then t.assert_true(text:find("cached", 1, true) ~= nil, text) end
     end
     widget:set_width(30)
     for _ = 1, 3 do
@@ -172,9 +168,7 @@ t:test("root scan failures preserve cached rows and shared views report each tra
 end)
 
 t:test("root error and retry remain visible after programmatic and native window resize", function()
-  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory reads to root or on Windows")
-  end
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then t.skip("chmod cannot deny directory reads to root or on Windows") end
   local path = t:tempdir()
   write(path .. "/file")
   local ui = require("__test__.support.ui").open(t, { width = 80, height = 24 })
@@ -242,9 +236,7 @@ t:test("root error and retry remain visible after programmatic and native window
 end)
 
 t:test("an empty failed root is distinct from empty success and changing root clears its status", function()
-  if stl.env.IS_WIN or vim.uv.getuid() == 0 then
-    t.skip("chmod cannot deny directory reads to root or on Windows")
-  end
+  if stl.env.IS_WIN or vim.uv.getuid() == 0 then t.skip("chmod cannot deny directory reads to root or on Windows") end
   local path = t:tempdir()
   local target = t:tempdir()
   write(target .. "/visible")
@@ -281,9 +273,7 @@ t:test("replacing an Explorer buffer releases its window and late cleanup preser
   local winnr = view.winnr
   local bufnr = t:buffer(nil, { listed = true })
   t:defer(function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end)
   -- 'winfixbuf' refuses a plain switch; :buffer! still forces one.
   vim.api.nvim_win_call(winnr, function()
@@ -396,9 +386,7 @@ for _, contents in ipairs({ "", "test" }) do
       for _, progress in ipairs(observations) do
         t.assert_true(progress.text:find(tostring(progress.processed), 1, true) ~= nil, progress.text)
         t.assert_true(progress.text:find(contents == "" and "0 B" or "B", 1, true) ~= nil, progress.text)
-        if contents ~= "" then
-          t.assert_true(progress.bytes > 0)
-        end
+        if contents ~= "" then t.assert_true(progress.bytes > 0) end
       end
       for index = 1, 1000 do
         t.assert_eq(contents, fs.read(path .. "/destination/source/" .. index))

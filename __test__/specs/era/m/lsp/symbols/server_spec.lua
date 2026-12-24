@@ -43,9 +43,7 @@ local function start_server(bufnr, symbols)
         end
       end,
       on_notify = function(method)
-        if method == "$/cancelRequest" then
-          server.cancelled = server.cancelled + 1
-        end
+        if method == "$/cancelRequest" then server.cancelled = server.cancelled + 1 end
       end,
     }),
   })
@@ -59,9 +57,7 @@ end
 ---@param symbols                       dot.t.ILspSymbol[]|nil
 ---@return string|nil
 local function describe(symbols)
-  if symbols == nil then
-    return nil
-  end
+  if symbols == nil then return nil end
   local out = {} ---@type string[]
   for _, symbol in ipairs(symbols) do
     out[#out + 1] = string.format("%s@%d:%d", symbol.name, symbol.row, symbol.col)

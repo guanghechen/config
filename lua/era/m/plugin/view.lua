@@ -21,9 +21,7 @@ function M.show()
   if _instance ~= nil and not _instance._disposed then
     local was_visible = _instance:isvisible() ---@type boolean
     _instance:focus()
-    if was_visible then
-      _instance.widget:update()
-    end
+    if was_visible then _instance.widget:update() end
     return
   end
 
@@ -61,9 +59,7 @@ function M:focus()
   self:__layout__()
   self:__mount__()
 
-  if self.widget == nil then
-    self.widget = Widget.new(self)
-  end
+  if self.widget == nil then self.widget = Widget.new(self) end
 
   self:__setup_keymaps__()
   self.widget:update()
@@ -83,9 +79,7 @@ function M:hide()
   self.winnr = nil
 
   vim.schedule(function()
-    if winnr and vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if winnr and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
     if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
       vim.diagnostic.reset(State.ns, bufnr)
       vim.api.nvim_buf_delete(bufnr, { force = true })
@@ -100,9 +94,7 @@ end
 
 ---@return boolean
 function M:isfocused()
-  if self.winnr == nil or not vim.api.nvim_win_is_valid(self.winnr) then
-    return false
-  end
+  if self.winnr == nil or not vim.api.nvim_win_is_valid(self.winnr) then return false end
   return vim.api.nvim_get_current_win() == self.winnr
 end
 
@@ -113,9 +105,7 @@ end
 
 ---@return nil
 function M:resize()
-  if not self:isvisible() then
-    return
-  end
+  if not self:isvisible() then return end
   self:__layout__()
   vim.api.nvim_win_set_config(self.winnr, {
     relative = self.win_opts.relative,
@@ -189,9 +179,7 @@ function M:__mount__()
   vim.api.nvim_create_autocmd("VimResized", {
     group = self._augroup,
     callback = function()
-      if not self:isvisible() then
-        return true
-      end
+      if not self:isvisible() then return true end
       self:resize()
     end,
   })
@@ -200,24 +188,18 @@ function M:__mount__()
     group = self._augroup,
     pattern = { "PluginLoad", "DressingLoad" },
     callback = function()
-      if self:isvisible() then
-        self:__request_update__()
-      end
+      if self:isvisible() then self:__request_update__() end
     end,
   })
 end
 
 ---@return nil
 function M:__request_update__()
-  if self._update_scheduled or not self:isvisible() then
-    return
-  end
+  if self._update_scheduled or not self:isvisible() then return end
   self._update_scheduled = true
   vim.schedule(function()
     self._update_scheduled = false
-    if self:isvisible() then
-      self.widget:update()
-    end
+    if self:isvisible() then self.widget:update() end
   end)
 end
 
@@ -225,9 +207,7 @@ end
 ---@return nil
 function M:__run_action__(action)
   local Action = require("era.m.plugin.action")
-  if Action.is_running() then
-    return
-  end
+  if Action.is_running() then return end
 
   local function update()
     self:__request_update__()
@@ -251,9 +231,7 @@ function M:__setup_keymaps__()
 
   for _, keymap in ipairs(dot.state.widget.get_keymaps(self)) do
     local keys = { keymap.key }
-    if keymap.aliases then
-      vim.list_extend(keys, keymap.aliases)
-    end
+    if keymap.aliases then vim.list_extend(keys, keymap.aliases) end
     for _, key in ipairs(keys) do
       vim.keymap.set(keymap.modes, key, keymap.callback, {
         buf = bufnr,
@@ -302,16 +280,12 @@ function M:__setup_keymaps__()
       key = "gb",
       callback = function()
         local Action = require("era.m.plugin.action")
-        if Action.is_running() then
-          return
-        end
+        if Action.is_running() then return end
 
         local cursor = vim.api.nvim_win_get_cursor(self.winnr) ---@type integer[]
         local line = cursor[1] ---@type integer
         local name = self.widget:get_plugin_at_line(line) ---@type string|nil
-        if not name then
-          return
-        end
+        if not name then return end
 
         Action.build(name, function()
           self:__request_update__()

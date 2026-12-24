@@ -37,9 +37,7 @@ end
 ---@return nil
 function M:push(element)
   local present = self._stack:at(self._present) ---@type stl.t.T|nil
-  if present ~= nil and self.equals(present, element) then
-    return
-  end
+  if present ~= nil and self.equals(present, element) then return end
 
   local stack = self._stack ---@type stl.c.CircularQueue
   self:rearrange(function(item)

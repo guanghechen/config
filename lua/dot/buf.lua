@@ -18,9 +18,7 @@ local M = {}
 ---@param filepath                      ?string
 ---@return integer|nil
 function M.loadfile(filepath)
-  if filepath == nil or #filepath < 1 then
-    return nil
-  end
+  if filepath == nil or #filepath < 1 then return nil end
 
   local bufnr_sourcefile = stl.nvim.buf.locate_bufnr(filepath) ---@type integer|nil
   if bufnr_sourcefile ~= nil then
@@ -31,9 +29,7 @@ function M.loadfile(filepath)
   local os_filepath = yoz.canonical_path.to_os_path(filepath) ---@type string
   if yoz.path.is_exist_file(os_filepath) then
     local bufnr = vim.fn.bufadd(os_filepath) ---@type integer
-    if bufnr == 0 or not vim.api.nvim_buf_is_valid(bufnr) then
-      return nil
-    end
+    if bufnr == 0 or not vim.api.nvim_buf_is_valid(bufnr) then return nil end
 
     vim.api.nvim_set_option_value("buflisted", true, { buf = bufnr })
     vim.api.nvim_set_option_value("buftype", "", { buf = bufnr })
@@ -78,9 +74,7 @@ function M.pick_filepath(cwd, existed_paths)
 
   for i = 1, 100 do
     local filepath = dot.path.join(cwd, dot.var.BUF_UNTITLED .. "-" .. tostring(i)) ---@type string
-    if not existed_paths[filepath] and vim.uv.fs_stat(filepath) == nil then
-      return filepath
-    end
+    if not existed_paths[filepath] and vim.uv.fs_stat(filepath) == nil then return filepath end
   end
   return nil
 end
@@ -89,23 +83,15 @@ end
 ---@param force                         boolean
 ---@return dot.buf.IMeta|nil
 function M.resolve(bufnr, force)
-  if bufnr == nil or bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then
-    return nil
-  end
+  if bufnr == nil or bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then return nil end
 
-  if not vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then
-    return nil
-  end
+  if not vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then return nil end
 
   local filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string|nil
-  if filepath == nil or #filepath < 1 then
-    return nil
-  end
+  if filepath == nil or #filepath < 1 then return nil end
 
   local meta = meta_map[bufnr] ---@type dot.buf.IMeta|nil
-  if meta ~= nil and meta.filepath == filepath and not force then
-    return meta
-  end
+  if meta ~= nil and meta.filepath == filepath and not force then return meta end
 
   local dirpath_pieces = yoz.path.split(filepath, false) ---@type string[]
   dirpath_pieces[#dirpath_pieces] = nil
@@ -143,9 +129,7 @@ end
 ---@param bufnr                         ?integer
 ---@return nil
 function M.on_close(bufnr)
-  if bufnr == nil then
-    return
-  end
+  if bufnr == nil then return end
 
   meta_map[bufnr] = nil
 end

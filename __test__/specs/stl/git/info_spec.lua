@@ -377,9 +377,7 @@ t:test("get_head_file_mode: distinguishes mode, missing path, unborn HEAD, and f
 end)
 
 t:test("path queries treat pathspec-magic filenames literally", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("Windows forbids ':' and '*' in filenames")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("Windows forbids ':' and '*' in filenames") end
   local repo = git.repo(t)
   local magic = ":(glob)o*.txt" ---@type string
   vim.fn.writefile({ "magic" }, repo .. "/" .. magic)

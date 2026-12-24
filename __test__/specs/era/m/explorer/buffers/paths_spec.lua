@@ -401,9 +401,7 @@ t:test("path-query failure refuses a move before IO", function()
   local compare = yoz.fs.path_suffix
   local entry = assert(yoz.fs.entry_path(require("ux.filetree.path").to_os(target)))
   t:patch_table(yoz.fs, "path_suffix", function(base, name)
-    if base == entry and name == entry then
-      return nil, "injected filename-rule lookup failure"
-    end
+    if base == entry and name == entry then return nil, "injected filename-rule lookup failure" end
     return compare(base, name)
   end)
   local reports = bootstrap.with_reporter(t)
@@ -430,9 +428,7 @@ t:test("path-query failure after IO preserves and protects the unresolved buffer
   -- The Explorer compares entry paths, which Windows spells in their verbatim form.
   local entry = assert(yoz.fs.entry_path(require("ux.filetree.path").to_os(source)))
   t:patch_table(yoz.fs, "path_suffix", function(base, name)
-    if base == entry and name == entry then
-      return nil, "injected filename-rule lookup failure"
-    end
+    if base == entry and name == entry then return nil, "injected filename-rule lookup failure" end
     return compare(base, name)
   end)
   t.assert_eq(1, #synchronize(source, target))

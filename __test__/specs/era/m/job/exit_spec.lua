@@ -21,9 +21,7 @@ t:test("Neovim exit waits for native Git cancellation acknowledgement", function
 end)
 
 t:test("Neovim exit acknowledges cancellation of a blocked native blame process", function()
-  if vim.fn.executable("rustc") ~= 1 then
-    t.skip("needs rustc to build the controlled Git process")
-  end
+  if vim.fn.executable("rustc") ~= 1 then t.skip("needs rustc to build the controlled Git process") end
   local root = t:tempdir()
   local marker = root .. "/started"
   local repo = assert(vim.uv.cwd())

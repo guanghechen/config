@@ -15,27 +15,19 @@ local initialized = false ---@type boolean
 local function row_highlights(bufnr, row, length)
   local highlights = {} ---@type table<integer, string>
   local highlighter = vim.treesitter.highlighter.active[bufnr]
-  if highlighter == nil then
-    return highlights
-  end
+  if highlighter == nil then return highlights end
 
   local priorities = {} ---@type table<integer, number>
   highlighter.tree:for_each_tree(function(tstree, tree)
-    if not tstree then
-      return
-    end
+    if not tstree then return end
     local root = tstree:root()
     local root_start_row, _, root_end_row = root:range()
     -- Only worry about trees within the line range
-    if root_start_row > row or root_end_row < row then
-      return
-    end
+    if root_start_row > row or root_end_row < row then return end
     local lang = tree:lang() ---@type string
     local query = vim.treesitter.query.get(lang, "highlights")
     -- Some injected languages may not have highlight queries.
-    if query == nil then
-      return
-    end
+    if query == nil then return end
 
     for id, node, metadata in query:iter_captures(root, bufnr, row, row + 1) do
       local capture = query.captures[id] ---@type string|nil
@@ -73,9 +65,7 @@ function M.foldtext()
     local next_hl = highlights[byte_index - 1] ---@type string|nil
 
     if next_hl ~= hl then
-      if text ~= "" then
-        table.insert(result, { text, hl })
-      end
+      if text ~= "" then table.insert(result, { text, hl }) end
       text = ""
       hl = next_hl
     end
@@ -89,9 +79,7 @@ function M.foldtext()
     end
     text = text .. char
   end
-  if text ~= "" then
-    table.insert(result, { text, hl })
-  end
+  if text ~= "" then table.insert(result, { text, hl }) end
   table.insert(result, { "  ", "f_transparent" })
   table.insert(result, { stl.icon.symbols.sep_left, "f_fold_virt_text_inv" })
   table.insert(result, { string.format("%s %d lines", "↙", linecount), "f_fold_virt_text" })
@@ -101,9 +89,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   vim.api.nvim_set_option_value("foldtext", foldtext, { scope = "global" })

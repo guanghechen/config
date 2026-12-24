@@ -71,9 +71,7 @@ M.output = {
   hex = {
     name = "HEX",
     str = function(r, g, b, alpha)
-      if alpha then
-        return string.format("#%02x%02x%02x%02x", r, g, b, S.convert.round(alpha * 255 / 100))
-      end
+      if alpha then return string.format("#%02x%02x%02x%02x", r, g, b, S.convert.round(alpha * 255 / 100)) end
       return string.format("#%02x%02x%02x", r, g, b)
     end,
   },
@@ -81,9 +79,7 @@ M.output = {
   rgb = {
     name = "RGB",
     str = function(r, g, b, alpha)
-      if alpha then
-        return string.format("rgb(%d %d %d / %d%%)", r, g, b, alpha)
-      end
+      if alpha then return string.format("rgb(%d %d %d / %d%%)", r, g, b, alpha) end
       return string.format("rgb(%d,%d,%d)", r, g, b)
     end,
   },
@@ -92,9 +88,7 @@ M.output = {
     name = "HSL",
     str = function(r, g, b, alpha)
       local h, s, l = S.convert.rgb2hsl(r, g, b)
-      if alpha then
-        return string.format("hsl(%d %d%% %d%% / %d%%)", h, s, l, alpha)
-      end
+      if alpha then return string.format("hsl(%d %d%% %d%% / %d%%)", h, s, l, alpha) end
       return string.format("hsl(%d,%d%%,%d%%)", h, s, l)
     end,
   },
@@ -103,9 +97,7 @@ M.output = {
     name = "HSV",
     str = function(r, g, b, alpha)
       local h, s, v = S.convert.rgb2hsv(r, g, b)
-      if alpha then
-        return string.format("hsv(%d %d%% %d%% / %d%%)", h, s, v, alpha)
-      end
+      if alpha then return string.format("hsv(%d %d%% %d%% / %d%%)", h, s, v, alpha) end
       return string.format("hsv(%d,%d%%,%d%%)", h, s, v)
     end,
   },

@@ -140,9 +140,7 @@ t:test("the preview strikes each match and adds its replacement, and moving rest
   local writes = 0 ---@type integer
   local set_extmark = vim.api.nvim_buf_set_extmark
   t:patch_table(vim.api, "nvim_buf_set_extmark", function(bufnr, nsnr, ...)
-    if nsnr == NSNR_PREVIEW then
-      writes = writes + 1
-    end
+    if nsnr == NSNR_PREVIEW then writes = writes + 1 end
     return set_extmark(bufnr, nsnr, ...)
   end)
   s.searcher:goto_next_match()

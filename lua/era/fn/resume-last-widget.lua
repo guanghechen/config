@@ -7,9 +7,7 @@ local function resume_last_widget()
       dot.state.widget.history:go(widget_index)
     else
       local winnr_command = dot.state.status.get_winnr_command() ---@type integer|nil
-      if winnr_command ~= nil then
-        vim.api.nvim_set_current_win(winnr_command)
-      end
+      if winnr_command ~= nil then vim.api.nvim_set_current_win(winnr_command) end
     end
   else
     era.fn.find_files()

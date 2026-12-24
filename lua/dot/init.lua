@@ -17,9 +17,7 @@ local state = setmetatable({
 }, {
   __index = function(t, k)
     local m = __state__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -71,9 +69,7 @@ local theme_scheme__mods = {
 local theme_scheme = setmetatable({ __mods = theme_scheme__mods }, {
   __index = function(t, k)
     local m = theme_scheme__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -89,9 +85,7 @@ local theme_hlgroup__mods = {
 local theme_hlgroup = setmetatable({ __mods = theme_hlgroup__mods }, {
   __index = function(t, k)
     local m = theme_hlgroup__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -110,9 +104,7 @@ local theme = setmetatable({
 }, {
   __index = function(t, k)
     local m = theme__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -160,9 +152,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })

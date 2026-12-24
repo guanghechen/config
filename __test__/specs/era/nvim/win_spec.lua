@@ -47,9 +47,7 @@ t:test("next navigation from the last split passes to tmux while floats are open
   vim.cmd("vsplit")
   local second = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(second) then
-      vim.api.nvim_win_close(second, true)
-    end
+    if vim.api.nvim_win_is_valid(second) then vim.api.nvim_win_close(second, true) end
   end)
   -- A float, such as a treesitter context row, comes after every split in the window list.
   t:window(
@@ -108,9 +106,7 @@ local function panel(bufopts, winopts)
   end
   t:defer(function()
     vim.cmd("silent only")
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   return winnr, bufnr
 end

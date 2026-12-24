@@ -35,9 +35,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self:close()
 end
@@ -60,24 +58,16 @@ function M:close()
   self._winnr = nil
   self._bufnr = nil
 
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    pcall(vim.api.nvim_win_close, winnr, true)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then pcall(vim.api.nvim_win_close, winnr, true) end
 
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then pcall(vim.api.nvim_buf_delete, bufnr, { force = true }) end
 end
 
 ---@return nil
 function M:open()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
 
-  if self:isvisible() then
-    return
-  end
+  if self:isvisible() then return end
 
   self:close()
 
@@ -171,13 +161,9 @@ function M:__calc_position__(width, height)
   local row = 1 ---@type integer
   local col = 2 ---@type integer
 
-  if cursor_row + row + height + 4 > screen_height then
-    row = -height - 2
-  end
+  if cursor_row + row + height + 4 > screen_height then row = -height - 2 end
 
-  if cursor_col + col + width + 4 > screen_width then
-    col = screen_width - cursor_col - width - 4
-  end
+  if cursor_col + col + width + 4 > screen_width then col = screen_width - cursor_col - width - 4 end
 
   return row, col
 end
@@ -199,9 +185,7 @@ function M:__render__()
   local workspace = dot.path.workspace() ---@type string
   local relative_path = filepath ---@type string
   local prefix = workspace:sub(-1) == "/" and workspace or workspace .. "/"
-  if filepath:sub(1, #prefix) == prefix then
-    relative_path = filepath:sub(#prefix + 1)
-  end
+  if filepath:sub(1, #prefix) == prefix then relative_path = filepath:sub(#prefix + 1) end
 
   local units = { "B", "KiB", "MiB", "GiB", "TiB", "PiB" }
   local size, unit = details.size, 1
@@ -221,6 +205,7 @@ function M:__render__()
     label = "Accessed",
     value = details.accessed or "unavailable",
   }
+  -- stylua: ignore
   if details.created then
     infos[#infos + 1] = {
       label = "Created",

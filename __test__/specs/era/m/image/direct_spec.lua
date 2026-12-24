@@ -42,9 +42,7 @@ t:test("a terminal that reads no files gets the PNG within the sequences, in chu
     end
     t.assert_true(#request.data <= 4096, "a chunk of at most 4096 bytes")
     chunks[#chunks + 1] = request.data
-    if request.m == 0 then
-      break
-    end
+    if request.m == 0 then break end
     t.assert_eq(1, request.m, "more follows")
   end
   t.assert_true(#chunks > 1, "more than one chunk")

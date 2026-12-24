@@ -61,9 +61,7 @@ function M.new(bufnr, document)
     group = self._augroup,
     buf = bufnr,
     callback = function(ev)
-      if ev.buf == self.bufnr and ev.buf == vim.api.nvim_get_current_buf() then
-        self:conceal()
-      end
+      if ev.buf == self.bufnr and ev.buf == vim.api.nvim_get_current_buf() then self:conceal() end
     end,
   })
   -- render-markdown sets concealcursor for the new mode only after ModeChanged, which then read the old one.
@@ -71,16 +69,12 @@ function M.new(bufnr, document)
     group = self._augroup,
     pattern = "concealcursor",
     callback = function()
-      if vim.api.nvim_get_current_buf() == self.bufnr then
-        self:conceal()
-      end
+      if vim.api.nvim_get_current_buf() == self.bufnr then self:conceal() end
     end,
   })
   vim.api.nvim_buf_attach(bufnr, false, {
     on_lines = function(_, _, _, first, _, new_last)
-      if self.disposed then
-        return true
-      end
+      if self.disposed then return true end
       -- Each key typed in a line such as an inline base64 image would parse all of it again: the rescan waits until
       -- typing ends (see `conceal`).
       local mode = vim.fn.mode():sub(1, 1):lower() ---@type string
@@ -119,9 +113,7 @@ function M.new(bufnr, document)
     pattern = "EraImageMathSync",
     group = self._augroup,
     callback = function(ev)
-      if not (ev.data and ev.data.buf) or ev.data.buf == self.bufnr then
-        self:sync()
-      end
+      if not (ev.data and ev.data.buf) or ev.data.buf == self.bufnr then self:sync() end
     end,
   })
 
@@ -131,9 +123,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self.disposed then
-    return
-  end
+  if self.disposed then return end
   self.disposed = true
   if self._debounced then
     self._debounced:dispose()
@@ -178,16 +168,12 @@ function M:conceal()
   for _, img in pairs(self.imgs) do
     img:show()
   end
-  if vim.api.nvim_get_option_value("concealcursor", { win = winnr }):find(mode) then
-    return
-  end
+  if vim.api.nvim_get_option_value("concealcursor", { win = winnr }):find(mode) then return end
   local from, to = vim.fn.line("v"), vim.fn.line(".")
   from, to = math.min(from, to), math.max(from, to)
   local hide = self:get(from, to)
   for _, img in pairs(hide) do
-    if img.opts.conceal then
-      img:hide()
-    end
+    if img.opts.conceal then img:hide() end
   end
 end
 
@@ -222,18 +208,14 @@ function M:get(from, to)
       self.idx[m[1]] = nil
       p = nil
     end
-    if p then
-      ret[p.id] = p
-    end
+    if p then ret[p.id] = p end
   end
   return ret
 end
 
 ---@return nil
 function M:update()
-  if self.disposed or not dot.context.flight.dressing_image:snapshot() then
-    return
-  end
+  if self.disposed or not dot.context.flight.dressing_image:snapshot() then return end
   -- A placement made while no window of this tab shows the buffer would not be drawn, nor found again by its marks:
   -- the next update would add another. The scan waits for a tab that shows the buffer.
   self._offscreen = true
@@ -243,9 +225,7 @@ function M:update()
       break
     end
   end
-  if self._offscreen then
-    return
-  end
+  if self._offscreen then return end
   local s = require("era.m.image.state").data
   local placement = require("era.m.image.placement")
 
@@ -312,14 +292,10 @@ end
 ---@protected
 ---@return integer|nil
 function M:__typing_row__()
-  if vim.api.nvim_get_current_buf() ~= self.bufnr then
-    return nil
-  end
+  if vim.api.nvim_get_current_buf() ~= self.bufnr then return nil end
   local mode = vim.fn.mode():sub(1, 1):lower() ---@type string
   local concealcursor = vim.api.nvim_get_option_value("concealcursor", { win = 0 }) ---@type string
-  if (mode ~= "i" and mode ~= "r") or concealcursor:find(mode, 1, true) then
-    return nil
-  end
+  if (mode ~= "i" and mode ~= "r") or concealcursor:find(mode, 1, true) then return nil end
   return vim.api.nvim_win_get_cursor(0)[1]
 end
 
@@ -328,17 +304,13 @@ end
 ---@protected
 ---@return nil
 function M:__call_debounced__()
-  if self._debounced then
-    self._debounced()
-  end
+  if self._debounced then self._debounced() end
 end
 
 ---The reloaded text says nothing about where the old images were, so every placement is rebuilt.
 ---@return nil
 function M:__reload__()
-  if self.disposed then
-    return
-  end
+  if self.disposed then return end
   for _, img in pairs(self.imgs) do
     img:close()
   end

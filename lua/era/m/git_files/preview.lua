@@ -165,12 +165,8 @@ end
 ---@param force                         ?boolean
 ---@return nil
 function M:update(root, entry, force)
-  if self._disposed then
-    return
-  end
-  if not force and self._root == root and self._entry == entry then
-    return
-  end
+  if self._disposed then return end
+  if not force and self._root == root and self._entry == entry then return end
   if self._token then
     self._token:cancel()
     self._token = nil
@@ -190,9 +186,7 @@ end
 ---@return nil
 function M:_start()
   local root, entry, epoch = self._root, self._entry, self._epoch
-  if not root or not entry or not entry.path or self._requested == epoch or not self.surface:isvisible() then
-    return
-  end
+  if not root or not entry or not entry.path or self._requested == epoch or not self.surface:isvisible() then return end
   self._requested = epoch
   local token = stl.c.CancellationToken.new()
   self._token = token
@@ -208,13 +202,9 @@ function M:_start()
   if untracked then
     vim.list_extend(command, { "--no-index", "--", jit.os == "Windows" and "NUL" or "/dev/null", entry.path })
   else
-    if entry.scope == "staged" then
-      command[#command + 1] = "--cached"
-    end
+    if entry.scope == "staged" then command[#command + 1] = "--cached" end
     vim.list_extend(command, { "--", entry.path })
-    if entry.previous and entry.status:find("R", 1, true) then
-      command[#command + 1] = entry.previous
-    end
+    if entry.previous and entry.status:find("R", 1, true) then command[#command + 1] = entry.previous end
   end
   local output, truncated = "", false
   local limit = 256 * 1024
@@ -243,13 +233,9 @@ function M:_start()
         self._rows =
           { { kind = "info", text = "Diff unavailable: " .. vim.fn.strtrans(result.stderr or "Git failed") } }
       else
-        if truncated then
-          output = output:match("^(.*)\n") or ""
-        end
+        if truncated then output = output:match("^(.*)\n") or "" end
         local lines = vim.split(output, "\n", { plain = true })
-        if lines[#lines] == "" then
-          lines[#lines] = nil
-        end
+        if lines[#lines] == "" then lines[#lines] = nil end
         if #lines > 4000 then
           lines = vim.list_slice(lines, 1, 4000)
           truncated = true
@@ -273,9 +259,7 @@ end
 function M:goto_hunk(direction, count)
   local winnr = self.surface:get_winnr()
   local changes = self._changes
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) or #changes == 0 then
-    return
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) or #changes == 0 then return end
   local lnum = vim.api.nvim_win_get_cursor(winnr)[1] ---@type integer
   local target = changes[1] ---@type era.m.git_files.preview.IChange
   for _ = 1, math.max(count or 1, 1) do
@@ -310,9 +294,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   if self._token then
     self._token:cancel()

@@ -46,9 +46,7 @@ end
 
 ---@return nil
 function Refresh:__drain__()
-  if self._disposed or self._running then
-    return
-  end
+  if self._disposed or self._running then return end
 
   if self._pending_force then
     self._pending_force = false
@@ -60,9 +58,7 @@ function Refresh:__drain__()
 
   if self._pending_check then
     self._pending_check = false
-    if self._is_valid() and self._is_stale() then
-      self:__start__()
-    end
+    if self._is_valid() and self._is_stale() then self:__start__() end
   end
 end
 
@@ -70,9 +66,7 @@ end
 ---@param succeeded                      boolean
 ---@return nil
 function Refresh:__finish__(token, succeeded)
-  if self._disposed or self._current_token ~= token then
-    return
-  end
+  if self._disposed or self._current_token ~= token then return end
 
   self._current_token = nil
   self._running = false
@@ -106,9 +100,7 @@ end
 
 ---@return nil
 function Refresh:__start__()
-  if self._disposed or not self._is_valid() then
-    return
-  end
+  if self._disposed or not self._is_valid() then return end
 
   local token = stl.c.CancellationToken.new()
   self._current_token = token
@@ -135,12 +127,8 @@ end
 ---@param callback                       ?fun(): nil
 ---@return nil
 function Refresh:request(callback)
-  if self._disposed then
-    return
-  end
-  if callback then
-    self._callbacks[#self._callbacks + 1] = callback
-  end
+  if self._disposed then return end
+  if callback then self._callbacks[#self._callbacks + 1] = callback end
   self._pending_force = true
   self:__drain__()
 end
@@ -149,18 +137,14 @@ end
 ---Checks received while one is running collapse into one trailing check against the applied snapshot.
 ---@return nil
 function Refresh:request_if_stale()
-  if self._disposed or not self._is_valid() then
-    return
-  end
+  if self._disposed or not self._is_valid() then return end
   self._pending_check = true
   self:__drain__()
 end
 
 ---@return nil
 function Refresh:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   if self._current_token then
     self._current_token:cancel()

@@ -19,9 +19,7 @@ end
 ---@param errors                        ?stl.c.signal_hub.IDeliveryError[]
 ---@return nil
 local function assert_delivery(expected, delivered, errors)
-  if errors ~= nil then
-    error("Unexpected callback failure: " .. tostring(errors[1].error), 2)
-  end
+  if errors ~= nil then error("Unexpected callback failure: " .. tostring(errors[1].error), 2) end
   t.assert_eq(expected, delivered)
 end
 
@@ -651,9 +649,7 @@ for _, operation in ipairs({ "unregister_role", "unregister_signal", "dispose" }
     if operation == "dispose" then
       t.assert_true(hub:isdisposed())
     else
-      if operation == "unregister_signal" then
-        hub:register_signal(signal)
-      end
+      if operation == "unregister_signal" then hub:register_signal(signal) end
       for i = 1, count do
         assert_delivery(0, hub:emit(sender, emission(signal, nil, tostring(i))))
       end

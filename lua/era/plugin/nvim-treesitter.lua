@@ -160,9 +160,7 @@ end
 ---@return TSNode|nil
 local function find_conditional_node(node)
   local node_type = node:type() ---@type string
-  if node_type == "ternary_expression" or node_type == "if_statement" then
-    return node
-  end
+  if node_type == "ternary_expression" or node_type == "if_statement" then return node end
 
   local parent = node:parent()
   return parent and find_conditional_node(parent)
@@ -172,9 +170,7 @@ end
 local function action_swap_conditional_branches()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local bufnr_sourcefile = dot.tab.retrieve_bufnr_sourcefile(tabnr) ---@type integer|nil
-  if bufnr_sourcefile == nil then
-    return
-  end
+  if bufnr_sourcefile == nil then return end
 
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr_sourcefile })
   local lang = vim.treesitter.language.get_lang(filetype)
@@ -189,25 +185,17 @@ local function action_swap_conditional_branches()
 
   local node = vim.treesitter.get_node({ bufnr = bufnr_sourcefile })
   local conditional_node = node and find_conditional_node(node)
-  if not conditional_node then
-    return
-  end
+  if not conditional_node then return end
 
   local consequence = conditional_node:field("consequence")[1]
   local alternate = conditional_node:field("alternative")[1]
-  if consequence == nil or alternate == nil then
-    return
-  end
+  if consequence == nil or alternate == nil then return end
 
-  if consequence:type() == "statement_block" then
-    consequence = consequence:child(1) or consequence
-  end
+  if consequence:type() == "statement_block" then consequence = consequence:child(1) or consequence end
   if alternate:type() == "else_clause" or alternate:type() == "else_statement" then
     alternate = alternate:child(1) or alternate
   end
-  if alternate:type() == "statement_block" then
-    alternate = alternate:child(1) or alternate
-  end
+  if alternate:type() == "statement_block" then alternate = alternate:child(1) or alternate end
 
   local csr, csc, cer, cec = consequence:range() ---@type integer, integer, integer, integer
   local asr, asc, aer, aec = alternate:range() ---@type integer, integer, integer, integer
@@ -290,14 +278,10 @@ M.spec = {
     ---@param bufnr                      integer
     ---@return string|nil
     local function resolve_lang(bufnr)
-      if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
-        return
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then return end
 
       local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-      if not ensured_filetype_set[filetype] then
-        return
-      end
+      if not ensured_filetype_set[filetype] then return end
       return vim.treesitter.language.get_lang(filetype)
     end
 
@@ -313,9 +297,7 @@ M.spec = {
     ---@return nil
     local function configure_windows(bufnr)
       local lang = active_lang(bufnr) ---@type string|nil
-      if lang == nil or vim.treesitter.query.get(lang, "folds") == nil then
-        return
-      end
+      if lang == nil or vim.treesitter.query.get(lang, "folds") == nil then return end
 
       for _, winnr in ipairs(vim.api.nvim_list_wins()) do
         if vim.api.nvim_win_is_valid(winnr) and vim.api.nvim_win_get_buf(winnr) == bufnr then
@@ -342,18 +324,12 @@ M.spec = {
     ---@return nil
     local function activate(bufnr)
       local lang = resolve_lang(bufnr) ---@type string|nil
-      if lang == nil then
-        return
-      end
+      if lang == nil then return end
 
       local current_lang = active_lang(bufnr) ---@type string|nil
       if current_lang ~= lang then
-        if not vim.treesitter.language.add(lang) then
-          return
-        end
-        if current_lang ~= nil then
-          vim.treesitter.stop(bufnr)
-        end
+        if not vim.treesitter.language.add(lang) then return end
+        if current_lang ~= nil then vim.treesitter.stop(bufnr) end
         vim.treesitter.start(bufnr, lang)
       end
       configure(bufnr)
@@ -378,9 +354,7 @@ M.spec = {
     -- them on the next tick, so that a broken parser or query cannot fail the plugin load.
     vim.schedule(function()
       for _, winnr in ipairs(vim.api.nvim_list_wins()) do
-        if vim.api.nvim_win_is_valid(winnr) then
-          activate(vim.api.nvim_win_get_buf(winnr))
-        end
+        if vim.api.nvim_win_is_valid(winnr) then activate(vim.api.nvim_win_get_buf(winnr)) end
       end
     end)
   end,

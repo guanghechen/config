@@ -18,9 +18,7 @@ end
 ---@return string
 local function label_text(raw)
   local details = Item.optional(raw.labelDetails)
-  if details == nil then
-    return raw.label
-  end
+  if details == nil then return raw.label end
   local detail = Item.optional(details.detail) or ""
   local description = Item.optional(details.description) or ""
   return raw.label .. detail .. (description ~= "" and " " .. description or "")
@@ -62,9 +60,7 @@ function M:show(context, items, selected)
     -- Native completion previews a prefix. Full LSP edits and snippet expansion belong to acceptance.
     local text = Item.insert_text(raw)
     if raw.insertTextFormat == 2 and text ~= nil then
-      if item.preview_word == nil then
-        item.preview_word = Snippet.preview_word(text, raw.label)
-      end
+      if item.preview_word == nil then item.preview_word = Snippet.preview_word(text, raw.label) end
       text = item.preview_word
     end
     local word = text and (text:match("^[^\n]*") or "") or context.line:sub(item.start_col + 1, context.col)

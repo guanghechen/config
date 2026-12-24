@@ -33,13 +33,9 @@ end
 ---@param pattern                       string|nil
 ---@return boolean
 function M.footer_has(content, pattern)
-  if not content or not pattern then
-    return false
-  end
+  if not content or not pattern then return false end
   for _, line in ipairs(M.bottom_lines(content, BOTTOM_LINES)) do
-    if vim.trim(line):find(pattern) then
-      return true
-    end
+    if vim.trim(line):find(pattern) then return true end
   end
   return false
 end
@@ -50,21 +46,15 @@ end
 ---@param content                       string|nil
 ---@return string|nil
 function M.extract_input(content)
-  if not content then
-    return nil
-  end
+  if not content then return nil end
 
   local lines = vim.split(content, "\n", { plain = true })
   local rules = {} ---@type integer[]
   for i, line in ipairs(lines) do
     local _, dashes = vim.trim(line):gsub("─", "")
-    if dashes >= RULE_MIN then
-      rules[#rules + 1] = i
-    end
+    if dashes >= RULE_MIN then rules[#rules + 1] = i end
   end
-  if #rules < 2 then
-    return nil
-  end
+  if #rules < 2 then return nil end
 
   local top, bottom = rules[#rules - 1], rules[#rules]
   local parts = {} ---@type string[]
@@ -75,12 +65,8 @@ function M.extract_input(content)
     -- misclassify still-pending text as "submitted" (a false success).
     local t = vim.trim(lines[i]) ---@type string
     local stripped = t:gsub("^❯%s*", "") ---@type string
-    if stripped == t then
-      stripped = t:gsub("^>%s*", "")
-    end
-    if stripped ~= "" then
-      parts[#parts + 1] = stripped
-    end
+    if stripped == t then stripped = t:gsub("^>%s*", "") end
+    if stripped ~= "" then parts[#parts + 1] = stripped end
   end
   return vim.trim(table.concat(parts, "\n"))
 end
@@ -101,20 +87,12 @@ end
 ---@param busy_pattern                  string|nil
 ---@return "submitted"|"pending"|"unknown"
 function M.classify(content, signature, busy_pattern)
-  if not content then
-    return "unknown"
-  end
-  if M.footer_has(content, busy_pattern) then
-    return "submitted"
-  end
+  if not content then return "unknown" end
+  if M.footer_has(content, busy_pattern) then return "submitted" end
 
   local pending = M.extract_input(content)
-  if pending == nil then
-    return "unknown"
-  end
-  if signature == "" then
-    return pending == "" and "submitted" or "pending"
-  end
+  if pending == nil then return "unknown" end
+  if signature == "" then return pending == "" and "submitted" or "pending" end
   return pending:find(signature, 1, true) and "pending" or "submitted"
 end
 

@@ -98,9 +98,7 @@ local function setup()
         runtime.errors[#runtime.errors + 1] = options
       end,
       log = function(level, options)
-        if options.message == runtime.fail_message then
-          error("report failure")
-        end
+        if options.message == runtime.fail_message then error("report failure") end
         runtime.reports[#runtime.reports + 1] = { level = level, options = options }
       end,
     },
@@ -422,13 +420,9 @@ t:test("message history renders multiline and appended entries", function()
   end)
   t:defer(function()
     local winnr = states.message.history_winnr
-    if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
     local bufnr = states.message.history_bufnr
-    if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
 
   messages.history_show({

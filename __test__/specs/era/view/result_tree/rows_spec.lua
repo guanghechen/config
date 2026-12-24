@@ -21,9 +21,7 @@ t:test("bulk row reads retain metadata and page identities without exporting nod
     __index = function(_, name)
       return function(_, ...)
         t.assert_false(name == "node" or name == "rows" or name == "flags", "identity reads must omit " .. name)
-        if name == "row_keys" then
-          pages = pages + 1
-        end
+        if name == "row_keys" then pages = pages + 1 end
         return frame[name](frame, ...)
       end
     end,
@@ -59,9 +57,7 @@ t:test("row iteration resumes after short byte-limited pages without losing meta
   local proxy = setmetatable({}, {
     __index = function(_, name)
       return function(_, ...)
-        if name == "row_keys" then
-          pages = pages + 1
-        end
+        if name == "row_keys" then pages = pages + 1 end
         return frame[name](frame, ...)
       end
     end,

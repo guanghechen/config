@@ -16,9 +16,7 @@ local BYTE_SHARP = string.byte("#") ---@type integer
 function M.hex2rgb(hex)
   local hash = string.byte(hex, 1, 1) == BYTE_SHARP
   local offset = hash and 0 or 1 ---@type integer
-  if string.len(hex) ~= (7 - offset) then
-    return nil
-  end
+  if string.len(hex) ~= (7 - offset) then return nil end
 
   local r = tonumber(string.sub(hex, 2 - offset, 3 - offset), 16)
   local g = tonumber(string.sub(hex, 4 - offset, 5 - offset), 16)
@@ -50,12 +48,8 @@ end
 -- Helper function to convert a HSL color value to RGB
 -- Not to be used directly, use M.hsl2rgb instead
 function M.hsl2rgb_helper(p, q, a)
-  if a < 0 then
-    a = a + 6
-  end
-  if a >= 6 then
-    a = a - 6
-  end
+  if a < 0 then a = a + 6 end
+  if a >= 6 then a = a - 6 end
   if a < 1 then
     return (q - p) * a + p
   elseif a < 3 then
@@ -115,15 +109,11 @@ function M.rgb2hsl(r, g, b)
     h = 4 + (r - g) / (max - min)
   end
 
-  if not rawequal(type(h), "number") then
-    h = 0
-  end
+  if not rawequal(type(h), "number") then h = 0 end
 
   h = h * 60
 
-  if h < 0 then
-    h = h + 360
-  end
+  if h < 0 then h = h + 360 end
 
   l = (min + max) / 2
 
@@ -168,12 +158,8 @@ end
 function M.change_hex_lightness(hex, percent)
   local h, s, l = M.hex2hsl(hex)
   l = l + (percent / 100)
-  if l > 1 then
-    l = 1
-  end
-  if l < 0 then
-    l = 0
-  end
+  if l > 1 then l = 1 end
+  if l < 0 then l = 0 end
   return M.hsl2hex(h, s, l)
 end
 
@@ -184,20 +170,14 @@ end
 ---@return string The mixed color as a hex value
 function M.mix(first, second, strength)
   strength = strength or 50 ---@type integer
-  if strength <= 0 then
-    return first
-  end
-  if strength >= 100 then
-    return second
-  end
+  if strength <= 0 then return first end
+  if strength >= 100 then return second end
 
   local t1 = strength / 100 ---@type number
   local t2 = 1 - t1 ---@type number
 
   if first == "none" then
-    if second == "none" then
-      return "none"
-    end
+    if second == "none" then return "none" end
 
     local r2, g2, b2 = M.hex2rgb(second)
     return M.rgb2hex(r2 * t1, g2 * t1, b2 * t1)

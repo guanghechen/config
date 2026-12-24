@@ -38,9 +38,7 @@ local function update()
     return
   end
   local key = string.format("%d:%d:%d:%d:%d", document:revision(), open_row, open_col, close_row, close_col)
-  if key == shown_key then
-    return
-  end
+  if key == shown_key then return end
   clear()
   vim.api.nvim_buf_set_extmark(bufnr, namespace, open_row, open_col, {
     end_col = open_col + open_len,

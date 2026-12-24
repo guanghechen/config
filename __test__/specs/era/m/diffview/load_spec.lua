@@ -30,9 +30,7 @@ for _, name in ipairs(modules) do
   t:test("loads without reading era or dot: " .. name, function()
     local function unload()
       for loaded in pairs(package.loaded) do
-        if loaded:match("^era%.") or loaded:match("^dot%.") then
-          package.loaded[loaded] = nil
-        end
+        if loaded:match("^era%.") or loaded:match("^dot%.") then package.loaded[loaded] = nil end
       end
     end
     unload()

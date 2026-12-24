@@ -52,9 +52,7 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo, 
             file_info_calls[bufnr] = (file_info_calls[bufnr] or 0) + 1
             if get_file_info then
               local future = get_file_info(bufnr)
-              if future then
-                return future
-              end
+              if future then return future end
             end
             return Future.new()
           end,
@@ -133,9 +131,7 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo, 
     return true
   end)
   t:patch_table(vim.api, "nvim_buf_get_name", function(bufnr)
-    if get_buf_name then
-      return get_buf_name(bufnr)
-    end
+    if get_buf_name then return get_buf_name(bufnr) end
     return string.format("/repo/file-%d.lua", bufnr)
   end)
   t:patch_table(vim.api, "nvim_buf_is_loaded", function(bufnr)
@@ -155,18 +151,14 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo, 
     return 1
   end)
   t:patch_table(vim.api, "nvim_get_option_value", function(name)
-    if name == "buftype" then
-      return ""
-    end
+    if name == "buftype" then return "" end
     error("unexpected option read: " .. name)
   end)
   t:patch_table(vim.api, "nvim_list_bufs", function()
     return bufnrs
   end)
   t:patch_table(vim.fn, "win_findbuf", function(bufnr)
-    if valid[bufnr] and visible[bufnr] then
-      return { 100 + bufnr }
-    end
+    if valid[bufnr] and visible[bufnr] then return { 100 + bufnr } end
     return {}
   end)
 
@@ -177,10 +169,8 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo, 
     function()
       local callback = pending_debounce
       pending_debounce = nil
-      if callback then
-        callback()
-        ---@diagnostic disable-next-line: missing-return
-      end
+      ---@diagnostic disable-next-line: missing-return
+      if callback then callback() end
     end,
     ---@diagnostic disable-next-line: redundant-return-value
     function(bufnr, value)

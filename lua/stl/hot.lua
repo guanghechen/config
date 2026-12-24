@@ -5,9 +5,7 @@ local M = {}
 ---@param starts_with_only              ?boolean
 ---@return string[]
 function M.reload_module(modname, starts_with_only)
-  if starts_with_only == nil then
-    starts_with_only = true
-  end
+  if starts_with_only == nil then starts_with_only = true end
 
   local matcher ---@type fun(pack: string): boolean
   if starts_with_only then

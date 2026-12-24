@@ -29,14 +29,10 @@ function M.changed(baseline, current)
   for name, digests in pairs(current) do
     local base = baseline[name] or {}
     for field, digest in pairs(digests) do
-      if base[field] ~= digest then
-        return true
-      end
+      if base[field] ~= digest then return true end
     end
     for field in pairs(base) do
-      if digests[field] == nil then
-        return true
-      end
+      if digests[field] == nil then return true end
     end
   end
   return false
@@ -50,9 +46,7 @@ end
 ---@param disk                          table<string, table<string, unknown>>|nil Normalized like `ours`.
 ---@return table<string, table<string, unknown>>
 function M.merge(baseline, current, ours, disk)
-  if disk == nil then
-    return ours
-  end
+  if disk == nil then return ours end
   local merged = {} ---@type table<string, table<string, unknown>>
   for name, fields in pairs(ours) do
     local base, digests, theirs = baseline[name] or {}, current[name] or {}, disk[name] or {}

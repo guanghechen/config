@@ -26,9 +26,7 @@ local function refresh_ignore_mtime()
   ---@return string|nil
   local function stat_mtime(path)
     local stat = vim.uv.fs_stat(path) ---@type uv.fs_stat.result|nil
-    if stat and stat.mtime then
-      return string.format("%d:%d", stat.mtime.sec or 0, stat.mtime.nsec or 0)
-    end
+    if stat and stat.mtime then return string.format("%d:%d", stat.mtime.sec or 0, stat.mtime.nsec or 0) end
     return nil
   end
 
@@ -49,18 +47,14 @@ end
 ---@param filepath                      string
 ---@return boolean
 function M.is_ignored(filepath)
-  if not dot.path.is_git_repo() then
-    return false
-  end
+  if not dot.path.is_git_repo() then return false end
 
   -- Strip any trailing slash: `git check-ignore` cannot resolve a directory symlink path
   -- ending in "/" ("fatal: ... is beyond a symbolic link"), and ignore status is
   -- slash-insensitive anyway. Keep the cache key consistent with __preload_ignored__.
   local normalized = dot.path.normalize(filepath, false)
   local cached = ignored_cache[normalized]
-  if cached ~= nil then
-    return cached
-  end
+  if cached ~= nil then return cached end
 
   return false
 end
@@ -71,9 +65,7 @@ end
 ---@return string
 local function __resolve_ignore_query_path__(filepath, workspace, resolved_cache)
   local prefix = workspace:sub(-1) == stl.env.PATH_SEP and workspace or (workspace .. stl.env.PATH_SEP) ---@type string
-  if filepath ~= workspace and not vim.startswith(filepath, prefix) then
-    return filepath
-  end
+  if filepath ~= workspace and not vim.startswith(filepath, prefix) then return filepath end
 
   local current = filepath ---@type string
   local resolved = false ---@type string|false
@@ -91,14 +83,10 @@ local function __resolve_ignore_query_path__(filepath, workspace, resolved_cache
       resolved = current
       break
     end
-    if current == workspace then
-      break
-    end
+    if current == workspace then break end
 
     local parent = dot.path.dirname(current) ---@type string
-    if parent == "" or parent == current then
-      break
-    end
+    if parent == "" or parent == current then break end
     current = parent
   end
 
@@ -141,9 +129,7 @@ end
 ---@return fun(): nil                cancel_fn
 local function __preload_ignored__(filepaths, callback)
   if not dot.path.is_git_repo() then
-    if callback then
-      callback(false)
-    end
+    if callback then callback(false) end
     return stl.fn.noop
   end
 
@@ -161,9 +147,7 @@ local function __preload_ignored__(filepaths, callback)
   end
 
   if pending_count == 0 then
-    if callback then
-      callback(false)
-    end
+    if callback then callback(false) end
     return stl.fn.noop
   end
 
@@ -175,17 +159,11 @@ local function __preload_ignored__(filepaths, callback)
     { "git", "-C", workspace, "check-ignore", "--stdin", "-z" },
     { stdin = input, text = false },
     function(obj)
-      if cancelled then
-        return
-      end
+      if cancelled then return end
       vim.schedule(function()
-        if cancelled then
-          return
-        end
+        if cancelled then return end
         if generation ~= ignored_generation then
-          if callback then
-            callback(true)
-          end
+          if callback then callback(true) end
           return
         end
         local ignored_set = {} ---@type table<string, boolean>
@@ -213,9 +191,7 @@ local function __preload_ignored__(filepaths, callback)
             if current == nil then
               ignored_count = ignored_count + 1
               ignored_cache[filepath] = ignored
-              if ignored then
-                changed_filepaths[#changed_filepaths + 1] = filepath
-              end
+              if ignored then changed_filepaths[#changed_filepaths + 1] = filepath end
             elseif current ~= ignored then
               ignored_cache[filepath] = ignored
               changed_filepaths[#changed_filepaths + 1] = filepath
@@ -228,18 +204,14 @@ local function __preload_ignored__(filepaths, callback)
           M.o_ignored_refreshed:next(changed_filepaths, { force = true })
         end
 
-        if callback then
-          callback(false)
-        end
+        if callback then callback(false) end
       end)
     end
   )
 
   return function()
     cancelled = true
-    if proc then
-      proc:kill(9)
-    end
+    if proc then proc:kill(9) end
   end
 end
 
@@ -259,9 +231,7 @@ function M.preload_ignored(filepaths, token)
 
     ---@return nil
     local function finish()
-      if settled then
-        return
-      end
+      if settled then return end
       settled = true
       if cancellation then
         cancellation:unsubscribe()
@@ -272,9 +242,7 @@ function M.preload_ignored(filepaths, token)
 
     local run ---@type fun(): nil
     run = function()
-      if settled then
-        return
-      end
+      if settled then return end
       cancel_current = __preload_ignored__(filepaths, function(stale)
         if stale then
           run()

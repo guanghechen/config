@@ -72,9 +72,7 @@ end
 ---@return nil
 local function root_dir(bufnr, on_dir)
   -- exclude deno
-  if vim.fs.root(bufnr, { "deno.json", "deno.jsonc", "deno.lock" }) then
-    return
-  end
+  if vim.fs.root(bufnr, { "deno.json", "deno.jsonc", "deno.lock" }) then return end
 
   local filename = vim.api.nvim_buf_get_name(bufnr) ---@type string
   if vim.fs.root(bufnr, { "biome.json", "biome.jsonc" }) then
@@ -94,9 +92,7 @@ local function root_dir(bufnr, on_dir)
       end
       return false
     end, { path = vim.fs.dirname(filename), upward = true })[1]
-    if eslint_config == nil then
-      return
-    end
+    if eslint_config == nil then return end
     on_dir(era.m.lsp.fn.locate_lsp_root(filename, ROOT_FILENAMES) or vim.fs.dirname(eslint_config))
     return
   end
@@ -124,15 +120,11 @@ return {
   },
   handlers = {
     ["eslint/openDoc"] = function(_, result)
-      if result then
-        vim.ui.open(result.url)
-      end
+      if result then vim.ui.open(result.url) end
       return {}
     end,
     ["eslint/confirmESLintExecution"] = function(_, result)
-      if not result then
-        return
-      end
+      if not result then return end
       return 4 -- approved
     end,
     ["eslint/probeFailed"] = function()

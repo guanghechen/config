@@ -10,9 +10,7 @@ for _, format in ipairs(fixture.formats) do
     end)
     local names = { format.name, unpack(format.aliases) }
     local texts = { "", "\n", "one\ntwo", "A\0é中\n", "\239\187\191start\n" }
-    if format.astral then
-      texts[#texts + 1] = "🙂\n"
-    end
+    if format.astral then texts[#texts + 1] = "🙂\n" end
     for _, text in ipairs(texts) do
       for _, bomb in ipairs({ false, true }) do
         for _, fileformat in ipairs({ "unix", "dos" }) do
@@ -27,9 +25,7 @@ for _, format in ipairs(fixture.formats) do
             local decoded = assert(staging.from_blob(expected, encoding, eol))
             t.assert_eq(fixture.hex(expected), fixture.hex(assert(staging.encode(decoded))), encoding .. " round-trip")
             t.assert_eq(bomb or text:sub(1, 3) == "\239\187\191", decoded.bomb, "decoded marker")
-            if bomb or text:sub(1, 3) ~= "\239\187\191" then
-              t.assert_eq(source, decoded.text, "decoded text")
-            end
+            if bomb or text:sub(1, 3) ~= "\239\187\191" then t.assert_eq(source, decoded.text, "decoded text") end
           end
         end
       end

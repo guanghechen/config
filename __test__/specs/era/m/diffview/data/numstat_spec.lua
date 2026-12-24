@@ -99,9 +99,7 @@ t:test("numstat: batches all untracked files through one isolated index", functi
   use_git(function(args, opts)
     commands[#commands + 1] = args
     command_opts[#command_opts + 1] = opts
-    if #commands == 2 then
-      return { code = 0, lines = { "3\t0\tnew.lua\0" }, stderr = "" }
-    end
+    if #commands == 2 then return { code = 0, lines = { "3\t0\tnew.lua\0" }, stderr = "" } end
     return { code = 0, lines = {}, stderr = "" }
   end, "/repo")
   local entries = {} ---@type era.m.diffview.IFileEntry[]
@@ -213,9 +211,7 @@ t:test("numstat: consumes Git's real NUL-delimited rename format", function()
   local result = git.system(repo, { "diff", "--staged", "--numstat", "-z", "--" })
   t.assert_eq(0, result.code, "numstat")
   local lines = vim.split(result.stdout or "", "\n", { plain = true })
-  if lines[#lines] == "" then
-    lines[#lines] = nil
-  end
+  if lines[#lines] == "" then lines[#lines] = nil end
 
   local renamed = { filepath = "src/new.lua", stage_type = "staged", status = "R" }
   data.__apply_numstat_stats__({ renamed }, { code = result.code, lines = lines }, "staged")
@@ -246,9 +242,7 @@ t:test("numstat: reads real untracked text while preserving binary and empty sem
 end)
 
 t:test("numstat: reads real untracked special and pathspec-magic filenames literally", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("Windows forbids tabs, line breaks, ':' and '*' in filenames")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("Windows forbids tabs, line breaks, ':' and '*' in filenames") end
   local repo = git.repo(t)
   local special = "tab\tand\nnewline.txt" ---@type string
   fs.write(repo .. "/" .. special, { "one", "two" })

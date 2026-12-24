@@ -48,9 +48,7 @@ end
 ---Apply panel window options
 ---@param winnr                         integer
 function M.apply_winopts(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
 
   for opt, val in pairs(config.WINOPTS_PANEL) do
     vim.api.nvim_set_option_value(opt, val, { win = winnr, scope = "local" })
@@ -100,15 +98,11 @@ end
 ---@return integer|nil
 function M.find_entry_anchor(bufnr, filepath)
   local frame = tree.navigation(bufnr)
-  if frame == nil then
-    return nil
-  end
+  if frame == nil then return nil end
   local id = frame:source():id(tree.key(nil, filepath, false))
   while id do
     local row = frame:position(id)
-    if row then
-      return row
-    end
+    if row then return row end
     local node = frame:node(id)
     id = node and node.parent
   end

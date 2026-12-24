@@ -22,9 +22,7 @@ local function render(mode, stage, input, width)
   local owner = panels.new()
   t:defer(function()
     owner:dispose()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   local plan = changes.render(input or entries, {
     stage_type = stage,
@@ -70,9 +68,7 @@ t:test("native rows map each Changes pane to its own stage", function()
     for row = 1, owner:linecount() do
       local item = changes.get_item_at_line(bufnr, row)
       t.assert_eq(stage, item.stage_type)
-      if item.type == "file" then
-        files = files + 1
-      end
+      if item.type == "file" then files = files + 1 end
     end
     t.assert_eq(2, files)
   end
@@ -128,9 +124,7 @@ t:test("Tree List Tree preserves directory identity, marks and collapsed state",
     t.assert_false(frame:flags(directory_id).expanded)
     t.assert_true(frame:flags(directory_id).marked)
     t.assert_eq(mode == "list" and 2 or 1, frame:header().row_count)
-    if mode == "list" then
-      t.assert_eq("src/foo.lua", frame:rows(1, 1).labels[1])
-    end
+    if mode == "list" then t.assert_eq("src/foo.lua", frame:rows(1, 1).labels[1]) end
   end
 end)
 

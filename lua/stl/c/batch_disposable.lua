@@ -3,9 +3,7 @@ local __module_name__ = "stl.c.batch_disposable" ---@type string
 ---@param disposables                   stl.c.IDisposable[]
 ---@return nil
 local function dispose_all(disposables)
-  if #disposables <= 0 then
-    return
-  end
+  if #disposables <= 0 then return end
 
   local handler = stl.c.BatchHandler.new()
   for _, disposable in ipairs(disposables) do
@@ -39,14 +37,10 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
 
-  if #self._disposables <= 0 then
-    return
-  end
+  if #self._disposables <= 0 then return end
 
   local ok, result = pcall(function()
     dispose_all(self._disposables)
@@ -67,9 +61,7 @@ end
 ---@param disposable                    stl.c.IDisposable
 ---@return stl.c.BatchDisposable
 function M:add_disposable(disposable)
-  if disposable:isdisposed() then
-    return self
-  end
+  if disposable:isdisposed() then return self end
 
   if self._disposed then
     disposable:dispose()

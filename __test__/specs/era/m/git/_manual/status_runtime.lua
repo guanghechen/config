@@ -67,9 +67,7 @@ t:test("full-config status, signs, ignore and blame match the Lua oracles", func
   local resource = t.await(session.data:resolve(ignored))
   t.wait_until(function()
     local _, _, view = pcall(widget.context, widget)
-    if not view or not view:frame() then
-      return false
-    end
+    if not view or not view:frame() then return false end
     local at = view:frame():position(resource:node())
     local annotations = view._filetree_annotations
     local value = at and annotations and annotations.rows[at - annotations.first + 1]
@@ -91,9 +89,7 @@ t:test("full-config status, signs, ignore and blame match the Lua oracles", func
     local text = "    Not committed yet"
     if not info.sha:match("^0+$") and info.author ~= "Not Committed Yet" then
       local author = info.author
-      if git.user.name() == author or git.user.email() == info.author_mail then
-        author = "You"
-      end
+      if git.user.name() == author or git.user.email() == info.author_mail then author = "You" end
       local date = info.author_time > 0 and os.date("%Y-%m-%d %H:%M:%S", info.author_time) or ""
       text = string.format("    %s, %s - %s", author, date, info.summary)
     end

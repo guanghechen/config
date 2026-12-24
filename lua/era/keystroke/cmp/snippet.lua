@@ -28,9 +28,7 @@ local function static_text(node)
     for _, child in ipairs(node.data.children) do
       local text, complete = static_text(child)
       parts[#parts + 1] = text
-      if not complete then
-        return table.concat(parts), false
-      end
+      if not complete then return table.concat(parts), false end
     end
     return table.concat(parts), true
   end
@@ -47,9 +45,7 @@ function M.preview_word(body, label)
     text, complete = static_text(parsed)
   end
   -- Dynamic prefixes remain labels until selection/acceptance evaluates their variables.
-  if not text:find("%S") and not complete then
-    text = label
-  end
+  if not text:find("%S") and not complete then text = label end
   text = text:match("^[^\r\n]*") or ""
   local indent, content = text:match("^(%s*)(.*)$")
   local first = content:sub(1, 1)
@@ -142,9 +138,7 @@ local function closing_brace(text, first)
         depth = depth + 1
       elseif char == "}" then
         depth = depth - 1
-        if depth == 0 then
-          return index
-        end
+        if depth == 0 then return index end
       end
       index = index + 1
     end
@@ -176,9 +170,7 @@ function M.expand_variables(body, context)
       end
       local value
       if name ~= nil and finish ~= nil then
-        if values[name] == nil then
-          values[name] = variable(name, context) or false
-        end
+        if values[name] == nil then values[name] = variable(name, context) or false end
         value = values[name]
       end
       if type(value) == "string" and value ~= "" then

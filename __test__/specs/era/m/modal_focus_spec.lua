@@ -55,9 +55,7 @@ local select_view = assert(loadfile("lua/era/m/select/view.lua"))()
 ---@return nil
 local function register_window(winnr)
   t:defer(function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end)
 end
 

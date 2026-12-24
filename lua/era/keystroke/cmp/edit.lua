@@ -10,24 +10,18 @@ local anchor_namespace = vim.api.nvim_create_namespace(__module_name__)
 ---@return boolean|nil single_line_text
 function M.snippet_text(text)
   local ok, parsed = pcall(vim.lsp._snippet_grammar.parse, text)
-  if not ok then
-    return nil
-  end
+  if not ok then return nil end
   local placeholders = {}
   local final_tabstop = false
   for _, child in ipairs(parsed.data.children) do
     if child.data.tabstop == 0 then
-      if final_tabstop then
-        return nil
-      end
+      if final_tabstop then return nil end
       final_tabstop = true
     end
     if child.type == vim.lsp._snippet_grammar.NodeType.Placeholder then
       local index = child.data.tabstop
       local value = tostring(child.data.value)
-      if placeholders[index] ~= nil and placeholders[index] ~= value then
-        return nil
-      end
+      if placeholders[index] ~= nil and placeholders[index] ~= value then return nil end
       placeholders[index] = value
     end
   end
@@ -51,9 +45,7 @@ end
 ---@return lsp.Position|nil
 local function position_in_current_input(item, context, position, affinity)
   local line_count = vim.api.nvim_buf_line_count(context.bufnr)
-  if position.line < 0 or position.character < 0 or position.line > line_count then
-    return nil
-  end
+  if position.line < 0 or position.character < 0 or position.line > line_count then return nil end
   if position.line == line_count then
     -- Neovim includes the final newline in LSP text, exposing an empty EOF line.
     if position.character == 0 and vim.api.nvim_get_option_value("endofline", { buf = context.bufnr }) then
@@ -80,9 +72,7 @@ end
 ---@param raw                           ?lsp.CompletionItem
 ---@return era.keystroke.cmp.IEditPlan|nil
 function M.plan(item, context, raw)
-  if not Context.compatible(item.context, context, item.start_col) then
-    return nil
-  end
+  if not Context.compatible(item.context, context, item.start_col) then return nil end
   raw = raw or item.resolved or item.raw
   local main = Item.optional(raw.textEdit)
   local body = Item.insert_text(raw)
@@ -90,14 +80,10 @@ function M.plan(item, context, raw)
   if item.expansion ~= nil and item.expansion.body == body and Context.same_input(item.expansion.context, context) then
     text = item.expansion.text
   end
-  if text == nil then
-    return nil
-  end
+  if text == nil then return nil end
   local range = main and (Item.optional(main.range) or main.insert)
   if range ~= nil then
-    if range == vim.NIL then
-      return nil
-    end
+    if range == vim.NIL then return nil end
     local start = position_in_current_input(item, context, range.start, "start")
     local finish = position_in_current_input(item, context, range["end"], "end")
     if
@@ -116,14 +102,10 @@ function M.plan(item, context, raw)
 
   local additional = {} ---@type lsp.TextEdit[]
   for _, edit in ipairs(Item.optional(raw.additionalTextEdits) or {}) do
-    if type(edit.newText) ~= "string" then
-      return nil
-    end
+    if type(edit.newText) ~= "string" then return nil end
     local start = position_in_current_input(item, context, edit.range.start, "additional")
     local finish = position_in_current_input(item, context, edit.range["end"], "additional")
-    if start == nil or finish == nil or before(finish, start) then
-      return nil
-    end
+    if start == nil or finish == nil or before(finish, start) then return nil end
     additional[#additional + 1] = { newText = edit.newText, range = { start = start, ["end"] = finish } }
   end
   local all = vim.list_extend({ main }, additional)
@@ -134,17 +116,13 @@ function M.plan(item, context, raw)
     return before(a.range.start, b.range.start)
   end)
   for index = 2, #all do
-    if before(all[index].range.start, all[index - 1].range["end"]) then
-      return nil
-    end
+    if before(all[index].range.start, all[index - 1].range["end"]) then return nil end
   end
   local snippet = raw.insertTextFormat == vim.lsp.protocol.InsertTextFormat.Snippet
   local create_undo_point = not snippet
   if snippet then
     local rendered, single_line_text = M.snippet_text(text)
-    if rendered == nil then
-      return nil
-    end
+    if rendered == nil then return nil end
     -- Resolving a variable must not erase the original snippet's cursor semantics.
     if single_line_text and text == body and raw.kind ~= vim.lsp.protocol.CompletionItemKind.Snippet then
       main.newText = rendered
@@ -172,18 +150,14 @@ end
 local function join_undo()
   -- Preview and its reversal belong to the same change. E790 is expected before the first edit.
   local ok, err = pcall(vim.cmd.undojoin)
-  if not ok and not tostring(err):find("E790", 1, true) then
-    error(err)
-  end
+  if not ok and not tostring(err):find("E790", 1, true) then error(err) end
 end
 
 ---@param context                       era.keystroke.cmp.IContext
 ---@param plan                          era.keystroke.cmp.IEditPlan
 ---@return boolean
 function M.apply(context, plan)
-  if not M.is_current(context) then
-    return false
-  end
+  if not M.is_current(context) then return false end
   local main = plan.main
   local bufnr = context.bufnr
   -- Follow the main edit's end, including any insertion at its original start.
@@ -208,9 +182,7 @@ function M.apply(context, plan)
   local position = vim.api.nvim_buf_get_extmark_by_id(bufnr, anchor_namespace, anchor, {})
   vim.api.nvim_buf_del_extmark(bufnr, anchor_namespace, anchor)
   vim.api.nvim_win_set_cursor(context.winnr, { position[1] + 1, position[2] })
-  if plan.snippet then
-    vim.snippet.expand(main.newText)
-  end
+  if plan.snippet then vim.snippet.expand(main.newText) end
   return true
 end
 

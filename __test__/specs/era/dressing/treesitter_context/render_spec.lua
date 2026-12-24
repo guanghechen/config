@@ -94,9 +94,7 @@ t:test("each context row shows its row of the source buffer at the top of the wi
   t.assert_eq(" 52     print(17)", screen_row(grid, top + 2), "the window's rows under the context")
   local shown = 0 ---@type integer
   for _, float in ipairs(ui:lua("return floats()")) do
-    if not float.hidden and float.bufnr == ui:lua("return source_bufnr") then
-      shown = shown + 1
-    end
+    if not float.hidden and float.bufnr == ui:lua("return source_bufnr") then shown = shown + 1 end
   end
   t.assert_eq(2, shown, "one float of the source buffer per row")
 end)

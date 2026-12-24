@@ -95,9 +95,7 @@ for _, case in ipairs({
     end
     t.await(pane.tree:ready())
     widget:focus("unstaged")
-    if case.immersive then
-      widget:toggle_immersive()
-    end
+    if case.immersive then widget:toggle_immersive() end
     t.await(assert(widget:transfer("unstaged")))
     support.ready(widget)
     t.assert_eq("", git.run(state.root, { "diff", "--name-only" }))
@@ -164,9 +162,7 @@ t:test("g? shows the keymap help of each pane", function()
   end)
   for _, pane in ipairs({ keymaps.tree(state.widget), keymaps.preview(state.widget), keymaps.input(state.widget) }) do
     for _, keymap in ipairs(pane) do
-      if keymap.key == "g?" then
-        keymap.callback()
-      end
+      if keymap.key == "g?" then keymap.callback() end
     end
   end
   t.assert_eq(3, #shown, "tree, preview and input")
@@ -184,9 +180,7 @@ t:test("every pane refreshes with <C-a>r and its Cmd and Alt aliases, as the Pic
   for _, pane in ipairs({ keymaps.tree(state.widget), keymaps.input(state.widget), keymaps.preview(state.widget) }) do
     local refresh = nil ---@type stl.t.IKeymap|nil
     for _, keymap in ipairs(pane) do
-      if keymap.key == "<C-a>r" then
-        refresh = keymap
-      end
+      if keymap.key == "<C-a>r" then refresh = keymap end
     end
     local found = assert(refresh, "<C-a>r")
     t.assert_same({ "<D-r>", "<M-r>" }, found.aliases, "aliases")
@@ -253,9 +247,7 @@ t:test("oc in the inputbox copies the paths of the target tree", function()
   support.cursor(widget, "unstaged", "dir/second.lua")
   widget:focus("input")
   for _, keymap in ipairs(require("era.m.git_files.keymaps").input(widget)) do
-    if keymap.key == "oc" then
-      keymap.callback()
-    end
+    if keymap.key == "oc" then keymap.callback() end
   end
   t.wait_until(function()
     return copied ~= nil

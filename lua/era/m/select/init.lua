@@ -44,9 +44,7 @@ local providers = {
 ---@return era.m.select.IDataProvider
 local function resolve_provider(opts)
   local provider = providers[opts.kind] ---@type era.m.select.IDataProvider|nil
-  if provider ~= nil then
-    return provider
-  end
+  if provider ~= nil then return provider end
 
   return providers.fallback
 end
@@ -64,12 +62,8 @@ function M.select(items, opts, on_choice)
   local name = opts.name or __module_name__ ---@type string
   local title = (opts.prompt or opts.kind or "--"):gsub(":$", "") ---@type string
   local data, width, present, render_preview = provider(items, opts)
-  if opts.present ~= nil then
-    present = opts.present
-  end
-  if opts.render_preview ~= nil then
-    render_preview = opts.render_preview
-  end
+  if opts.present ~= nil then present = opts.present end
+  if opts.render_preview ~= nil then render_preview = opts.render_preview end
 
   local uuid_current = nil ---@type string|nil
   if opts.uuid_current then
@@ -112,9 +106,7 @@ function M.select(items, opts, on_choice)
     elseif opts.dimension.row then
       picker_height = opts.dimension.row
     end
-    if opts.dimension.width then
-      picker_width = opts.dimension.width
-    end
+    if opts.dimension.width then picker_width = opts.dimension.width end
   end
 
   local on_toggle = opts.on_toggle ---@type fun(item: any, idx: integer): nil|nil
@@ -126,9 +118,7 @@ function M.select(items, opts, on_choice)
 
   ---@return nil
   local function do_toggle()
-    if not picker or not on_toggle then
-      return
-    end
+    if not picker or not on_toggle then return end
     local lnum = picker.result.lnum_current:snapshot()
     local item = picker:retrieve(lnum)
     if item then
@@ -171,9 +161,7 @@ function M.select(items, opts, on_choice)
     on_confirm = function(composer, item)
       answered = true
       local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-      if composer:isfocused() and vim.api.nvim_win_is_valid(winnr) then
-        vim.api.nvim_tabpage_set_win(tabnr, winnr)
-      end
+      if composer:isfocused() and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_tabpage_set_win(tabnr, winnr) end
       composer:close()
 
       if item ~= nil then

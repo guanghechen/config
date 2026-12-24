@@ -64,9 +64,7 @@ end)
 
 t:test("cold child replacement retains a workspace observed through filesystem parent resolution", function()
   for _, linked in ipairs({ false, true }) do
-    if linked and stl.env.IS_WIN then
-      break
-    end
+    if linked and stl.env.IS_WIN then break end
     local path = t:tempdir()
     local prefix = path
     if linked then
@@ -97,9 +95,7 @@ t:test("cold child replacement retains a workspace observed through filesystem p
 end)
 
 t:test("parent traversal after a child symlink cannot rebind workspace to an external ancestor", function()
-  if stl.env.IS_WIN then
-    t.skip("needs Unix symbolic links and aliases")
-  end
+  if stl.env.IS_WIN then t.skip("needs Unix symbolic links and aliases") end
   local path = t:tempdir()
   for _, name in ipairs({ "workspace", "outside", "outside/leaf", "outside/other" }) do
     assert(vim.uv.fs_mkdir(path .. "/" .. name, 448))
@@ -277,9 +273,7 @@ t:test("late opening failures cannot report or reclaim a newer opening or dispos
     reject("ProviderError: obsolete opening")
     t.assert_eq(reported, #fixture.messages)
     t.assert_eq(nil, widget._open_error)
-    if not dispose then
-      t.assert_true(widget:context() ~= nil)
-    end
+    if not dispose then t.assert_true(widget:context() ~= nil) end
     restore()
   end
 end)
@@ -326,9 +320,7 @@ t:test("a replaced loading placeholder cannot be claimed by a late attach", func
   local pending, resolve = stl.c.Future.new_with_resolver()
   local opening, session
   t:defer(function()
-    if session then
-      session:dispose()
-    end
+    if session then session:dispose() end
   end)
   t:patch_table(Session, "open", function(...)
     opening = open(...)
@@ -340,9 +332,7 @@ t:test("a replaced loading placeholder cannot be claimed by a late attach", func
   local winnr = widget:focus()
   local bufnr = t:buffer(nil, { listed = true })
   t:defer(function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end)
   session = await(opening)
   vim.api.nvim_win_call(winnr, function()

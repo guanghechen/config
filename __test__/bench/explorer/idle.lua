@@ -116,9 +116,7 @@ local ok, result = xpcall(function()
     conditions = "Actual Widget; release native module; 200 empty Lua files; 110x40 attached UI; fresh processes per implementation in alternating order. Three idle phases, each after 500 ms settling and full GC, then 3 s with no parent polling. Benchmark timer stopped; Git collection and LSP disabled; process CPU includes all native threads.",
   }
 end, debug.traceback)
-if ui then
-  ui:close()
-end
+if ui then ui:close() end
 vim.fn.delete(directory, "rf")
 assert(ok, result)
 io.stdout:write(vim.json.encode(result), "\n")

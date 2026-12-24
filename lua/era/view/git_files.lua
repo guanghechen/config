@@ -165,9 +165,7 @@ function M:prepare(root, paths, snapshot, checkpoint)
         aggregate.unknown = aggregate.unknown + git.unknown
       end
       for code, present in pairs(flags) do
-        if present then
-          statuses[current][code] = true
-        end
+        if present then statuses[current][code] = true end
       end
       current = source:parent(current)
       checkpoint()
@@ -179,9 +177,7 @@ function M:prepare(root, paths, snapshot, checkpoint)
   for key, entry in pairs(entries) do
     local display = {}
     for _, code in ipairs(codes) do
-      if statuses[key][code] then
-        display[#display + 1] = code
-      end
+      if statuses[key][code] then display[#display + 1] = code end
     end
     entry.git.status = table.concat(display)
     columns.status = math.max(columns.status, #entry.git.status)
@@ -227,9 +223,7 @@ function M:render(pattern, foldempty)
   }
   self._render = request
   return self:publish(request):map(function(reply)
-    if self._render == request and reply.kind == "Applied" then
-      self._shown_matches = orders
-    end
+    if self._render == request and reply.kind == "Applied" then self._shown_matches = orders end
     return reply
   end)
 end
@@ -242,9 +236,7 @@ end
 function M:targets(keys, frame)
   frame = frame or self:frame()
   local version = frame and self._versions[frame:header().data_revision]
-  if not version then
-    return {}
-  end
+  if not version then return {} end
   local targets, directories, files = {}, {}, {}
   for _, key in ipairs(keys) do
     local data, entry = self:data(key, frame), self:retrieve(key, frame)
@@ -266,9 +258,7 @@ function M:targets(keys, frame)
           break
         end
       end
-      if included then
-        targets[#targets + 1] = entry.git
-      end
+      if included then targets[#targets + 1] = entry.git end
     end
   end
   table.sort(targets, function(left, right)
@@ -281,9 +271,7 @@ end
 ---@return table[]|nil
 function M:right_chunks(node)
   local git = node and node.fields.git
-  if not node or not git or git.count == 0 then
-    return nil
-  end
+  if not node or not git or git.count == 0 then return nil end
   return M.overlay(git, node.fields.git_columns)
 end
 

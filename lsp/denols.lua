@@ -10,9 +10,7 @@
 local function root_dir(bufnr, on_dir)
   local filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
   local rootdir, project_type = era.m.lsp.fn.locate_js_project_root(filepath) ---@type string|nil, "deno"|"node"
-  if project_type == "deno" then
-    on_dir(rootdir)
-  end
+  if project_type == "deno" then on_dir(rootdir) end
 end
 
 ---@param client                        vim.lsp.Client

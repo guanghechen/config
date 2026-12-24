@@ -11,12 +11,8 @@ local function get_upvalue(callback, name)
   local index = 1
   while true do
     local upvalue_name, value = debug.getupvalue(callback, index)
-    if upvalue_name == nil then
-      break
-    end
-    if upvalue_name == name then
-      return value
-    end
+    if upvalue_name == nil then break end
+    if upvalue_name == name then return value end
     index = index + 1
   end
   error("missing upvalue: " .. name)
@@ -106,9 +102,7 @@ local function setup()
   })
 
   t:patch_table(vim, "on_key", function(callback, _)
-    if callback ~= nil then
-      runtime.on_key = callback
-    end
+    if callback ~= nil then runtime.on_key = callback end
     return 1
   end)
   t:patch_table(vim.api, "nvim_create_autocmd", function(event, opts)
@@ -144,9 +138,7 @@ local function setup()
     return 1
   end)
   t:patch_table(vim.api, "nvim_get_option_value", function(name)
-    if name == "buftype" then
-      return ""
-    end
+    if name == "buftype" then return "" end
     return runtime.options[name]
   end)
   t:patch_table(vim.api, "nvim_set_option_value", function(name, value)
@@ -160,12 +152,8 @@ local function setup()
     local all = 0 ---@type integer
     for row = opts.start_row, opts.end_row do
       local first, last = 0, runtime.heights[row] or 1
-      if row == opts.start_row and opts.start_vcol then
-        first = math.floor(opts.start_vcol / runtime.width)
-      end
-      if row == opts.end_row and opts.end_vcol then
-        last = math.ceil(opts.end_vcol / runtime.width)
-      end
+      if row == opts.start_row and opts.start_vcol then first = math.floor(opts.start_vcol / runtime.width) end
+      if row == opts.end_row and opts.end_vcol then last = math.ceil(opts.end_vcol / runtime.width) end
       all = all + math.max(last - first, 0)
     end
     return { all = all }
@@ -226,9 +214,7 @@ local function finish_animation(runtime, view)
 
   local timer = runtime.timers[#runtime.timers]
   while runtime.states[1].timer == timer do
-    if #runtime.scheduled == 0 then
-      assert(timer.callback)()
-    end
+    if #runtime.scheduled == 0 then assert(timer.callback)() end
     -- Scroll commands are stubbed; frames observe the view they would reach.
     runtime.view = vim.deepcopy(view)
     table.remove(runtime.scheduled, 1)()

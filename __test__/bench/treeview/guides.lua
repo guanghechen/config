@@ -166,9 +166,7 @@ local ok, result = xpcall(function()
         {}
       )
     end
-    if kind == "visual" then
-      ui:rpc("nvim_exec_lua", 'vim.cmd.normal({args={"V"},bang=true})', {})
-    end
+    if kind == "visual" then ui:rpc("nvim_exec_lua", 'vim.cmd.normal({args={"V"},bang=true})', {}) end
     local flush, publication, decoration, path_update, settled = {}, {}, {}, {}, {}
     local calls =
       { prepare = 0, full_redraw = 0, range_redraw = 0, guide_marks = 0, row_queries = 0, exported_rows = 0 }

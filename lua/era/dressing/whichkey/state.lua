@@ -85,9 +85,7 @@ end
 ---Enable which-key (can be called multiple times)
 ---@return nil
 function M.enable()
-  if M.ready then
-    return
-  end
+  if M.ready then return end
   M.ready = true
   M.__attach__(vim.api.nvim_get_current_buf())
 end
@@ -95,9 +93,7 @@ end
 ---Disable which-key (can be called multiple times)
 ---@return nil
 function M.disable()
-  if not M.ready then
-    return
-  end
+  if not M.ready then return end
   M.ready = false
   S.input.stop()
   for bufnr, _ in pairs(M.buf_trees) do
@@ -214,9 +210,7 @@ end
 ---@return table<string, era.dressing.whichkey.INode>
 function M.get_tree()
   local buf_tree = M.buf_trees[M.bufnr]
-  if not buf_tree then
-    return {}
-  end
+  if not buf_tree then return {} end
   return buf_tree[M.mode] or {}
 end
 
@@ -231,9 +225,7 @@ end
 ---@return era.dressing.whichkey.INode|nil
 function M.get_node(keys)
   local tree_tbl = M.get_tree()
-  if not tree_tbl then
-    return nil
-  end
+  if not tree_tbl then return nil end
   return S.tree.find(tree_tbl, keys)
 end
 
@@ -245,13 +237,9 @@ end
 ---@param ft                             string
 ---@return boolean
 function M.is_disabled(ft)
-  if not M.opts.disable or not M.opts.disable.ft then
-    return false
-  end
+  if not M.opts.disable or not M.opts.disable.ft then return false end
   for _, disabled in ipairs(M.opts.disable.ft) do
-    if ft == disabled then
-      return true
-    end
+    if ft == disabled then return true end
   end
   return false
 end
@@ -274,18 +262,12 @@ end
 function M.__add_mapping__(bufnr, mapping, opts)
   opts = opts or {}
   local modes = mapping.mode or opts.mode or { "n" }
-  if type(modes) == "string" then
-    modes = S.util.parse_modes(modes)
-  end
+  if type(modes) == "string" then modes = S.util.parse_modes(modes) end
 
-  if not M.buf_trees[bufnr] then
-    M.buf_trees[bufnr] = {}
-  end
+  if not M.buf_trees[bufnr] then M.buf_trees[bufnr] = {} end
 
   for _, mode in ipairs(modes) do
-    if not M.buf_trees[bufnr][mode] then
-      M.buf_trees[bufnr][mode] = S.tree.new()
-    end
+    if not M.buf_trees[bufnr][mode] then M.buf_trees[bufnr][mode] = S.tree.new() end
     S.tree.add(M.buf_trees[bufnr][mode], mapping)
   end
 end
@@ -304,9 +286,7 @@ end
 ---@param bufnr                          integer
 ---@return nil
 function M.__attach__(bufnr)
-  if not M.ready then
-    return
-  end
+  if not M.ready then return end
 
   if
     not vim.api.nvim_buf_is_valid(bufnr) or M.is_disabled(vim.api.nvim_get_option_value("filetype", { buf = bufnr }))
@@ -350,24 +330,16 @@ function M.__refresh__(bufnr)
     S.input.detach(bufnr, mode)
   end
   M.buf_trees[bufnr] = nil
-  if bufnr == vim.api.nvim_get_current_buf() then
-    M.__attach__(bufnr)
-  end
+  if bufnr == vim.api.nvim_get_current_buf() then M.__attach__(bufnr) end
 end
 
 ---Check if keymap is valid for which-key
 ---@param km                             table
 ---@return boolean
 function M.__is_valid_keymap__(km)
-  if km.desc and km.desc:find("wk-trigger", 1, true) then
-    return false
-  end
-  if km.lhs:sub(1, 6) == "<Plug>" or km.lhs:sub(1, 5) == "<SNR>" then
-    return false
-  end
-  if km.rhs and (km.rhs == "" or km.rhs:lower() == "<nop>") then
-    return false
-  end
+  if km.desc and km.desc:find("wk-trigger", 1, true) then return false end
+  if km.lhs:sub(1, 6) == "<Plug>" or km.lhs:sub(1, 5) == "<SNR>" then return false end
+  if km.rhs and (km.rhs == "" or km.rhs:lower() == "<nop>") then return false end
   return true
 end
 
@@ -381,16 +353,12 @@ function M.__get_keymap__(bufnr, mode, lhs)
   ---@return table|nil
   local function find(keymaps)
     for _, keymap in ipairs(keymaps) do
-      if S.util.normalize_lhs(keymap.lhsraw) == lhs then
-        return keymap
-      end
+      if S.util.normalize_lhs(keymap.lhsraw) == lhs then return keymap end
     end
   end
 
   local buffer_keymap = find(vim.api.nvim_buf_get_keymap(bufnr, mode)) ---@type table|nil
-  if buffer_keymap then
-    return M.__is_valid_keymap__(buffer_keymap) and buffer_keymap or nil
-  end
+  if buffer_keymap then return M.__is_valid_keymap__(buffer_keymap) and buffer_keymap or nil end
   local global_keymap = find(vim.api.nvim_get_keymap(mode)) ---@type table|nil
   return global_keymap and M.__is_valid_keymap__(global_keymap) and global_keymap or nil
 end
@@ -400,9 +368,7 @@ end
 ---@param mode                           string
 ---@return nil
 function M.__load_keymaps__(bufnr, mode)
-  if not M.buf_trees[bufnr] then
-    M.buf_trees[bufnr] = {}
-  end
+  if not M.buf_trees[bufnr] then M.buf_trees[bufnr] = {} end
 
   M.buf_trees[bufnr][mode] = S.tree.new()
   local tree_tbl = M.buf_trees[bufnr][mode]
@@ -435,18 +401,12 @@ end
 ---@return nil
 function M.__load_spec__(bufnr, spec, parent_modes)
   local modes = spec.mode or parent_modes or { "n" }
-  if type(modes) == "string" then
-    modes = S.util.parse_modes(modes)
-  end
+  if type(modes) == "string" then modes = S.util.parse_modes(modes) end
 
-  if spec[1] and type(spec[1]) == "string" then
-    M.__add_mapping__(bufnr, spec, { mode = modes })
-  end
+  if spec[1] and type(spec[1]) == "string" then M.__add_mapping__(bufnr, spec, { mode = modes }) end
 
   for _, child in ipairs(spec) do
-    if type(child) == "table" then
-      M.__load_spec__(bufnr, child, modes)
-    end
+    if type(child) == "table" then M.__load_spec__(bufnr, child, modes) end
   end
 end
 
@@ -468,9 +428,7 @@ function M.__setup_autocmds__()
     group = group,
     callback = function(ev)
       vim.schedule(function()
-        if vim.api.nvim_buf_is_valid(ev.buf) then
-          M.__refresh__(ev.buf)
-        end
+        if vim.api.nvim_buf_is_valid(ev.buf) then M.__refresh__(ev.buf) end
       end)
     end,
   })
@@ -479,9 +437,7 @@ function M.__setup_autocmds__()
     group = group,
     pattern = "PluginLoad",
     callback = function()
-      if plugins_loaded then
-        return
-      end
+      if plugins_loaded then return end
       plugins_loaded = true
       vim.schedule(function()
         plugins_loaded = false
@@ -496,9 +452,7 @@ function M.__setup_autocmds__()
     group = group,
     pattern = "*:*",
     callback = function()
-      if S.util.get_mapmode() ~= M.mode then
-        S.input.stop()
-      end
+      if S.util.get_mapmode() ~= M.mode then S.input.stop() end
     end,
   })
 

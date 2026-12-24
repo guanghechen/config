@@ -4,9 +4,7 @@ local queued = false
 
 ---@return boolean
 function M.enabled()
-  if vim.api.nvim_get_mode().mode ~= "c" then
-    return false
-  end
+  if vim.api.nvim_get_mode().mode ~= "c" then return false end
   local cmdtype = vim.fn.getcmdtype()
   return cmdtype == ":" or cmdtype == "/" or cmdtype == "?" or cmdtype == "@"
 end
@@ -18,9 +16,7 @@ end
 
 ---@return boolean
 function M.show()
-  if not M.enabled() then
-    return false
-  end
+  if not M.enabled() then return false end
   local cmdtype = vim.fn.getcmdtype()
   if
     (cmdtype == "/" or cmdtype == "?") and Context.is_private(vim.api.nvim_buf_get_name(vim.api.nvim_get_current_buf()))
@@ -34,30 +30,22 @@ end
 
 ---@return nil
 function M.update()
-  if queued then
-    return
-  end
+  if queued then return end
   queued = true
   -- The external cmdline UI must register its native window anchor before expansion begins.
   vim.schedule(function()
     queued = false
-    if vim.fn.getcmdtype() == ":" then
-      M.show()
-    end
+    if vim.fn.getcmdtype() == ":" then M.show() end
   end)
 end
 
 ---@param direction                     integer
 ---@return boolean
 function M.select(direction)
-  if not M.is_visible() then
-    return false
-  end
+  if not M.is_visible() then return false end
   local info = vim.fn.cmdcomplete_info()
   local index = info.selected == -1 and (direction > 0 and 0 or #info.matches - 1) or info.selected + direction
-  if index < 0 or index >= #info.matches then
-    index = -1
-  end
+  if index < 0 or index >= #info.matches then index = -1 end
   vim.api.nvim_select_popupmenu_item(index, false, false, {})
   return true
 end
@@ -65,9 +53,7 @@ end
 ---@param index                         ?integer
 ---@return boolean
 function M.accept(index)
-  if not M.is_visible() then
-    return false
-  end
+  if not M.is_visible() then return false end
   vim.api.nvim_select_popupmenu_item(
     index and index - 1 or math.max(0, vim.fn.cmdcomplete_info().selected),
     false,
@@ -80,9 +66,7 @@ end
 ---@param cancel                        ?boolean
 ---@return boolean
 function M.hide(cancel)
-  if not M.is_visible() then
-    return false
-  end
+  if not M.is_visible() then return false end
   vim.api.nvim_select_popupmenu_item(cancel and -1 or vim.fn.cmdcomplete_info().selected, false, true, {})
   return true
 end
@@ -90,9 +74,7 @@ end
 ---@param direction                     integer
 ---@return boolean
 function M.tab(direction)
-  if M.is_visible() and #vim.fn.cmdcomplete_info().matches == 1 then
-    return M.accept()
-  end
+  if M.is_visible() and #vim.fn.cmdcomplete_info().matches == 1 then return M.accept() end
   return M.select(direction) or M.show()
 end
 

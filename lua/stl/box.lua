@@ -24,13 +24,9 @@ local M = {}
 ---@param full_size                     integer
 ---@return integer
 function M.flat(size, full_size)
-  if size <= 0 then
-    return 0
-  end
+  if size <= 0 then return 0 end
 
-  if size <= 1 then
-    return math.floor(size * full_size)
-  end
+  if size <= 1 then return math.floor(size * full_size) end
 
   return math.floor(size)
 end
@@ -98,31 +94,19 @@ function M.resolve_border_extents(border)
   local bottom = 0 ---@type integer
 
   local function has_border(entry)
-    if entry == nil then
-      return false
-    end
-    if type(entry) == "string" then
-      return entry ~= ""
-    end
-    if type(entry) == "boolean" then
-      return entry
-    end
+    if entry == nil then return false end
+    if type(entry) == "string" then return entry ~= "" end
+    if type(entry) == "boolean" then return entry end
     if type(entry) == "table" then
       local text = entry[1] ---@type unknown
-      if type(text) == "string" then
-        return text ~= ""
-      end
-      if type(text) == "number" then
-        return text ~= 0
-      end
+      if type(text) == "string" then return text ~= "" end
+      if type(text) == "number" then return text ~= 0 end
       return text == true
     end
     return false
   end
 
-  if border == nil or border == "none" then
-    return left, right, top, bottom
-  end
+  if border == nil or border == "none" then return left, right, top, bottom end
 
   if type(border) == "string" then
     if border == "shadow" then
@@ -146,18 +130,10 @@ function M.resolve_border_extents(border)
   local bottom_entry = border_tbl[6] or border_tbl["bottom"] ---@type unknown
   local left_entry = border_tbl[8] or border_tbl["left"] ---@type unknown
 
-  if has_border(left_entry) then
-    left = 1
-  end
-  if has_border(right_entry) then
-    right = 1
-  end
-  if has_border(top_entry) then
-    top = 1
-  end
-  if has_border(bottom_entry) then
-    bottom = 1
-  end
+  if has_border(left_entry) then left = 1 end
+  if has_border(right_entry) then right = 1 end
+  if has_border(top_entry) then top = 1 end
+  if has_border(bottom_entry) then bottom = 1 end
 
   return left, right, top, bottom
 end

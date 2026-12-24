@@ -87,17 +87,11 @@ function M.short_author(author)
   for word in author:gmatch("%S+") do
     words[#words + 1] = word
   end
-  if #words == 0 then
-    return ""
-  end
+  if #words == 0 then return "" end
 
   local first = vim.fn.strcharpart(words[1], 0, 1) ---@type string
-  if vim.fn.strdisplaywidth(first) > 1 then
-    return first
-  end
-  if #words == 1 then
-    return vim.fn.strcharpart(words[1], 0, 2)
-  end
+  if vim.fn.strdisplaywidth(first) > 1 then return first end
+  if #words == 1 then return vim.fn.strcharpart(words[1], 0, 2) end
   return first .. vim.fn.strcharpart(words[2], 0, 1)
 end
 

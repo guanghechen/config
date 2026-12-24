@@ -200,9 +200,7 @@ end
 ---@param t                             __test__.support.Harness
 ---@return nil
 function M.require_tool_doubles(t)
-  if vim.fn.has("win32") == 1 then
-    t.skip("the conversion tool doubles are POSIX shell scripts")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("the conversion tool doubles are POSIX shell scripts") end
 end
 
 ---Runs `conversion` and waits until it is done.

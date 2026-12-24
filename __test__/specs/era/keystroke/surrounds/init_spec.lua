@@ -27,9 +27,7 @@ Surrounds.setup()
 ---@return boolean
 local function has_keymap(bufnr, mode, key)
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-    if keymap.lhs == key then
-      return true
-    end
+    if keymap.lhs == key then return true end
   end
   return false
 end
@@ -40,9 +38,7 @@ end
 ---@return string|nil
 local function get_keymap_desc(bufnr, mode, key)
   for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-    if keymap.lhs == key then
-      return keymap.desc
-    end
+    if keymap.lhs == key then return keymap.desc end
   end
 end
 
@@ -51,9 +47,7 @@ end
 ---@return boolean
 local function has_global_keymap(mode, key)
   for _, keymap in ipairs(vim.api.nvim_get_keymap(mode)) do
-    if keymap.lhs == key then
-      return true
-    end
+    if keymap.lhs == key then return true end
   end
   return false
 end
@@ -228,13 +222,9 @@ t:test("keymaps come back when :bdelete reopens the same buffer number", functio
   local previous_bufnr = vim.api.nvim_get_current_buf() ---@type integer
   local bufnrs = {} ---@type integer[]
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(previous_bufnr) then
-      vim.api.nvim_win_set_buf(0, previous_bufnr)
-    end
+    if vim.api.nvim_buf_is_valid(previous_bufnr) then vim.api.nvim_win_set_buf(0, previous_bufnr) end
     for _, bufnr in ipairs(bufnrs) do
-      if vim.api.nvim_buf_is_valid(bufnr) then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end
   end)
   -- Filetype detection is off here; setting it stands in for the detection of a real start.

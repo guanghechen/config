@@ -26,9 +26,7 @@ local function get_pane_winnr(tabnr)
     local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
     local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
     if filetype == config.FT.CHANGES then
-      if not stl.nvim.win.is_float(winnr) then
-        return winnr
-      end
+      if not stl.nvim.win.is_float(winnr) then return winnr end
     end
   end
   return nil
@@ -46,9 +44,7 @@ local __cached_callbacks__ = {}
 ---@param toggle_fn                     fun(): nil
 ---@return string
 local function get_or_create_callback(cache_key, toggle_fn)
-  if __cached_callbacks__[cache_key] then
-    return __cached_callbacks__[cache_key]
-  end
+  if __cached_callbacks__[cache_key] then return __cached_callbacks__[cache_key] end
 
   local cb_path = dot.G.register_anonymous_fn(toggle_fn) or "dot.G.noop"
   __cached_callbacks__[cache_key] = cb_path
@@ -65,9 +61,7 @@ local function get_cb_viewtype()
 
     -- Re-render changes pane
     local session = session_of()
-    if session then
-      workspace_view.render_changes(session)
-    end
+    if session then workspace_view.render_changes(session) end
   end)
 end
 
@@ -80,9 +74,7 @@ local function get_cb_foldempty()
 
     -- Re-render changes pane
     local session = session_of()
-    if session then
-      workspace_view.render_changes(session)
-    end
+    if session then workspace_view.render_changes(session) end
   end)
 end
 
@@ -105,15 +97,11 @@ function M.status_component()
   local cb_foldempty = get_cb_foldempty()
   local cb_untracked = get_or_create_callback("workspace_untracked", function()
     local session = session_of()
-    if session then
-      require("era.m.diffview.view.workspace.action").toggle_untracked(session)
-    end
+    if session then require("era.m.diffview.view.workspace.action").toggle_untracked(session) end
   end)
   local cb_default_folds = get_or_create_callback("workspace_default_folds", function()
     local session = session_of()
-    if session then
-      require("era.m.diffview.view.workspace.action").toggle_default_folds(session)
-    end
+    if session then require("era.m.diffview.view.workspace.action").toggle_default_folds(session) end
   end)
 
   ---@type era.m.nvimbar.IRawComponent
@@ -214,9 +202,7 @@ function M.create_tabline()
       end,
       is_active = stl.fn.falsy,
       on_fulfilled = function(result)
-        if vim.t.tabtype == tabtype then
-          vim.o.tabline = result
-        end
+        if vim.t.tabtype == tabtype then vim.o.tabline = result end
       end,
     })
 

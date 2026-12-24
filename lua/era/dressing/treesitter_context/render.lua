@@ -137,9 +137,7 @@ end
 ---@return nil
 local function place(float, source_winnr, row, col, width, height)
   local config = table.concat({ row, col, width, height }, ":") ---@type string
-  if float.config == config then
-    return
-  end
+  if float.config == config then return end
   vim.api.nvim_win_set_config(float.winnr, {
     relative = "win",
     win = source_winnr,
@@ -182,9 +180,7 @@ local function close_float(winnr)
     kept[winnr] = true
     return
   end
-  if vim.api.nvim_win_is_valid(winnr) then
-    pcall(vim.api.nvim_win_close, winnr, false)
-  end
+  if vim.api.nvim_win_is_valid(winnr) then pcall(vim.api.nvim_win_close, winnr, false) end
   kept[winnr] = nil
   owners[winnr] = nil
 end
@@ -223,9 +219,7 @@ local function write_gutter(state, gutter)
     parts[#parts + 1] = table.concat({ hl.row, hl.start_col, hl.end_col, table.concat(hl.groups, ",") }, ":")
   end
   local content = table.concat(parts, "\n") ---@type string
-  if state.gutter_content == content then
-    return
-  end
+  if state.gutter_content == content then return end
   local bufnr = state.gutter_bufnr --[[@as integer]]
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, gutter.lines)
   vim.api.nvim_buf_clear_namespace(bufnr, NAMESPACE, 0, -1)
@@ -350,12 +344,8 @@ end
 ---@return nil
 function M.set_gutter(source_winnr, gutter)
   local state = states[source_winnr] ---@type era.dressing.treesitter_context.render.IState|nil
-  if state == nil or #state.rows == 0 or state.gutter == nil or state.gutter.config == nil then
-    return
-  end
-  if state.gutter_bufnr ~= nil and vim.api.nvim_buf_is_valid(state.gutter_bufnr) then
-    write_gutter(state, gutter)
-  end
+  if state == nil or #state.rows == 0 or state.gutter == nil or state.gutter.config == nil then return end
+  if state.gutter_bufnr ~= nil and vim.api.nvim_buf_is_valid(state.gutter_bufnr) then write_gutter(state, gutter) end
 end
 
 ---Hides the window's context and keeps its floats for the next rows.
@@ -363,15 +353,11 @@ end
 ---@return nil
 function M.hide(source_winnr)
   local state = states[source_winnr] ---@type era.dressing.treesitter_context.render.IState|nil
-  if state == nil then
-    return
-  end
+  if state == nil then return end
   for _, float in ipairs(state.floats) do
     hide(float)
   end
-  if state.gutter ~= nil then
-    hide(state.gutter)
-  end
+  if state.gutter ~= nil then hide(state.gutter) end
   state.rows = {}
 end
 
@@ -379,9 +365,7 @@ end
 ---@return nil
 function M.close(source_winnr)
   local state = states[source_winnr] ---@type era.dressing.treesitter_context.render.IState|nil
-  if state == nil then
-    return
-  end
+  if state == nil then return end
   states[source_winnr] = nil
   dispose(state)
 end
@@ -401,13 +385,9 @@ function M.forget(winnr)
   owners[winnr] = nil
   kept[winnr] = nil
   local state = source_winnr and states[source_winnr] ---@type era.dressing.treesitter_context.render.IState|nil
-  if state == nil then
-    return
-  end
+  if state == nil then return end
   for _, float in ipairs(state.floats) do
-    if float.winnr == winnr then
-      float.config = nil
-    end
+    if float.winnr == winnr then float.config = nil end
   end
 end
 
@@ -422,9 +402,7 @@ end
 ---@return nil
 function M.collect()
   for source_winnr in pairs(states) do
-    if not vim.api.nvim_win_is_valid(source_winnr) then
-      M.close(source_winnr)
-    end
+    if not vim.api.nvim_win_is_valid(source_winnr) then M.close(source_winnr) end
   end
   for winnr in pairs(kept) do
     close_float(winnr)

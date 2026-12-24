@@ -39,9 +39,7 @@ end
 
 ---@return nil
 function M.load_lock()
-  if M._lock_loaded then
-    return
-  end
+  if M._lock_loaded then return end
   M._lock_loaded = true
   M.lock = {}
 
@@ -49,9 +47,7 @@ function M.load_lock()
   if f then
     local data = f:read("*a") ---@type string
     local ok, lock = pcall(vim.json.decode, data)
-    if ok and type(lock) == "table" then
-      M.lock = lock
-    end
+    if ok and type(lock) == "table" then M.lock = lock end
     f:close()
   end
 end
@@ -70,9 +66,7 @@ function M.update_lock(plugins)
   for n, name in ipairs(names) do
     local info = plugins[name] ---@type era.m.plugin.ILockEntry
     f:write(([[  %q: { "branch": %q, "commit": %q }]]):format(name, info.branch, info.commit))
-    if n ~= #names then
-      f:write(",\n")
-    end
+    if n ~= #names then f:write(",\n") end
   end
 
   f:write("\n}\n")
@@ -104,9 +98,7 @@ function M.collect_orphan_plugins()
 
   local orphans = {} ---@type string[]
   for name, type in vim.fs.dir(M.options.root) do
-    if type == "directory" and not known_plugins[name] then
-      orphans[#orphans + 1] = name
-    end
+    if type == "directory" and not known_plugins[name] then orphans[#orphans + 1] = name end
   end
   table.sort(orphans)
 
@@ -124,9 +116,7 @@ function M.remove_orphan_lock_entries()
 
   local new_lock = {} ---@type table<string, era.m.plugin.ILockEntry>
   for name, entry in pairs(M.lock) do
-    if known_plugins[name] then
-      new_lock[name] = entry
-    end
+    if known_plugins[name] then new_lock[name] = entry end
   end
 
   M.update_lock(new_lock)

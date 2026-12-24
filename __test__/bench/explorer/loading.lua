@@ -145,9 +145,7 @@ local ok, result = xpcall(function()
       ui = UI.new({ timeout_ms = 90000 })
       local active, failure
       ui.on_notification = function(method, args)
-        if method ~= "explorer_loading" then
-          return
-        end
+        if method ~= "explorer_loading" then return end
         if args[1] == "error" then
           failure = args[2]
         elseif active then
@@ -155,9 +153,7 @@ local ok, result = xpcall(function()
         end
       end
       Grid.new(ui, function(grid)
-        if not active then
-          return
-        end
+        if not active then return end
         if active.cursor_start and not active.input_visible_ms then
           local target = grid:find(active.cursor_start.label)
           if target and grid.cursor and grid.cursor[1] == target.grid and grid.cursor[2] == target.row then
@@ -249,9 +245,7 @@ local ok, result = xpcall(function()
     conditions = "Fresh native process per trial and mode; one shared warm filesystem fixture. Typed j is injected only while the branch reports Loading and the published frame is applicable. Cursor publication must finish during Loading; visible latency ends at the parent UI flush. Typed h (Tree) or t2 (List to Tree) must retire scan work, preserve the collapsed view, and allow a complete reopen. Cold expansion and warm refresh remain separate. Two-ms child checks, no readiness RPCs during measurement; acceptance only, not a baseline comparison or p95 claim.",
   }
 end, debug.traceback)
-if ui then
-  ui:close()
-end
+if ui then ui:close() end
 vim.fn.delete(directory, "rf")
 assert(ok, result)
 io.stdout:write(vim.json.encode(result), "\n")

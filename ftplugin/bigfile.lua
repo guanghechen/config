@@ -15,9 +15,7 @@ vim.api.nvim_set_option_value("spell", false, { win = winnr, scope = "local" })
 pcall(vim.treesitter.stop, bufnr)
 
 vim.schedule(function()
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
   local filetype = vim.filetype.match({ buf = bufnr }) or "" ---@type string
   vim.api.nvim_set_option_value("syntax", filetype, { buf = bufnr })
 end)

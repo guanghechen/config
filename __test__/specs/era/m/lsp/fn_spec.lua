@@ -49,9 +49,7 @@ t:test("locate_lsp_root: preserves the search root for nested markers", function
 end)
 
 t:test("non-executable package binaries do not shadow a working ancestor binary", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix executable permissions")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix executable permissions") end
   local root = t:tempdir()
   local binpath = root .. "/node_modules/.bin/biome"
   fs.write(binpath, { "#!/bin/sh" })
@@ -142,15 +140,9 @@ t:test("locate_js_project_root: preserves nearest-marker and same-directory prec
     for config_depth = 0, 3 do
       for lock_depth = 0, 3 do
         local markers = {}
-        if node_depth > 0 then
-          markers[#markers + 1] = dirs[node_depth] .. "/pnpm-lock.yaml"
-        end
-        if config_depth > 0 then
-          markers[#markers + 1] = dirs[config_depth] .. "/deno.jsonc"
-        end
-        if lock_depth > 0 then
-          markers[#markers + 1] = dirs[lock_depth] .. "/deno.lock"
-        end
+        if node_depth > 0 then markers[#markers + 1] = dirs[node_depth] .. "/pnpm-lock.yaml" end
+        if config_depth > 0 then markers[#markers + 1] = dirs[config_depth] .. "/deno.jsonc" end
+        if lock_depth > 0 then markers[#markers + 1] = dirs[lock_depth] .. "/deno.lock" end
         for _, filepath in ipairs(markers) do
           vim.fn.writefile({}, filepath)
         end

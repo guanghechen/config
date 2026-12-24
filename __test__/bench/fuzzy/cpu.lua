@@ -8,9 +8,7 @@ local USER_INTERACTIVE = 0x21
 
 ---@return boolean
 function M.prefer_performance_cores()
-  if vim.uv.os_uname().sysname ~= "Darwin" then
-    return false
-  end
+  if vim.uv.os_uname().sysname ~= "Darwin" then return false end
   local ffi = require("ffi")
   pcall(ffi.cdef, "int pthread_set_qos_class_self_np(unsigned int qos_class, int relative_priority);")
   return ffi.C.pthread_set_qos_class_self_np(USER_INTERACTIVE, 0) == 0

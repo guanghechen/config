@@ -62,9 +62,7 @@ local function count_texts(composer, needle)
   for _, fileuuid in ipairs(composer._uuids_order) do
     local entry = composer._treeview:retrieve(fileuuid) ---@type era.m.searcher.view.filetree.IEntry|nil
     for _, location in ipairs(entry and entry.locations or {}) do
-      if location.text:find(needle, 1, true) ~= nil then
-        count = count + 1
-      end
+      if location.text:find(needle, 1, true) ~= nil then count = count + 1 end
     end
   end
   return count

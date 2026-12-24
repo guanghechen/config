@@ -8,9 +8,7 @@ local function get_pane_winnr(filetype, tabnr)
   for _, winnr in ipairs(winnrs) do
     local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
     if vim.api.nvim_get_option_value("filetype", { buf = bufnr }) == filetype then
-      if not stl.nvim.win.is_float(winnr) then
-        return winnr
-      end
+      if not stl.nvim.win.is_float(winnr) then return winnr end
     end
   end
   return nil
@@ -46,9 +44,7 @@ function M.of(position, filetype, get_title)
         return "", ""
       end
       local width = math.min(remain_width, vim.api.nvim_win_get_width(winnr)) ---@type integer
-      if width < 1 then
-        return "", ""
-      end
+      if width < 1 then return "", "" end
 
       local title = snapshot.title ---@type string
       if width < #title + 4 then

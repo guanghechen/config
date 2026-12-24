@@ -26,12 +26,8 @@ local STEP_BUDGET_NS = 4 * 1000000 ---@type integer
 ---@param bufnr                         integer|nil
 ---@return integer|nil
 local function resolve_bufnr(bufnr)
-  if bufnr == nil or bufnr == 0 then
-    bufnr = vim.api.nvim_get_current_buf()
-  end
-  if type(bufnr) ~= "number" or not vim.api.nvim_buf_is_valid(bufnr) then
-    return nil
-  end
+  if bufnr == nil or bufnr == 0 then bufnr = vim.api.nvim_get_current_buf() end
+  if type(bufnr) ~= "number" or not vim.api.nvim_buf_is_valid(bufnr) then return nil end
   return bufnr
 end
 
@@ -72,9 +68,7 @@ end
 local function chunk_end(bufnr, from_row)
   local high = math.min(from_row + CHUNK_ROWS, vim.api.nvim_buf_line_count(bufnr)) ---@type integer
   local low = from_row + 1 ---@type integer
-  if high <= low then
-    return low
-  end
+  if high <= low then return low end
   local limit = vim.api.nvim_buf_get_offset(bufnr, from_row) + CHUNK_BYTES ---@type integer
   while low < high do
     local mid = math.floor((low + high + 1) / 2) ---@type integer
@@ -97,9 +91,7 @@ local function render_pending(bufnr, state, from_row, to_row)
   state.dirty_ranges, taken = dirty.take(state.dirty_ranges, from_row, to_row)
   for _, range in ipairs(taken) do
     local ok, err = pcall(render.update, bufnr, range.from, range.to)
-    if not ok then
-      report_failure(bufnr, range, err)
-    end
+    if not ok then report_failure(bufnr, range, err) end
   end
 end
 
@@ -108,9 +100,7 @@ end
 ---@return nil
 local function flush(bufnr, state)
   state.scheduled = false
-  if states[bufnr] ~= state or not state.enabled or not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if states[bufnr] ~= state or not state.enabled or not vim.api.nvim_buf_is_valid(bufnr) then return end
   if not state.is_eligible(bufnr) then
     M.disable(bufnr)
     return
@@ -138,9 +128,7 @@ local function flush(bufnr, state)
   while #state.dirty_ranges > 0 do
     local from_row = state.dirty_ranges[1].from ---@type integer
     render_pending(bufnr, state, from_row, chunk_end(bufnr, from_row))
-    if vim.uv.hrtime() >= deadline then
-      break
-    end
+    if vim.uv.hrtime() >= deadline then break end
   end
 
   -- Later steps wait for a timer: chained scheduled callbacks would keep the event queue busy, so the screen
@@ -166,9 +154,7 @@ local function queue_update(bufnr, state, from_row, to_row, dirty_all)
   elseif not state.dirty_all then
     state.dirty_ranges = dirty.add(state.dirty_ranges, from_row, to_row)
   end
-  if state.scheduled then
-    return
-  end
+  if state.scheduled then return end
 
   state.scheduled = true
   vim.schedule(function()
@@ -182,9 +168,7 @@ end
 ---@param last_new                      integer
 ---@return nil
 local function transform_dirty_ranges(state, first, last_orig, last_new)
-  if state.dirty_all then
-    return
-  end
+  if state.dirty_all then return end
   state.dirty_ranges = dirty.transform(state.dirty_ranges, first, last_orig, last_new)
 end
 
@@ -194,25 +178,17 @@ end
 local function attach(bufnr, state)
   return vim.api.nvim_buf_attach(bufnr, false, {
     on_detach = function(_, buf)
-      if states[buf] == state then
-        states[buf] = nil
-      end
+      if states[buf] == state then states[buf] = nil end
     end,
     on_lines = function(_, buf, _, first, last_orig, last_new)
-      if states[buf] ~= state then
-        return true
-      end
-      if not state.enabled then
-        return
-      end
+      if states[buf] ~= state then return true end
+      if not state.enabled then return end
 
       transform_dirty_ranges(state, first, last_orig, last_new)
       queue_update(buf, state, first, math.max(last_new + 1, first + 1))
     end,
     on_reload = function(_, buf)
-      if states[buf] == state and state.enabled then
-        queue_update(buf, state, 0, 0, true)
-      end
+      if states[buf] == state and state.enabled then queue_update(buf, state, 0, 0, true) end
     end,
   })
 end
@@ -222,9 +198,7 @@ end
 ---@return nil
 function M.enable(bufnr, is_eligible)
   bufnr = resolve_bufnr(bufnr)
-  if bufnr == nil then
-    return
-  end
+  if bufnr == nil then return end
   if not is_eligible(bufnr) then
     M.disable(bufnr)
     return
@@ -233,9 +207,7 @@ function M.enable(bufnr, is_eligible)
   local state = states[bufnr]
   if state ~= nil then
     state.is_eligible = is_eligible
-    if state.enabled then
-      return
-    end
+    if state.enabled then return end
     state.enabled = true
     queue_update(bufnr, state, 0, 0, true)
     return
@@ -261,14 +233,10 @@ end
 ---@return nil
 function M.disable(bufnr)
   bufnr = resolve_bufnr(bufnr)
-  if bufnr == nil then
-    return
-  end
+  if bufnr == nil then return end
 
   local state = states[bufnr]
-  if state == nil or not state.enabled then
-    return
-  end
+  if state == nil or not state.enabled then return end
   state.enabled = false
   state.dirty_all = false
   state.dirty_ranges = {}
@@ -280,9 +248,7 @@ end
 ---@return nil
 function M.toggle(bufnr, is_eligible)
   bufnr = resolve_bufnr(bufnr)
-  if bufnr == nil then
-    return
-  end
+  if bufnr == nil then return end
   if M.is_enabled(bufnr) then
     M.disable(bufnr)
   else
@@ -294,9 +260,7 @@ end
 ---@return boolean
 function M.is_enabled(bufnr)
   bufnr = resolve_bufnr(bufnr)
-  if bufnr == nil then
-    return false
-  end
+  if bufnr == nil then return false end
   local state = states[bufnr]
   return state ~= nil and state.enabled
 end
@@ -307,13 +271,9 @@ end
 ---@return nil
 function M.update(bufnr, from_row, to_row)
   bufnr = resolve_bufnr(bufnr)
-  if bufnr == nil then
-    return
-  end
+  if bufnr == nil then return end
   local state = states[bufnr]
-  if state == nil or not state.enabled then
-    return
-  end
+  if state == nil or not state.enabled then return end
 
   if from_row == nil and to_row == nil then
     queue_update(bufnr, state, 0, 0, true)
@@ -326,9 +286,7 @@ end
 ---@param is_eligible                   fun(bufnr: integer): boolean
 ---@return nil
 function M.setup(is_eligible)
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   local augroup = vim.api.nvim_create_augroup(__module_name__, { clear = true })

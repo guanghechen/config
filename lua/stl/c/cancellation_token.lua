@@ -16,9 +16,7 @@ function M.new(props)
   local self = setmetatable({}, M)
   self._cancelled = false
   self._callbacks = {}
-  if props and props.on_cancel then
-    self._callbacks[1] = props.on_cancel
-  end
+  if props and props.on_cancel then self._callbacks[1] = props.on_cancel end
   return self
 end
 
@@ -31,9 +29,7 @@ end
 ---Cancel the token and trigger all callbacks.
 ---@return nil
 function M:cancel()
-  if self._cancelled then
-    return
-  end
+  if self._cancelled then return end
   self._cancelled = true
 
   -- Detach before dispatch: a callback may unsubscribe itself while it runs (Future does, via
@@ -59,9 +55,7 @@ function M:on_cancel(callback)
   local unsubscribed = false
   return {
     unsubscribe = function()
-      if unsubscribed then
-        return
-      end
+      if unsubscribed then return end
       unsubscribed = true
       for i, cb in ipairs(self._callbacks) do
         if cb == callback then
@@ -76,9 +70,7 @@ end
 ---Throw an error if the token is cancelled. Use in async functions.
 ---@async
 function M:throw_if_cancelled()
-  if self._cancelled then
-    error("Operation cancelled", 2)
-  end
+  if self._cancelled then error("Operation cancelled", 2) end
 end
 
 ---IDisposable implementation: check if disposed.

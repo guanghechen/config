@@ -41,9 +41,7 @@ end
 ---@return fun(): string
 local function make_operator(task)
   return function()
-    if not get_action().is_available(vim.api.nvim_get_current_buf()) then
-      return "<Esc>"
-    end
+    if not get_action().is_available(vim.api.nvim_get_current_buf()) then return "<Esc>" end
     vim.api.nvim_set_option_value("operatorfunc", "v:lua.era.keystroke.splitjoin." .. task, { scope = "global" })
     return "g@ "
   end
@@ -51,9 +49,7 @@ end
 
 ---@return nil
 function M.setup()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   ---@type stl.t.IKeymap[]

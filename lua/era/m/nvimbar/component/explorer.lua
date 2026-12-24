@@ -4,18 +4,12 @@ local path_display = require("era.m.explorer.path_display")
 
 ---@return integer|nil
 local function get_explorer_winnr()
-  if era.widget.explorer.widget == nil then
-    return nil
-  end
+  if era.widget.explorer.widget == nil then return nil end
 
-  if not era.widget.explorer.widget:has_win_in_tab() then
-    return nil
-  end
+  if not era.widget.explorer.widget:has_win_in_tab() then return nil end
 
   local winnr = era.widget.explorer.widget:get_winnr() ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return nil
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return nil end
 
   return winnr
 end
@@ -156,9 +150,7 @@ function M.tabline(position)
         return "", ""
       end
       local width = math.min(remain_width, vim.api.nvim_win_get_width(winnr))
-      if width < 1 then
-        return "", ""
-      end
+      if width < 1 then return "", "" end
       local path_text, path_hl_text = snapshot.path_text, snapshot.path_hl_text
       local detached_text, detached_hl_text = snapshot.detached_text, snapshot.detached_hl_text
       local flags_text, flags_hl_text = snapshot.flags_text, snapshot.flags_hl_text

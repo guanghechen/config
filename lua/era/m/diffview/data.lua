@@ -12,9 +12,7 @@ local LOG_FORMAT = "--pretty=format:%H%x00%h%x00%P%x00%an%x00%ai%x00%s" ---@type
 ---Throw if token is cancelled
 ---@param token                        ?stl.c.CancellationToken
 local function check_token(token)
-  if token then
-    token:throw_if_cancelled()
-  end
+  if token then token:throw_if_cancelled() end
 end
 
 ---@param line                         string
@@ -22,9 +20,7 @@ end
 local function parse_log_commit(line)
   local hash, abbrev, parents_text, author, date_str, message =
     line:match("^([^%z]+)%z([^%z]+)%z([^%z]*)%z([^%z]*)%z([^%z]+)%z(.*)$")
-  if not hash then
-    return nil
-  end
+  if not hash then return nil end
 
   return {
     hash = hash,
@@ -62,14 +58,10 @@ local function convert_status_entry(entry, stage_type)
   ---@param c                          table<string, boolean>|nil
   ---@return string
   local function get_status(c)
-    if not c then
-      return "M"
-    end
+    if not c then return "M" end
     local priority = { "D", "A", "?", "R", "C", "M", "T", "U" }
     for _, code in ipairs(priority) do
-      if c[code] then
-        return code
-      end
+      if c[code] then return code end
     end
     return "M"
   end
@@ -92,20 +84,14 @@ end
 local function parse_name_status_line(line)
   -- Rename/copy format: "R100\told/path\tnew/path" (tab separated)
   local status_ext, prev, current = line:match("^(%u)%d*\t([^\t]+)\t(.+)$")
-  if status_ext == "R" or status_ext == "C" then
-    return status_ext, current, prev
-  end
+  if status_ext == "R" or status_ext == "C" then return status_ext, current, prev end
 
   -- Normal format: "M\tfilepath" or "M filepath"
   local status, filepath = line:match("^(%u)\t(.+)$")
-  if status then
-    return status, filepath, nil
-  end
+  if status then return status, filepath, nil end
 
   status, filepath = line:match("^(%u)%s+(.+)$")
-  if status then
-    return status, filepath, nil
-  end
+  if status then return status, filepath, nil end
 
   return nil, nil, nil
 end
@@ -115,15 +101,11 @@ end
 local function parse_numstat_line(line)
   -- Rename/copy format: "10\t5\told/path\tnew/path" (tab separated)
   local ins_ext, del_ext, prev, current = line:match("^(%d+)\t(%d+)\t([^\t]+)\t(.+)$")
-  if ins_ext and del_ext and current then
-    return tonumber(ins_ext) or 0, tonumber(del_ext) or 0, current, prev
-  end
+  if ins_ext and del_ext and current then return tonumber(ins_ext) or 0, tonumber(del_ext) or 0, current, prev end
 
   -- Normal format: "10\t5\tfilepath"
   local ins, del, filepath = line:match("^(%d+)\t(%d+)\t(.+)$")
-  if ins and del and filepath then
-    return tonumber(ins) or 0, tonumber(del) or 0, filepath, nil
-  end
+  if ins and del and filepath then return tonumber(ins) or 0, tonumber(del) or 0, filepath, nil end
 
   return nil, nil, nil, nil
 end
@@ -161,9 +143,7 @@ function M.fetch_diff_entries(token)
   check_token(token)
 
   local entries = M.__convert_status_to_entries__(status_map)
-  if #entries == 0 then
-    return entries
-  end
+  if #entries == 0 then return entries end
 
   local numstats = assert(result and result.numstats, "Git status snapshot is missing requested numstat")
   apply_numstat_map(entries, numstats.staged, "staged")
@@ -178,9 +158,7 @@ end
 function M.__convert_status_to_entries__(status_map)
   local entries = {} ---@type era.m.diffview.IFileEntry[]
 
-  if not status_map then
-    return entries
-  end
+  if not status_map then return entries end
 
   for _, status_entry in pairs(status_map) do
     if next(status_entry.staged or {}) ~= nil then
@@ -230,28 +208,20 @@ end
 ---@param right                       era.m.diffview.IFileEntry[]
 ---@return boolean
 function M.equal_diff_entries(left, right)
-  if left == right then
-    return true
-  end
-  if #left ~= #right then
-    return false
-  end
+  if left == right then return true end
+  if #left ~= #right then return false end
 
   local left_by_id = {} ---@type table<string, era.m.diffview.IFileEntry>
   for _, entry in ipairs(left) do
     local id = get_diff_entry_id(entry)
-    if left_by_id[id] then
-      return false
-    end
+    if left_by_id[id] then return false end
     left_by_id[id] = entry
   end
 
   local seen = {} ---@type table<string, boolean>
   for _, entry in ipairs(right) do
     local id = get_diff_entry_id(entry)
-    if seen[id] or not left_by_id[id] or not equal_diff_entry(left_by_id[id], entry) then
-      return false
-    end
+    if seen[id] or not left_by_id[id] or not equal_diff_entry(left_by_id[id], entry) then return false end
     seen[id] = true
   end
   return true
@@ -262,25 +232,19 @@ end
 ---@return boolean
 function M.matches_status_entries(entries, status_map)
   local expected = M.__convert_status_to_entries__(status_map)
-  if #entries ~= #expected then
-    return false
-  end
+  if #entries ~= #expected then return false end
 
   local expected_by_id = {} ---@type table<string, era.m.diffview.IFileEntry>
   for _, entry in ipairs(expected) do
     local id = get_diff_entry_id(entry)
-    if expected_by_id[id] then
-      return false
-    end
+    if expected_by_id[id] then return false end
     expected_by_id[id] = entry
   end
 
   local seen = {} ---@type table<string, boolean>
   for _, entry in ipairs(entries) do
     local id = get_diff_entry_id(entry)
-    if seen[id] or not expected_by_id[id] or not equal_status_identity(entry, expected_by_id[id]) then
-      return false
-    end
+    if seen[id] or not expected_by_id[id] or not equal_status_identity(entry, expected_by_id[id]) then return false end
     seen[id] = true
   end
   return true
@@ -292,23 +256,17 @@ end
 ---@param token                       ?stl.c.CancellationToken
 ---@return era.m.diffview.IFileEntry[]
 function M.__fetch_untracked_numstat__(entries, token)
-  if #entries == 0 then
-    return entries
-  end
+  if #entries == 0 then return entries end
 
   check_token(token)
 
   local cwd = dot.path.workspace()
   local paths = {} ---@type string[]
   for _, entry in ipairs(entries) do
-    if entry.stage_type == "unstaged" and entry.status == "?" then
-      paths[#paths + 1] = entry.filepath
-    end
+    if entry.stage_type == "unstaged" and entry.status == "?" then paths[#paths + 1] = entry.filepath end
   end
   local untracked_result = Numstat.collect_untracked(cwd, paths, token)
-  if untracked_result then
-    M.__apply_numstat_stats__(entries, untracked_result, "unstaged")
-  end
+  if untracked_result then M.__apply_numstat_stats__(entries, untracked_result, "unstaged") end
 
   return entries
 end
@@ -319,9 +277,7 @@ end
 ---@param stage_type                   stl.m.diffview.StageTypeEnum
 ---@return nil
 function M.__apply_numstat_stats__(entries, result, stage_type)
-  if not result or result.code ~= 0 then
-    return
-  end
+  if not result or result.code ~= 0 then return end
 
   local stats = Numstat.parse(result.lines)
   apply_numstat_map(entries, stats, stage_type)
@@ -348,9 +304,7 @@ function M.fetch_log_count(path_filter, token)
       -- Count non-empty lines
       local count = 0
       for _, line in ipairs(result.lines) do
-        if line ~= "" then
-          count = count + 1
-        end
+        if line ~= "" then count = count + 1 end
       end
       return count
     end
@@ -363,9 +317,7 @@ function M.fetch_log_count(path_filter, token)
 
   check_token(token)
 
-  if result.code == 0 and result.lines[1] then
-    return tonumber(result.lines[1]) or 0
-  end
+  if result.code == 0 and result.lines[1] then return tonumber(result.lines[1]) or 0 end
 
   return 0
 end
@@ -381,9 +333,7 @@ function M.find_log_commit(query, path_filter, token)
 
   local workspace = dot.path.workspace()
   local args = { "log", "--topo-order", "--pretty=format:%H%x00%s" }
-  if path_filter then
-    vim.list_extend(args, { "--follow", "--", path_filter })
-  end
+  if path_filter then vim.list_extend(args, { "--follow", "--", path_filter }) end
 
   local result = stl.git.exec.exec(args, { cwd = workspace }, token):await()
 
@@ -391,9 +341,7 @@ function M.find_log_commit(query, path_filter, token)
 
   if result.code ~= 0 then
     local err = vim.trim(result.stderr or "")
-    if err == "" then
-      err = string.format("git log exited with code %d", result.code)
-    end
+    if err == "" then err = string.format("git log exited with code %d", result.code) end
     return nil, err
   end
 
@@ -407,12 +355,8 @@ function M.find_log_commit(query, path_filter, token)
     local hash, message = line:match("^([^%z]+)%z(.*)$")
     if hash then
       if is_hash_query and hash:lower():sub(1, #normalized) == normalized then
-        if #normalized == 40 then
-          return { hash = hash, position = position, total = total }, nil
-        end
-        if hash_match ~= nil then
-          return nil, string.format("Ambiguous commit hash prefix: %s", query)
-        end
+        if #normalized == 40 then return { hash = hash, position = position, total = total }, nil end
+        if hash_match ~= nil then return nil, string.format("Ambiguous commit hash prefix: %s", query) end
         hash_match = { hash = hash, position = position, total = total }
       end
       if message_match == nil and message:lower():find(normalized, 1, true) then
@@ -438,9 +382,7 @@ function M.fetch_log_page(page, per_page, path_filter, token)
   local skip = (page - 1) * per_page
 
   -- If we have a path filter, use file-specific logic
-  if path_filter then
-    return M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, token)
-  end
+  if path_filter then return M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, token) end
 
   local limit = skip + per_page ---@type integer
   local args = {
@@ -460,9 +402,7 @@ function M.fetch_log_page(page, per_page, path_filter, token)
   if result.code == 0 then
     for _, line in ipairs(result.lines) do
       local commit = parse_log_commit(line)
-      if commit then
-        all_commits[#all_commits + 1] = commit
-      end
+      if commit then all_commits[#all_commits + 1] = commit end
     end
   end
 
@@ -578,9 +518,7 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
         if ins and del and commit then
           commit.file_insertions = ins
           commit.file_deletions = del
-          if not commit.filepath then
-            commit.filepath = path_current
-          end
+          if not commit.filepath then commit.filepath = path_current end
         end
       end
     end
@@ -590,9 +528,7 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
   local commits = {} ---@type era.m.diffview.ICommit[]
   for _, hash in ipairs(commits_order) do
     local commit = commits_map[hash]
-    if commit and not commit.filepath then
-      commit.filepath = path_filter
-    end
+    if commit and not commit.filepath then commit.filepath = path_filter end
     commits[#commits + 1] = commit
   end
 
@@ -611,9 +547,7 @@ end
 ---@param token                        ?stl.c.CancellationToken
 ---@return era.m.diffview.ICommit[]
 function M.__fetch_log_page_with_path_shortstat__(commits, commits_map, path_filter, skip, per_page, workspace, token)
-  if #commits == 0 then
-    return commits
-  end
+  if #commits == 0 then return commits end
 
   check_token(token)
 
@@ -634,9 +568,7 @@ function M.__fetch_log_page_with_path_shortstat__(commits, commits_map, path_fil
 
   check_token(token)
 
-  if result.code == 0 then
-    M.__apply_shortstat__(commits_map, result.lines)
-  end
+  if result.code == 0 then M.__apply_shortstat__(commits_map, result.lines) end
 
   return commits
 end
@@ -676,9 +608,7 @@ end
 ---@param token                       ?stl.c.CancellationToken
 ---@return era.m.diffview.ICommit[]
 function M.__fetch_log_page_shortstat__(commits, commits_map, skip, per_page, workspace, token)
-  if #commits == 0 then
-    return commits
-  end
+  if #commits == 0 then return commits end
 
   check_token(token)
 
@@ -696,9 +626,7 @@ function M.__fetch_log_page_shortstat__(commits, commits_map, skip, per_page, wo
 
   check_token(token)
 
-  if result.code == 0 then
-    M.__apply_shortstat__(commits_map, result.lines)
-  end
+  if result.code == 0 then M.__apply_shortstat__(commits_map, result.lines) end
 
   return commits
 end
@@ -761,9 +689,7 @@ end
 ---@param token                       ?stl.c.CancellationToken
 ---@return era.m.diffview.IFileEntry[]
 function M.__fetch_commit_numstat__(hash, files, token)
-  if #files == 0 then
-    return files
-  end
+  if #files == 0 then return files end
 
   check_token(token)
 
@@ -808,9 +734,7 @@ end
 ---@param date_str                    string                    Git date string (e.g., "2024-01-15 10:30:00 +0800")
 ---@return integer
 function M.__parse_git_date__(date_str)
-  if type(date_str) ~= "string" or #date_str == 0 then
-    return 0
-  end
+  if type(date_str) ~= "string" or #date_str == 0 then return 0 end
 
   -- Parse format: "2024-01-15 10:30:00 +0800"
   local year, month, day, hour, min, sec = date_str:match("^(%d+)-(%d+)-(%d+)%s+(%d+):(%d+):(%d+)")

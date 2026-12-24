@@ -32,15 +32,9 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.plugin.data
   if type(data) == "table" then
-    if type(data.render_markdown) == "boolean" then
-      resolved.render_markdown = data.render_markdown
-    end
-    if type(data.treesitter_context) == "boolean" then
-      resolved.treesitter_context = data.treesitter_context
-    end
-    if type(data.which_key) == "boolean" then
-      resolved.which_key = data.which_key
-    end
+    if type(data.render_markdown) == "boolean" then resolved.render_markdown = data.render_markdown end
+    if type(data.treesitter_context) == "boolean" then resolved.treesitter_context = data.treesitter_context end
+    if type(data.which_key) == "boolean" then resolved.which_key = data.which_key end
   end
   return resolved
 end

@@ -36,9 +36,7 @@ statusline = era.m.nvimbar.Nvimbar.new({
       return
     end
     -- The built-in cmdline does not redraw after an asynchronous update.
-    if vim.api.nvim_get_mode().mode:sub(1, 1) == "c" then
-      vim.cmd("redraw")
-    end
+    if vim.api.nvim_get_mode().mode:sub(1, 1) == "c" then vim.cmd("redraw") end
   end,
 })
 
@@ -213,9 +211,7 @@ end
 --- Initialize once; dirty and mode events own subsequent refreshes.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   statusline:refresh()
@@ -235,9 +231,7 @@ function M.dressing()
     group = group,
     callback = function()
       vim.schedule(function()
-        if not statusline:isdisposed() then
-          statusline:refresh()
-        end
+        if not statusline:isdisposed() then statusline:refresh() end
       end)
     end,
   })

@@ -121,9 +121,7 @@ local function update_visible_message(id, content, replace_last, append)
     if group ~= nil then
       local previous_part = group.parts[last_ref.index] --[[@as era.dressing.ui_attach.message.IPart]]
       local previous_id = previous_part.id
-      if previous_id ~= id then
-        states.message.id_refs[previous_id] = nil
-      end
+      if previous_id ~= id then states.message.id_refs[previous_id] = nil end
       group.parts[last_ref.index] = { id = id, content = content }
     end
   end
@@ -228,9 +226,7 @@ local function show_transient_message(message)
 
   update_statusline_message(dot.state.status.msg_transient, vim.trim(text))
   vim.defer_fn(function()
-    if transient_generation == generation then
-      update_statusline_message(dot.state.status.msg_transient, "")
-    end
+    if transient_generation == generation then update_statusline_message(dot.state.status.msg_transient, "") end
   end, TRANSIENT_TIMEOUT)
 end
 
@@ -244,17 +240,13 @@ local function report_group(group, pending, clearing)
   local message, highlights = render_group(group)
   local transient = KIND_MAP.TRANSIENT[kind] == true ---@type boolean
 
-  if transient and not clearing then
-    show_transient_message(message)
-  end
+  if transient and not clearing then show_transient_message(message) end
 
   local level = kind_2_level_map[kind] or vim.log.levels.INFO
   local title = #kind > 0 and string.format("%s | %s", task.event, kind) or task.event ---@type string
   local anonymous = not pending.retain ---@type boolean
   local silent = clearing == true or transient ---@type boolean
-  if clearing then
-    anonymous = false
-  end
+  if clearing then anonymous = false end
   stl.reporter.log(level, {
     from = __module_name__,
     title = title,
@@ -282,17 +274,13 @@ local function report_group_error(task, err)
     anonymous = false,
   }
   local reported = pcall(stl.reporter.error, options)
-  if not reported then
-    stl.debug.log_silent(options.message, options.details)
-  end
+  if not reported then stl.debug.log_silent(options.message, options.details) end
 end
 
 ---@param clearing                      boolean|nil
 ---@return nil
 local function flush_message_reports(clearing)
-  if #batch.report_order == 0 then
-    return
-  end
+  if #batch.report_order == 0 then return end
 
   local report_order = batch.report_order
   local reports = batch.reports
@@ -305,9 +293,7 @@ local function flush_message_reports(clearing)
       local ok, err = xpcall(function()
         report_group(group, pending, clearing)
       end, debug.traceback)
-      if not ok then
-        report_group_error(pending.task, tostring(err))
-      end
+      if not ok then report_group_error(pending.task, tostring(err)) end
     end
   end
 end
@@ -333,24 +319,18 @@ end
 local function track_message_batch(empty)
   batch.has_empty = batch.has_empty or empty
   batch.has_message = batch.has_message or not empty
-  if batch.scheduled then
-    return
-  end
+  if batch.scheduled then return end
 
   batch.scheduled = true
   local generation = batch.generation
   vim.schedule(function()
-    if batch.generation ~= generation then
-      return
-    end
+    if batch.generation ~= generation then return end
 
     local should_clear = batch.has_empty and not batch.has_message
     batch.scheduled = false
     batch.has_empty = false
     batch.has_message = false
-    if should_clear then
-      reset_visible_messages()
-    end
+    if should_clear then reset_visible_messages() end
   end)
 end
 
@@ -367,12 +347,8 @@ end
 ---@return nil
 local function refresh_command_status()
   local values = {} ---@type string[]
-  if states.message.showcmd ~= "" then
-    values[#values + 1] = states.message.showcmd
-  end
-  if states.message.ruler ~= "" then
-    values[#values + 1] = states.message.ruler
-  end
+  if states.message.showcmd ~= "" then values[#values + 1] = states.message.showcmd end
+  if states.message.ruler ~= "" then values[#values + 1] = states.message.ruler end
   update_statusline_message(dot.state.status.msg_command, table.concat(values, "  "))
 end
 
@@ -405,9 +381,7 @@ local function render_history(entries)
   ---@param hlname                      string
   ---@return nil
   local function append_segment(segment, hlname)
-    if #segment == 0 then
-      return
-    end
+    if #segment == 0 then return end
 
     local coll = line_length ---@type integer
     if line_parts ~= nil then
@@ -433,9 +407,7 @@ local function render_history(entries)
   for _, entry in ipairs(entries) do
     local append = entry[3] == true ---@type boolean
     if not append or not active then
-      if active then
-        finish_line()
-      end
+      if active then finish_line() end
       start_line()
     end
 
@@ -458,9 +430,7 @@ local function render_history(entries)
     end
   end
 
-  if active then
-    finish_line()
-  end
+  if active then finish_line() end
   return lines, highlights
 end
 
@@ -569,9 +539,7 @@ function M.show(task)
   append = append == true
   track_message_batch(kind == "empty")
 
-  if kind == "empty" then
-    return
-  end
+  if kind == "empty" then return end
 
   if KIND_MAP.CONFIRM[kind] then
     states.message.confirming_task = task

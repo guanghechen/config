@@ -140,9 +140,7 @@ command
     tabtypes = stl.e.TabTypeSet.ALL,
     action = function(args)
       local bufnr = tonumber(args) ---@type integer|nil
-      if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-        era.nvim.buf.open(bufnr)
-      end
+      if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then era.nvim.buf.open(bufnr) end
     end,
   })
   .implement({
@@ -150,9 +148,7 @@ command
     tabtypes = stl.e.TabTypeSet.ALL,
     action = function(args)
       local bufid = tonumber(args) ---@type integer|nil
-      if bufid ~= nil then
-        era.nvim.buf.focus(bufid)
-      end
+      if bufid ~= nil then era.nvim.buf.focus(bufid) end
     end,
   })
   .implement({
@@ -238,9 +234,7 @@ command
     tabtypes = stl.e.TabTypeSet.ALL,
     action = function()
       local base64 = era.fn.paste_image_as_base64()
-      if base64 then
-        vim.api.nvim_put({ base64 }, "c", true, true)
-      end
+      if base64 then vim.api.nvim_put({ base64 }, "c", true, true) end
     end,
   })
 
@@ -1001,9 +995,7 @@ command
     uuid = K.notepad.append_content.uuid,
     tabtypes = stl.e.TabTypeSet.ALL,
     action = function(args)
-      if type(args) == "string" and #args > 0 then
-        era.m.notepad.action.append_content(args)
-      end
+      if type(args) == "string" and #args > 0 then era.m.notepad.action.append_content(args) end
     end,
   })
   .implement({
@@ -1283,9 +1275,7 @@ command
     tabtypes = stl.e.TabTypeSet.NAVIGABLE,
     action = function(args)
       local tabid = tonumber(args) ---@type integer|nil
-      if tabid ~= nil then
-        era.nvim.tab.focus(tabid)
-      end
+      if tabid ~= nil then era.nvim.tab.focus(tabid) end
     end,
   })
   .implement({
@@ -1394,9 +1384,7 @@ for index = 1, 9, 1 do
     uuid = K.term["focus_" .. tostring(index)].uuid,
     tabtypes = stl.e.TabTypeSet.ALL,
     action = function()
-      if era.m.term.state.focus(index) then
-        era.m.term.widget:focus()
-      end
+      if era.m.term.state.focus(index) then era.m.term.widget:focus() end
     end,
   })
 end

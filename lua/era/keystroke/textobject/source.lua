@@ -19,9 +19,7 @@ end
 ---@return integer
 function M.offset(source, row, col)
   local index = row - source.first_row + 1 ---@type integer
-  if index > #source.lines then
-    return #source.text + 1
-  end
+  if index > #source.lines then return #source.text + 1 end
   return source.starts[index] + col
 end
 
@@ -30,9 +28,7 @@ end
 ---@return integer
 ---@return integer
 function M.position(source, offset)
-  if offset == #source.text + 1 then
-    return source.first_row + #source.lines, 0
-  end
+  if offset == #source.text + 1 then return source.first_row + #source.lines, 0 end
   local left, right = 1, #source.starts
   while left < right do
     local middle = math.ceil((left + right) / 2) ---@type integer

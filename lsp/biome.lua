@@ -23,16 +23,12 @@ return {
     -- Biome also reads hidden configuration files.
     local config_names = { "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" } ---@type string[]
     local rootdir = vim.fs.root(bufnr, { config_names }) ---@type string|nil
-    if rootdir == nil then
-      return
-    end
+    if rootdir == nil then return end
 
     local dirname = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)) ---@type string
     local _, bin_root = era.m.lsp.fn.locate_node_bin(dirname, "biome") ---@type string|nil, string|nil
     -- A package-local binary needs its own client while inheriting the ancestor configuration.
-    if bin_root ~= nil and #bin_root > #rootdir then
-      rootdir = bin_root
-    end
+    if bin_root ~= nil and #bin_root > #rootdir then rootdir = bin_root end
     on_dir(rootdir)
   end,
   workspace_required = true,

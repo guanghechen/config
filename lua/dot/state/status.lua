@@ -123,18 +123,14 @@ end
 
 ---@param winnr                         integer
 local function redraw_winline(winnr)
-  if vim.api.nvim_win_is_valid(winnr) then
-    M.dirty_winline_nr:next(winnr, { force = true })
-  end
+  if vim.api.nvim_win_is_valid(winnr) then M.dirty_winline_nr:next(winnr, { force = true }) end
 end
 
 ---@return nil
 function M.clear_search()
   local winnr = search ~= nil and search.winnr or nil ---@type integer|nil
   search = nil
-  if winnr ~= nil then
-    redraw_winline(winnr)
-  end
+  if winnr ~= nil then redraw_winline(winnr) end
 end
 
 ---@param winnr                         integer
@@ -150,9 +146,7 @@ function M.set_search(winnr, bufnr, pattern, count)
 
   local winnr_previous = search ~= nil and search.winnr or nil ---@type integer|nil
   search = { winnr = winnr, bufnr = bufnr, pattern = pattern, count = count }
-  if winnr_previous ~= nil and winnr_previous ~= winnr then
-    redraw_winline(winnr_previous)
-  end
+  if winnr_previous ~= nil and winnr_previous ~= winnr then redraw_winline(winnr_previous) end
   redraw_winline(winnr)
 end
 

@@ -15,14 +15,10 @@ local function create_buffer(filetype, loaded)
     string.format(".nvim-lint-test-%d-%d.%s", vim.fn.getpid(), buffer_counter, filetype)
   )
 
-  if loaded ~= false then
-    return t:buffer(nil, { name = filepath, filetype = filetype })
-  end
+  if loaded ~= false then return t:buffer(nil, { name = filepath, filetype = filetype }) end
   local bufnr = vim.fn.bufadd(filepath) ---@type integer
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   return bufnr
 end
@@ -378,9 +374,7 @@ t:test("one buffer failure does not suppress another pending buffer", function()
 
   local original_buf_call = vim.api.nvim_buf_call
   t:patch_table(vim.api, "nvim_buf_call", function(bufnr, callback)
-    if bufnr == failed then
-      error("buffer failure")
-    end
+    if bufnr == failed then error("buffer failure") end
     return original_buf_call(bufnr, callback)
   end)
 

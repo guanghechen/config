@@ -305,9 +305,7 @@ t:test("empty background panes release obsolete resource snapshots", function()
       vim.api.nvim_set_current_tabpage(other_tabnr)
       vim.cmd.tabclose()
     end
-    if vim.api.nvim_tabpage_is_valid(tabnr) then
-      vim.api.nvim_set_current_tabpage(tabnr)
-    end
+    if vim.api.nvim_tabpage_is_valid(tabnr) then vim.api.nvim_set_current_tabpage(tabnr) end
   end)
   for index = 1, 1000 do
     assert(vim.uv.fs_unlink(path .. "/file-" .. index))
@@ -362,9 +360,7 @@ t:test("opening enters one preconfigured scratch buffer and native attachment ke
 end)
 
 t:test("reveal chooses the most specific child alias and preserves an alias workspace root", function()
-  if stl.env.IS_WIN then
-    t.skip("needs Unix symbolic links and aliases")
-  end
+  if stl.env.IS_WIN then t.skip("needs Unix symbolic links and aliases") end
   local base = t:tempdir()
   local workspace = base .. "/workspace"
   assert(vim.uv.fs_mkdir(workspace, 448))
@@ -397,9 +393,7 @@ t:test("maximize widens the Explorer in its own window and keeps the width it re
   local winnr, width = view.winnr, vim.api.nvim_win_get_width(view.winnr)
   t:defer(function()
     local in_place = dot.state.maximized.get_in_place()
-    if in_place ~= nil then
-      dot.state.maximized.dispose_in_place(in_place)
-    end
+    if in_place ~= nil then dot.state.maximized.dispose_in_place(in_place) end
   end)
 
   dot.state.status.set_winnr_command(winnr)

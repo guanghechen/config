@@ -44,18 +44,12 @@ local ICON_FLAG_FOLD = stl.icon.symbols.flag_fold ---@type string
 ---@return integer|nil
 local function get_pane_winnr(tabnr)
   local session = session_of(tabnr)
-  if not session then
-    return nil
-  end
+  if not session then return nil end
 
   local lyt = session.layout
   local winnr = lyt.commits_winnr ---@type integer|nil
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    winnr = lyt.sbs_left_winnr
-  end
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) or stl.nvim.win.is_float(winnr) then
-    return nil
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) then winnr = lyt.sbs_left_winnr end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) or stl.nvim.win.is_float(winnr) then return nil end
 
   return winnr
 end
@@ -72,9 +66,7 @@ local __cached_callbacks__ = {}
 ---@param toggle_fn                     fun(): nil
 ---@return string
 local function get_or_create_callback(cache_key, toggle_fn)
-  if __cached_callbacks__[cache_key] then
-    return __cached_callbacks__[cache_key]
-  end
+  if __cached_callbacks__[cache_key] then return __cached_callbacks__[cache_key] end
 
   local cb_path = dot.G.register_anonymous_fn(toggle_fn) or "dot.G.noop"
   __cached_callbacks__[cache_key] = cb_path
@@ -91,9 +83,7 @@ local function get_cb_viewtype()
 
     -- Re-render commits pane
     local session = session_of()
-    if session then
-      commits_view.render_commits(session)
-    end
+    if session then commits_view.render_commits(session) end
   end)
 end
 
@@ -106,9 +96,7 @@ local function get_cb_foldempty()
 
     -- Re-render commits pane
     local session = session_of()
-    if session then
-      commits_view.render_commits(session)
-    end
+    if session then commits_view.render_commits(session) end
   end)
 end
 
@@ -117,9 +105,7 @@ end
 local function get_cb_default_folds()
   return get_or_create_callback("commits_default_folds", function()
     local session = session_of()
-    if session then
-      require("era.m.diffview.view.commits.action").toggle_default_folds(session)
-    end
+    if session then require("era.m.diffview.view.commits.action").toggle_default_folds(session) end
   end)
 end
 
@@ -129,9 +115,7 @@ local function get_cb_layout()
   return get_or_create_callback("commits_layout", function()
     -- Cycle through all 5 layout types using action
     local session = session_of()
-    if session then
-      require("era.m.diffview.view.commits.action").cycle_layout(session)
-    end
+    if session then require("era.m.diffview.view.commits.action").cycle_layout(session) end
   end)
 end
 
@@ -202,9 +186,7 @@ function M.status_component()
       local keys = stl.e.ToggleKeyEnum
       local flag1_text = " " .. viewtype_icon .. stl.icon.toggle_supscript(keys.VIEWTYPE) ---@type string
       local flag2_text = "" ---@type string
-      if is_tree then
-        flag2_text = " " .. ICON_FLAG_FOLD_EMPTY .. stl.icon.toggle_supscript(keys.FOLDEMPTY)
-      end
+      if is_tree then flag2_text = " " .. ICON_FLAG_FOLD_EMPTY .. stl.icon.toggle_supscript(keys.FOLDEMPTY) end
       local flag3_text = " " .. ICON_FLAG_FOLD .. stl.icon.toggle_supscript(keys.DIFF_FOLDS) ---@type string
       local flag0_hln = hln_flag_layout ---@type string
       local flag1_hln = is_tree and hln_flag_on or hln_flag_off ---@type string
@@ -256,9 +238,7 @@ function M.status_component()
       end
       local width = math.min(remain_width, vim.api.nvim_win_get_width(winnr))
       for _, variant in ipairs(snapshot.variants) do
-        if vim.api.nvim_strwidth(variant.text) <= width then
-          return variant.text, variant.hltext
-        end
+        if vim.api.nvim_strwidth(variant.text) <= width then return variant.text, variant.hltext end
       end
       return "", ""
     end,
@@ -285,23 +265,17 @@ function M.filter_component()
       local session = session_of(context.tabnr)
       local state = session and session.state
       local path = state and state:get_path_filter()
-      if not path then
-        return nil
-      end
+      if not path then return nil end
       local stat = vim.uv.fs_stat(dot.path.join(dot.path.workspace() or "", path))
       return { name = path, icon = stat and stat.type == "directory" and stl.icon.filetype.Folder or ICON_FILTER }
     end,
     render = function(snapshot, _, remain_width)
-      if remain_width < 10 then
-        return "", ""
-      end
+      if remain_width < 10 then return "", "" end
       local name, icon = snapshot.name, snapshot.icon
       local prefix = " " .. icon .. " "
       if vim.api.nvim_strwidth(prefix .. name) > remain_width then
         local available = remain_width - vim.api.nvim_strwidth(prefix .. "...")
-        if available <= 0 then
-          return " " .. icon, stl.nvim.fn.txt(" " .. icon, hln_dim)
-        end
+        if available <= 0 then return " " .. icon, stl.nvim.fn.txt(" " .. icon, hln_dim) end
         local start = math.max(0, vim.fn.strchars(name) - available)
         while vim.api.nvim_strwidth(vim.fn.strcharpart(name, start)) > available do
           start = start + 1
@@ -337,9 +311,7 @@ function M.create_tabline()
       end,
       is_active = stl.fn.falsy,
       on_fulfilled = function(result)
-        if vim.t.tabtype == tabtype then
-          vim.o.tabline = result
-        end
+        if vim.t.tabtype == tabtype then vim.o.tabline = result end
       end,
     })
 

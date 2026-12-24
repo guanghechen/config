@@ -27,9 +27,7 @@ local function open(opts)
   for _, path in ipairs(opts.edited or {}) do
     fs.write(root .. "/" .. path, { "changed" })
   end
-  if opts.staged then
-    git.run(root, vim.list_extend({ "add", "--" }, opts.staged))
-  end
+  if opts.staged then git.run(root, vim.list_extend({ "add", "--" }, opts.staged)) end
   for _, path in ipairs(opts.untracked or {}) do
     fs.write(root .. "/" .. path, { "new" })
   end
@@ -211,9 +209,7 @@ t:test("navigation falls back to state order without a changes panel", function(
 end)
 
 t:test("goto file preserves a literal POSIX backslash", function()
-  if stl.env.IS_WIN then
-    t.skip("a backslash is a path separator on Windows")
-  end
+  if stl.env.IS_WIN then t.skip("a backslash is a path separator on Windows") end
   local relative = "back\\slash.lua"
   local target_tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local session, root = open({ edited = { relative } })

@@ -204,9 +204,7 @@ for _, operation in ipairs({ "incomplete", "timeout", "accept", "cancel" }) do
         action,
         operation
       )
-      if operation == "timeout" then
-        embedded.expire_lsp_timeout(t, ui)
-      end
+      if operation == "timeout" then embedded.expire_lsp_timeout(t, ui) end
       ui:wait_until(function()
         return ui:lua([[return cmp_reentered]])
       end, 5000, "closing the native menu runs the reentrant hook")

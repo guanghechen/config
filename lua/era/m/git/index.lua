@@ -27,18 +27,14 @@ function M.run(toplevel, task)
     end
 
     queue.pending[#queue.pending + 1] = { reject = reject, resolve = resolve, run = task }
-    if queue.running then
-      return
-    end
+    if queue.running then return end
 
     ---@return nil
     local function run_next()
       local next_task = table.remove(queue.pending, 1) ---@type era.m.git.index.ITask|nil
       if not next_task then
         queue.running = false
-        if queues[toplevel] == queue then
-          queues[toplevel] = nil
-        end
+        if queues[toplevel] == queue then queues[toplevel] = nil end
         return
       end
 
@@ -49,9 +45,7 @@ function M.run(toplevel, task)
       ---@param result                    any
       ---@return nil
       local function finish(resolved, result)
-        if settled then
-          return
-        end
+        if settled then return end
         settled = true
         if resolved then
           next_task.resolve(result)
@@ -68,9 +62,7 @@ function M.run(toplevel, task)
           finish(false, result)
         end)
       end, debug.traceback)
-      if not ok then
-        finish(false, err)
-      end
+      if not ok then finish(false, err) end
     end
 
     run_next()

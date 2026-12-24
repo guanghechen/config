@@ -29,9 +29,7 @@ t:test("suspension retains ownership, rebinds a window and restores each window'
   local frame, bufnr = view:frame(), view.bufnr
   local writes, set_lines = 0, vim.api.nvim_buf_set_lines
   t:patch_table(vim.api, "nvim_buf_set_lines", function(target, ...)
-    if target == bufnr then
-      writes = writes + 1
-    end
+    if target == bufnr then writes = writes + 1 end
     return set_lines(target, ...)
   end)
   view:suspend()
@@ -114,9 +112,7 @@ for _, binding in ipairs({ 1, 2 }) do
       keymaps = false,
       on_attach = function(current)
         count = count + 1
-        if count == binding then
-          current:detach()
-        end
+        if count == binding then current:detach() end
       end,
     })
     if binding == 2 then

@@ -66,9 +66,7 @@ local report = nil ---@type __test__.specs.ark.keymap.owners.IReport|nil
 ---Starts the full configuration once, with this checkout as its config directory and state in a temporary one.
 ---@return __test__.specs.ark.keymap.owners.IReport
 local function start()
-  if report ~= nil then
-    return report
-  end
+  if report ~= nil then return report end
   local dir = t:tempdir()
   assert(vim.uv.fs_symlink(ROOT, vim.fs.joinpath(dir, vim.env.NVIM_APPNAME or "nvim"), { junction = true }))
   local out = vim.fs.joinpath(dir, "owners.json")
@@ -113,18 +111,14 @@ local function assert_recorded(what, expected, actual)
       lines[#lines + 1] = string.format("  %s: recorded %s, now %s", key, expected[key] or "-", actual[key] or "-")
     end
   end
-  if #lines > 0 then
-    error(what .. " changed:\n" .. table.concat(lines, "\n"), 0)
-  end
+  if #lines > 0 then error(what .. " changed:\n" .. table.concat(lines, "\n"), 0) end
 end
 
 ---@param name                          "overrides"|"shadows"|"prefixes"|"typed"
 ---@return table<string, string>
 local function started(name)
   local data = start()
-  if data.missing ~= nil then
-    t.skip("plugins are not installed: " .. table.concat(data.missing, ", "))
-  end
+  if data.missing ~= nil then t.skip("plugins are not installed: " .. table.concat(data.missing, ", ")) end
   assert(data.error == nil, data.error)
   return data[name] or {}
 end

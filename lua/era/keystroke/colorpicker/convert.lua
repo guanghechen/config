@@ -6,9 +6,7 @@ local M = {}
 ---@param max_val                       number
 ---@return number
 function M.clamp(n, min_val, max_val)
-  if n ~= n then
-    return min_val
-  end
+  if n ~= n then return min_val end
   return math.max(min_val, math.min(max_val, n))
 end
 

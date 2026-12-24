@@ -281,9 +281,7 @@ t:test("ignore preloading keeps byte paths and isolates a broken viewport resour
   t:patch_table(data, "inspect", function(self, source, node)
     local resource = inspect(self, source, node)
     local name = resource:path():sub(-1)
-    if name == "c" then
-      error("unavailable viewport resource")
-    end
+    if name == "c" then error("unavailable viewport resource") end
     return {
       path = function()
         return name == "a" and raw or name == "d" and path .. "-sibling/file" or resource:path()

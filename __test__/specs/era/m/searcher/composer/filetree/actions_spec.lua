@@ -76,9 +76,7 @@ t:test("c does nothing in search results, which carry no file operations", funct
   t.assert_eq("searcher#result: noop", mapping.desc)
   local toggle ---@type stl.t.IKeymap|nil
   for _, keymap in ipairs(composer.result.keymaps) do
-    if keymap.key == "<Right>" then
-      toggle = keymap
-    end
+    if keymap.key == "<Right>" then toggle = keymap end
   end
   t.assert_false(vim.list_contains(assert(toggle).aliases or {}, "c"), "c no longer toggles")
 end)

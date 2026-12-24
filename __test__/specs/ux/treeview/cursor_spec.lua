@@ -22,9 +22,7 @@ end
 local function hold_publication(view)
   local request = surface.request
   return t:patch_table(surface, "request", function(current, ...)
-    if current ~= view then
-      return request(current, ...)
-    end
+    if current ~= view then return request(current, ...) end
   end)
 end
 
@@ -54,9 +52,7 @@ t:test("duplicate restored-position events cannot overwrite native navigation be
   local submitted = 0
   local dispatch = state.dispatch
   t:patch_table(state, "dispatch", function(self, command, context)
-    if command.kind == "set_cursor" then
-      submitted = submitted + 1
-    end
+    if command.kind == "set_cursor" then submitted = submitted + 1 end
     return dispatch(self, command, context)
   end)
   for _ = 1, 3 do
@@ -146,9 +142,7 @@ t:test("a cursor-frame observer can close its window before the redraw decision"
   local _, view = fixture()
   local winnr = view.winnr
   t:defer(function()
-    if vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   end)
   local errors = {}
   view._options.on_error = function(error)
@@ -227,9 +221,7 @@ t:test("an unfocused publication keeps the cursor in view when the top row's nod
   -- The cursor's node leads the new order and the top row's node ends it.
   local order = { ids[146] }
   for index = 1, 200 do
-    if index ~= 145 and index ~= 146 then
-      order[#order + 1] = ids[index]
-    end
+    if index ~= 145 and index ~= 146 then order[#order + 1] = ids[index] end
   end
   order[#order + 1] = ids[145]
   local result = support.await(state:set_display({ mode = "list", filter = order }))

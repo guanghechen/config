@@ -25,9 +25,7 @@ t:test("Visual oa exports its forward or backward range with or without existing
     local widget = fixture.widget(path)
     local session, view = widget:context()
     local a = fixture.cursor(widget, path .. "/a")
-    if marked then
-      await(widget:action():mark("copy"))
-    end
+    if marked then await(widget:action():mark("copy")) end
     fixture.cursor(widget, path .. (marked and "/c" or "/b"))
     vim.cmd.normal({ args = { vim.keycode(case.keys) }, bang = true })
     local locations
@@ -56,9 +54,7 @@ t:test("Visual d captures its range before confirmation and preserves unrelated 
     local widget = fixture.widget(path)
     local session = widget:context()
     local a = fixture.cursor(widget, path .. "/a")
-    if marked then
-      await(widget:action():mark("cut"))
-    end
+    if marked then await(widget:action():mark("cut")) end
     fixture.cursor(widget, path .. (marked and "/c" or "/b"))
     vim.cmd.normal({ args = { vim.keycode(case.keys) }, bang = true })
     local confirm, prompt
@@ -236,9 +232,7 @@ for _, published in ipairs({ false, true }) do
       local reply ---@type table
       for _ = 1, 3 do
         reply = t.await(session.data:resolve(path .. "/b"))
-        if not (reply.kind == "Rejected" and reply.error.code == "Stale") then
-          break
-        end
+        if not (reply.kind == "Rejected" and reply.error.code == "Stale") then break end
       end
       t.assert_true(reply.kind ~= "Rejected", vim.inspect(reply))
     end
@@ -248,9 +242,7 @@ for _, published in ipairs({ false, true }) do
     t.assert_true(vim.uv.fs_stat(path .. "/b") ~= nil)
     t.assert_true(vim.uv.fs_stat(path .. "/saved") ~= nil)
     local error = session.progress.error
-    if published then
-      t.assert_true(error ~= nil, "published replacement must fail admission before IO")
-    end
+    if published then t.assert_true(error ~= nil, "published replacement must fail admission before IO") end
     if error then
       -- A real watch may also publish first; admission failure must leave the whole batch untouched.
       t.assert_true(error.code == "MissingNode" or error.code == "Stale", vim.inspect(error))

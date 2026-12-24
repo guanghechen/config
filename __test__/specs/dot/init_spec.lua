@@ -19,9 +19,7 @@ local function rows(bufnr, key, field)
   local ns = vim.diagnostic.get_namespace(namespace).user_data[key] ---@type integer|nil
   local result = {} ---@type integer[]
   for _, extmark in ipairs(ns and vim.api.nvim_buf_get_extmarks(bufnr, ns, 0, -1, { details = true }) or {}) do
-    if extmark[4][field] ~= nil then
-      result[#result + 1] = extmark[2]
-    end
+    if extmark[4][field] ~= nil then result[#result + 1] = extmark[2] end
   end
   return table.concat(result, ",")
 end

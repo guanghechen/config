@@ -55,23 +55,17 @@ end
 ---@return nil
 local function invalidate_buffer(bufnr)
   Context.invalidate(bufnr)
-  if session ~= nil then
-    session:on_buffer_invalidated(bufnr)
-  end
+  if session ~= nil then session:on_buffer_invalidated(bufnr) end
 end
 
 ---@param bufnr                         integer
 ---@return nil
 local function attach(bufnr)
   Keymap.bind_insert(bufnr, get_session)
-  if attached[bufnr] then
-    return
-  end
+  if attached[bufnr] then return end
   attached[bufnr] = vim.api.nvim_buf_attach(bufnr, false, {
     on_bytes = function(_, changed_bufnr, _, row, col, _, old_rows, old_cols, _, new_rows, new_cols)
-      if session ~= nil then
-        session:on_bytes(changed_bufnr, row, col, old_rows, old_cols, new_rows, new_cols)
-      end
+      if session ~= nil then session:on_bytes(changed_bufnr, row, col, old_rows, old_cols, new_rows, new_cols) end
     end,
     on_reload = function(_, reloaded_bufnr)
       invalidate_buffer(reloaded_bufnr)
@@ -91,9 +85,7 @@ end
 
 ---@return nil
 function M.setup()
-  if initialized or vim.g.vscode or vim.g.yozvim or vim.g.yuivim then
-    return
-  end
+  if initialized or vim.g.vscode or vim.g.yozvim or vim.g.yuivim then return end
   initialized = true
   -- Native fuzzy matching supplies PUM highlights; Rust owns candidate filtering and order.
   vim.o.completeopt = "menuone,noselect,popup,fuzzy,nosort"
@@ -105,9 +97,7 @@ function M.setup()
   highlights()
   vim.lsp.commands["editor.action.triggerSuggest"] = function(_, params)
     local context = Context.capture("manual")
-    if context ~= nil and context.bufnr == params.bufnr and Context.enabled(context) then
-      get_session():show()
-    end
+    if context ~= nil and context.bufnr == params.bufnr and Context.enabled(context) then get_session():show() end
   end
   vim.lsp.commands["editor.action.triggerParameterHints"] = function(_, params)
     local context = Context.capture("manual")
@@ -142,22 +132,14 @@ function M.setup()
   ---@param reason                      string
   ---@return nil
   local function refresh(reason)
-    if session ~= nil and session.internal then
-      return
-    end
+    if session ~= nil and session.internal then return end
     -- Cursor/text notifications for the same key must not replace its actual cause.
-    if not queued or (reason ~= "move" and (reason ~= "change" or trigger == "move")) then
-      trigger = reason
-    end
-    if queued then
-      return
-    end
+    if not queued or (reason ~= "move" and (reason ~= "change" or trigger == "move")) then trigger = reason end
+    if queued then return end
     queued = true
     vim.schedule(function()
       queued = false
-      if vim.v.exiting ~= vim.NIL then
-        return
-      end
+      if vim.v.exiting ~= vim.NIL then return end
       local context = Context.capture(trigger)
       backspace = false
       if context == nil then
@@ -167,9 +149,7 @@ function M.setup()
         end
         return
       end
-      if vim.fn.pumvisible() == 1 and (session == nil or not session.menu.active) then
-        return
-      end
+      if vim.fn.pumvisible() == 1 and (session == nil or not session.menu.active) then return end
       if not Context.enabled(context) then
         if session ~= nil then
           session:hide()
@@ -192,9 +172,7 @@ function M.setup()
   vim.api.nvim_create_autocmd("InsertCharPre", {
     group = group,
     callback = function()
-      if session ~= nil then
-        session:before_input()
-      end
+      if session ~= nil then session:before_input() end
       refresh("typing")
     end,
   })
@@ -213,9 +191,7 @@ function M.setup()
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
     callback = function(event)
-      if event.buf == vim.api.nvim_get_current_buf() then
-        refresh("change")
-      end
+      if event.buf == vim.api.nvim_get_current_buf() then refresh("change") end
     end,
   })
   vim.api.nvim_create_autocmd("CmdlineEnter", {
@@ -240,9 +216,7 @@ function M.setup()
   vim.api.nvim_create_autocmd("CmdlineLeave", {
     group = group,
     callback = function()
-      if session ~= nil then
-        session:hide()
-      end
+      if session ~= nil then session:hide() end
       refresh("move")
     end,
   })
@@ -279,9 +253,7 @@ function M.setup()
     callback = function(event)
       if session ~= nil and session.context ~= nil and session.context.bufnr == event.buf then
         vim.schedule(function()
-          if session ~= nil and session.context ~= nil and session.context.bufnr == event.buf then
-            session:show()
-          end
+          if session ~= nil and session.context ~= nil and session.context.bufnr == event.buf then session:show() end
         end)
       end
     end,
@@ -289,29 +261,21 @@ function M.setup()
   vim.api.nvim_create_autocmd("CompleteChanged", {
     group = group,
     callback = function()
-      if session ~= nil then
-        session:on_complete_changed()
-      end
+      if session ~= nil then session:on_complete_changed() end
     end,
   })
   vim.api.nvim_create_autocmd("CompleteDone", {
     group = group,
     callback = function()
-      if session ~= nil then
-        session:on_complete_done(vim.v.event.reason, vim.v.completed_item, backspace)
-      end
+      if session ~= nil then session:on_complete_done(vim.v.event.reason, vim.v.completed_item, backspace) end
     end,
   })
   vim.api.nvim_create_autocmd({ "WinScrolled", "WinResized", "VimResized" }, {
     group = group,
     callback = function(event)
-      if session == nil then
-        return
-      end
+      if session == nil then return end
       local winnr = vim.api.nvim_get_current_win()
-      if event.event == "WinScrolled" and vim.v.event[tostring(winnr)] == nil then
-        return
-      end
+      if event.event == "WinScrolled" and vim.v.event[tostring(winnr)] == nil then return end
       if event.event == "WinResized" then
         local layout_changed = false
         for _, changed_winnr in ipairs(vim.v.event.windows) do
@@ -324,9 +288,7 @@ function M.setup()
             break
           end
         end
-        if not layout_changed then
-          return
-        end
+        if not layout_changed then return end
       end
       session:reposition()
     end,
@@ -334,9 +296,7 @@ function M.setup()
   vim.api.nvim_create_autocmd("VimLeavePre", {
     group = group,
     callback = function()
-      if session ~= nil then
-        session:destroy()
-      end
+      if session ~= nil then session:destroy() end
     end,
   })
   local mode = vim.api.nvim_get_mode().mode
@@ -350,17 +310,13 @@ end
 
 ---@return boolean
 function M.hide()
-  if vim.api.nvim_get_mode().mode == "c" then
-    return Cmdline.hide()
-  end
+  if vim.api.nvim_get_mode().mode == "c" then return Cmdline.hide() end
   return session ~= nil and session:hide() or false
 end
 
 ---@return boolean
 function M.is_menu_visible()
-  if vim.api.nvim_get_mode().mode == "c" then
-    return Cmdline.is_visible()
-  end
+  if vim.api.nvim_get_mode().mode == "c" then return Cmdline.is_visible() end
   return session ~= nil and session:is_visible() or false
 end
 

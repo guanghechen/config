@@ -96,29 +96,19 @@ local runners = {
       end
 
       -- Start spinner timer
-      if spinner_timer then
-        spinner_timer:start(0, 200, vim.schedule_wrap(update_notification))
-      end
+      if spinner_timer then spinner_timer:start(0, 200, vim.schedule_wrap(update_notification)) end
 
       update_notification()
       vim.system(cmd, {
         text = true,
         stdout = function(err, data)
-          if err then
-            output = output .. "\n" .. tostring(err)
-          end
-          if data then
-            output = output .. data
-          end
+          if err then output = output .. "\n" .. tostring(err) end
+          if data then output = output .. data end
           update_notification()
         end,
         stderr = function(err, data)
-          if err then
-            output = output .. "\n" .. tostring(err)
-          end
-          if data then
-            output = output .. data
-          end
+          if err then output = output .. "\n" .. tostring(err) end
+          if data then output = output .. data end
           update_notification("ERROR")
         end,
       }, function()
@@ -160,9 +150,7 @@ local runners = {
 
       stl.timer.delay(function()
         local termmeta = era.m.term.state.get(termuuid) ---@type era.m.term.IMeta|nil
-        if termmeta ~= nil then
-          handle(termmeta)
-        end
+        if termmeta ~= nil then handle(termmeta) end
       end, 1000)
     end,
   },
@@ -173,9 +161,7 @@ local runners = {
 local function run_code(force)
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   local bufnr_sourcefile = dot.tab.retrieve_bufnr_sourcefile(tabnr) ---@type integer|nil
-  if bufnr_sourcefile == nil then
-    return
-  end
+  if bufnr_sourcefile == nil then return end
 
   local filepath = vim.api.nvim_buf_get_name(bufnr_sourcefile) ---@type string
   local extname = yoz.path.extname(filepath) ---@type string

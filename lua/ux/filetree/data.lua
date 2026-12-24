@@ -74,15 +74,11 @@ function M:subscribe(observer)
   self._observers = observers
   return {
     unsubscribe = function()
-      if not registration.observer then
-        return
-      end
+      if not registration.observer then return end
       registration.observer = nil
       local retained = {}
       for _, current in ipairs(self._observers) do
-        if current ~= registration then
-          retained[#retained + 1] = current
-        end
+        if current ~= registration then retained[#retained + 1] = current end
       end
       self._observers = retained
     end,
@@ -95,25 +91,17 @@ function M:_emit_effect(effect)
   local revision = effect.kind == "WatchStatus" and effect.status.revision or nil
   -- Subscribers commit their local state before the caller's handler runs.
   for _, registration in ipairs(self._observers) do
-    if revision and revision ~= self._watch_revision then
-      return
-    end
+    if revision and revision ~= self._watch_revision then return end
     local observer = registration.observer
     if observer and observer.on_effect then
       local ok, error = pcall(observer.on_effect, effect)
-      if not ok then
-        async.report(error)
-      end
+      if not ok then async.report(error) end
     end
   end
-  if revision and revision ~= self._watch_revision then
-    return
-  end
+  if revision and revision ~= self._watch_revision then return end
   if self._on_effect then
     local ok, error = pcall(self._on_effect, effect)
-    if not ok then
-      async.report(error)
-    end
+    if not ok then async.report(error) end
   elseif effect.kind == "WatchStatus" and next(self._tree._views) ~= nil then
     local status = effect.status
     if status.error then
@@ -181,9 +169,7 @@ function M:_poll(preparing)
       end
       if observer.on_update then
         local ok, error = pcall(observer.on_update, status)
-        if not ok then
-          async.report(error)
-        end
+        if not ok then async.report(error) end
       end
     end
   end
@@ -192,17 +178,13 @@ function M:_poll(preparing)
     self._source_delivery = revision
     for _, registration in ipairs(self._observers) do
       -- A callback may process a newer publication through a nested Neovim event loop.
-      if self._source_delivery ~= revision then
-        break
-      end
+      if self._source_delivery ~= revision then break end
       local observer = registration.observer
       if observer and registration.source_revision ~= revision then
         registration.source_revision = revision
         if observer.on_source_changed then
           local ok, error = pcall(observer.on_source_changed, revision)
-          if not ok then
-            async.report(error)
-          end
+          if not ok then async.report(error) end
         end
       end
     end
@@ -347,9 +329,7 @@ end
 ---@param bufnr                         integer
 ---@return stl.c.Future
 function M:sync_diagnostics(namespace, bufnr)
-  if bufnr == 0 then
-    bufnr = vim.api.nvim_get_current_buf()
-  end
+  if bufnr == 0 then bufnr = vim.api.nvim_get_current_buf() end
   self._diagnostic_revision = (self._diagnostic_revision or 0) + 1
   local counts, path = { 0, 0, 0, 0 }, nil
   if vim.api.nvim_buf_is_valid(bufnr) then

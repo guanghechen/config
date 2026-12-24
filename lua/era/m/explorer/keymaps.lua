@@ -16,9 +16,7 @@ function M.bind(widget, view)
       Session.report(value)
     elseif type(value) == "table" and value.finally then
       value:finally(function(resolved, result)
-        if view._closed then
-          return
-        end
+        if view._closed then return end
         if not resolved then
           Session.report(result)
         elseif type(result) == "table" and result.kind == "Rejected" then
@@ -512,9 +510,7 @@ function M.bind(widget, view)
     end,
   }
   for _, keymap in ipairs(keymaps) do
-    if keymap.nowait == nil then
-      keymap.nowait = true
-    end
+    if keymap.nowait == nil then keymap.nowait = true end
   end
   stl.nvim.fn.bindkeys(keymaps, { bufnr = view.bufnr, noremap = true, silent = true })
 end

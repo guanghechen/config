@@ -51,9 +51,7 @@ end
 ---@return nil
 local function __go__(tabnr)
   local tabnr_from = vim.api.nvim_get_current_tabpage() ---@type integer
-  if tabnr_from ~= tabnr then
-    vim.api.nvim_set_current_tabpage(tabnr)
-  end
+  if tabnr_from ~= tabnr then vim.api.nvim_set_current_tabpage(tabnr) end
 end
 
 ---@param tabid                         integer the index of tab list
@@ -121,9 +119,7 @@ function M.new_with_buf()
 
   local winnr = vim.api.nvim_tabpage_get_win(tabnr) ---@type integer
   vim.api.nvim_win_set_buf(winnr, bufnr)
-  if vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then
-    dot.tab.add_buf(tabnr, bufnr, false)
-  end
+  if vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then dot.tab.add_buf(tabnr, bufnr, false) end
 
   dot.tab.resolve(tabnr, false)
   return tabnr

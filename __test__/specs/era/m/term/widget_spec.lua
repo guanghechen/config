@@ -147,9 +147,7 @@ t:test("a successful retry supersedes scheduled failure cleanup", function()
   end)
   t:patch_table(vim.fn, "jobstart", function()
     attempts = attempts + 1
-    if attempts == 1 then
-      error("spawn failed")
-    end
+    if attempts == 1 then error("spawn failed") end
     return 73
   end)
 

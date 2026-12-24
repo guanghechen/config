@@ -55,9 +55,7 @@ t:test("directory compression does not cross a link or hide its entry", function
   t.wait_until(function()
     local frame = view:frame()
     for _, resource in pairs(resources) do
-      if not frame:position(resource:node()) then
-        return false
-      end
+      if not frame:position(resource:node()) then return false end
     end
     return true
   end, 10000)

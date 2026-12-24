@@ -17,21 +17,15 @@ local function exits(command)
     tabs[index] = 0
     for _, winnr in ipairs(vim.api.nvim_tabpage_list_wins(tabnr)) do
       local config = vim.api.nvim_win_get_config(winnr)
-      if config.relative == "" and not config.external then
-        tabs[index] = tabs[index] + 1
-      end
+      if config.relative == "" and not config.external then tabs[index] = tabs[index] + 1 end
     end
-    if tabnr == vim.api.nvim_get_current_tabpage() then
-      tab = index
-    end
+    if tabnr == vim.api.nvim_get_current_tabpage() then tab = index end
   end
   local current = vim.api.nvim_win_get_config(vim.api.nvim_get_current_win())
   local floating = current.relative ~= "" or current.external
   while command ~= "" do
     local ok, parsed = pcall(vim.api.nvim_parse_cmd, command, {})
-    if not ok then
-      return false, false
-    end
+    if not ok then return false, false end
     local cmd, nextcmd = parsed.cmd, parsed.nextcmd or ""
     if cmd == "wincmd" then
       local arg = parsed.args[1] --[[@as string]]
@@ -46,9 +40,7 @@ local function exits(command)
     elseif single[cmd] or cmd == "close" or cmd == "hide" then
       if not floating then
         if #tabs == 1 and tabs[tab] == 1 then
-          if single[cmd] then
-            return true, false
-          end
+          if single[cmd] then return true, false end
         else
           tabs[tab] = tabs[tab] - 1
           if tabs[tab] == 0 then
@@ -106,16 +98,12 @@ end
 ---@return nil
 function M.setup(jobs)
   providers[jobs] = true
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
   local aggregate = {
     pending = function()
       for provider in pairs(providers) do
-        if provider.pending() then
-          return true
-        end
+        if provider.pending() then return true end
       end
       return false
     end,
@@ -134,9 +122,7 @@ function M.setup(jobs)
   ---@param command                     string
   ---@return nil
   local function request(command)
-    if pending_exit then
-      return
-    end
+    if pending_exit then return end
     local _, whole_editor = exits(command)
     local winnr = vim.api.nvim_get_current_win()
     local bufnr = vim.api.nvim_win_get_buf(winnr)
@@ -180,13 +166,9 @@ function M.setup(jobs)
   vim.api.nvim_create_autocmd("CmdlineLeave", {
     group = group,
     callback = function(event)
-      if not aggregate.pending() or event.match ~= ":" or vim.v.event.abort then
-        return
-      end
+      if not aggregate.pending() or event.match ~= ":" or vim.v.event.abort then return end
       local command = vim.fn.getcmdline()
-      if not exits(command) then
-        return
-      end
+      if not exits(command) then return end
       -- v:event is a converted Lua table; mutate the actual Vim dictionary.
       vim.cmd("let v:event.abort = v:true")
       vim.schedule(function()
@@ -216,9 +198,7 @@ function M.setup(jobs)
   vim.api.nvim_create_autocmd("ExitPre", {
     group = group,
     callback = function()
-      if not aggregate.pending() then
-        return
-      end
+      if not aggregate.pending() then return end
       -- Native/scripted quits cannot be vetoed by ExitPre. Finish cancellation before returning, within the limit.
       aggregate.cancel_all()
       local deadline = vim.uv.hrtime() + STOP_TIMEOUT_NS ---@type integer

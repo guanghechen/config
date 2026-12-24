@@ -32,9 +32,7 @@ local function new_file()
   local filepath = vim.fs.joinpath(t:tempdir(), "file.lua") ---@type string
   t:defer(function()
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-      if vim.api.nvim_buf_get_name(bufnr) == filepath then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if vim.api.nvim_buf_get_name(bufnr) == filepath then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end
   end)
   vim.fn.writefile({ "local value = 1", "", "return value", "" }, filepath)
@@ -49,9 +47,7 @@ local function new_file()
     callback = function(event)
       if vim.api.nvim_buf_get_name(event.buf) == filepath then
         counts[event.event] = counts[event.event] + 1
-        if event.event == "BufReadPost" then
-          vim.api.nvim_buf_set_mark(event.buf, '"', 3, 0, {})
-        end
+        if event.event == "BufReadPost" then vim.api.nvim_buf_set_mark(event.buf, '"', 3, 0, {}) end
       end
     end,
   })
@@ -160,9 +156,7 @@ t:test("an earlier entry handler cannot redirect saved cursor restoration to ano
     group = group,
     pattern = filepath,
     callback = function()
-      if redirect then
-        vim.api.nvim_set_current_win(other_winnr)
-      end
+      if redirect then vim.api.nvim_set_current_win(other_winnr) end
     end,
   })
   -- Re-register restoration after the handler that changes the current window.

@@ -68,9 +68,7 @@ t:test("package-local Biome binaries keep separate clients under an inherited co
 end)
 
 t:test("non-executable package binaries keep the workspace of the inherited config", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix executable permissions")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix executable permissions") end
   local root, bufnr = lsp.project(t, {
     ["biome.json"] = "{}",
     ["node_modules/.bin/biome"] = "#!/bin/sh",

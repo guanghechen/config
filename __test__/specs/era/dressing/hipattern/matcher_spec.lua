@@ -9,9 +9,7 @@ local matcher = require("era.dressing.hipattern.matcher")
 ---@return era.dressing.hipattern.IDecoration|nil
 local function get_decoration(decorations, kind, coll)
   for _, decoration in ipairs(decorations) do
-    if decoration.kind == kind and decoration.coll == coll then
-      return decoration
-    end
+    if decoration.kind == kind and decoration.coll == coll then return decoration end
   end
   return nil
 end

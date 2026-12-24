@@ -37,9 +37,7 @@ end
 function M:_close()
   local winnr = self.winnr
   self.winnr = nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_close(winnr, true)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
 end
 
 ---@return nil
@@ -81,9 +79,7 @@ function M:render(context, result, triggers)
     local offset ---@type integer|nil
     for _, trigger in ipairs(triggers or {}) do
       local found = signature.label:find(trigger, 1, true)
-      if found ~= nil and (offset == nil or found < offset) then
-        offset = found
-      end
+      if found ~= nil and (offset == nil or found < offset) then offset = found end
     end
     offset = offset or 1
     for parameter_index, parameter in ipairs(parameters) do
@@ -95,9 +91,7 @@ function M:render(context, result, triggers)
       else
         first, last = signature.label:find(label, offset, true)
       end
-      if first == nil then
-        break
-      end
+      if first == nil then break end
       if parameter_index == active + 1 then
         local start = vim.split(signature.label:sub(1, first - 1), "\n", { plain = true })
         local finish = vim.split(signature.label:sub(1, last), "\n", { plain = true })
@@ -149,18 +143,14 @@ function M:render(context, result, triggers)
   end
   self:reposition(context)
   vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
-  if range ~= nil then
-    vim.hl.range(bufnr, namespace, "CmpSignatureHelpActiveParameter", range[1], range[2])
-  end
+  if range ~= nil then vim.hl.range(bufnr, namespace, "CmpSignatureHelpActiveParameter", range[1], range[2]) end
 end
 
 ---@param context                       era.keystroke.cmp.IContext
 ---@return nil
 function M:reposition(context)
   local winnr = self.winnr
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return end
   local width = math.max(1, math.min(self._width, vim.o.columns - 4))
   vim.api.nvim_win_resize(winnr, width, -1)
   local maximum = math.max(1, math.min(8, vim.o.lines - 4))
@@ -203,19 +193,13 @@ function M:update(context, force)
         and vim.list_contains(provider.retriggerCharacters, character)
       )
     local kind = force and 1 or triggered and 2 or active ~= nil and 3 or nil
-    if kind ~= nil then
-      requests[#requests + 1] = { client = client, kind = kind, triggers = triggers }
-    end
+    if kind ~= nil then requests[#requests + 1] = { client = client, kind = kind, triggers = triggers } end
   end
-  if #requests == 0 then
-    return false
-  end
+  if #requests == 0 then return false end
   self:cancel()
   local generation = self._generation
   vim.defer_fn(function()
-    if generation ~= self._generation or not Edit.is_current(context) then
-      return
-    end
+    if generation ~= self._generation or not Edit.is_current(context) then return end
     local pending = #requests
     local shown = false
     for _, request in ipairs(requests) do
@@ -235,9 +219,7 @@ function M:update(context, force)
         },
       }
       local ok, request_id = client:request("textDocument/signatureHelp", params, function(err, result)
-        if generation ~= self._generation or not Edit.is_current(context) then
-          return
-        end
+        if generation ~= self._generation or not Edit.is_current(context) then return end
         pending = pending - 1
         if
           not shown

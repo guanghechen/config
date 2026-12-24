@@ -28,9 +28,7 @@ local o_flag_case_sensitive = dot.context.select.find_keymap.flag_case_sensitive
 ---@param lhs                           string
 ---@return string
 local function normalize_lhs(lhs)
-  if string.sub(lhs, 1, 1) == " " then
-    return "<leader>" .. lhs
-  end
+  if string.sub(lhs, 1, 1) == " " then return "<leader>" .. lhs end
   return lhs
 end
 
@@ -156,12 +154,8 @@ local function fetch_data()
   table.sort(items, function(a, b)
     local order_a, key_a = get_sort_key(a.data.lhs)
     local order_b, key_b = get_sort_key(b.data.lhs)
-    if order_a ~= order_b then
-      return order_a < order_b
-    end
-    if key_a ~= key_b then
-      return key_a < key_b
-    end
+    if order_a ~= order_b then return order_a < order_b end
+    if key_a ~= key_b then return key_a < key_b end
     return a.data.mode < b.data.mode
   end)
 
@@ -279,9 +273,7 @@ local picker = era.m.picker.ListComposer.new({
   end,
 
   on_confirm = function(composer, item)
-    if item == nil then
-      return
-    end
+    if item == nil then return end
 
     ---@cast item era.fn.find_keymaps.IItem
     composer:close()

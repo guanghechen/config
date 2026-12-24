@@ -45,9 +45,7 @@ t:test(
       if words[anchor] == nil then
         anchors[#anchors + 1], words[anchor] = anchor, {}
       end
-      if #words[anchor] < 20 then
-        table.insert(words[anchor], entry[1])
-      end
+      if #words[anchor] < 20 then table.insert(words[anchor], entry[1]) end
     end
     t.assert_true(#anchors > 0, "the dictionary has words")
     for _, anchor in ipairs(anchors) do
@@ -67,9 +65,7 @@ t:test("three letters offer the first twenty words that start with them, in dict
   local words, expected = { "comb" }, {}
   for code = ("a"):byte(), ("y"):byte() do
     words[#words + 1] = "con" .. string.char(code) .. "x"
-    if #expected < 20 then
-      expected[#expected + 1] = words[#words]
-    end
+    if #expected < 20 then expected[#expected + 1] = words[#words] end
   end
   words[#words + 1] = "cook"
   use_dictionary(words)

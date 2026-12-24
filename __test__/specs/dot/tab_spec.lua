@@ -43,9 +43,7 @@ local function tabnew()
   vim.cmd.tabnew()
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
   t:defer(function()
-    if vim.api.nvim_tabpage_is_valid(tabnr) then
-      vim.cmd.tabclose(vim.api.nvim_tabpage_get_number(tabnr))
-    end
+    if vim.api.nvim_tabpage_is_valid(tabnr) then vim.cmd.tabclose(vim.api.nvim_tabpage_get_number(tabnr)) end
   end)
   return tabnr
 end
@@ -208,9 +206,7 @@ t:test("TabClosed disposes metadata synchronously and defers buffer deletion", f
   local metadata_disposed_during_event = false
   local bufdelete_autocmd = vim.api.nvim_create_autocmd("BufDelete", {
     callback = function(event)
-      if event.buf == bufnr then
-        bufdelete_count = bufdelete_count + 1
-      end
+      if event.buf == bufnr then bufdelete_count = bufdelete_count + 1 end
     end,
   })
   t:defer(function()

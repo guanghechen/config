@@ -136,9 +136,7 @@ t:test("notifications render natively, retain history, and dismiss through repor
 
   local winnrs = {}
   for _, winnr in ipairs(vim.api.nvim_list_wins()) do
-    if vim.w[winnr].wintype == enums.WinTypeEnum.NOTIFY then
-      winnrs[#winnrs + 1] = winnr
-    end
+    if vim.w[winnr].wintype == enums.WinTypeEnum.NOTIFY then winnrs[#winnrs + 1] = winnr end
   end
   t.assert_eq(1, #winnrs, "notification window count")
   local winnr = winnrs[1]

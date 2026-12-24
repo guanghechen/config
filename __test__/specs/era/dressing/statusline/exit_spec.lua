@@ -8,9 +8,7 @@ t:test("quitting Neovim terminates a pending Python probe", function()
   t:defer(function()
     if not probe_exited and vim.uv.fs_stat(result_path) then
       local pid = tonumber(vim.fn.readfile(result_path)[1])
-      if pid then
-        vim.uv.kill(pid, 15)
-      end
+      if pid then vim.uv.kill(pid, 15) end
     end
   end)
 

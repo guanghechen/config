@@ -27,9 +27,7 @@ end
 ---@return stl.c.Theme
 function M:registers(hlgroup_map)
   for hlname, hlgroup in pairs(hlgroup_map) do
-    if hlgroup ~= nil then
-      self.hlgroup_map[hlname] = hlgroup
-    end
+    if hlgroup ~= nil then self.hlgroup_map[hlname] = hlgroup end
   end
   return self
 end

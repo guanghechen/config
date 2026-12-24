@@ -60,9 +60,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return nil
-  end
+  if self._disposed then return nil end
   self._disposed = true
 
   self._last_bufnr = nil
@@ -85,12 +83,8 @@ end
 ---@return integer
 local function line_span(text, lwidths, k, offset)
   local stop = offset + lwidths[k] ---@type integer
-  if text:byte(stop + 1) == 13 then
-    stop = stop + 1
-  end
-  if text:byte(stop + 1) == 10 then
-    stop = stop + 1
-  end
+  if text:byte(stop + 1) == 13 then stop = stop + 1 end
+  if text:byte(stop + 1) == 10 then stop = stop + 1 end
   return stop - offset
 end
 
@@ -176,9 +170,7 @@ function M:calc_preview_data(context)
           lspan = line_span(preview_text, lwidths, k, offset)
         end
         -- A range past the last line has no row to mark; stopping keeps such input from looping.
-        if l >= offset + lspan then
-          break
-        end
+        if l >= offset + lspan then break end
 
         -- A matched line break is marked one column past the content, whatever bytes it has.
         local lwidth = lwidths[k] ---@type integer

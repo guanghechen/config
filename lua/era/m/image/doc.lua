@@ -48,27 +48,21 @@ M.transforms = {
   latex = function(img, ctx)
     local state = require("era.m.image.state")
     local s = state.data
-    if not (img.content and img.ext == "math.tex") then
-      return
-    end
+    if not (img.content and img.ext == "math.tex") then return end
     local content = vim.trim(img.content or "")
     -- `$…$` and `\(…\)` sit in a line of text and are set in text style, as a web page does; `$$…$$` and `\[…\]` are
     -- displayed.
     local inline = content:find("^%$[^$]") ~= nil or content:find("^\\%(") ~= nil
     content = content:gsub("^%$+`?", ""):gsub("`?%$+$", "")
     content = content:gsub("^\\[%[%(]", ""):gsub("\\[%]%)]$", "")
-    if not content:find("^\\begin") then
-      content = (inline and "$%s$" or "\\[%s\\]"):format(content)
-    end
+    if not content:find("^\\begin") then content = (inline and "$%s$" or "\\[%s\\]"):format(content) end
     local packages = { "xcolor" }
     vim.list_extend(packages, s.math.latex.packages)
     vim.list_extend(packages, M.get_packages(ctx.bufnr))
     table.sort(packages)
     local seen = {} ---@type table<string, boolean>
     packages = vim.tbl_filter(function(p)
-      if seen[p] then
-        return false
-      end
+      if seen[p] then return false end
       seen[p] = true
       return true
     end, packages)
@@ -103,27 +97,21 @@ local function cache(bufnr, key, fn)
     bufnr_cache[bufnr] = nil
   end
   bufnr_cache[bufnr] = bufnr_cache[bufnr] or { tick = vim.api.nvim_buf_get_changedtick(bufnr) }
-  if bufnr_cache[bufnr][key] == nil then
-    bufnr_cache[bufnr][key] = fn()
-  end
+  if bufnr_cache[bufnr][key] == nil then bufnr_cache[bufnr][key] = fn() end
   return bufnr_cache[bufnr][key]
 end
 
 ---@param bufnr                          integer
 ---@return string[]
 function M.get_packages(bufnr)
-  if vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ~= "tex" then
-    return {}
-  end
+  if vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ~= "tex" then return {} end
   return cache(bufnr, "packages", function()
     local ret = {} ---@type string[]
     for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) do
       line = line:match("(.-)%%") or line
       if line:find("\\usepackage", 1, true) then
         for _, p in ipairs(vim.split(line:match("\\usepackage.-{(.-)}") or "", ",%s*")) do
-          if not vim.list_contains(ret, p) then
-            ret[#ret + 1] = p
-          end
+          if not vim.list_contains(ret, p) then ret[#ret + 1] = p end
         end
       elseif line:find("\\begin{document}", 1, true) then
         break
@@ -158,17 +146,11 @@ function M.get_link_definitions(bufnr)
   return cache(bufnr, "link_definitions", function()
     local ret = {} ---@type table<string, string>
     local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
-    if not ok or not parser then
-      return ret
-    end
+    if not ok or not parser then return ret end
     local query = vim.treesitter.query.get("markdown", "link_definition")
-    if not query then
-      return ret
-    end
+    if not query then return ret end
     parser:for_each_tree(function(tstree, tree)
-      if not tstree or tree:lang() ~= "markdown" then
-        return
-      end
+      if not tstree or tree:lang() ~= "markdown" then return end
       for _, match in query:iter_matches(tstree:root(), bufnr) do
         local label, dest ---@type string|nil, string|nil
         for id, nodes in pairs(match) do
@@ -180,9 +162,7 @@ function M.get_link_definitions(bufnr)
             dest = vim.treesitter.get_node_text(nodes[1], bufnr)
           end
         end
-        if label and dest then
-          ret[label] = dest
-        end
+        if label and dest then ret[label] = dest end
       end
     end)
     return ret
@@ -192,9 +172,7 @@ end
 ---@param dir                            string
 ---@return boolean
 function M.is_dir(dir)
-  if dir_cache[dir] == nil then
-    dir_cache[dir] = vim.fn.isdirectory(dir) == 1
-  end
+  if dir_cache[dir] == nil then dir_cache[dir] = vim.fn.isdirectory(dir) == 1 end
   return dir_cache[dir]
 end
 
@@ -207,13 +185,9 @@ function M.resolve(bufnr, src)
   local s = require("era.m.image.state").data
   local file = dot.path.normalize(vim.api.nvim_buf_get_name(bufnr))
   local resolved = s.resolve and s.resolve(file, src) or nil
-  if resolved then
-    return resolved
-  end
+  if resolved then return resolved end
   -- URLs and data URIs are no files; normalizing one would even fold the `//` that base64 data contains.
-  if src:find("^data:") or (src:find("^%a[%w+.-]*://") and not src:find("^file://")) then
-    return src
-  end
+  if src:find("^data:") or (src:find("^%a[%w+.-]*://") and not src:find("^file://")) then return src end
   -- A link destination escapes spaces and the like (`my%20image.png`); `#page=` selects a page of a PDF.
   local path = src:find("^file://") and vim.uri.to_fname(src) or yoz.uri.decode(src) ---@type string
   local page = path:match("#page=%d+$") or "" ---@type string
@@ -226,9 +200,7 @@ function M.resolve(bufnr, src)
       candidates[#candidates + 1] = root .. "/" .. path
       for _, dir in ipairs(s.img_dirs) do
         dir = root .. "/" .. dir
-        if M.is_dir(dir) then
-          candidates[#candidates + 1] = dir .. "/" .. path
-        end
+        if M.is_dir(dir) then candidates[#candidates + 1] = dir .. "/" .. path end
       end
     end
   end
@@ -247,14 +219,10 @@ end
 --- to the global `render_markdown` flag if render-markdown's internals ever move (pcall-guarded).
 function M.math_enabled(bufnr)
   local s = require("era.m.image.state").data
-  if not s.math.enabled or not dot.context.flight.dressing_image:snapshot() then
-    return false
-  end
+  if not s.math.enabled or not dot.context.flight.dressing_image:snapshot() then return false end
   local ok_m, manager = pcall(require, "render-markdown.core.manager")
   local ok_s, rm_state = pcall(require, "render-markdown.state")
-  if ok_m and ok_s and bufnr then
-    return manager.attached(bufnr) and rm_state.get(bufnr).enabled == true
-  end
+  if ok_m and ok_s and bufnr then return manager.attached(bufnr) and rm_state.get(bufnr).enabled == true end
   return dot.context.plugin.render_markdown:snapshot()
 end
 
@@ -287,9 +255,7 @@ local function make_img(ctx)
   elseif img.ext then
     img.type = img.ext:match("^(%w+)%.") or img.type
   end
-  if img.type == "math" and not M.math_enabled(ctx.bufnr) then
-    return
-  end
+  if img.type == "math" and not M.math_enabled(ctx.bufnr) then return end
   if ctx.definition then
     img.src = ctx.definition.dest
   elseif ctx.src then
@@ -298,17 +264,11 @@ local function make_img(ctx)
   if ctx.content then
     img.content = vim.treesitter.get_node_text(ctx.content.node, ctx.bufnr, { metadata = ctx.content.meta })
   end
-  if not img.src and not img.content then
-    return nil
-  end
+  if not img.src and not img.content then return nil end
 
   local transform = M.transforms[ctx.lang]
-  if transform then
-    transform(img, ctx)
-  end
-  if img.src then
-    img.src = M.resolve(ctx.bufnr, img.src)
-  end
+  if transform then transform(img, ctx) end
+  if img.src then img.src = M.resolve(ctx.bufnr, img.src) end
   if img.content and not img.src then
     local root = s.tmpdir
     stl.env.mkdirs(root, true)
@@ -341,9 +301,7 @@ function M.find_visible(bufnr, cb)
         ret[i.id] = i
       end
       count = count - 1
-      if count == 0 and cb then
-        cb(vim.tbl_values(ret))
-      end
+      if count == 0 and cb then cb(vim.tbl_values(ret)) end
     end, { from = math.max(info.topline - 1, 1), to = info.botline + 1 })
   end
 end
@@ -354,22 +312,16 @@ end
 ---@return nil
 function M.find(bufnr, cb, opts)
   local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
-  if not ok or not parser then
-    return cb({})
-  end
+  if not ok or not parser then return cb({}) end
   opts = opts or {}
   local from, to = opts.from, opts.to
 
   local function parse_callback()
     local ret = {} ---@type era.m.image.match[]
     parser:for_each_tree(function(tstree, tree)
-      if not tstree then
-        return
-      end
+      if not tstree then return end
       local query = vim.treesitter.query.get(tree:lang(), "images")
-      if not query then
-        return
-      end
+      if not query then return end
       for _, match, meta in query:iter_matches(tstree:root(), bufnr, from and from - 1 or nil, to) do
         if not meta[META_IGNORE] then
           ---@type era.m.image.ctx
@@ -400,9 +352,7 @@ function M.find(bufnr, cb, opts)
           end
           if not meta[META_IGNORE] then
             local img = make_img(ctx)
-            if img then
-              ret[#ret + 1] = img
-            end
+            if img then ret[#ret + 1] = img end
           end
         end
       end
@@ -424,9 +374,7 @@ end
 function M.attach(bufnr)
   -- Attached whatever the `dressing_image` flight says: the renderer follows it, so turning it on shows the images.
   local current = inlines[bufnr]
-  if current and not current.disposed then
-    return
-  end
+  if current and not current.disposed then return end
   inlines[bufnr] = require("era.m.image.inline").new(bufnr, M)
 end
 

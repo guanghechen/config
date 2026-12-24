@@ -73,41 +73,21 @@ end
 function M.normalize(data, fuzzy)
   local resolved = M.defaults(fuzzy) ---@type dot.context.select.item.data
   if type(data) == "table" then
-    if type(data.flag_case_sensitive) == "boolean" then
-      resolved.flag_case_sensitive = data.flag_case_sensitive
-    end
-    if type(data.flag_exclude) == "boolean" then
-      resolved.flag_exclude = data.flag_exclude
-    end
-    if type(data.flag_fuzzy) == "boolean" then
-      resolved.flag_fuzzy = data.flag_fuzzy
-    end
-    if type(data.flag_gitignore) == "boolean" then
-      resolved.flag_gitignore = data.flag_gitignore
-    end
-    if type(data.flag_regex) == "boolean" then
-      resolved.flag_regex = data.flag_regex
-    end
-    if type(data.flag_selected) == "boolean" then
-      resolved.flag_selected = data.flag_selected
-    end
-    if type(data.flag_foldempty) == "boolean" then
-      resolved.flag_foldempty = data.flag_foldempty
-    end
+    if type(data.flag_case_sensitive) == "boolean" then resolved.flag_case_sensitive = data.flag_case_sensitive end
+    if type(data.flag_exclude) == "boolean" then resolved.flag_exclude = data.flag_exclude end
+    if type(data.flag_fuzzy) == "boolean" then resolved.flag_fuzzy = data.flag_fuzzy end
+    if type(data.flag_gitignore) == "boolean" then resolved.flag_gitignore = data.flag_gitignore end
+    if type(data.flag_regex) == "boolean" then resolved.flag_regex = data.flag_regex end
+    if type(data.flag_selected) == "boolean" then resolved.flag_selected = data.flag_selected end
+    if type(data.flag_foldempty) == "boolean" then resolved.flag_foldempty = data.flag_foldempty end
     if type(data.flag_viewtype) == "string" then
       if data.flag_viewtype == "tree" or data.flag_viewtype == "list" then
         resolved.flag_viewtype = data.flag_viewtype
       end
     end
-    if type(data.includes) == "table" then
-      resolved.includes = data.includes
-    end
-    if type(data.excludes) == "table" then
-      resolved.excludes = data.excludes
-    end
-    if type(data.search_pattern) == "string" then
-      resolved.search_pattern = data.search_pattern
-    end
+    if type(data.includes) == "table" then resolved.includes = data.includes end
+    if type(data.excludes) == "table" then resolved.excludes = data.excludes end
+    if type(data.search_pattern) == "string" then resolved.search_pattern = data.search_pattern end
     if type(data.search_pattern_history) == "table" then
       if type(data.search_pattern_history.present) == "number" then
         resolved.search_pattern_history.present = data.search_pattern_history.present
@@ -180,12 +160,8 @@ function M.load(state, name, raw_data)
   state.flag_regex:next(data.flag_regex)
   state.flag_selected:next(data.flag_selected)
   state.flag_viewtype:next(data.flag_viewtype)
-  if not stl.fn.equals_list(state.includes:snapshot(), data.includes) then
-    state.includes:next(data.includes)
-  end
-  if not stl.fn.equals_list(state.excludes:snapshot(), data.excludes) then
-    state.excludes:next(data.excludes)
-  end
+  if not stl.fn.equals_list(state.includes:snapshot(), data.includes) then state.includes:next(data.includes) end
+  if not stl.fn.equals_list(state.excludes:snapshot(), data.excludes) then state.excludes:next(data.excludes) end
   state.search_pattern:next(data.search_pattern)
   state.search_pattern_history:load(data.search_pattern_history)
   return state

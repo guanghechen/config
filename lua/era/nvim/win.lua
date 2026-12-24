@@ -40,15 +40,11 @@ end
 ---@param direction                     "p"|"n"|"h"|"j"|"k"|"l"
 ---@return boolean
 local function __diffview_navigate_window__(direction)
-  if direction ~= "h" then
-    return false
-  end
+  if direction ~= "h" then return false end
   ---@cast direction "h"
 
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-  if vim.t[tabnr].tabtype ~= stl.e.TabTypeEnum.DIFFVIEW_WORKSPACE then
-    return false
-  end
+  if vim.t[tabnr].tabtype ~= stl.e.TabTypeEnum.DIFFVIEW_WORKSPACE then return false end
   return require("era.m.diffview.fn").navigate_window(direction)
 end
 
@@ -64,9 +60,7 @@ local function __vim_navigate__(direction)
     return
   end
 
-  if __diffview_navigate_window__(direction) then
-    return
-  end
+  if __diffview_navigate_window__(direction) then return end
 
   local ok, err = pcall(__vim_navigate_window__, direction)
   if not ok then
@@ -137,9 +131,7 @@ local function __tmux_navigate__(direction)
 
       -- if we're in the same window after navigating
       local winnr_next = vim.api.nvim_tabpage_get_win(tabnr) ---@type integer
-      if winnr == winnr_next then
-        should_by_tmux = true
-      end
+      if winnr == winnr_next then should_by_tmux = true end
     end
 
     -- if we're in the same window and zoom is not disabled, tmux should take control
@@ -213,9 +205,7 @@ end
 function M.picker_focus()
   local winnr_source = vim.api.nvim_get_current_win() ---@type integer
   local winnr_target = dot.win.pick_focusable(winnr_source) ---@type integer|nil
-  if winnr_target and winnr_target ~= winnr_source then
-    vim.api.nvim_set_current_win(winnr_target)
-  end
+  if winnr_target and winnr_target ~= winnr_source then vim.api.nvim_set_current_win(winnr_target) end
 end
 
 ---@return nil
@@ -310,9 +300,7 @@ end
 ---@return nil
 function M.split(direction)
   local winnr_original = vim.api.nvim_get_current_win() ---@type integer
-  if stl.nvim.win.is_float(winnr_original) then
-    return
-  end
+  if stl.nvim.win.is_float(winnr_original) then return end
 
   if dot.win.is_sourcefile(winnr_original) then
     local winnr_target = __split__(direction) ---@type integer

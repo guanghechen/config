@@ -23,39 +23,27 @@ function M.target(context)
     token = before:sub(start)
   end
   local at_path = token:sub(1, 1) == "@"
-  if not at_path and not token:find("[/\\]") then
-    return nil
-  end
-  if not yoz.string.is_utf8(token) then
-    return nil
-  end
+  if not at_path and not token:find("[/\\]") then return nil end
+  if not yoz.string.is_utf8(token) then return nil end
   local prefix = token:match("^(.*[/\\])") or (at_path and "@" or "")
   local dirname = at_path and prefix:sub(2) or prefix
   local root = dot.path.cwd()
   if not at_path then
     local filename = vim.api.nvim_buf_get_name(context.bufnr)
     if filename ~= "" then
-      if not yoz.string.is_utf8(filename) then
-        return nil
-      end
+      if not yoz.string.is_utf8(filename) then return nil end
       root = dot.path.dirname(filename)
     end
   end
-  if not yoz.string.is_utf8(root) then
-    return nil
-  end
+  if not yoz.string.is_utf8(root) then return nil end
   if dirname:sub(1, 2) == "~/" or dirname:sub(1, 2) == "~\\" then
     local home_dir = vim.fn.expand("~")
-    if not yoz.string.is_utf8(home_dir) then
-      return nil
-    end
+    if not yoz.string.is_utf8(home_dir) then return nil end
     dirname = dot.path.join(home_dir, dirname:sub(3))
   elseif dirname:sub(1, 1) == "$" then
     local name, rest = dirname:match("^%${?([%w_]+)}?[/\\](.*)$")
     local value = name and vim.env[name] or nil
-    if type(value) ~= "string" or not yoz.string.is_utf8(value) then
-      return nil
-    end
+    if type(value) ~= "string" or not yoz.string.is_utf8(value) then return nil end
     dirname = dot.path.join(value, rest)
   end
   return {
@@ -93,9 +81,7 @@ function M.complete(context, callback)
   ---@param incomplete                  boolean
   ---@return nil
   local function finish(incomplete)
-    if cancelled or settled then
-      return
-    end
+    if cancelled or settled then return end
     settled = true
     close_timer()
     for request in pairs(requests) do
@@ -109,15 +95,11 @@ function M.complete(context, callback)
   ---@param kind                        string
   ---@return nil
   local function append(name, kind)
-    if cancelled or settled then
-      return
-    end
+    if cancelled or settled then return end
     local directory = kind == "directory"
     local text = name .. (directory and "/" or "")
     local end_col = context.col
-    if directory and context.line:sub(context.col + 1, context.col + 1) == "/" then
-      end_col = end_col + 1
-    end
+    if directory and context.line:sub(context.col + 1, context.col + 1) == "/" then end_col = end_col + 1 end
     items[#items + 1] = Item.new(context, target.source, {
       label = text,
       kind = directory and vim.lsp.protocol.CompletionItemKind.Folder or vim.lsp.protocol.CompletionItemKind.File,
@@ -138,12 +120,8 @@ function M.complete(context, callback)
   scan_request = vim.uv.fs_scandir(
     target.dirname,
     vim.schedule_wrap(function(err, scan)
-      if scan_request ~= nil then
-        requests[scan_request] = nil
-      end
-      if cancelled or settled then
-        return
-      end
+      if scan_request ~= nil then requests[scan_request] = nil end
+      if cancelled or settled then return end
       if err ~= nil or scan == nil then
         finish(true)
         return
@@ -151,16 +129,12 @@ function M.complete(context, callback)
 
       ---@return nil
       local function consume()
-        if cancelled or settled then
-          return
-        end
+        if cancelled or settled then return end
         for _ = 1, 200 do
           local name, kind = vim.uv.fs_scandir_next(scan)
           if name == nil then
             scanned = true
-            if pending == 0 then
-              finish(false)
-            end
+            if pending == 0 then finish(false) end
             return
           end
           if yoz.string.is_utf8(name) then
@@ -170,21 +144,13 @@ function M.complete(context, callback)
               request = vim.uv.fs_stat(
                 dot.path.join(target.dirname, name),
                 vim.schedule_wrap(function(_, stat)
-                  if request ~= nil then
-                    requests[request] = nil
-                  end
+                  if request ~= nil then requests[request] = nil end
                   pending = pending - 1
-                  if stat ~= nil then
-                    append(name, stat.type)
-                  end
-                  if scanned and pending == 0 then
-                    finish(false)
-                  end
+                  if stat ~= nil then append(name, stat.type) end
+                  if scanned and pending == 0 then finish(false) end
                 end)
               )
-              if request ~= nil then
-                requests[request] = true
-              end
+              if request ~= nil then requests[request] = true end
             else
               append(name, kind)
             end
@@ -195,9 +161,7 @@ function M.complete(context, callback)
       consume()
     end)
   )
-  if scan_request ~= nil then
-    requests[scan_request] = true
-  end
+  if scan_request ~= nil then requests[scan_request] = true end
 
   return function()
     cancelled = true
@@ -224,9 +188,7 @@ function M.resolve(item, callback)
   vim.uv.fs_stat(
     full_path,
     vim.schedule_wrap(function(_, stat)
-      if cancelled then
-        return
-      end
+      if cancelled then return end
       if stat == nil or stat.type ~= "file" then
         callback(item.raw)
         return
@@ -234,9 +196,7 @@ function M.resolve(item, callback)
       vim.uv.fs_open(full_path, "r", 438, function(err, fd)
         if err ~= nil or fd == nil then
           vim.schedule(function()
-            if not cancelled then
-              callback(item.raw)
-            end
+            if not cancelled then callback(item.raw) end
           end)
           return
         end
@@ -247,9 +207,7 @@ function M.resolve(item, callback)
         vim.uv.fs_read(fd, 65536, 0, function(read_error, content)
           vim.uv.fs_close(fd, function() end)
           vim.schedule(function()
-            if cancelled then
-              return
-            end
+            if cancelled then return end
             local raw = vim.tbl_extend("force", {}, item.raw)
             if read_error == nil and type(content) == "string" then
               if content:find("\0", 1, true) then

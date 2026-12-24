@@ -84,9 +84,7 @@ end
 ---@return nil
 function M:prepare_snippet(item, context, raw)
   raw = raw or item.resolved or item.raw
-  if raw.insertTextFormat ~= vim.lsp.protocol.InsertTextFormat.Snippet then
-    return
-  end
+  if raw.insertTextFormat ~= vim.lsp.protocol.InsertTextFormat.Snippet then return end
   local body = Item.insert_text(raw)
   local expansion = item.expansion
   if
@@ -106,9 +104,7 @@ end
 ---@return nil
 function M:reposition()
   local current = Context.capture()
-  if current == nil or self.internal then
-    return
-  end
+  if current == nil or self.internal then return end
   local context = self.context
   if context ~= nil and context.winnr == current.winnr and self:is_visible() and not self._restore_render then
     -- Reselecting without insertion asks native completion to update its position.
@@ -119,9 +115,7 @@ end
 
 ---@return nil
 function M:on_complete_changed()
-  if self.internal or not self.menu.active or self._menu_epoch ~= self._epoch then
-    return
-  end
+  if self.internal or not self.menu.active or self._menu_epoch ~= self._epoch then return end
   local info = vim.fn.complete_info({ "selected", "completed" })
   local current = assert(Context.capture())
   local previous = self.selected
@@ -131,9 +125,7 @@ function M:on_complete_changed()
     self._observed = current
     local epoch = self._epoch
     vim.schedule(function()
-      if self._epoch == epoch then
-        self:render(true)
-      end
+      if self._epoch == epoch then self:render(true) end
     end)
     return
   end
@@ -153,9 +145,7 @@ function M:on_complete_changed()
   if info.selected == -1 then
     self.selected = nil
     self._preview = nil
-    if self.context ~= nil and Context.same_input(self.context, current) then
-      self._observed = current
-    end
+    if self.context ~= nil and Context.same_input(self.context, current) then self._observed = current end
   elseif self.menu:owns(info.completed.user_data) then
     self.selected = info.completed.user_data.index
     self._preview = self.context ~= nil and not Context.same_input(self.context, current) and current or nil
@@ -163,14 +153,10 @@ function M:on_complete_changed()
   else
     return
   end
-  if self.selected ~= previous or self._preview ~= nil then
-    self._explicit = true
-  end
+  if self.selected ~= previous or self._preview ~= nil then self._explicit = true end
   -- CompleteChanged holds textlock; documentation can open or update buffers after it is released.
   vim.schedule(function()
-    if self:is_visible() then
-      self:show_documentation()
-    end
+    if self:is_visible() then self:show_documentation() end
   end)
 end
 
@@ -179,9 +165,7 @@ end
 ---@param backspace                     ?boolean
 ---@return nil
 function M:on_complete_done(reason, completed, backspace)
-  if self.internal or not self.menu.active then
-    return
-  end
+  if self.internal or not self.menu.active then return end
   local accepted = reason == "accept" and self.menu:owns(completed.user_data) and self._menu_epoch == self._epoch
   local continuing = reason == "discard" and (backspace == true or self._menu_epoch ~= self._epoch)
   self.menu:hide()
@@ -211,18 +195,14 @@ function M:on_complete_done(reason, completed, backspace)
   local native_line, native_col = current.line, current.col
   local epoch = self._epoch
   local restored = self:_restore_input(context, current)
-  if self._epoch ~= epoch then
-    return
-  end
+  if self._epoch ~= epoch then return end
   if restored == nil then
     self:hide()
     return
   end
   -- Finish native completion bookkeeping before starting another completion or recording dot repeat.
   vim.schedule(function()
-    if self._epoch == epoch and Edit.is_current(restored) then
-      self:_accept(item, restored, native_line, native_col)
-    end
+    if self._epoch == epoch and Edit.is_current(restored) then self:_accept(item, restored, native_line, native_col) end
   end)
 end
 
@@ -234,9 +214,7 @@ function M:_restore_input(context, current)
   local epoch = self._epoch
   self.menu:hide()
   -- CompleteDone callbacks may replace the owner without changing the buffer.
-  if self._epoch ~= epoch or not Edit.is_current(current) then
-    return nil
-  end
+  if self._epoch ~= epoch or not Edit.is_current(current) then return nil end
   self:write(function()
     if not Context.same_input(context, current) then
       vim.api.nvim_buf_set_text(context.bufnr, context.row, self.menu.start_col, context.row, current.col, {
@@ -265,9 +243,7 @@ end
 ---@param new_cols                      integer
 ---@return nil
 function M:on_bytes(bufnr, row, col, old_rows, old_cols, new_rows, new_cols)
-  if self.internal then
-    return
-  end
+  if self.internal then return end
   -- CompleteDone may clear the logical context before the edit that dismissed native completion.
   local context = self.context or self._observed
   local within_input = context ~= nil
@@ -278,15 +254,11 @@ function M:on_bytes(bufnr, row, col, old_rows, old_cols, new_rows, new_cols)
   local menu = self.menu
   if within_input and menu.active then
     within_input = col >= menu.start_col and col + old_cols <= menu.end_col
-    if within_input then
-      menu.end_col = menu.end_col + new_cols - old_cols
-    end
+    if within_input then menu.end_col = menu.end_col + new_cols - old_cols end
   end
   if not within_input then
     Context.invalidate(bufnr)
-    if self:owns_buffer(bufnr) then
-      self:cancel_requests()
-    end
+    if self:owns_buffer(bufnr) then self:cancel_requests() end
   end
   if not within_input and menu.active then
     self:on_buffer_invalidated(bufnr)
@@ -299,9 +271,7 @@ end
 ---@param bufnr                         integer
 ---@return nil
 function M:on_buffer_invalidated(bufnr)
-  if not self:owns_buffer(bufnr) then
-    return
-  end
+  if not self:owns_buffer(bufnr) then return end
   if self.menu.active then
     -- Override any queued insertion without replacing externally edited text.
     self.menu:select(self.selected, false)
@@ -327,9 +297,7 @@ function M:write(callback)
   local ok, err = xpcall(callback, debug.traceback)
   self.internal = was_internal
   self._observed = Context.capture()
-  if not ok then
-    error(err, 0)
-  end
+  if not ok then error(err, 0) end
 end
 
 ---@param keep_transport                ?boolean Cancel publication while retaining transports for the next input.
@@ -338,12 +306,8 @@ end
 function M:cancel_requests(keep_transport, slots)
   for _, slot in pairs(slots or self._slots) do
     local cancel = slot.cancel
-    if not keep_transport then
-      slot.cancel = nil
-    end
-    if cancel ~= nil then
-      cancel(keep_transport)
-    end
+    if not keep_transport then slot.cancel = nil end
+    if cancel ~= nil then cancel(keep_transport) end
   end
 end
 
@@ -357,16 +321,12 @@ function M:cancel_documentation()
   end
   local cancel = self._doc_cancel
   self._doc_cancel = nil
-  if cancel ~= nil then
-    cancel()
-  end
+  if cancel ~= nil then cancel() end
 end
 
 ---@return nil
 function M:before_input()
-  if self.internal then
-    return
-  end
+  if self.internal then return end
   self:_invalidate()
 end
 
@@ -375,9 +335,7 @@ end
 function M:_invalidate()
   self._epoch = self._epoch + 1
   -- After native dismissal, retain the input scope until the coalesced text event observes all queued edits.
-  if self.context ~= nil then
-    self._observed = nil
-  end
+  if self.context ~= nil then self._observed = nil end
   -- Continuing to type commits an explicitly inserted preview as normal input.
   self._preview = nil
   self._restore_render = false
@@ -402,9 +360,7 @@ function M:hide(cancel_preview, keep_sources)
   if cancel_preview and self._preview ~= nil and Edit.is_current(self._preview) then
     local epoch = self._epoch
     self:_restore_input(assert(self.context), self._preview)
-    if self._epoch ~= epoch then
-      return active
-    end
+    if self._epoch ~= epoch then return active end
   end
   self._preview = nil
   -- Explicit cancellation also owns the synchronous callbacks of an internal redraw.
@@ -432,17 +388,13 @@ function M:show_documentation(immediate)
   self.documentation:hide()
   local item = self:current_item()
   local context = self.context
-  if item == nil or context == nil or not self:is_visible() then
-    return
-  end
+  if item == nil or context == nil or not self:is_visible() then return end
   local epoch = self._doc_epoch
 
   ---@param raw                         lsp.CompletionItem
   ---@return nil
   local function publish(raw)
-    if self._doc_epoch ~= epoch or self.context == nil or self:current_item() ~= item then
-      return
-    end
+    if self._doc_epoch ~= epoch or self.context == nil or self:current_item() ~= item then return end
     item.resolved = raw
     self:prepare_snippet(item, self.context, raw)
     self.documentation:show(self.context, raw, assert(self.selected) - 1, item.expansion and item.expansion.text)
@@ -450,9 +402,7 @@ function M:show_documentation(immediate)
 
   ---@return nil
   local function resolve()
-    if self._doc_epoch ~= epoch then
-      return
-    end
+    if self._doc_epoch ~= epoch then return end
     if self._doc_timer ~= nil then
       self._doc_timer:stop()
       self._doc_timer:close()
@@ -486,16 +436,12 @@ function M:render(preview)
   end
   local previous = self:current_item()
   local context = self.context
-  if context == nil then
-    return
-  end
+  if context == nil then return end
   local epoch = self._epoch
   local groups = {}
   for _, name in ipairs(self._source_order) do
     local slot = self._slots[name]
-    if slot ~= nil and slot.groups ~= nil then
-      vim.list_extend(groups, slot.groups)
-    end
+    if slot ~= nil and slot.groups ~= nil then vim.list_extend(groups, slot.groups) end
   end
   self.items = Rank.filter(context, groups, self._props.frecency)
   self.selected = nil
@@ -513,9 +459,7 @@ function M:render(preview)
   self:write(function()
     self.menu:show(context, self.items, self.selected)
   end)
-  if self._epoch ~= epoch then
-    return
-  end
+  if self._epoch ~= epoch then return end
   self._menu_epoch = epoch
   local selected = self:current_item()
   if preview and selected ~= nil then
@@ -524,26 +468,18 @@ function M:render(preview)
       self.menu:select(self.selected, true)
     end)
   end
-  if selected ~= previous then
-    self:show_documentation()
-  end
+  if selected ~= previous then self:show_documentation() end
 end
 
 ---@return nil
 function M:schedule_render()
   local epoch = self._epoch
-  if self._render_epoch == epoch then
-    return
-  end
+  if self._render_epoch == epoch then return end
   self._render_epoch = epoch
   vim.schedule(function()
-    if self._render_epoch ~= epoch then
-      return
-    end
+    if self._render_epoch ~= epoch then return end
     self._render_epoch = nil
-    if self._epoch == epoch then
-      self:render()
-    end
+    if self._epoch == epoch then self:render() end
   end)
 end
 
@@ -551,9 +487,7 @@ end
 ---@param manual                        ?boolean
 ---@return nil
 function M:update(context, manual)
-  if self.internal then
-    return
-  end
+  if self.internal then return end
   if
     not manual
     and context.trigger ~= "accept"
@@ -602,16 +536,12 @@ function M:update(context, manual)
 
   ---@return nil
   local function render_later()
-    if not updating then
-      self:schedule_render()
-    end
+    if not updating then self:schedule_render() end
   end
 
   ---@return nil
   local function update_buffer()
-    if not requested.buffer then
-      return
-    end
+    if not requested.buffer then return end
     local eligible = true
     for _, parent in ipairs(Policy.buffer_parents) do
       if requested[parent] then
@@ -665,40 +595,26 @@ function M:update(context, manual)
       ---@param submit                  fun(): nil
       ---@return nil
       local function dispatch(submit)
-        if self._epoch ~= epoch or self._slots[name] ~= slot then
-          return
-        end
+        if self._epoch ~= epoch or self._slots[name] ~= slot then return end
         local current = Context.capture()
         local preview = not Context.same_input(context, current)
         if preview then
-          if self._preview == nil or not Edit.is_current(self._preview) then
-            return
-          end
+          if self._preview == nil or not Edit.is_current(self._preview) then return end
           current = self:_restore_input(context, assert(current))
-          if self._epoch ~= epoch or self._slots[name] ~= slot then
-            return
-          end
+          if self._epoch ~= epoch or self._slots[name] ~= slot then return end
           self._preview = nil
           self._restore_render = false
         end
-        if self._epoch ~= epoch or self._slots[name] ~= slot or not Context.same_input(context, current) then
-          return
-        end
+        if self._epoch ~= epoch or self._slots[name] ~= slot or not Context.same_input(context, current) then return end
         -- Client:request flushes didChange. Its document must match the snapshot used to interpret response ranges.
         submit()
-        if preview and self._epoch == epoch and self._slots[name] == slot then
-          self:render(true)
-        end
+        if preview and self._epoch == epoch and self._slots[name] == slot then self:render(true) end
       end
       ---@param response                era.keystroke.cmp.IResponse
       ---@return nil
       local function receive(response)
-        if self._epoch ~= epoch or self._slots[name] ~= slot or self.context == nil then
-          return
-        end
-        if not Context.same_input(self._observed or context, Context.capture()) then
-          return
-        end
+        if self._epoch ~= epoch or self._slots[name] ~= slot or self.context == nil then return end
+        if not Context.same_input(self._observed or context, Context.capture()) then return end
         local previous = slot.prepared
         local groups ---@type era.keystroke.cmp.IRankGroup[]|nil
         if previous ~= nil and #previous.items == #response.items then
@@ -711,21 +627,15 @@ function M:update(context, manual)
               end
             end
           end
-          if reusable then
-            groups = previous.groups
-          end
+          if reusable then groups = previous.groups end
         end
         groups = groups or Rank.prepare(response.items)
         local changed = slot.groups ~= groups
         slot.response = response
         slot.prepared = { items = response.items, groups = groups }
         slot.groups = groups
-        if vim.list_contains(Policy.buffer_parents, name) then
-          update_buffer()
-        end
-        if changed then
-          render_later()
-        end
+        if vim.list_contains(Policy.buffer_parents, name) then update_buffer() end
+        if changed then render_later() end
       end
       -- Buffer, path and dictionary sources answer within complete(); only later answers wait a tick.
       local synchronous = true ---@type boolean
@@ -742,9 +652,7 @@ function M:update(context, manual)
     end
   end
   for _, name in ipairs(names) do
-    if name ~= "buffer" then
-      request_source(name)
-    end
+    if name ~= "buffer" then request_source(name) end
   end
   update_buffer()
   -- LSP subscribers transfer compatible transports before the superseded handles are cancelled.
@@ -756,24 +664,18 @@ end
 ---@param direction                     integer
 ---@return boolean
 function M:select(direction)
-  if not self:is_visible() or #self.items == 0 then
-    return false
-  end
+  if not self:is_visible() or #self.items == 0 then return false end
   if self._menu_epoch ~= self._epoch then
     self.context = Context.capture()
     self._menu_epoch = self._epoch
   end
   local context = self.context
-  if context == nil then
-    return false
-  end
+  if context == nil then return false end
   local index = self.selected and self.selected + direction or (direction > 0 and 1 or #self.items)
   self.selected = index >= 1 and index <= #self.items and index or nil
   self._explicit = true
   local item = self:current_item()
-  if item ~= nil then
-    self:prepare_snippet(item, context)
-  end
+  if item ~= nil then self:prepare_snippet(item, context) end
   self.menu:select(self.selected, true)
   return true
 end
@@ -781,9 +683,7 @@ end
 ---@return boolean
 function M:show()
   local context = Context.capture("manual")
-  if context == nil or not Context.enabled(context) then
-    return false
-  end
+  if context == nil or not Context.enabled(context) then return false end
   self:update(context, true)
   return true
 end
@@ -793,9 +693,7 @@ end
 function M:accept(index)
   index = index or self.selected or 1
   local item = self.items[index]
-  if item == nil or not self:is_visible() then
-    return false
-  end
+  if item == nil or not self:is_visible() then return false end
   local current = Context.capture()
   local context = self._preview ~= nil and Edit.is_current(self._preview) and self.context or current
   if context == nil or not Context.compatible(item.context, context, item.start_col) then
@@ -805,9 +703,7 @@ function M:accept(index)
   assert(current)
   local epoch = self._epoch
   local restored = self:_restore_input(context, current)
-  if self._epoch ~= epoch then
-    return false
-  end
+  if self._epoch ~= epoch then return false end
   if restored == nil then
     self:hide()
     return false
@@ -819,12 +715,8 @@ end
 -- otherwise it closes the menu, where native Enter would accept the default, and goes on to start a new line.
 ---@return boolean
 function M:accept_explicit()
-  if self._explicit and self.selected ~= nil then
-    return self:accept(self.selected)
-  end
-  if self:is_visible() then
-    self:hide()
-  end
+  if self._explicit and self.selected ~= nil then return self:accept(self.selected) end
+  if self:is_visible() then self:hide() end
   return false
 end
 
@@ -843,29 +735,21 @@ function M:_accept(item, context, native_line, native_col)
 
   ---@return nil
   local function cancel()
-    if done then
-      return
-    end
+    if done then return end
     done = true
     timer:stop()
     timer:close()
-    if cancel_resolve ~= nil then
-      cancel_resolve()
-    end
+    if cancel_resolve ~= nil then cancel_resolve() end
   end
   self._accept_cancel = cancel
 
   ---@param raw                         lsp.CompletionItem
   ---@return nil
   local function apply(raw)
-    if done then
-      return
-    end
+    if done then return end
     cancel()
     self._accept_cancel = nil
-    if epoch ~= self._epoch or not Edit.is_current(context) then
-      return
-    end
+    if epoch ~= self._epoch or not Edit.is_current(context) then return end
     self:prepare_snippet(item, context, raw)
     local plan = Edit.plan(item, context, raw)
     if plan == nil then
@@ -881,26 +765,16 @@ function M:_accept(item, context, native_line, native_col)
     self:write(function()
       Repeat.record(context, plan, native_line, native_col)
       applied = Edit.apply(context, plan)
-      if applied and not plan.snippet then
-        Repeat.move(plan.cursor_offset)
-      end
+      if applied and not plan.snippet then Repeat.move(plan.cursor_offset) end
     end)
-    if not applied then
-      return
-    end
-    if self._props.frecency ~= nil then
-      self._props.frecency:access(context.filetype .. "\0" .. item.frecency_key)
-    end
+    if not applied then return end
+    if self._props.frecency ~= nil then self._props.frecency:access(context.filetype .. "\0" .. item.frecency_key) end
     local client = item.client_id and vim.lsp.get_client_by_id(item.client_id) or nil
     local command = Item.optional(raw.command)
-    if client ~= nil and command ~= nil then
-      client:exec_cmd(command, { bufnr = context.bufnr })
-    end
+    if client ~= nil and command ~= nil then client:exec_cmd(command, { bufnr = context.bufnr }) end
     vim.schedule(function()
       local current = Context.capture("accept")
-      if epoch ~= self._epoch or current == nil or current.bufnr ~= context.bufnr then
-        return
-      end
+      if epoch ~= self._epoch or current == nil or current.bufnr ~= context.bufnr then return end
       if plan.semantic_brackets and item.client_id ~= nil then
         self._semantic_cancel = Brackets.watch(current, item.client_id, function(opening, closing)
           self:write(function()
@@ -908,15 +782,11 @@ function M:_accept(item, context, native_line, native_col)
           end)
           local updated = Context.capture()
           self._observed = updated
-          if updated ~= nil then
-            self.signature:update(updated)
-          end
+          if updated ~= nil then self.signature:update(updated) end
         end)
       end
       self.signature:update(current)
-      if #self._props.sources_for(current, false) > 0 then
-        self:update(current)
-      end
+      if #self._props.sources_for(current, false) > 0 then self:update(current) end
     end)
   end
 
@@ -932,9 +802,7 @@ function M:_accept(item, context, native_line, native_col)
     apply(item.resolved or item.raw)
   else
     cancel_resolve = source.resolve(item, apply)
-    if done and cancel_resolve ~= nil then
-      cancel_resolve()
-    end
+    if done and cancel_resolve ~= nil then cancel_resolve() end
   end
   return true
 end

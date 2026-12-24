@@ -12,9 +12,7 @@ t:test("no loop compiled for a publication runs in a closure that holds the view
   local looped = setmetatable({}, { __mode = "k" }) ---@type table<function, true>
   local function on_trace(what, _, func, pc, parent)
     -- A root trace starts at a loop, or at the entry (pc 0) of a function called often.
-    if what == "start" and parent == nil and pc > 0 then
-      looped[func] = true
-    end
+    if what == "start" and parent == nil and pc > 0 then looped[func] = true end
   end
   jit.attach(on_trace, "trace")
   t:defer(function()

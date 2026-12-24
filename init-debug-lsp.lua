@@ -127,9 +127,7 @@ local function collect_files(target_dir, patterns, exclude_patterns)
             break
           end
         end
-        if not excluded then
-          table.insert(files, filepath)
-        end
+        if not excluded then table.insert(files, filepath) end
       end
     end
   end
@@ -143,9 +141,7 @@ local function safe_edit(filepath)
   -- An absolute path keeps a leading `+` in a name such as `+page.svelte` from parsing as `+cmd`. The path is already
   -- expanded, so `plain` keeps a leading `~` literal.
   local ok, err = pcall(vim.cmd.edit, { vim.fs.abspath(filepath, { plain = true }), magic = { file = false } })
-  if not ok then
-    return false, tostring(err)
-  end
+  if not ok then return false, tostring(err) end
   return true, nil
 end
 
@@ -180,12 +176,8 @@ local function format_diagnostics(diagnostics)
   end
 
   table.sort(results, function(a, b)
-    if a.file ~= b.file then
-      return a.file < b.file
-    end
-    if a.lnum ~= b.lnum then
-      return a.lnum < b.lnum
-    end
+    if a.file ~= b.file then return a.file < b.file end
+    if a.lnum ~= b.lnum then return a.lnum < b.lnum end
     return a.col < b.col
   end)
 
@@ -195,9 +187,7 @@ end
 ---@param expected_count                integer
 ---@return boolean ready, integer attached_count, integer total_listed
 local function check_lsp_attach_status(expected_count)
-  if expected_count == 0 then
-    return true, 0, 0
-  end
+  if expected_count == 0 then return true, 0, 0 end
 
   local attached_count = 0
   local total_listed = 0
@@ -205,9 +195,7 @@ local function check_lsp_attach_status(expected_count)
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) then
       total_listed = total_listed + 1
-      if #vim.lsp.get_clients({ bufnr = bufnr }) > 0 then
-        attached_count = attached_count + 1
-      end
+      if #vim.lsp.get_clients({ bufnr = bufnr }) > 0 then attached_count = attached_count + 1 end
     end
   end
 
@@ -220,9 +208,7 @@ local function lsp_is_busy()
   for _, client in pairs(vim.lsp.get_clients()) do
     if client.requests then
       for _, req in pairs(client.requests) do
-        if req then
-          return true
-        end
+        if req then return true end
       end
     end
   end
@@ -253,9 +239,7 @@ local function collect_and_output(state)
     timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ"),
   }
 
-  if state.is_quick_mode then
-    meta.file_paths = state.config.file_paths
-  end
+  if state.is_quick_mode then meta.file_paths = state.config.file_paths end
 
   ---@type table
   local output = {
@@ -496,9 +480,7 @@ local function main()
       table.insert(failed_files, file)
       log(string.format("[%s] WARN: Failed to open %s: %s", __module_name__, file, err))
     end
-    if i % 20 == 0 then
-      log(string.format("[%s] Opened %d/%d files...", __module_name__, i, #files))
-    end
+    if i % 20 == 0 then log(string.format("[%s] Opened %d/%d files...", __module_name__, i, #files)) end
   end
   log(string.format("[%s] Opened %d/%d files", __module_name__, #opened_files, #files))
 

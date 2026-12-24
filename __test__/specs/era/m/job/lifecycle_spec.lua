@@ -48,6 +48,7 @@ t:test("worker errors and poll failures reject once and release resources", func
     local job, start = new_job()
     job.state = "failed"
     job.err = "Git query failed"
+    -- stylua: ignore
     if throws then
       job.poll = function()
         error("poll failed")

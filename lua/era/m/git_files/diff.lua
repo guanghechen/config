@@ -41,9 +41,7 @@ function M.parse(lines, truncated)
   for _, line in ipairs(lines) do
     local old_start, old_count, new_start, new_count = line:match("^@@ %-(%d+)(,?%d*) %+(%d+)(,?%d*) @@")
     if old_start then
-      if old_left > 0 or new_left > 0 then
-        return info("Diff unavailable: incomplete change block.")
-      end
+      if old_left > 0 or new_left > 0 then return info("Diff unavailable: incomplete change block.") end
       finish_change()
       local before = assert(tonumber(old_start)) ---@type integer
       local after = assert(tonumber(new_start)) ---@type integer
@@ -63,9 +61,7 @@ function M.parse(lines, truncated)
       return info("Unmerged file: resolve conflicts to preview a two-way diff.")
     elseif line == "\\ No newline at end of file" then
       local row = rows[#rows]
-      if row and (row.old_lnum or row.new_lnum) then
-        row.missing_newline = true
-      end
+      if row and (row.old_lnum or row.new_lnum) then row.missing_newline = true end
     elseif old_left > 0 or new_left > 0 then
       local prefix, text = line:sub(1, 1), line:sub(2)
       if prefix == " " and old_left > 0 and new_left > 0 then
@@ -109,9 +105,7 @@ function M.parse(lines, truncated)
   elseif old_left > 0 or new_left > 0 then
     return info("Diff unavailable: incomplete change block.")
   end
-  if #rows > 0 then
-    return rows
-  end
+  if #rows > 0 then return rows end
   if old_mode and new_mode then
     metadata[#metadata + 1] = { kind = "info", text = "File mode " .. old_mode .. " → " .. new_mode }
   end

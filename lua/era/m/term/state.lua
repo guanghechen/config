@@ -18,9 +18,7 @@ M.o_termuuid = stl.c.Observable.from_value("") ---@type stl.c.Observable
 function M.append(termuuid)
   local N = #termlist ---@type integer
   for index = 1, N, 1 do
-    if termlist[index] == termuuid then
-      return false
-    end
+    if termlist[index] == termuuid then return false end
   end
 
   termlist[#termlist + 1] = termuuid ---@type string
@@ -32,18 +30,14 @@ end
 ---@return era.m.term.IMeta|nil
 function M.at(index)
   local termuuid = termlist[index] ---@type string|nil
-  if termuuid then
-    return termuuid, metamap[termuuid]
-  end
+  if termuuid then return termuuid, metamap[termuuid] end
 end
 
 ---@param params                        era.m.term.ICreateParams
 ---@return era.m.term.IMeta
 function M.create(params)
   local termuuid = params.uuid ---@type string
-  if termuuid == nil or #termuuid < 1 then
-    error(string.format("Invalid UUID: '%s'", termuuid), 2)
-  end
+  if termuuid == nil or #termuuid < 1 then error(string.format("Invalid UUID: '%s'", termuuid), 2) end
 
   local termmeta = metamap[termuuid] ---@type era.m.term.IMeta|nil
   if termmeta ~= nil then
@@ -108,9 +102,7 @@ function M.find_index_by_type(typ)
   for index = 1, #termlist, 1 do
     local termuuid = termlist[index] ---@type string
     local termmeta = metamap[termuuid] ---@type era.m.term.IMeta|nil
-    if termmeta ~= nil and termmeta.type == typ then
-      return index, termmeta
-    end
+    if termmeta ~= nil and termmeta.type == typ then return index, termmeta end
   end
   return -1, nil
 end
@@ -119,9 +111,7 @@ end
 ---@return boolean
 function M.focus(index)
   local termuuid = termlist[index] ---@type string|nil
-  if termuuid == nil then
-    return false
-  end
+  if termuuid == nil then return false end
   M.o_termuuid:next(termuuid)
   return true
 end
@@ -143,9 +133,7 @@ end
 function M.indexof(termuuid)
   local N = #termlist ---@type integer
   for index = 1, N, 1 do
-    if termlist[index] == termuuid then
-      return index
-    end
+    if termlist[index] == termuuid then return index end
   end
   return -1
 end
@@ -154,16 +142,12 @@ end
 ---@return integer
 ---@return era.m.term.IMeta|nil
 function M.indexof_by_bufnr(bufnr)
-  if bufnr == nil or bufnr < 1 then
-    return -1
-  end
+  if bufnr == nil or bufnr < 1 then return -1 end
 
   for index = 1, #termlist, 1 do
     local termuuid = termlist[index] ---@type string
     local termmeta = metamap[termuuid] ---@type era.m.term.IMeta|nil
-    if termmeta ~= nil and termmeta.bufnr == bufnr then
-      return index, termmeta
-    end
+    if termmeta ~= nil and termmeta.bufnr == bufnr then return index, termmeta end
   end
   return -1
 end
@@ -178,14 +162,10 @@ function M:iterator()
     while i < #termlist do
       i = i + 1
       local termuuid = termlist[i] ---@type string|nil
-      if termuuid == nil then
-        return nil, nil
-      end
+      if termuuid == nil then return nil, nil end
 
       local termmeta = metamap[termuuid] ---@type era.m.term.IMeta|nil
-      if termmeta ~= nil then
-        return termmeta, i
-      end
+      if termmeta ~= nil then return termmeta, i end
 
       stl.reporter.error({
         from = __module_name__,
@@ -205,9 +185,7 @@ function M.pick_next_term(termuuid)
     local uuid = termlist[index] ---@type string
     if uuid ~= termuuid then
       local termmeta = metamap[uuid] ---@type era.m.term.IMeta|nil
-      if termmeta ~= nil and termmeta.bufnr > 0 and vim.api.nvim_buf_is_valid(termmeta.bufnr) then
-        return termmeta
-      end
+      if termmeta ~= nil and termmeta.bufnr > 0 and vim.api.nvim_buf_is_valid(termmeta.bufnr) then return termmeta end
     end
   end
 end
@@ -247,30 +225,14 @@ end
 ---@param params                        era.m.term.IUpdateParams
 ---@return boolean
 function M.update(termmeta, params)
-  if params.name ~= nil then
-    termmeta.name = params.name
-  end
-  if params.type ~= nil then
-    termmeta.type = params.type
-  end
-  if params.cmd ~= nil then
-    termmeta.cmd = params.cmd
-  end
-  if params.cwd ~= nil then
-    termmeta.cwd = params.cwd
-  end
-  if params.env ~= nil then
-    termmeta.env = params.env
-  end
-  if params.on_closed ~= nil then
-    termmeta.on_closed = params.on_closed
-  end
-  if params.on_focused ~= nil then
-    termmeta.on_focused = params.on_focused
-  end
-  if params.on_resized ~= nil then
-    termmeta.on_resized = params.on_resized
-  end
+  if params.name ~= nil then termmeta.name = params.name end
+  if params.type ~= nil then termmeta.type = params.type end
+  if params.cmd ~= nil then termmeta.cmd = params.cmd end
+  if params.cwd ~= nil then termmeta.cwd = params.cwd end
+  if params.env ~= nil then termmeta.env = params.env end
+  if params.on_closed ~= nil then termmeta.on_closed = params.on_closed end
+  if params.on_focused ~= nil then termmeta.on_focused = params.on_focused end
+  if params.on_resized ~= nil then termmeta.on_resized = params.on_resized end
   return true
 end
 

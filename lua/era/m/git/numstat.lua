@@ -27,9 +27,7 @@ function M.parse(lines)
       path, index = records[index + 1], index + 2
     end
     added, deleted = tonumber(added), tonumber(deleted)
-    if added and deleted and path and path ~= "" then
-      stats[path] = { insertions = added, deletions = deleted }
-    end
+    if added and deleted and path and path ~= "" then stats[path] = { insertions = added, deletions = deleted } end
   end
   return stats
 end
@@ -37,9 +35,7 @@ end
 ---@param directory                     string
 ---@return nil
 local function cleanup(directory)
-  if vim.fn.delete(directory, "rf") == 0 or not vim.uv.fs_stat(directory) then
-    return
-  end
+  if vim.fn.delete(directory, "rf") == 0 or not vim.uv.fs_stat(directory) then return end
   vim.defer_fn(function()
     if vim.fn.delete(directory, "rf") ~= 0 and vim.uv.fs_stat(directory) then
       stl.reporter.warn({ from = __module_name__, message = "Unable to remove temporary Git index: " .. directory })
@@ -63,16 +59,10 @@ end
 ---@param token                         ?stl.c.CancellationToken
 ---@return stl.git.exec.IResult|nil
 function M.collect_untracked(cwd, paths, token)
-  if #paths == 0 then
-    return nil
-  end
-  if token then
-    token:throw_if_cancelled()
-  end
+  if #paths == 0 then return nil end
+  if token then token:throw_if_cancelled() end
   local directory = vim.fn.tempname()
-  if vim.fn.mkdir(directory, "p") ~= 1 then
-    return nil
-  end
+  if vim.fn.mkdir(directory, "p") ~= 1 then return nil end
   local env = { GIT_INDEX_FILE = directory .. "/index" }
   local ok, result = pcall(function()
     local added = execute({
@@ -81,23 +71,15 @@ function M.collect_untracked(cwd, paths, token)
       "--pathspec-from-file=-",
       "--pathspec-file-nul",
     }, { cwd = cwd, raw = true, env = env, stdin = table.concat(paths, "\0") .. "\0" }, token)
-    if token then
-      token:throw_if_cancelled()
-    end
-    if added.code ~= 0 then
-      return nil
-    end
+    if token then token:throw_if_cancelled() end
+    if added.code ~= 0 then return nil end
     local diff = execute({ "diff", "--numstat", "-z", "--" }, { cwd = cwd, raw = true, env = env }, token)
-    if token then
-      token:throw_if_cancelled()
-    end
+    if token then token:throw_if_cancelled() end
     return diff.code == 0 and diff or nil
   end)
   cleanup(directory)
   if not ok then
-    if token then
-      token:throw_if_cancelled()
-    end
+    if token then token:throw_if_cancelled() end
     error(result, 0)
   end
   return result

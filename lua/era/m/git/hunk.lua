@@ -30,15 +30,11 @@ end
 ---@return era.m.git.Hunk|nil
 ---@return integer|nil
 function M.find(lnum, hunks)
-  if not hunks then
-    return nil, nil
-  end
+  if not hunks then return nil, nil end
   for i, hunk in ipairs(hunks) do
     local effective_start = hunk.added.start == 0 and 1 or hunk.added.start ---@type integer
     local effective_vend = hunk.vend == 0 and 1 or hunk.vend ---@type integer
-    if lnum >= effective_start and lnum <= effective_vend then
-      return hunk, i
-    end
+    if lnum >= effective_start and lnum <= effective_vend then return hunk, i end
   end
   return nil, nil
 end
@@ -82,19 +78,11 @@ end
 ---@param b                             era.m.git.Hunk[]|nil
 ---@return boolean                      true if hunks are different
 function M.compare_heads(a, b)
-  if (a == nil) ~= (b == nil) then
-    return true
-  end
-  if not a or not b then
-    return false
-  end
-  if #a ~= #b then
-    return true
-  end
+  if (a == nil) ~= (b == nil) then return true end
+  if not a or not b then return false end
+  if #a ~= #b then return true end
   for i, ah in ipairs(a) do
-    if b[i].head ~= ah.head then
-      return true
-    end
+    if b[i].head ~= ah.head then return true end
   end
   return false
 end
@@ -103,9 +91,7 @@ end
 function M.textobjects()
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   local hunks = buffer_hunks[bufnr]
-  if not hunks then
-    return {}
-  end
+  if not hunks then return {} end
 
   local line_count = vim.api.nvim_buf_line_count(bufnr) ---@type integer
   local regions = {} ---@type era.keystroke.textobject.Range[]
@@ -182,17 +168,13 @@ end
 ---@return era.m.git.Sign[]
 function M.calc_signs_all(hunks, min_lnum, max_lnum)
   local signs = {} ---@type era.m.git.Sign[]
-  if not hunks then
-    return signs
-  end
+  if not hunks then return signs end
 
   max_lnum = max_lnum or math.huge
 
   for _, hunk in ipairs(hunks) do
     local effective_start = hunk.added.start == 0 and 1 or hunk.added.start ---@type integer
-    if effective_start > max_lnum then
-      break
-    end
+    if effective_start > max_lnum then break end
 
     local hunk_signs = M.calc_signs(hunk, min_lnum, max_lnum)
     for _, sign in ipairs(hunk_signs) do
@@ -219,18 +201,14 @@ local function warn_refused(resolved, result)
   elseif type(result) == "table" and not result.ok then
     reason = result.err
   end
-  if reason then
-    stl.reporter.warn({ from = __module_name__, subject = "Git Hunk", message = reason })
-  end
+  if reason then stl.reporter.warn({ from = __module_name__, subject = "Git Hunk", message = reason }) end
 end
 
 ---@param range                         { [1]: integer, [2]: integer }|nil
 ---@return stl.c.Future                 Resolves with { ok: boolean, err: string|nil }
 function M.stage(range)
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-  if not era.m.git.buffer.is_attached(bufnr) then
-    era.m.git.buffer.attach(bufnr)
-  end
+  if not era.m.git.buffer.is_attached(bufnr) then era.m.git.buffer.attach(bufnr) end
   local future = era.m.git.buffer.stage_hunk(bufnr, range)
   future:finally(warn_refused)
   return future
@@ -240,9 +218,7 @@ end
 ---@return stl.c.Future                 Resolves with { ok: boolean, err: string|nil }
 function M.unstage(range)
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-  if not era.m.git.buffer.is_attached(bufnr) then
-    era.m.git.buffer.attach(bufnr)
-  end
+  if not era.m.git.buffer.is_attached(bufnr) then era.m.git.buffer.attach(bufnr) end
   local future = era.m.git.buffer.unstage_hunk(bufnr, range)
   future:finally(warn_refused)
   return future
@@ -253,9 +229,7 @@ end
 ---@return string|nil
 function M.reset(range)
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-  if not era.m.git.buffer.is_attached(bufnr) then
-    era.m.git.buffer.attach(bufnr)
-  end
+  if not era.m.git.buffer.is_attached(bufnr) then era.m.git.buffer.attach(bufnr) end
   local ok, err = era.m.git.buffer.reset_hunk(bufnr, range)
   warn_refused(true, { ok = ok, err = err })
   return ok, err
@@ -264,9 +238,7 @@ end
 ---@return stl.c.Future                 Resolves with boolean (success)
 function M.stage_buffer()
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-  if not era.m.git.buffer.is_attached(bufnr) then
-    era.m.git.buffer.attach(bufnr)
-  end
+  if not era.m.git.buffer.is_attached(bufnr) then era.m.git.buffer.attach(bufnr) end
 
   return stl.c.Future.new(function(resolve)
     era.m.git.buffer.stage_buffer(bufnr):finally(function(resolved, ok)
@@ -284,9 +256,7 @@ end
 ---@return boolean
 function M.reset_buffer()
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-  if not era.m.git.buffer.is_attached(bufnr) then
-    era.m.git.buffer.attach(bufnr)
-  end
+  if not era.m.git.buffer.is_attached(bufnr) then era.m.git.buffer.attach(bufnr) end
   return era.m.git.buffer.reset_buffer(bufnr)
 end
 
@@ -303,9 +273,7 @@ function M.preview()
     return
   end
 
-  if hunk_board then
-    hunk_board:dispose()
-  end
+  if hunk_board then hunk_board:dispose() end
 
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   hunk_board = era.m.git.Hunkview.new({ bufnr = bufnr })

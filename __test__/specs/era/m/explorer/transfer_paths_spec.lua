@@ -14,9 +14,7 @@ local function cursor(widget, path)
 end
 
 t:test("copy and move defaults keep Unix filename components intact", function()
-  if stl.env.IS_WIN then
-    t.skip("a backslash is a path separator on Windows")
-  end
+  if stl.env.IS_WIN then t.skip("a backslash is a path separator on Windows") end
   local base = t:tempdir()
   local literal = base .. "/work\\space"
   assert(vim.uv.fs_mkdir(literal, 448))
@@ -48,9 +46,7 @@ t:test("copy and move defaults keep Unix filename components intact", function()
 end)
 
 t:test("path and directory transfers preserve raw names and create missing parents", function()
-  if stl.env.IS_WIN then
-    t.skip("needs raw Unix filename bytes")
-  end
+  if stl.env.IS_WIN then t.skip("needs raw Unix filename bytes") end
   local base = t:tempdir()
   local source = base .. "/source\\name.txt"
   fixture.write(source)
@@ -76,9 +72,7 @@ t:test("path and directory transfers preserve raw names and create missing paren
 end)
 
 t:test("filesystem resolves parent components after following a directory link", function()
-  if stl.env.IS_WIN then
-    t.skip("needs Unix symbolic links and aliases")
-  end
+  if stl.env.IS_WIN then t.skip("needs Unix symbolic links and aliases") end
   local base = t:tempdir()
   assert(vim.uv.fs_mkdir(base .. "/physical", 448))
   assert(vim.uv.fs_mkdir(base .. "/physical/inner", 448))
@@ -101,9 +95,7 @@ for _, case in ipairs({
   { kind = "copy_to_path", target = "link/..", link = true },
 }) do
   t:test(case.kind .. " resolves a terminal directory component in " .. case.target, function()
-    if case.link and stl.env.IS_WIN then
-      t.skip("needs Unix symbolic links and aliases")
-    end
+    if case.link and stl.env.IS_WIN then t.skip("needs Unix symbolic links and aliases") end
     local base = require("ux.filetree.path").from_os(t:tempdir())
     assert(vim.uv.fs_mkdir(base .. "/source", 448))
     fixture.write(base .. "/source/a")
@@ -187,9 +179,7 @@ t:test("a non-missing resolve error cannot authorize creating parents through it
 end)
 
 t:test("copy to an alias inside the source is rejected before creating missing parents", function()
-  if stl.env.IS_WIN then
-    t.skip("needs Unix symbolic links and aliases")
-  end
+  if stl.env.IS_WIN then t.skip("needs Unix symbolic links and aliases") end
   local path = t:tempdir()
   assert(vim.uv.fs_mkdir(path .. "/source", 448))
   write(path .. "/source/a")

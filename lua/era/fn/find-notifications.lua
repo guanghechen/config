@@ -140,9 +140,7 @@ picker = era.m.picker.ListComposer.new({
 
     -- A missing parser makes language.add return nil rather than raise.
     local lang = vim.treesitter.language.get_lang("markdown") or "markdown" ---@type string
-    if vim.treesitter.language.add(lang) then
-      vim.treesitter.start(bufnr, lang)
-    end
+    if vim.treesitter.language.add(lang) then vim.treesitter.start(bufnr, lang) end
 
     ---@type era.m.picker.preview.IDrawResult
     return {
@@ -154,9 +152,7 @@ picker = era.m.picker.ListComposer.new({
   end,
 
   on_confirm = function(composer, item)
-    if item == nil then
-      return
-    end
+    if item == nil then return end
 
     ---@cast item era.fn.find_notifications.IItem
     composer:close()

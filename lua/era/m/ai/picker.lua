@@ -23,9 +23,7 @@ M._args_user = {}
 ---@param def                          stl.prompt.ArgValue
 ---@return string
 local function resolve_arg(name, def)
-  if M._args_user[name] then
-    return M._args_user[name]
-  end
+  if M._args_user[name] then return M._args_user[name] end
   if not args_resolved[name] then
     args_resolved[name] = type(def) == "function" and def() or def --[[@as string]]
   end
@@ -53,20 +51,14 @@ end
 ---@param prompt                       era.m.ai.IPrompt
 ---@return string
 local function build_args_tag(prompt)
-  if not prompt.args then
-    return ""
-  end
+  if not prompt.args then return "" end
   local win = prompt.args.__TMUX_WINDOW_ID__ and get_arg("__TMUX_WINDOW_ID__", prompt.args) or ""
   local pane = prompt.args.__TMUX_PANE_INDEX__ and get_arg("__TMUX_PANE_INDEX__", prompt.args) or ""
-  if win ~= "" or pane ~= "" then
-    return win .. pane
-  end
+  if win ~= "" or pane ~= "" then return win .. pane end
   local vals = {} ---@type string[]
   for name in pairs(prompt.args) do
     local v = get_arg(name, prompt.args)
-    if v ~= "" then
-      vals[#vals + 1] = v
-    end
+    if v ~= "" then vals[#vals + 1] = v end
   end
   table.sort(vals)
   return table.concat(vals, " ")
@@ -96,9 +88,7 @@ end
 ---@return nil
 local function restore_window(winnr)
   local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-  if vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_tabpage_set_win(tabnr, winnr)
-  end
+  if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_tabpage_set_win(tabnr, winnr) end
 end
 
 ---@param items                         era.m.picker.composer.list.IItem[]
@@ -124,15 +114,11 @@ local function show_multiselect(items, width, title, on_confirm)
 
   ---@return nil
   local function toggle_current_selection()
-    if not picker or picker:isdisposed() then
-      return
-    end
+    if not picker or picker:isdisposed() then return end
     local item = picker:retrieve(picker.result.lnum_current:snapshot())
     ---@cast item era.m.ai.picker.IItem|nil
     -- Rows without a payload are actions, such as "send to all".
-    if item and item.data ~= nil then
-      picker:toggle_selection()
-    end
+    if item and item.data ~= nil then picker:toggle_selection() end
   end
 
   picker = era.m.picker.ListComposer.new({
@@ -153,24 +139,16 @@ local function show_multiselect(items, width, title, on_confirm)
       restore_window(winnr)
     end,
     on_confirm = function(composer, current)
-      if composer:isdisposed() or confirming then
-        return
-      end
+      if composer:isdisposed() or confirming then return end
       confirming = true
       composer
         :selected_items()
         :map(function(selected)
-          if composer:isdisposed() then
-            return
-          end
-          if #selected == 0 and current then
-            selected = { current }
-          end
+          if composer:isdisposed() then return end
+          if #selected == 0 and current then selected = { current } end
           restore_window(winnr)
           composer:close()
-          if #selected > 0 then
-            on_confirm(selected)
-          end
+          if #selected > 0 then on_confirm(selected) end
         end)
         :catch(function(error)
           confirming = false
@@ -239,12 +217,8 @@ local function compare_by_session_window_pane(a, b)
   local a_pane = a.item.source and a.item.source.tmux_pane
   local b_pane = b.item.source and b.item.source.tmux_pane
   if a_pane and b_pane then
-    if a_pane.session_name ~= b_pane.session_name then
-      return a_pane.session_name < b_pane.session_name
-    end
-    if a_pane.window_name ~= b_pane.window_name then
-      return a_pane.window_name < b_pane.window_name
-    end
+    if a_pane.session_name ~= b_pane.session_name then return a_pane.session_name < b_pane.session_name end
+    if a_pane.window_name ~= b_pane.window_name then return a_pane.window_name < b_pane.window_name end
     local a_num = tonumber(a_pane.pane_id:match("%%(%d+)")) or 0
     local b_num = tonumber(b_pane.pane_id:match("%%(%d+)")) or 0
     return a_num < b_num
@@ -283,9 +257,7 @@ local function build_attach_picker_items(items)
     local pane_cwd = item.source and dot.path.shorten(item.source.cwd) or nil
 
     width_agent = math.max(width_agent, #agent_label)
-    if identifier then
-      width_identifier = math.max(width_identifier, #identifier)
-    end
+    if identifier then width_identifier = math.max(width_identifier, #identifier) end
 
     local pane = item.source and item.source.tmux_pane
     local category ---@type era.m.ai.ItemCategory
@@ -400,9 +372,7 @@ local function build_attached_picker_items(attached)
     local pane_cwd = dot.path.shorten(source.cwd)
 
     width_agent = math.max(width_agent, #agent_label)
-    if identifier then
-      width_identifier = math.max(width_identifier, #identifier)
-    end
+    if identifier then width_identifier = math.max(width_identifier, #identifier) end
 
     item_infos[#item_infos + 1] = {
       source = source,
@@ -460,9 +430,7 @@ function M.show_attach(params)
 
   ---@return nil
   local function do_toggle()
-    if not picker or not on_toggle then
-      return
-    end
+    if not picker or not on_toggle then return end
     local lnum = picker.result.lnum_current:snapshot()
     local item = picker:retrieve(lnum)
     if item then
@@ -476,9 +444,7 @@ function M.show_attach(params)
 
   ---@return nil
   local function do_toggle_tmux()
-    if not picker or not on_toggle then
-      return
-    end
+    if not picker or not on_toggle then return end
     local lnum = picker.result.lnum_current:snapshot()
     local item = picker:retrieve(lnum)
     if item then
@@ -612,9 +578,7 @@ end
 function M.show_submit_to(on_select)
   local running_items = {} ---@type era.m.ai.ISelectItem[]
   for _, item in ipairs(S.action.collect_items()) do
-    if item.type == "running" and item.source then
-      running_items[#running_items + 1] = item
-    end
+    if item.type == "running" and item.source then running_items[#running_items + 1] = item end
   end
 
   if #running_items == 0 then
@@ -677,18 +641,12 @@ function M.show_prompt(on_select)
   end
 
   local function edit_current_args()
-    if not picker then
-      return
-    end
+    if not picker then return end
     local lnum = picker.result.lnum_current:snapshot()
     local item = picker:retrieve(lnum) --[[@as era.m.ai.picker.IItem|nil]]
-    if not item then
-      return
-    end
+    if not item then return end
     local prompt = item.data ---@type era.m.ai.IPrompt
-    if not prompt.args or not next(prompt.args) then
-      return
-    end
+    if not prompt.args or not next(prompt.args) then return end
 
     local names = vim.tbl_keys(prompt.args) ---@type string[]
     table.sort(names)
@@ -709,9 +667,7 @@ function M.show_prompt(on_select)
         local name = names[idx]
         local display = name:gsub("^_+", ""):gsub("_+$", "")
         vim.ui.input({ prompt = display .. ": ", default = get_arg(name, prompt.args) }, function(input)
-          if input ~= nil then
-            set_arg(name, input)
-          end
+          if input ~= nil then set_arg(name, input) end
           rebuild_args_tags()
           picker:reset_data({ items = picker_items, uuid_current = item.uuid })
         end)
@@ -766,15 +722,11 @@ function M.show_prompt(on_select)
     on_confirm = function(composer, item)
       restore_window(winnr)
       composer:close()
-      if item == nil then
-        return
-      end
+      if item == nil then return end
       ---@cast item era.m.ai.picker.IItem
       local prompt = item.data ---@type era.m.ai.IPrompt
       local result = result_map[item.uuid]
-      if not result then
-        return
-      end
+      if not result then return end
 
       if not prompt.args or not next(prompt.args) then
         on_select(prompt, result)

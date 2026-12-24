@@ -65,18 +65,10 @@ local window = { leftcol = 0, tabstop = 8 } ---@type era.dressing.virtcolumn.IWi
 ---@param bufnr                         integer
 ---@return boolean
 local function on_win(winnr, bufnr)
-  if not enabled then
-    return false
-  end
-  if vim.api.nvim_win_get_config(winnr).relative ~= "" and winnr ~= vim.api.nvim_get_current_win() then
-    return false
-  end
-  if DISABLED_BUFTYPES[vim.api.nvim_get_option_value("buftype", { buf = bufnr })] then
-    return false
-  end
-  if DISABLED_FILETYPES[vim.api.nvim_get_option_value("filetype", { buf = bufnr })] then
-    return false
-  end
+  if not enabled then return false end
+  if vim.api.nvim_win_get_config(winnr).relative ~= "" and winnr ~= vim.api.nvim_get_current_win() then return false end
+  if DISABLED_BUFTYPES[vim.api.nvim_get_option_value("buftype", { buf = bufnr })] then return false end
+  if DISABLED_FILETYPES[vim.api.nvim_get_option_value("filetype", { buf = bufnr })] then return false end
 
   window.leftcol = vim.fn.getwininfo(winnr)[1].leftcol
   window.tabstop = vim.api.nvim_get_option_value("tabstop", { buf = bufnr })
@@ -92,9 +84,7 @@ local function display_width(line, tabstop)
   while true do
     local tab = line:find("\t", start, true) ---@type integer|nil
     width = width + vim.api.nvim_strwidth(line:sub(start, tab and tab - 1 or #line))
-    if not tab then
-      return width
-    end
+    if not tab then return width end
     width = width + tabstop - width % tabstop
     start = tab + 1
   end
@@ -125,9 +115,7 @@ end
 -- Guides are drawn per screen line while Nvim redraws, so only rows that change are measured again.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   enabled = dot.context.flight.dressing_virtcolumn:snapshot()

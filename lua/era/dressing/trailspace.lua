@@ -11,29 +11,19 @@ local match_ids = {} ---@type table<integer, integer>
 ---@return nil
 local function highlight()
   local enabled = dot.context.flight.dressing_trailspace:snapshot()
-  if not enabled then
-    return
-  end
+  if not enabled then return end
 
   local winnr = vim.api.nvim_get_current_win() ---@type integer
-  if match_ids[winnr] then
-    return
-  end
+  if match_ids[winnr] then return end
 
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if buftype ~= "" and buftype ~= "nowrite" then
-    return
-  end
+  if buftype ~= "" and buftype ~= "nowrite" then return end
 
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-  if not stl.filetype.is_sourcefile(filetype) then
-    return
-  end
+  if not stl.filetype.is_sourcefile(filetype) then return end
 
-  if vim.fn.mode() ~= "n" then
-    return
-  end
+  if vim.fn.mode() ~= "n" then return end
 
   match_ids[winnr] = vim.fn.matchadd(HLGROUP, PATTERN)
 end
@@ -73,17 +63,13 @@ function M.trim_last_lines()
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
   local n_lines = vim.api.nvim_buf_line_count(bufnr) ---@type integer
   local last_nonblank = vim.fn.prevnonblank(n_lines) ---@type integer
-  if last_nonblank < n_lines then
-    vim.api.nvim_buf_set_lines(bufnr, last_nonblank, n_lines, true, {})
-  end
+  if last_nonblank < n_lines then vim.api.nvim_buf_set_lines(bufnr, last_nonblank, n_lines, true, {}) end
 end
 
 --- Register lifecycle hooks once; workspace toggles reuse the observer.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   local group = stl.nvim.fn.augroup(__module_name__)

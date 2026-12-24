@@ -10,18 +10,14 @@ local function transfer(root, scope, entries)
   local paths, seen = {}, {}
   for _, entry in ipairs(entries) do
     local candidates = { entry.path }
-    if entry.status:find("R", 1, true) and entry.previous then
-      candidates[#candidates + 1] = entry.previous
-    end
+    if entry.status:find("R", 1, true) and entry.previous then candidates[#candidates + 1] = entry.previous end
     for _, path in ipairs(candidates) do
       if not seen[path] then
         seen[path], paths[#paths + 1] = true, path
       end
     end
   end
-  if #paths == 0 then
-    return stl.c.Future.resolve(false)
-  end
+  if #paths == 0 then return stl.c.Future.resolve(false) end
   local input = table.concat(paths, "\0") .. "\0"
   return index.run(root, function(resolve, reject)
     stl.async
@@ -44,9 +40,7 @@ local function transfer(root, scope, entries)
         end
         vim.list_extend(args, { "--pathspec-from-file=-", "--pathspec-file-nul" })
         local result = stl.git.exec.exec(args, { cwd = root, stdin = input }):await()
-        if result.code ~= 0 then
-          error(result.stderr)
-        end
+        if result.code ~= 0 then error(result.stderr) end
         return true
       end)
       :finally(function(ok, result)

@@ -73,9 +73,7 @@ function M.get_installation(rootdir)
   local project = { server = "vtsls", root_dir = rootdir } ---@type era.m.lsp.typescript.IProject
   local package_dir = rootdir .. "/node_modules/typescript"
   local major = read_major_version(package_dir .. "/package.json")
-  if major == nil then
-    return project
-  end
+  if major == nil then return project end
   if major >= 7 then
     local binpath = M.get_tsc_binpath(rootdir)
     if binpath ~= nil then
@@ -85,9 +83,7 @@ function M.get_installation(rootdir)
   else
     local tsdk = package_dir .. "/lib"
     local stat = vim.uv.fs_stat(tsdk .. "/tsserver.js")
-    if stat ~= nil and stat.type == "file" then
-      project.tsdk = tsdk
-    end
+    if stat ~= nil and stat.type == "file" then project.tsdk = tsdk end
   end
   return project
 end
@@ -96,14 +92,10 @@ end
 ---@return era.m.lsp.typescript.IProject
 function M.resolve(dirname)
   local rootdir, project_type = Fn.locate_js_project_root(dirname .. "/package.json")
-  if project_type == "deno" then
-    return { server = "denols", root_dir = rootdir }
-  end
+  if project_type == "deno" then return { server = "denols", root_dir = rootdir } end
 
   local git_root = vim.fs.root(dirname, { ".git" }) ---@type string|nil
-  if git_root ~= nil and (rootdir == nil or #git_root > #rootdir) then
-    rootdir = git_root
-  end
+  if git_root ~= nil and (rootdir == nil or #git_root > #rootdir) then rootdir = git_root end
   local dirpath = dirname ---@type string
   while true do
     local package_dir = dirpath .. "/node_modules/typescript" ---@type string
@@ -112,13 +104,9 @@ function M.resolve(dirname)
       return M.get_installation(dirpath)
     end
 
-    if dirpath == rootdir then
-      break
-    end
+    if dirpath == rootdir then break end
     local parent = vim.fs.dirname(dirpath) ---@type string
-    if parent == dirpath then
-      break
-    end
+    if parent == dirpath then break end
     dirpath = parent
   end
 
@@ -143,9 +131,7 @@ function M.select_for_buffer(bufnr, server)
   selections[bufnr] = selection
   -- Neovim checks both root callbacks synchronously. Expire even when only one config is enabled.
   vim.schedule(function()
-    if selections[bufnr] == selection then
-      selections[bufnr] = nil
-    end
+    if selections[bufnr] == selection then selections[bufnr] = nil end
   end)
 
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr, _uninitialized = true })) do
@@ -163,13 +149,9 @@ function M.on_attach(client, bufnr)
   -- Wait for Neovim to finish on_attach and its scheduled capability initialization before detaching.
   vim.schedule(function()
     vim.schedule(function()
-      if not vim.api.nvim_buf_is_valid(bufnr) or not vim.lsp.buf_is_attached(bufnr, client.id) then
-        return
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) or not vim.lsp.buf_is_attached(bufnr, client.id) then return end
       local server = vim.b[bufnr].typescript_lsp_server
-      if server ~= nil and server ~= client.name then
-        vim.lsp.buf_detach_client(bufnr, client.id)
-      end
+      if server ~= nil and server ~= client.name then vim.lsp.buf_detach_client(bufnr, client.id) end
     end)
   end)
 end

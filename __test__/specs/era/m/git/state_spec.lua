@@ -326,9 +326,7 @@ t:test("refresh: collections are spaced by four times the last one's duration, f
   local function collect(count, hold_ms)
     local future = state:refresh()
     await_queries(queries, count, "collection " .. count)
-    if hold_ms > 0 then
-      vim.wait(hold_ms)
-    end
+    if hold_ms > 0 then vim.wait(hold_ms) end
     queries[count].resolve(new_snapshot({}))
     t.settle(future)
   end

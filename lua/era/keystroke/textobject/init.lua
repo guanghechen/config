@@ -23,18 +23,14 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)[k]
   end,
 })
 
 ---@return nil
 function M.setup()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
   require("era.keystroke.textobject.keymap").bindkeys()
 end

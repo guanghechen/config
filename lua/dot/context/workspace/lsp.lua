@@ -43,21 +43,13 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.lsp.data
   if type(data) == "table" then
-    if type(data.code_lens) == "boolean" then
-      resolved.code_lens = data.code_lens
-    end
+    if type(data.code_lens) == "boolean" then resolved.code_lens = data.code_lens end
     if type(data.diagnostics_virt_lines) == "boolean" then
       resolved.diagnostics_virt_lines = data.diagnostics_virt_lines
     end
-    if type(data.inlay_hints) == "boolean" then
-      resolved.inlay_hints = data.inlay_hints
-    end
-    if type(data.python_venv_path) == "string" then
-      resolved.python_venv_path = data.python_venv_path
-    end
-    if type(data.spellcheck) == "boolean" then
-      resolved.spellcheck = data.spellcheck
-    end
+    if type(data.inlay_hints) == "boolean" then resolved.inlay_hints = data.inlay_hints end
+    if type(data.python_venv_path) == "string" then resolved.python_venv_path = data.python_venv_path end
+    if type(data.spellcheck) == "boolean" then resolved.spellcheck = data.spellcheck end
   end
   return resolved
 end
@@ -100,9 +92,7 @@ M.spellcheck = stl.c.Observable.from_value(data.spellcheck)
 ---@return string|nil
 function M.get_python_bin_path()
   local venv_path = M.python_venv_path:snapshot() ---@type string|nil
-  if venv_path == nil or vim.fn.isdirectory(venv_path) == 0 then
-    return nil, nil
-  end
+  if venv_path == nil or vim.fn.isdirectory(venv_path) == 0 then return nil, nil end
 
   local python_name = stl.env.IS_WIN and "python.exe" or "python" ---@type string
   local bin_home_name = stl.env.IS_WIN and "Scripts" or "bin" ---@type string
@@ -110,14 +100,10 @@ function M.get_python_bin_path()
   local python_path ---@type string
 
   python_path = dot.path.join(venv_path, python_name) ---@type string
-  if yoz.path.is_exist_file(python_path) then
-    return python_path, bin_home
-  end
+  if yoz.path.is_exist_file(python_path) then return python_path, bin_home end
 
   python_path = dot.path.join(bin_home, python_name) ---@type string
-  if yoz.path.is_exist_file(python_path) then
-    return python_path, bin_home
-  end
+  if yoz.path.is_exist_file(python_path) then return python_path, bin_home end
 
   error(string.format("[%s#get_python_bin_path] Cannot resolve the python env path.", __module_name__))
 end

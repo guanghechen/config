@@ -40,9 +40,7 @@ local function leave_insert(line, col, move)
     vim.api.nvim_win_close(float, true)
     vim.api.nvim_set_current_win(winnr)
     fn.stop_insert_in_place()
-    if move then
-      move(winnr)
-    end
+    if move then move(winnr) end
   end, { buf = float_bufnr })
   vim.api.nvim_feedkeys(vim.keycode("i<F2>"), "xt", false)
   return vim.api.nvim_win_get_cursor(winnr)[2]

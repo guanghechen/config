@@ -159,9 +159,7 @@ t:test("status conversion keeps stage-specific rename sources", function()
     },
   })
   for _, entry in ipairs(staged_only) do
-    if entry.stage_type == "staged" then
-      t.assert_nil(entry.prev_filepath, "staged source does not fall through")
-    end
+    if entry.stage_type == "staged" then t.assert_nil(entry.prev_filepath, "staged source does not fall through") end
   end
 end)
 

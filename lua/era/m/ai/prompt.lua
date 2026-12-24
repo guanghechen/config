@@ -55,26 +55,18 @@ local function get_highlighted_lines(bufnr, start_row, end_row)
   local ft = vim.api.nvim_get_option_value("filetype", { buf = bufnr })
   local lang = ft and vim.treesitter.language.get_lang(ft) or nil
 
-  if not lang then
-    return plain_lines(lines)
-  end
+  if not lang then return plain_lines(lines) end
 
   local ok, parser = pcall(vim.treesitter.get_parser, bufnr, lang)
-  if not ok or not parser then
-    return plain_lines(lines)
-  end
+  if not ok or not parser then return plain_lines(lines) end
 
   local extmarks = {} ---@type table<integer, table<integer, string>>
   pcall(function()
     parser:parse(true)
     parser:for_each_tree(function(tstree, tree)
-      if not tstree then
-        return
-      end
+      if not tstree then return end
       local query = vim.treesitter.query.get(tree:lang(), "highlights")
-      if not query then
-        return
-      end
+      if not query then return end
       for capture, node in query:iter_captures(tstree:root(), bufnr, start_row, end_row) do
         local name = query.captures[capture]
         if name ~= "spell" and name ~= "nospell" and name ~= "conceal" then
@@ -103,9 +95,7 @@ local function get_highlighted_lines(bufnr, start_row, end_row)
     for col = 0, #line do
       local hl = row_marks[col]
       if hl ~= hl_group or col == #line then
-        if col > from then
-          text_line[#text_line + 1] = { line:sub(from + 1, col), hl_group }
-        end
+        if col > from then text_line[#text_line + 1] = { line:sub(from + 1, col), hl_group } end
         from = col
         hl_group = hl
       end
@@ -150,9 +140,7 @@ end
 ---@return era.m.ai.ITextLine|nil, string|nil
 local function get_selection_line(ctx)
   local range = ctx.selection_range
-  if not range or not ctx.filepath then
-    return nil, nil
-  end
+  if not range or not ctx.filepath then return nil, nil end
   local relpath = dot.path.relative(ctx.cwd, ctx.filepath)
   local text =
     string.format("@%s L%d:C%d-L%d:C%d", relpath, range.start_lnum, range.start_col, range.end_lnum, range.end_col)
@@ -179,9 +167,7 @@ end
 ---@param ctx                           era.m.ai.prompt.ICtx
 ---@return era.m.ai.ITextLine|nil, string|nil
 local function get_file_line(ctx)
-  if not ctx.filepath then
-    return nil, nil
-  end
+  if not ctx.filepath then return nil, nil end
   local relpath = dot.path.relative(ctx.cwd, ctx.filepath)
   local text = string.format("@%s", relpath)
   ---@type era.m.ai.ITextLine
@@ -196,9 +182,7 @@ end
 ---@return era.m.ai.ITextLine|nil, string|nil
 local function get_target_line(ctx)
   local line, text = get_selection_line(ctx)
-  if line then
-    return line, text
-  end
+  if line then return line, text end
   return get_file_line(ctx)
 end
 
@@ -206,9 +190,7 @@ end
 ---@return era.m.ai.IText|nil, string|nil
 local function get_selection_content(ctx)
   local range = ctx.selection_range
-  if not range then
-    return nil, nil
-  end
+  if not range then return nil, nil end
   local lines = get_highlighted_lines(ctx.bufnr, range.start_lnum - 1, range.end_lnum)
   local text = text_to_string(lines)
   return lines, text
@@ -217,13 +199,9 @@ end
 ---@param ctx                           era.m.ai.prompt.ICtx
 ---@return era.m.ai.IText|nil, string|nil
 local function get_diagnostics_lines(ctx)
-  if not ctx.bufnr or not vim.api.nvim_buf_is_valid(ctx.bufnr) then
-    return nil, nil
-  end
+  if not ctx.bufnr or not vim.api.nvim_buf_is_valid(ctx.bufnr) then return nil, nil end
   local diagnostics = vim.diagnostic.get(ctx.bufnr)
-  if #diagnostics == 0 then
-    return nil, nil
-  end
+  if #diagnostics == 0 then return nil, nil end
   local lines = {} ---@type era.m.ai.IText
   local text_lines = {} ---@type string[]
   for _, d in ipairs(diagnostics) do
@@ -349,9 +327,7 @@ function M.render_template(template, ctx)
   -- Check conditional first
   if template.conditional then
     local template_ctx = build_template_ctx(ctx)
-    if not template.conditional(template_ctx) then
-      return nil
-    end
+    if not template.conditional(template_ctx) then return nil end
   end
 
   local vars = {} ---@type table<string, string>
@@ -373,9 +349,7 @@ function M.render_template(template, ctx)
   -- Substitute variables directly in template
   local text = template.template:gsub("%${(__[A-Z_]+__)}", function(var_name)
     local value = vars[var_name]
-    if value then
-      return value
-    end
+    if value then return value end
     return "${" .. var_name .. "}"
   end)
 

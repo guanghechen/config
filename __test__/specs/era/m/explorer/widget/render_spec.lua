@@ -12,9 +12,7 @@ t:test("cursor movement and unchanged refresh preserve colors without recalculat
     height = 30,
     path = path,
     on_flush = function(screen)
-      if not tracking then
-        return
-      end
+      if not tracking then return end
       observed = observed + 1
       for _, name in ipairs({ "item-01.lua", "item-15.lua" }) do
         local cell = screen:find(name)
@@ -182,9 +180,7 @@ t:test("purpose changes repaint all selection markers even when row data is reus
     t.wait_until(function()
       for _, label in ipairs({ "first.lua", "second.lua" }) do
         local location = grid:find(label)
-        if not location or not grid:row_text(location):find(glyph, 1, true) then
-          return false
-        end
+        if not location or not grid:row_text(location):find(glyph, 1, true) then return false end
       end
       return true
     end, 5000, mode .. " must repaint both markers without a forced redraw")

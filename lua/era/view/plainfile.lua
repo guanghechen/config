@@ -48,9 +48,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return nil
-  end
+  if self._disposed then return nil end
   self._disposed = true
 
   self._last_bufnr = nil

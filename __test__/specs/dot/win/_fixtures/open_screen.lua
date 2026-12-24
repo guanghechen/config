@@ -75,9 +75,7 @@ local wiped_bufnr, closed_bufnr
 ---@return string
 local function path(name)
   local filepath = dir .. "/" .. name .. ".lua"
-  if owned_files[filepath] == nil then
-    owned_files[filepath] = vim.fn.readfile(filepath)
-  end
+  if owned_files[filepath] == nil then owned_files[filepath] = vim.fn.readfile(filepath) end
   return filepath
 end
 
@@ -104,12 +102,8 @@ local function location(winnr, expected_bufnr, line, col)
   expect(vim.api.nvim_win_is_valid(winnr), "window is gone: " .. winnr)
   expect(vim.api.nvim_win_get_buf(winnr) == expected_bufnr, "window displays another buffer")
   local cursor = vim.api.nvim_win_get_cursor(winnr)
-  if line then
-    expect(cursor[1] == line, "cursor line expected " .. line .. ", got " .. cursor[1])
-  end
-  if col then
-    expect(cursor[2] == col, "cursor col expected " .. col .. ", got " .. cursor[2])
-  end
+  if line then expect(cursor[1] == line, "cursor line expected " .. line .. ", got " .. cursor[1]) end
+  if col then expect(cursor[2] == col, "cursor col expected " .. col .. ", got " .. cursor[2]) end
   local pos = vim.fn.screenpos(winnr, cursor[1], cursor[2] + 1)
   expect(pos.row > 0 and pos.col > 0, "cursor is not visible")
   local text = vim.api.nvim_buf_get_lines(expected_bufnr, cursor[1] - 1, cursor[1], false)[1]
@@ -370,9 +364,7 @@ local steps = {
       Win.open_filepath(winnr, path("wipe"), 13, 2)
       wiped_bufnr = bufnr("wipe")
       vim.api.nvim_buf_delete(wiped_bufnr, { force = true })
-      if vim.api.nvim_win_is_valid(winnr) then
-        vim.api.nvim_win_close(winnr, true)
-      end
+      if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
       vim.api.nvim_set_current_win(main_winnr)
     end,
     check = function()
@@ -568,16 +560,12 @@ local function finish()
   result.counts = counts
   result.files_unchanged = true
   for filepath, original in pairs(owned_files) do
-    if not vim.deep_equal(vim.fn.readfile(filepath), original) then
-      result.files_unchanged = false
-    end
+    if not vim.deep_equal(vim.fn.readfile(filepath), original) then result.files_unchanged = false end
     local target = stl.nvim.buf.locate_bufnr(filepath)
     if target and vim.api.nvim_buf_is_loaded(target) then
       local lines = vim.api.nvim_buf_get_lines(target, 0, -1, false)
       local expected = #original == 0 and { "" } or original
-      if not vim.deep_equal(lines, expected) then
-        result.files_unchanged = false
-      end
+      if not vim.deep_equal(lines, expected) then result.files_unchanged = false end
     end
   end
   vim.fn.writefile({ vim.json.encode(result) }, vim.env.OPEN_TEST_RESULT)
@@ -595,9 +583,7 @@ local function advance()
   end
   local sample = { name = step.name }
   local ok, err = xpcall(step.action, debug.traceback)
-  if not ok then
-    sample.action_error = err
-  end
+  if not ok then sample.action_error = err end
   -- Each step is observed after a 350 ms window, so effects that must not appear have time to; a check that still
   -- fails is retried until the deadline, so slow but correct work does not fail under load.
   local deadline ---@type number

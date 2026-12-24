@@ -38,15 +38,11 @@ t:test("bulk Move preserves every file and unsaved buffer", function()
   for index = 1, buffer_count do
     local moving = index <= math.min(count, math.floor(buffer_count / 2))
     local name = string.format(moving and "%s/file-%04d" or "%s/unrelated/file-%04d", path, index)
-    if not moving then
-      fixture.write(name)
-    end
+    if not moving then fixture.write(name) end
     local bufnr = vim.fn.bufadd(name)
     vim.fn.bufload(bufnr)
     t:defer(function()
-      if vim.api.nvim_buf_is_valid(bufnr) then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end)
     local content = "unsaved-" .. index
     vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { content })
@@ -61,9 +57,7 @@ t:test("bulk Move preserves every file and unsaved buffer", function()
   end)
   local requests, notifications = 0, 0
   t:patch_table(vim.lsp, "get_clients", function(options)
-    if mode == "none" or (options and options.bufnr) then
-      return {}
-    end
+    if mode == "none" or (options and options.bufnr) then return {} end
     return {
       {
         name = "benchmark",
@@ -122,9 +116,7 @@ t:test("bulk Move preserves every file and unsaved buffer", function()
   local terminal
   t:patch_table(session.data, "track_job", function(self, job, observer)
     return track(self, job, function(status)
-      if status.terminal then
-        terminal = terminal or vim.uv.hrtime()
-      end
+      if status.terminal then terminal = terminal or vim.uv.hrtime() end
       local start = vim.uv.hrtime()
       observer(status)
       metrics.callbacks_ms = metrics.callbacks_ms + (vim.uv.hrtime() - start) / 1000000

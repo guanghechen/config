@@ -51,9 +51,7 @@ local function normalize(record, fields)
         normalized = normalize(value, field)
       end
       if normalized ~= value then
-        if result == record then
-          result = vim.tbl_extend("force", {}, record)
-        end
+        if result == record then result = vim.tbl_extend("force", {}, record) end
         result[key] = normalized
       end
     end
@@ -66,9 +64,7 @@ end
 ---@param result                        ?lsp.CompletionList|lsp.CompletionItem[]
 ---@return era.keystroke.cmp.IResponse
 function M.response(context, client, result)
-  if type(result) ~= "table" then
-    return { items = {}, incomplete = true }
-  end
+  if type(result) ~= "table" then return { items = {}, incomplete = true } end
   local items = type(result.items) == "table" and result.items or result
   local response = { items = new_table(#items, 0), incomplete = result.isIncomplete == true } ---@type era.keystroke.cmp.IResponse
   local defaults = type(result.itemDefaults) == "table" and normalize(result.itemDefaults, nullable_fields) or {}
@@ -91,9 +87,7 @@ function M.response(context, client, result)
         end
       end
       if Item.optional(raw.textEdit) == nil and type(default_range) == "table" then
-        if not copied then
-          raw = vim.tbl_extend("force", {}, raw)
-        end
+        if not copied then raw = vim.tbl_extend("force", {}, raw) end
         local text = Item.optional(raw.textEditText) or Item.optional(raw.insertText) or raw.label
         if type(default_range.start) == "table" then
           raw.textEdit = {
@@ -111,9 +105,7 @@ function M.response(context, client, result)
         or (range ~= vim.NIL and range.start.line == context.row and range["end"].line == context.row)
       then
         local item = Item.new(context, "lsp", raw, client, id_prefix .. index)
-        if item.start_col <= context.col then
-          response.items[#response.items + 1] = item
-        end
+        if item.start_col <= context.col then response.items[#response.items + 1] = item end
       end
     end
   end
@@ -136,9 +128,7 @@ end
 local function cancel_request(request)
   requests[request.client.id] = nil
   close_timer(request)
-  if request.id ~= nil then
-    request.client:cancel_request(request.id)
-  end
+  if request.id ~= nil then request.client:cancel_request(request.id) end
 end
 
 ---@param client                        vim.lsp.Client
@@ -180,9 +170,7 @@ local function start_request(client, context, callback, dispatch)
   ---@param result                      ?lsp.CompletionList|lsp.CompletionItem[]
   ---@return nil
   local function finish(result)
-    if settled or requests[client.id] ~= request then
-      return
-    end
+    if settled or requests[client.id] ~= request then return end
     settled = true
     close_timer(request)
     request.id = nil
@@ -190,9 +178,7 @@ local function start_request(client, context, callback, dispatch)
     cache[client.id] = { context = context, response = response }
     local reusable = Context.extends(context, request.latest)
     local queued = not Context.same_input(context, request.latest) and (response.incomplete or not reusable)
-    if not queued then
-      requests[client.id] = nil
-    end
+    if not queued then requests[client.id] = nil end
     if reusable then
       request.callback(queued and { items = response.items, incomplete = true, pending = true } or response)
     end
@@ -205,9 +191,7 @@ local function start_request(client, context, callback, dispatch)
   local submitted = false
   ---@return nil
   local function submit()
-    if requests[client.id] ~= request then
-      return
-    end
+    if requests[client.id] ~= request then return end
     submitted = true
     local ok, request_id = client:request("textDocument/completion", params, function(err, result)
       finish(err == nil and result or nil)
@@ -221,9 +205,7 @@ local function start_request(client, context, callback, dispatch)
         2000,
         0,
         vim.schedule_wrap(function()
-          if settled or requests[client.id] ~= request then
-            return
-          end
+          if settled or requests[client.id] ~= request then return end
           close_timer(request)
           request.expired = true
           request.callback({ items = {}, incomplete = true, pending = false })
@@ -241,9 +223,7 @@ local function start_request(client, context, callback, dispatch)
   else
     submit()
   end
-  if not submitted and requests[client.id] == request then
-    cancel_request(request)
-  end
+  if not submitted and requests[client.id] == request then cancel_request(request) end
 end
 
 ---@param context                       era.keystroke.cmp.IContext
@@ -259,9 +239,7 @@ function M.complete(context, callback, dispatch)
 
   ---@return nil
   local function publish()
-    if cancelled then
-      return
-    end
+    if cancelled then return end
     if #clients == 1 and responses[clients[1].id] ~= nil then
       callback(responses[clients[1].id])
       return
@@ -290,9 +268,7 @@ function M.complete(context, callback, dispatch)
       and not entry.response.incomplete
       and Context.extends(entry.context, context)
     then
-      if request ~= nil then
-        cancel_request(request)
-      end
+      if request ~= nil then cancel_request(request) end
       responses[client.id] = entry.response
     else
       ---@param response                era.keystroke.cmp.IResponse
@@ -310,26 +286,18 @@ function M.complete(context, callback, dispatch)
       then
         request.latest, request.callback, request.dispatch = context, receive, dispatch
       else
-        if request ~= nil then
-          cancel_request(request)
-        end
+        if request ~= nil then cancel_request(request) end
         start_request(client, context, receive, dispatch)
       end
     end
   end
   for client_id in pairs(cache) do
-    if not live[client_id] then
-      cache[client_id] = nil
-    end
+    if not live[client_id] then cache[client_id] = nil end
   end
   for client_id, request in pairs(requests) do
-    if not live[client_id] then
-      cancel_request(request)
-    end
+    if not live[client_id] then cancel_request(request) end
   end
-  if #clients == 0 or next(responses) ~= nil then
-    publish()
-  end
+  if #clients == 0 or next(responses) ~= nil then publish() end
   return function(keep_transport)
     cancelled = true
     for client_id, receive in pairs(callbacks) do
@@ -389,14 +357,10 @@ function M.resolve(item, callback)
       )
     end
   end, item.context.bufnr)
-  if not ok then
-    publish(original)
-  end
+  if not ok then publish(original) end
   return function()
     cancelled = true
-    if request_id ~= nil then
-      client:cancel_request(request_id)
-    end
+    if request_id ~= nil then client:cancel_request(request_id) end
   end
 end
 

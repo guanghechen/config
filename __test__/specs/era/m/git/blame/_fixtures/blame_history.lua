@@ -23,18 +23,14 @@ function M.build(root, leaf_count, lines_per_leaf)
   ---@return { mark: integer, text: string }
   local function commit(text, summary, left, right)
     mark = mark + 1
-    if not left then
-      stream[#stream + 1] = "reset refs/heads/fixture\n\n"
-    end
+    if not left then stream[#stream + 1] = "reset refs/heads/fixture\n\n" end
     stream[#stream + 1] = string.format(
       "commit refs/heads/fixture\nmark :%d\ncommitter Fixture <fixture@example.invalid> 1 +0000\ndata %d\n%s\n",
       mark,
       #summary,
       summary
     )
-    if left then
-      stream[#stream + 1] = string.format("from :%d\nmerge :%d\n", left, assert(right))
-    end
+    if left then stream[#stream + 1] = string.format("from :%d\nmerge :%d\n", left, assert(right)) end
     stream[#stream + 1] = string.format("M 100644 inline file\ndata %d\n%s\n", #text, text)
     return { mark = mark, text = text }
   end

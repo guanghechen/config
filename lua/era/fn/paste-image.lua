@@ -20,9 +20,7 @@ local function insert_markup(bufnr, alt, src)
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
 
   if filetype == "markdown" or filetype == stl.filetype.NOTEPAD then
-    if stl.env.IS_WIN then
-      src = src:gsub("\\", "/")
-    end
+    if stl.env.IS_WIN then src = src:gsub("\\", "/") end
     src = src:gsub(" ", "%%20")
     content = string.format("![%s](%s)", alt, src)
   end
@@ -45,9 +43,7 @@ local function paste_image(filepath_target, bufnr)
       local filepath_current = vim.api.nvim_buf_get_name(bufnr) ---@type string
       local src = dot.path.relative(dot.path.dirname(filepath_current), filepath_target, "/") ---@type string
       if #src > 1 then
-        if string.byte(src, 1, 1) ~= BYTE_DOT then
-          src = "." .. stl.env.PATH_SEP .. src
-        end
+        if string.byte(src, 1, 1) ~= BYTE_DOT then src = "." .. stl.env.PATH_SEP .. src end
         local filename = yoz.path.basename(filepath_target) ---@type string
         local alt = vim.fn.fnamemodify(filename, ":r") ---@type string
 
@@ -76,9 +72,7 @@ end
 
 ---@return nil
 local function paste()
-  if not era.m.clipboard.has_image() then
-    return
-  end
+  if not era.m.clipboard.has_image() then return end
 
   -- The input callback can run after focus has moved to another buffer.
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
@@ -130,9 +124,7 @@ local function paste()
       })
     end,
   }, function(filepath_target_relative)
-    if filepath_target_relative == nil or filepath_target_relative == "" then
-      return
-    end
+    if filepath_target_relative == nil or filepath_target_relative == "" then return end
 
     local filepath_target = dot.path.resolve(cwd, filepath_target_relative) ---@type string
     do_paste(filepath_target, workspace, bufnr)

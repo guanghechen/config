@@ -21,9 +21,7 @@ local PANE_FORMAT = table.concat({
 local function exec(cmd, opts)
   opts = opts or {}
   local result = vim.system(cmd, { text = true, stdin = opts.stdin }):wait()
-  if result.code ~= 0 then
-    return nil
-  end
+  if result.code ~= 0 then return nil end
   return vim.split(result.stdout or "", "\n", { trimempty = true })
 end
 
@@ -33,9 +31,7 @@ local function parse_pane_format(line)
   local session_id, session_name, window_id, window_name, pane_id, pane_pid, pane_cwd =
     line:match("^(%$%d+):(.-):(@%d+):(.-):(%%.+):(%d+):(.*)")
 
-  if not (session_id and pane_id and pane_pid) then
-    return nil
-  end
+  if not (session_id and pane_id and pane_pid) then return nil end
 
   return {
     session_id = session_id,
@@ -55,9 +51,7 @@ local function build_shell_command(tool_config, cwd)
   local parts = {} ---@type string[]
 
   for k, v in pairs(tool_config.env()) do
-    if v ~= false then
-      parts[#parts + 1] = string.format("%s=%s", k, vim.fn.shellescape(tostring(v)))
-    end
+    if v ~= false then parts[#parts + 1] = string.format("%s=%s", k, vim.fn.shellescape(tostring(v))) end
   end
 
   parts[#parts + 1] = vim.fn.shellescape(tool_config.cmd)
@@ -88,19 +82,13 @@ end
 
 ---@return era.m.ai.ITmuxCurrentInfo|nil
 function M.get_current_info()
-  if not M.is_inside_tmux() then
-    return nil
-  end
+  if not M.is_inside_tmux() then return nil end
 
   local lines = exec({ "tmux", "display-message", "-p", "#{session_name}:#{window_name}" })
-  if not lines or #lines == 0 then
-    return nil
-  end
+  if not lines or #lines == 0 then return nil end
 
   local session_name, window_name = lines[1]:match("^(.-):(.*)$")
-  if session_name and window_name then
-    return { session_name = session_name, window_name = window_name }
-  end
+  if session_name and window_name then return { session_name = session_name, window_name = window_name } end
   return nil
 end
 
@@ -121,9 +109,7 @@ end
 function M.is_agent_session(session_name)
   for _, agent in ipairs(S.config.agents) do
     local pattern = "^" .. agent .. "%-[0-9a-f]+$"
-    if session_name:match(pattern) and #session_name == #agent + 33 then
-      return true
-    end
+    if session_name:match(pattern) and #session_name == #agent + 33 then return true end
   end
   return false
 end
@@ -135,16 +121,12 @@ end
 ---@return era.m.ai.ITmuxPaneInfo[]
 function M.list_panes()
   local lines = exec({ "tmux", "list-panes", "-a", "-F", PANE_FORMAT })
-  if not lines then
-    return {}
-  end
+  if not lines then return {} end
 
   local panes = {} ---@type era.m.ai.ITmuxPaneInfo[]
   for _, line in ipairs(lines) do
     local pane = parse_pane_format(line)
-    if pane then
-      panes[#panes + 1] = pane
-    end
+    if pane then panes[#panes + 1] = pane end
   end
   return panes
 end
@@ -155,9 +137,7 @@ end
 
 ---@return era.m.ai.ISource[]
 function M.find_running_agents()
-  if not M.is_available() then
-    return {}
-  end
+  if not M.is_available() then return {} end
 
   local panes = M.list_panes()
   local procs = S.proc.Procs.new()
@@ -189,9 +169,7 @@ function M.find_existing_agent_pane(agent, cwd)
 
   for _, pane in ipairs(M.list_panes()) do
     if pane.session_name == session_name then
-      if S.proc.is_running_agent(procs, pane.pane_pid, agent) then
-        return pane
-      end
+      if S.proc.is_running_agent(procs, pane.pane_pid, agent) then return pane end
     end
   end
 
@@ -281,9 +259,7 @@ end
 ---@return boolean
 function M.send_text(pane_id, text)
   local buffer_name = "dot-ai-" .. pane_id
-  if not exec({ "tmux", "load-buffer", "-b", buffer_name, "-" }, { stdin = text }) then
-    return false
-  end
+  if not exec({ "tmux", "load-buffer", "-b", buffer_name, "-" }, { stdin = text }) then return false end
   return exec({ "tmux", "paste-buffer", "-b", buffer_name, "-d", "-r", "-t", pane_id }) ~= nil
 end
 

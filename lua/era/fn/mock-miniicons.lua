@@ -1,8 +1,6 @@
 ---@return nil
 local function mock_miniicons()
-  if package.loaded["mini.icons"] then
-    return
-  end
+  if package.loaded["mini.icons"] then return end
 
   local MiniIcons = {}
   _G.MiniIcons = MiniIcons

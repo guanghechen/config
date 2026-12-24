@@ -53,9 +53,7 @@ t:test("a publication collects Lua garbage in slices once the data retains past 
   -- A step finishes a cycle every third call and takes 2 ms, so a collection spans several 4 ms slices.
   local steps, collect = 0, collectgarbage
   t:patch_global("collectgarbage", function(option, ...)
-    if option ~= "step" then
-      return collect(option, ...)
-    end
+    if option ~= "step" then return collect(option, ...) end
     steps = steps + 1
     vim.uv.sleep(2)
     return steps % 3 == 0
@@ -390,9 +388,7 @@ end)
 for _, phase in ipairs({ "create", "display" }) do
   t:test("disposal rejects a late " .. phase .. " reply without restoring native resources", function()
     local tree = picker.branch_tree(t)
-    if phase == "display" then
-      support.applied(tree:publish({ mode = "tree", rootuuid = "root" }))
-    end
+    if phase == "display" then support.applied(tree:publish({ mode = "tree", rootuuid = "root" })) end
     local deferred, resolve = stl.c.Future.new_with_resolver()
     local reply
     local target = phase == "create" and tree._data or tree.state

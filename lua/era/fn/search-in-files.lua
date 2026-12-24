@@ -57,22 +57,14 @@ local function edit_setting(searcher)
       width = 100,
       title = string.format("Edit Configuration (%s)", title),
       validate = function(raw_data)
-        if type(raw_data) ~= "table" then
-          return "Invalid search_files configuration, expect an object."
-        end
+        if type(raw_data) ~= "table" then return "Invalid search_files configuration, expect an object." end
         ---@cast raw_data               era.fn.search_in_files.ISettingData
 
-        if type(raw_data.search_pattern) ~= "string" then
-          return "Invalid data.keyword, expect an string."
-        end
+        if type(raw_data.search_pattern) ~= "string" then return "Invalid data.keyword, expect an string." end
 
-        if type(raw_data.replace_pattern) ~= "string" then
-          return "Invalid data.replace_pattern, expect an string."
-        end
+        if type(raw_data.replace_pattern) ~= "string" then return "Invalid data.replace_pattern, expect an string." end
 
-        if type(raw_data.max_filesize) ~= "string" then
-          return "Invalid data.max_filesize, expect a string."
-        end
+        if type(raw_data.max_filesize) ~= "string" then return "Invalid data.max_filesize, expect a string." end
 
         if
           type(raw_data.max_matches) ~= "number"
@@ -110,9 +102,7 @@ local function edit_setting(searcher)
           o_includes:next(includes)
           o_excludes:next(excludes)
 
-          if search_pattern ~= last_keyword then
-            searcher.finder:set_content(search_pattern)
-          end
+          if search_pattern ~= last_keyword then searcher.finder:set_content(search_pattern) end
         end)
         return true
       end,
@@ -292,9 +282,7 @@ end
 ---@param reset_input                   boolean|nil
 ---@return nil
 local function search_in_files(rootpath, reset_input)
-  if reset_input then
-    searcher.finder:set_content("")
-  end
+  if reset_input then searcher.finder:set_content("") end
 
   if rootpath == "cwd" then
     rootpath = dot.path.cwd()

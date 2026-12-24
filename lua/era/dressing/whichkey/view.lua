@@ -26,9 +26,7 @@ local M = {}
 ---@param keys                           string
 ---@return string
 local function format_pressed_keys(keys)
-  if not keys or keys == "" then
-    return ""
-  end
+  if not keys or keys == "" then return "" end
 
   local parts = S.util.parse_keys(keys)
   for i, part in ipairs(parts) do
@@ -36,9 +34,7 @@ local function format_pressed_keys(keys)
     if inner then
       local term = vim.api.nvim_replace_termcodes(part, true, true, true)
       local resolved = vim.fn.keytrans(term)
-      if resolved ~= "" then
-        part = resolved
-      end
+      if resolved ~= "" then part = resolved end
     end
     parts[i] = S.util.format_key(part)
   end
@@ -84,20 +80,14 @@ function M.render()
   M.close()
 
   local nodes = S.state.get_available()
-  if next(nodes) == nil then
-    return
-  end
+  if next(nodes) == nil then return end
 
   local items = M.__to_items__(nodes)
-  if #items == 0 then
-    return
-  end
+  if #items == 0 then return end
 
   table.sort(items, function(a, b)
     -- 1. Leaf nodes (direct actions) first, groups (sub-menus) later
-    if a.is_group ~= b.is_group then
-      return not a.is_group
-    end
+    if a.is_group ~= b.is_group then return not a.is_group end
     -- 2. Alphabetical order
     return a.key < b.key
   end)
@@ -117,13 +107,9 @@ function M.close()
   local winnr = S.state.winnr
   local bufnr = S.state.popup_bufnr
 
-  if winnr and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_close(winnr, false)
-  end
+  if winnr and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, false) end
 
-  if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_delete(bufnr, { force = true })
-  end
+  if bufnr and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
 
   S.state.winnr = nil
   S.state.popup_bufnr = nil
@@ -141,9 +127,7 @@ function M.__create_win__(layout)
   local height = layout.rows + PADDING_Y * 2 + 1
   local row = vim.o.lines - height - vim.o.cmdheight - BOTTOM_OFFSET
   local col = vim.o.columns - width - RIGHT_OFFSET
-  if row < 0 then
-    row = 0
-  end
+  if row < 0 then row = 0 end
 
   local bufnr = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = bufnr })
@@ -189,22 +173,16 @@ function M.__draw__(bufnr, layout)
 
     for col_idx, item in ipairs(row) do
       -- Column spacing (except first column)
-      if col_idx > 1 then
-        line = line .. string.rep(" ", COL_SPACING)
-      end
+      if col_idx > 1 then line = line .. string.rep(" ", COL_SPACING) end
 
       -- Calculate column start position for alignment
       local target_col = padding_x + (col_idx - 1) * (layout.col_width + COL_SPACING)
       local current_width = vim.fn.strdisplaywidth(line)
-      if current_width < target_col then
-        line = line .. string.rep(" ", target_col - current_width)
-      end
+      if current_width < target_col then line = line .. string.rep(" ", target_col - current_width) end
 
       -- Key (right-aligned within key_width)
       local key_padding = layout.key_width - vim.fn.strdisplaywidth(item.key)
-      if key_padding > 0 then
-        line = line .. string.rep(" ", key_padding)
-      end
+      if key_padding > 0 then line = line .. string.rep(" ", key_padding) end
       local key_start = #line
       line = line .. item.key
       local key_end = #line
@@ -269,9 +247,7 @@ function M.__layout__(items)
   for _, item in ipairs(items) do
     max_key_w = math.max(max_key_w, vim.fn.strdisplaywidth(item.key))
     local desc_w = vim.fn.strdisplaywidth(item.desc)
-    if item.icon then
-      desc_w = desc_w + vim.fn.strdisplaywidth(item.icon) + 1
-    end
+    if item.icon then desc_w = desc_w + vim.fn.strdisplaywidth(item.icon) + 1 end
     max_desc_w = math.max(max_desc_w, desc_w)
   end
 

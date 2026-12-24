@@ -29,9 +29,7 @@ function M.term(t)
       win = require("stl.nvim.win"),
       buf = {
         close = function(bufnr)
-          if vim.api.nvim_buf_is_valid(bufnr) then
-            vim.api.nvim_buf_delete(bufnr, { force = true })
-          end
+          if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
         end,
       },
     },
@@ -53,9 +51,7 @@ function M.term(t)
     calls.starts = calls.starts + 1
     local bufnr = vim.api.nvim_get_current_buf()
     calls.bufnrs[#calls.bufnrs + 1] = bufnr
-    if calls.fail then
-      return 0
-    end
+    if calls.fail then return 0 end
     local channel = vim.api.nvim_open_term(bufnr, {})
     calls.exits[channel] = opts.on_exit
     return channel
@@ -71,9 +67,7 @@ function M.term(t)
   t:defer(function()
     term.hide()
     for _, bufnr in ipairs(calls.bufnrs) do
-      if vim.api.nvim_buf_is_valid(bufnr) then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end
   end)
   return term, calls

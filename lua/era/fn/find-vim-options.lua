@@ -33,9 +33,7 @@ local function fetch_data()
 
   for option_name, info in pairs(vim.api.nvim_get_all_options_info()) do
     local ok, value = pcall(vim.api.nvim_get_option_value, option_name, {})
-    if not ok or value == nil then
-      value = info.default
-    end
+    if not ok or value == nil then value = info.default end
 
     local text_name = stl.string.pad_end(info.name, WIDTH_NAME, " ") ---@type string
     local text_type = stl.string.pad_end(info.type, WIDTH_TYPE, " ") ---@type string
@@ -104,9 +102,7 @@ local picker = era.m.picker.ListComposer.new({
   end,
 
   on_confirm = function(composer, item)
-    if item == nil then
-      return
-    end
+    if item == nil then return end
 
     ---@cast item era.fn.find_vim_options.IItem
     composer:close()

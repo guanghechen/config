@@ -41,9 +41,7 @@ t:patch_table(vim.api, "nvim_set_decoration_provider", function(_, value)
 end)
 t:patch_table(vim.api, "nvim_create_autocmd", function(event, options)
   autocmd_calls = autocmd_calls + 1
-  if event == "OptionSet" then
-    option_patterns = options.pattern
-  end
+  if event == "OptionSet" then option_patterns = options.pattern end
   return autocmd_calls
 end)
 t:patch_table(vim.api, "nvim__redraw", function()

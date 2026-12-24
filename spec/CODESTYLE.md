@@ -90,10 +90,12 @@ Use `stl.reporter.{debug|info|warn|error}` for structured diagnostics.
 - Define keymaps with `stl.t.IKeymap[]`.
 - Bind using `stl.nvim.fn.bindkeys`.
 - Avoid introducing wrapper helpers for keymap creation unless there is strong justification.
+- Keep a deliberately compact table, like the example, with a statement-level `-- stylua: ignore`.
 
 Example:
 
 ```lua
+-- stylua: ignore
 ---@type stl.t.IKeymap[]
 local keymaps = {
   { modes = { "n" }, key = "<CR>", desc = "Select", callback = function() select() end },

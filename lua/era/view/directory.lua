@@ -92,9 +92,7 @@ end
 
 ---@return yoz.ux.treeview.Frame|nil
 function M:frame()
-  if self.view and not self.view:is_suspended() then
-    return self.view:frame()
-  end
+  if self.view and not self.view:is_suspended() then return self.view:frame() end
   return self.state and self.state:snapshot()
 end
 
@@ -104,14 +102,10 @@ end
 function M:retrieve(row)
   local frame = self:frame()
   local id = frame and frame:node_at(row)
-  if not frame or not id or not self.data then
-    return nil, false
-  end
+  if not frame or not id or not self.data then return nil, false end
   local root = frame:header().root
   local parent = root.kind == "children_of" and root.node == id
-  if parent then
-    id = frame:source():node(id).parent or id
-  end
+  if parent then id = frame:source():node(id).parent or id end
   return self.data:inspect(frame:source(), id), parent
 end
 
@@ -125,14 +119,10 @@ function M:open(directory, focus)
     self._opening = self.data and Future.resolve(self.data) or Filetree.open(directory):map(checked)
   end
   local future = self._opening:then_(function(data)
-    if self._disposed or generation ~= self._generation then
-      return nil
-    end
+    if self._disposed or generation ~= self._generation then return nil end
     self.data = data
     return resolve(data, directory):map(checked):then_(function(resource)
-      if self._disposed or generation ~= self._generation then
-        return nil
-      end
+      if self._disposed or generation ~= self._generation then return nil end
       local root = { kind = "children_of", node = resource:node() }
       local update = self.state
           and absolute(self.state, { kind = "set_root", root = root }):map(function()
@@ -140,16 +130,12 @@ function M:open(directory, focus)
           end)
         or data:create_state(root, self._display):map(checked)
       return update:map(function(state)
-        if self._disposed or generation ~= self._generation then
-          return nil
-        end
+        if self._disposed or generation ~= self._generation then return nil end
         self.state = state
         self:_filter()
         self._focus = { root = resource:node(), path = focus, sequence = state:navigation_sequence() }
         self:_attach()
-        if self.view then
-          self.view:refresh_decorations()
-        end
+        if self.view then self.view:refresh_decorations() end
         return resource
       end)
     end)
@@ -167,28 +153,20 @@ end
 ---@return nil
 function M:filter(display)
   local next_display = vim.tbl_extend("force", self._display, display)
-  if vim.deep_equal(next_display, self._display) then
-    return
-  end
+  if vim.deep_equal(next_display, self._display) then return end
   self._display = next_display
   self:_filter()
 end
 
 ---@return nil
 function M:_filter()
-  if not self.state or self._filtering or self._disposed then
-    return
-  end
+  if not self.state or self._filtering or self._disposed then return end
   local display = self._display
   self._filtering = true
   absolute(self.state, { kind = "set_display", display = display }):finally(function(ok, error)
     self._filtering = false
-    if not ok then
-      report(error)
-    end
-    if self._display ~= display then
-      self:_filter()
-    end
+    if not ok then report(error) end
+    if self._display ~= display then self:_filter() end
   end)
 end
 
@@ -196,13 +174,9 @@ end
 ---@param display                       yoz.ux.treeview.IDisplay
 ---@return boolean
 function M:shows(display)
-  if self._filtering or not self.state then
-    return false
-  end
+  if self._filtering or not self.state then return false end
   for key, value in pairs(display) do
-    if not vim.deep_equal(self._display[key], value) then
-      return false
-    end
+    if not vim.deep_equal(self._display[key], value) then return false end
   end
   local frame = self:frame()
   return frame ~= nil and frame:header().state_revision == self.state:status().revisions.state
@@ -221,9 +195,7 @@ function M:focus_path(path, row)
   if frame then
     self._focus =
       { root = frame:header().root.node, path = path, row = row, sequence = self.state:navigation_sequence() }
-    if self.view then
-      self.view:refresh_decorations()
-    end
+    if self.view then self.view:refresh_decorations() end
   end
 end
 
@@ -231,35 +203,25 @@ end
 ---@return nil
 function M:_focused(frame)
   local focus = self._focus
-  if not focus or focus.submitted or focus.root ~= frame:header().root.node then
-    return
-  end
+  if not focus or focus.submitted or focus.root ~= frame:header().root.node then return end
   if focus.sequence ~= self.state:navigation_sequence() then
     self._focus = nil
     return
   end
   local root = frame:source():node(focus.root)
-  if not root or root.completeness ~= "complete" then
-    return
-  end
-  if frame:header().data_revision ~= self.data:source():revision() then
-    return
-  end
+  if not root or root.completeness ~= "complete" then return end
+  if frame:header().data_revision ~= self.data:source():revision() then return end
   focus.submitted = true
   -- A focus outlives the operation that requested it; an entry removed since then leaves its row.
   local target = focus.path
       and resolve(self.data, focus.path):map(function(reply)
-        if type(reply) == "table" and reply.kind == "Rejected" and reply.error.code == "NotFound" then
-          return nil
-        end
+        if type(reply) == "table" and reply.kind == "Rejected" and reply.error.code == "NotFound" then return nil end
         return checked(reply)
       end)
     or Future.resolve(nil)
   target
     :then_(function(resource)
-      if self._disposed or self._focus ~= focus then
-        return
-      end
+      if self._disposed or self._focus ~= focus then return end
       self._focus = nil
       if
         self.state:navigation_sequence() ~= focus.sequence or self.state:snapshot():header().root.node ~= focus.root
@@ -272,14 +234,10 @@ function M:_focused(frame)
         local row = math.min(focus.row or 2, latest:header().row_count)
         id = row > 0 and latest:node_at(row) or nil
       end
-      if id then
-        return self.state:dispatch({ kind = "set_cursor", node = id }, { frame = latest }):map(checked)
-      end
+      if id then return self.state:dispatch({ kind = "set_cursor", node = id }, { frame = latest }):map(checked) end
     end)
     :catch(function(error)
-      if self._focus == focus then
-        self._focus = nil
-      end
+      if self._focus == focus then self._focus = nil end
       report(error)
     end)
 end
@@ -329,9 +287,7 @@ function M:decorate_row(view, frame, row, id, col, label, expanded)
   ---@cast view era.view.directory.View
   local cache = view._directory_listing
   local entry = cache and cache.entries[id]
-  if not entry then
-    return
-  end
+  if not entry then return end
   local icon = entry.directory and { stl.icon.kind.Folder, "m_fe_name_dir" } or self._icons[label]
   if not icon then
     if self._icon_count >= 512 then
@@ -403,13 +359,9 @@ end
 ---@return nil
 function M:_attach()
   local mount = self._mount
-  if not mount or not self.state or not vim.api.nvim_win_is_valid(mount.winnr) then
-    return
-  end
+  if not mount or not self.state or not vim.api.nvim_win_is_valid(mount.winnr) then return end
   if self.view and not self.view:status().closed then
-    if self.view:is_suspended() then
-      self.view:resume(mount.winnr)
-    end
+    if self.view:is_suspended() then self.view:resume(mount.winnr) end
     return
   end
   self.view = Treeview.attach(self.state, {
@@ -418,9 +370,7 @@ function M:_attach()
     keymaps = false,
     glyphs = { leaf = "", collapsed = "", expanded = "" },
     on_attach = function(view)
-      if self._mount and self._mount.on_attach then
-        self._mount.on_attach(view)
-      end
+      if self._mount and self._mount.on_attach then self._mount.on_attach(view) end
     end,
     prepare_frame = function(view, frame, first, last)
       return self:prepare_frame(frame, view, first, last)
@@ -430,9 +380,7 @@ function M:_attach()
     end,
     on_frame = function(frame)
       self:_focused(frame)
-      if self._mount then
-        self._mount.on_frame(frame)
-      end
+      if self._mount then self._mount.on_frame(frame) end
     end,
     on_error = report,
   })

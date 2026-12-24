@@ -196,14 +196,10 @@ return {
         end,
         condition = function(self, ctx)
           local cwd = self:cwd(ctx)
-          if cwd == nil then
-            return false
-          end
+          if cwd == nil then return false end
           local command = self:command(ctx) ---@type string
           local key = table.concat({ command, cwd, fns.biome_config_stamp(cwd), ctx.filename }, "\n") ---@type string
-          if biome_enabled[key] ~= nil then
-            return biome_enabled[key]
-          end
+          if biome_enabled[key] ~= nil then return biome_enabled[key] end
 
           -- Let Biome resolve JSONC, extends and per-file overrides without parsing buffer contents.
           local result = vim
@@ -218,9 +214,7 @@ return {
           local message = "The content was not formatted because the formatter is currently disabled." ---@type string
           local disabled = result.code == 1 and (result.stderr or ""):find(message, 1, true) ~= nil
           -- Only a clear answer outlives this selection; a timeout or crash is asked again next time.
-          if result.code == 0 or disabled then
-            biome_enabled[key] = not disabled
-          end
+          if result.code == 0 or disabled then biome_enabled[key] = not disabled end
           return not disabled
         end,
       },
@@ -274,21 +268,15 @@ return {
     },
     format_on_save = function(bufnr)
       local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-      if ignored.filetypes[filetype] then
-        return
-      end
+      if ignored.filetypes[filetype] then return end
 
       -- Disable autoformat for files in ignored directories, lockfiles and binary files
       local filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
       local filename = vim.fs.basename(filepath) ---@type string
       local extension = filename:match("%.([^.]+)$") ---@type string|nil
-      if ignored.filenames[filename] or (extension ~= nil and ignored.extensions[extension]) then
-        return
-      end
+      if ignored.filenames[filename] or (extension ~= nil and ignored.extensions[extension]) then return end
       for dirpath in vim.fs.parents(filepath) do
-        if ignored.dirnames[vim.fs.basename(dirpath)] then
-          return
-        end
+        if ignored.dirnames[vim.fs.basename(dirpath)] then return end
       end
 
       return {

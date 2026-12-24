@@ -34,16 +34,10 @@ function M.env(position)
     refresh = function(context, token)
       local path = dot.context.lsp.python_venv_path:snapshot()
       local venv = path and path ~= "" and yoz.path.basename(path) or nil
-      if context.filetype ~= "python" and venv == nil then
-        return nil
-      end
+      if context.filetype ~= "python" and venv == nil then return nil end
       local python = dot.context.lsp.get_python_bin_path()
-      if python == nil then
-        return snapshot(nil, venv, path)
-      end
-      if versions[python] then
-        return snapshot(versions[python], venv, path)
-      end
+      if python == nil then return snapshot(nil, venv, path) end
+      if versions[python] then return snapshot(versions[python], venv, path) end
 
       return Future.new(function(resolve, reject)
         local finished = false
@@ -51,13 +45,9 @@ function M.env(position)
         local process
         ---@return nil
         local function finish(ok, result)
-          if finished then
-            return
-          end
+          if finished then return end
           finished = true
-          if subscription then
-            subscription:unsubscribe()
-          end
+          if subscription then subscription:unsubscribe() end
           if ok then
             resolve(result)
           else
@@ -68,9 +58,7 @@ function M.env(position)
           { python, "--version" },
           { text = true },
           vim.schedule_wrap(function(result)
-            if finished or token:is_cancelled() then
-              return
-            end
+            if finished or token:is_cancelled() then return end
             if result.code ~= 0 then
               finish(false, result.stderr or "Failed to read Python version")
               return

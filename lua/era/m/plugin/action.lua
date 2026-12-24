@@ -49,9 +49,7 @@ end
 ---@param action                        era.m.plugin.ActionEnum
 ---@return boolean
 local function begin_action(action)
-  if M._running then
-    return false
-  end
+  if M._running then return false end
   M._running = true
   M._action = action
   M._tasks = {}
@@ -88,18 +86,14 @@ end
 ---@param on_progress                   ?fun(): nil
 ---@return stl.c.Future                 Resolves with nil when install completes
 function M.install(on_progress)
-  if not begin_action("install") then
-    return stl.c.Future.resolve(nil)
-  end
+  if not begin_action("install") then return stl.c.Future.resolve(nil) end
 
   local specs = State.specs ---@type era.m.plugin.IPluginSpec[]
   local to_install = {} ---@type era.m.plugin.IPluginSpec[]
 
   for _, spec in ipairs(specs) do
     local path = dot.path.join(State.options.root, spec.name) ---@type string
-    if not yoz.path.is_exist(path) then
-      to_install[#to_install + 1] = spec
-    end
+    if not yoz.path.is_exist(path) then to_install[#to_install + 1] = spec end
   end
 
   if #to_install == 0 then
@@ -113,9 +107,7 @@ end
 ---@param on_progress                   ?fun(): nil
 ---@return stl.c.Future                 Resolves with nil when sync completes
 function M.sync(on_progress)
-  if not begin_action("sync") then
-    return stl.c.Future.resolve(nil)
-  end
+  if not begin_action("sync") then return stl.c.Future.resolve(nil) end
 
   State.reload_lock()
   return finish_action(M.__sync_plugins__(State.specs, on_progress))
@@ -124,9 +116,7 @@ end
 ---@param on_progress                   ?fun(): nil
 ---@return stl.c.Future                 Resolves with nil when update completes
 function M.update(on_progress)
-  if not begin_action("update") then
-    return stl.c.Future.resolve(nil)
-  end
+  if not begin_action("update") then return stl.c.Future.resolve(nil) end
 
   local specs = State.specs ---@type era.m.plugin.IPluginSpec[]
   State.load_lock()
@@ -137,9 +127,7 @@ end
 ---@param on_progress                   ?fun(): nil
 ---@return stl.c.Future Resolves with nil when clean completes
 function M.clean(on_progress)
-  if not begin_action("clean") then
-    return stl.c.Future.resolve(nil)
-  end
+  if not begin_action("clean") then return stl.c.Future.resolve(nil) end
 
   local to_clean = State.collect_orphan_plugins() ---@type string[]
 
@@ -159,9 +147,7 @@ function M.clean(on_progress)
       to_commit = nil,
     }
     M._tasks[name] = task
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local path = dot.path.join(State.options.root, name) ---@type string
     local ok = M.__rm_recursive__(path) ---@type boolean
@@ -172,9 +158,7 @@ function M.clean(on_progress)
       task.status = "error"
       task.message = "Failed to remove"
     end
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
   end
 
   State.remove_orphan_lock_entries()
@@ -187,9 +171,7 @@ end
 ---@param on_progress                   ?fun(): nil
 ---@return stl.c.Future                 Resolves with nil when build completes
 function M.build(name, on_progress)
-  if M._running then
-    return stl.c.Future.resolve(nil)
-  end
+  if M._running then return stl.c.Future.resolve(nil) end
 
   local Loader = require("era.m.plugin.loader")
   local plugin_state = Loader.get(name) ---@type era.m.plugin.IPluginState|nil
@@ -212,9 +194,7 @@ function M.build(name, on_progress)
     return stl.c.Future.resolve(nil)
   end
 
-  if not begin_action("build") then
-    return stl.c.Future.resolve(nil)
-  end
+  if not begin_action("build") then return stl.c.Future.resolve(nil) end
 
   ---@type era.m.plugin.ITaskState
   local task = {
@@ -227,9 +207,7 @@ function M.build(name, on_progress)
     to_commit = nil,
   }
   M._tasks[name] = task
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 
   local function finish(result)
     if result and result.ok then
@@ -241,9 +219,7 @@ function M.build(name, on_progress)
     end
 
     M._running = false
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return nil
   end
 
@@ -373,19 +349,13 @@ function M.__run_build__(spec, path, task, on_output, token)
       ---@param err ?string
       ---@param data ?string
       local function on_data(err, data)
-        if err or not data or not task then
-          return
-        end
+        if err or not data or not task then return end
         for line in data:gmatch("[^\r\n]+") do
           output_lines[#output_lines + 1] = line
-          if #output_lines > MAX_OUTPUT_LINES then
-            table.remove(output_lines, 1)
-          end
+          if #output_lines > MAX_OUTPUT_LINES then table.remove(output_lines, 1) end
         end
         task.output = output_lines
-        if on_output then
-          vim.schedule(on_output)
-        end
+        if on_output then vim.schedule(on_output) end
       end
 
       local ok, err = pcall(vim.system, stl.shell.get_shell_args(build), {
@@ -405,16 +375,12 @@ function M.__run_build__(spec, path, task, on_output, token)
             resolve({ ok = true, err = nil })
           else
             local message = result.stderr
-            if not message or vim.trim(message) == "" then
-              message = output_lines[#output_lines]
-            end
+            if not message or vim.trim(message) == "" then message = output_lines[#output_lines] end
             resolve({ ok = false, err = message or "Build command failed" })
           end
         end)
       end)
-      if not ok then
-        resolve({ ok = false, err = tostring(err) })
-      end
+      if not ok then resolve({ ok = false, err = tostring(err) }) end
       return
     end
 
@@ -547,9 +513,7 @@ function M.__run_plugin_jobs__(specs, action, worker, on_progress)
     jobs[#jobs + 1] = function()
       task.status = "running"
       task.message = ""
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
 
       local future = stl.async.run_future(function()
         worker(spec, task)
@@ -557,18 +521,14 @@ function M.__run_plugin_jobs__(specs, action, worker, on_progress)
       future:finally(function(ok, err)
         if not ok then
           set_task_error(task, err)
-          if on_progress then
-            on_progress()
-          end
+          if on_progress then on_progress() end
         end
       end)
       return future
     end
   end
 
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
   return M.__throttle_jobs__(jobs)
 end
 
@@ -586,16 +546,12 @@ function M.__install_single_plugin__(spec, task, new_lock, on_progress)
 
   task.step = "cloning"
   task.message = "Cloning..."
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 
   local clone_result = stl.git.act.clone(url, path, spec.branch):await()
   if not clone_result or not clone_result.ok then
     set_task_error(task, clone_result and clone_result.stderr or "unknown error", "Clone failed")
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -604,9 +560,7 @@ function M.__install_single_plugin__(spec, task, new_lock, on_progress)
     task.status = "error"
     task.step = nil
     task.message = "Failed to get commit info"
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -617,16 +571,12 @@ function M.__install_single_plugin__(spec, task, new_lock, on_progress)
   if spec.build then
     task.step = "building"
     task.message = "Building..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local build_result = M.__run_build__(spec, path, task, on_progress):await()
     if not build_result or not build_result.ok then
       set_task_error(task, build_result and build_result.err or "unknown error", "Build failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
   end
@@ -637,9 +587,7 @@ function M.__install_single_plugin__(spec, task, new_lock, on_progress)
 
   local commits = M.__fetch_commits__(path, info.commit .. "~10", info.commit):await()
   task.commits = commits
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 end
 
 ---@param specs                         era.m.plugin.IPluginSpec[]
@@ -648,9 +596,7 @@ end
 function M.__install_plugins__(specs, on_progress)
   local total = #specs ---@type integer
 
-  if total == 0 then
-    return stl.c.Future.resolve(nil)
-  end
+  if total == 0 then return stl.c.Future.resolve(nil) end
 
   State.load_lock()
 
@@ -681,17 +627,13 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
   if not installed then
     task.step = "cloning"
     task.message = "Cloning..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local url = spec.url or ("https://github.com/" .. name) ---@type string
     local clone_result = stl.git.act.clone(url, path, lock.branch or spec.branch):await()
     if not clone_result or not clone_result.ok then
       set_task_error(task, clone_result and clone_result.stderr or "unknown error", "Clone failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
   end
@@ -701,9 +643,7 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
     task.status = "error"
     task.step = nil
     task.message = "Not a git repo"
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -712,25 +652,19 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
   if installed then
     task.step = "checking"
     task.message = "Checking worktree..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local dirty_result = M.__git_is_dirty__(path):await()
     if not dirty_result or not dirty_result.ok then
       set_task_error(task, dirty_result and dirty_result.err or "unknown error", "Status failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
     if dirty_result.dirty then
       task.status = "error"
       task.step = nil
       task.message = "Dirty worktree"
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
   end
@@ -739,9 +673,7 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
     task.status = "done"
     task.step = nil
     task.message = "Already synced"
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -749,32 +681,24 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
     if installed then
       task.step = "fetching"
       task.message = "Fetching..."
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
 
       local fetch_result = M.__git_fetch__(path, lock.branch or spec.branch):await()
       if not fetch_result or not fetch_result.ok then
         set_task_error(task, fetch_result and fetch_result.err or "unknown error", "Fetch failed")
-        if on_progress then
-          on_progress()
-        end
+        if on_progress then on_progress() end
         return
       end
     end
 
     task.step = "checkout"
     task.message = "Checking out lock..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local checkout_result = M.__git_checkout__(path, target_commit):await()
     if not checkout_result or not checkout_result.ok then
       set_task_error(task, checkout_result and checkout_result.err or "unknown error", "Checkout failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
 
@@ -783,9 +707,7 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
       task.status = "error"
       task.step = nil
       task.message = "Checkout verification failed"
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
   end
@@ -793,16 +715,12 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
   if spec.build then
     task.step = "building"
     task.message = "Building..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local build_result = M.__run_build__(spec, path, task, on_progress):await()
     if not build_result or not build_result.ok then
       set_task_error(task, build_result and build_result.err or "unknown error", "Build failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
   end
@@ -811,9 +729,7 @@ function M.__sync_single_plugin__(spec, task, lock, on_progress)
   task.step = nil
   task.message = "Synced"
   task.commits = M.__fetch_commits__(path, info.commit, target_commit):await()
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 end
 
 ---@param specs                         era.m.plugin.IPluginSpec[]
@@ -848,9 +764,7 @@ function M.__sync_plugins__(specs, on_progress)
   end
 
   if #pinned == 0 then
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return stl.c.Future.resolve(nil)
   end
 
@@ -876,16 +790,12 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
     local url = spec.url or ("https://github.com/" .. name) ---@type string
     task.step = "cloning"
     task.message = "Cloning..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local clone_result = stl.git.act.clone(url, path, spec.branch):await()
     if not clone_result or not clone_result.ok then
       set_task_error(task, clone_result and clone_result.stderr or "unknown error", "Clone failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
 
@@ -894,9 +804,7 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
       task.status = "error"
       task.step = nil
       task.message = "Failed to get commit info"
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
 
@@ -907,16 +815,12 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
     if spec.build then
       task.step = "building"
       task.message = "Building..."
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
 
       local build_result = M.__run_build__(spec, path, task, on_progress):await()
       if not build_result or not build_result.ok then
         set_task_error(task, build_result and build_result.err or "unknown error", "Build failed")
-        if on_progress then
-          on_progress()
-        end
+        if on_progress then on_progress() end
         return
       end
     end
@@ -927,9 +831,7 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
 
     local commits = M.__fetch_commits__(path, info.commit .. "~10", info.commit):await()
     task.commits = commits
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -938,25 +840,19 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
     task.status = "error"
     task.step = nil
     task.message = "Not a git repo"
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
   task.from_commit = info.commit and info.commit:sub(1, 7) or nil
   task.step = "fetching"
   task.message = "Fetching..."
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 
   local fetch_result = M.__git_fetch__(path):await()
   if not fetch_result or not fetch_result.ok then
     set_task_error(task, fetch_result and fetch_result.err or "unknown error", "Fetch failed")
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -967,9 +863,7 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
     task.status = "error"
     task.step = nil
     task.message = "No target commit"
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -980,24 +874,18 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
     task.step = nil
     task.message = "Already up to date"
     new_lock[name] = { branch = branch, commit = target_commit }
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
   task.step = "checkout"
   task.message = "Checking out..."
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 
   local checkout_result = M.__git_checkout__(path, target_commit):await()
   if not checkout_result or not checkout_result.ok then
     set_task_error(task, checkout_result and checkout_result.err or "unknown error", "Checkout failed")
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
     return
   end
 
@@ -1006,16 +894,12 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
   if spec.build then
     task.step = "building"
     task.message = "Building..."
-    if on_progress then
-      on_progress()
-    end
+    if on_progress then on_progress() end
 
     local build_result = M.__run_build__(spec, path, task, on_progress):await()
     if not build_result or not build_result.ok then
       set_task_error(task, build_result and build_result.err or "unknown error", "Build failed")
-      if on_progress then
-        on_progress()
-      end
+      if on_progress then on_progress() end
       return
     end
   end
@@ -1028,9 +912,7 @@ function M.__update_single_plugin__(spec, task, new_lock, on_progress)
     local commits = M.__fetch_commits__(path, info.commit, target_commit):await()
     task.commits = commits
   end
-  if on_progress then
-    on_progress()
-  end
+  if on_progress then on_progress() end
 end
 
 ---@param specs                         era.m.plugin.IPluginSpec[]
@@ -1039,9 +921,7 @@ end
 function M.__update_plugins__(specs, on_progress)
   local total = #specs ---@type integer
 
-  if total == 0 then
-    return stl.c.Future.resolve(nil)
-  end
+  if total == 0 then return stl.c.Future.resolve(nil) end
 
   State.load_lock()
 
@@ -1061,9 +941,7 @@ end
 ---@return stl.c.Future
 function M.__throttle_jobs__(jobs)
   local total = #jobs ---@type integer
-  if total == 0 then
-    return stl.c.Future.resolve({})
-  end
+  if total == 0 then return stl.c.Future.resolve({}) end
 
   return stl.c.Future.new(function(resolve)
     local running = 0 ---@type integer

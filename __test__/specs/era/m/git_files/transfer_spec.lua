@@ -14,9 +14,7 @@ local function entry(path, status, previous)
 end
 
 t:test("literal NUL pathspecs stage metacharacters, tabs and newlines without matching siblings", function()
-  if stl.env.IS_WIN then
-    t.skip("Windows forbids '*', ':', tabs and line breaks in filenames")
-  end
+  if stl.env.IS_WIN then t.skip("Windows forbids '*', ':', tabs and line breaks in filenames") end
   local root = support.repo(t)
   local paths = { "literal*.lua", ":(glob)star.lua", "tab\tfile.lua", "line\nfile.lua" }
   for _, path in ipairs(paths) do

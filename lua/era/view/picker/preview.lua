@@ -89,9 +89,7 @@ function M.new(props)
     value = stl.c.Observable.from_value(true),
     task = function()
       local bufnr = self._bufnr ---@type integer|nil
-      if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-        return
-      end
+      if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
 
       local target = tree_target and tree_target()
       if target then
@@ -155,9 +153,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return nil
-  end
+  if self._disposed then return nil end
   self:__clear_tree__()
   self._disposed = true
   self._tree_state, self._tree_owner = nil, nil
@@ -231,9 +227,7 @@ function M:create_buf()
   self:__health__()
 
   local bufnr = self._bufnr ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    return bufnr, false
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then return bufnr, false end
 
   bufnr = vim.api.nvim_create_buf(false, true) ---@type integer
   self._bufnr = bufnr
@@ -257,9 +251,7 @@ function M:create_win(winopts, dimension)
   self:__health__()
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    return winnr, false
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then return winnr, false end
 
   local result = self._last_result ---@type era.view.picker.preview.IDrawResult|nil
   local bufnr = self:create_buf() ---@type integer
@@ -315,15 +307,11 @@ function M:create_win(winopts, dimension)
       local relative_number = self._relative_number and result.number ---@type boolean
       vim.api.nvim_set_option_value("relativenumber", relative_number, { win = winnr, scope = "local" })
     end
-    if result.wrap ~= nil then
-      vim.api.nvim_set_option_value("wrap", result.wrap, { win = winnr, scope = "local" })
-    end
+    if result.wrap ~= nil then vim.api.nvim_set_option_value("wrap", result.wrap, { win = winnr, scope = "local" }) end
     if result.whitespaces ~= nil then
       vim.api.nvim_set_option_value("list", result.whitespaces, { win = winnr, scope = "local" })
     end
-    if result.lnum ~= nil then
-      pcall(vim.api.nvim_win_set_cursor, winnr, { result.lnum, result.col or 0 })
-    end
+    if result.lnum ~= nil then pcall(vim.api.nvim_win_set_cursor, winnr, { result.lnum, result.col or 0 }) end
   end
   return winnr, true
 end
@@ -336,14 +324,10 @@ function M:__clear_tree__(preserve_window)
   self._tree_epoch = (self._tree_epoch or 0) + 1
   self._tree_target = nil
   if self._tree_view then
-    if preserve_window then
-      self:__replace_buffer__()
-    end
+    if preserve_window then self:__replace_buffer__() end
     self._tree_view:detach()
     self._tree_view = nil
-    if not preserve_window then
-      self._bufnr = nil
-    end
+    if not preserve_window then self._bufnr = nil end
   end
 end
 
@@ -360,9 +344,7 @@ function M:__replace_buffer__()
     vim.api.nvim_set_option_value("winhighlight", winhighlight, { win = self._winnr, scope = "local" })
     vim.api.nvim_set_option_value("winfixbuf", true, { win = self._winnr })
   end
-  if previous and vim.api.nvim_buf_is_valid(previous) then
-    vim.api.nvim_buf_delete(previous, { force = true })
-  end
+  if previous and vim.api.nvim_buf_is_valid(previous) then vim.api.nvim_buf_delete(previous, { force = true }) end
   return bufnr
 end
 
@@ -370,9 +352,7 @@ end
 ---@return nil
 function M:__show_tree__(target)
   local winnr = self._winnr
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) then return end
   local previous = self._tree_target
   if
     previous
@@ -388,9 +368,7 @@ function M:__show_tree__(target)
   target.owner
     :preview_state(target.key, target.foldempty, self._tree_owner == target.owner and self._tree_state or nil)
     :finally(function(ok, state)
-      if self._disposed or self._tree_epoch ~= epoch or not vim.api.nvim_win_is_valid(winnr) then
-        return
-      end
+      if self._disposed or self._tree_epoch ~= epoch or not vim.api.nvim_win_is_valid(winnr) then return end
       if not ok then
         self._tree_target = nil
         stl.reporter.error({ from = self.fullname, subject = "Treeview preview", message = tostring(state) })
@@ -457,9 +435,7 @@ function M:resize(dimension)
   self:__health__()
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return self
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return self end
 
   local wincfg = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
   wincfg.row = dimension.row
@@ -494,14 +470,10 @@ end
 ---@return era.view.PickerPreview
 function M:__update_winopts__()
   local result = self._last_result ---@type era.view.picker.preview.IDrawResult
-  if result == nil then
-    return self
-  end
+  if result == nil then return self end
 
   local winnr = self._winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return self
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return self end
 
   local wincfg = vim.api.nvim_win_get_config(winnr) ---@type vim.api.keyset.win_config
   wincfg.title = result.title
@@ -516,15 +488,11 @@ function M:__update_winopts__()
     local relative_number = self._relative_number and result.number ---@type boolean
     vim.api.nvim_set_option_value("relativenumber", relative_number, { win = winnr, scope = "local" })
   end
-  if result.wrap ~= nil then
-    vim.api.nvim_set_option_value("wrap", result.wrap, { win = winnr, scope = "local" })
-  end
+  if result.wrap ~= nil then vim.api.nvim_set_option_value("wrap", result.wrap, { win = winnr, scope = "local" }) end
   if result.whitespaces ~= nil then
     vim.api.nvim_set_option_value("list", result.whitespaces, { win = winnr, scope = "local" })
   end
-  if result.lnum ~= nil then
-    pcall(vim.api.nvim_win_set_cursor, winnr, { result.lnum, result.col or 0 })
-  end
+  if result.lnum ~= nil then pcall(vim.api.nvim_win_set_cursor, winnr, { result.lnum, result.col or 0 }) end
 
   vim.api.nvim_win_set_config(winnr, wincfg)
   return self

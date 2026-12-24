@@ -52,9 +52,7 @@ t:test("draw renders only in the active window for a shared buffer", function()
   vim.cmd("vsplit")
   local active_winnr = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(active_winnr) then
-      vim.api.nvim_win_close(active_winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(active_winnr) then vim.api.nvim_win_close(active_winnr, true) end
   end)
   vim.api.nvim_win_set_cursor(active_winnr, { 6, 4 })
 

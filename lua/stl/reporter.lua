@@ -33,9 +33,7 @@ function M.log(level, options)
   local highlights = options.highlights ---@type stl.t.IHighlight[]|nil
 
   local title = options.title or options.from ---@type string
-  if options.title == nil and options.subject ~= nil then
-    title = title .. " │ " .. options.subject
-  end
+  if options.title == nil and options.subject ~= nil then title = title .. " │ " .. options.subject end
 
   if options.details ~= nil then
     local ok, details = pcall(vim.json.encode, options.details, { indent = "  ", sort_keys = false })

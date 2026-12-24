@@ -130,9 +130,7 @@ end
 ---@param task                          era.t.INotifierTask
 ---@return integer
 local function measure_task_height(task)
-  if task.isempty then
-    return 0
-  end
+  if task.isempty then return 0 end
 
   local height = #task.lines + 1 ---@type integer
   return math.min(height, 42, math.floor(vim.o.lines * 0.4)) ---@type integer
@@ -186,14 +184,10 @@ local scheduler = stl.c.Scheduler.new({
   value = stl.c.Observable.from_value(true),
   task = function()
     local notification_paused = dot.state.status.notification_paused:snapshot() ---@type boolean
-    if notification_paused then
-      return true
-    end
+    if notification_paused then return true end
 
     local ok, error = pcall(M.__handle__)
-    if ok then
-      return true
-    end
+    if ok then return true end
 
     vim.schedule(function()
       M.notify({
@@ -233,20 +227,14 @@ function M.dismiss_by_group(group)
 
   local dismissing = {} ---@type era.t.INotifierWindow[]
   for _, win in ipairs(__WINS__) do
-    if win.task.group == group then
-      dismissing[#dismissing + 1] = win
-    end
+    if win.task.group == group then dismissing[#dismissing + 1] = win end
   end
 
-  if #dismissing == 0 then
-    return
-  end
+  if #dismissing == 0 then return end
 
   local remaining = {} ---@type era.t.INotifierWindow[]
   for _, win in ipairs(__WINS__) do
-    if win.task.group ~= group then
-      remaining[#remaining + 1] = win
-    end
+    if win.task.group ~= group then remaining[#remaining + 1] = win end
   end
   __WINS__ = remaining
 
@@ -287,9 +275,7 @@ function M.copy_history()
     lines[#lines + 1] = ""
   end
 
-  if #lines > 0 and lines[#lines] == "" then
-    lines[#lines] = nil
-  end
+  if #lines > 0 and lines[#lines] == "" then lines[#lines] = nil end
 
   local content = table.concat(lines, "\n") ---@type string
   stl.nvim.fn.copy(content)
@@ -356,9 +342,7 @@ function M.notify(params)
   local notification_priority = Levels[notification_level] ---@type integer
   local priority = Levels[level] ---@type integer
 
-  if anonymous ~= true then
-    __TASK_HISTORY__:enqueue(task)
-  end
+  if anonymous ~= true then __TASK_HISTORY__:enqueue(task) end
 
   vim.schedule(function()
     if silent ~= true and not notification_paused and priority >= notification_priority then
@@ -393,9 +377,7 @@ function M.notify(params)
         end
       end
 
-      if not inserted then
-        __TASKS__:enqueue(task)
-      end
+      if not inserted then __TASKS__:enqueue(task) end
       M.schedule()
     end
   end)
@@ -404,9 +386,7 @@ end
 --- Install notify, observers, and UI event hooks once; history reads do not activate them.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
   initialized = true
 
   vim.notify = M
@@ -474,9 +454,7 @@ function M.__create_buf_as_needed__(win)
 
     -- A missing parser makes language.add return nil rather than raise.
     local lang = vim.treesitter.language.get_lang("markdown") or "markdown" ---@type string
-    if vim.treesitter.language.add(lang) then
-      vim.treesitter.start(bufnr, lang)
-    end
+    if vim.treesitter.language.add(lang) then vim.treesitter.start(bufnr, lang) end
   else
     vim.api.nvim_set_option_value("readonly", false, { buf = bufnr })
   end
@@ -588,9 +566,7 @@ end
 ---@param width                         integer
 ---@return string
 function M.__gen_winbar__(task, width)
-  if task.isempty then
-    return ""
-  end
+  if task.isempty then return "" end
 
   local max_width_title = width - 14 ---@type integer
   local text_title = task.times > 1 and string.format("%s (x%d) ", task.title, task.times) or task.title ---@type string
@@ -683,9 +659,7 @@ function M.__handle__()
 
       local height = measure_task_height(win.task) ---@type integer
       local next_row = row + height + 3 ---@type integer
-      if next_row > vim.o.lines then
-        break
-      end
+      if next_row > vim.o.lines then break end
 
       win.row = row ---@type integer
       row = next_row ---@type integer
@@ -712,9 +686,7 @@ function M.__handle__()
       end
     end
 
-    if not consumed and candidate ~= nil then
-      __TASKS__:enqueue_front(candidate)
-    end
+    if not consumed and candidate ~= nil then __TASKS__:enqueue_front(candidate) end
 
     if n < N then
       for index = N, n + 1, -1 do
@@ -726,9 +698,7 @@ function M.__handle__()
       break
     end
 
-    if not consumed or candidate == nil then
-      break
-    end
+    if not consumed or candidate == nil then break end
   end
 
   for _, win in ipairs(invalid_wins) do

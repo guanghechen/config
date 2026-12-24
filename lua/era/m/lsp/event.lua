@@ -48,9 +48,7 @@ local function reconcile_inlay_hints()
   inlay_hints_reconcile_queued = false
   local mode = vim.api.nvim_get_mode().mode ---@type string
   -- The command line and an operator waiting for its motion end with another mode change.
-  if mode:find("^c") ~= nil or mode:find("^no") ~= nil then
-    return
-  end
+  if mode:find("^c") ~= nil or mode:find("^no") ~= nil then return end
   local typing_bufnr = is_typing(mode) and vim.api.nvim_get_current_buf() or nil ---@type integer|nil
   for bufnr in pairs(inlay_hints_paused) do
     if bufnr ~= typing_bufnr then
@@ -69,9 +67,7 @@ local function reconcile_inlay_hints()
       end
     end
   end
-  if typing_bufnr ~= nil then
-    pause_inlay_hints(typing_bufnr)
-  end
+  if typing_bufnr ~= nil then pause_inlay_hints(typing_bufnr) end
 end
 
 ---@return nil
@@ -137,9 +133,7 @@ local foldexpr_states = {}
 ---@return nil
 local function prune_invalid_windows(state)
   for winnr in pairs(state.windows) do
-    if not vim.api.nvim_win_is_valid(winnr) then
-      state.windows[winnr] = nil
-    end
+    if not vim.api.nvim_win_is_valid(winnr) then state.windows[winnr] = nil end
   end
 end
 
@@ -147,9 +141,7 @@ end
 ---@return nil
 local function apply_lsp_foldexpr(bufnr)
   local state = foldexpr_states[bufnr] ---@type era.m.lsp.event.IFoldexprState|nil
-  if state ~= nil then
-    prune_invalid_windows(state)
-  end
+  if state ~= nil then prune_invalid_windows(state) end
 
   local visible = false ---@type boolean
   for _, winnr in ipairs(vim.api.nvim_list_wins()) do
@@ -179,9 +171,7 @@ end
 ---@return nil
 local function restore_foldexpr(bufnr)
   local state = foldexpr_states[bufnr] ---@type era.m.lsp.event.IFoldexprState|nil
-  if state ~= nil then
-    prune_invalid_windows(state)
-  end
+  if state ~= nil then prune_invalid_windows(state) end
   local fallback = state and state.fallback or vim.api.nvim_get_option_value("foldexpr", { scope = "global" }) ---@type string
 
   for _, winnr in ipairs(vim.api.nvim_list_wins()) do
@@ -202,15 +192,11 @@ local function restore_foldexpr(bufnr)
         end
         vim.api.nvim_set_option_value("foldexpr", saved or fallback, { win = winnr, scope = "local" })
       end
-      if state ~= nil then
-        state.windows[winnr] = nil
-      end
+      if state ~= nil then state.windows[winnr] = nil end
     end
   end
 
-  if state ~= nil and next(state.windows) == nil then
-    foldexpr_states[bufnr] = nil
-  end
+  if state ~= nil and next(state.windows) == nil then foldexpr_states[bufnr] = nil end
 end
 
 ---@param bufnr                         integer
@@ -264,16 +250,12 @@ function M.rename_buf(from, to)
     local filetype, on_detect = vim.filetype.match({ filename = to, buf = from_bufnr })
     filetype = filetype or ""
     if filetype ~= old_filetype then
-      if on_detect ~= nil then
-        on_detect(from_bufnr)
-      end
+      if on_detect ~= nil then on_detect(from_bufnr) end
       -- FileType lets enabled LSP configurations select clients for the new language.
       vim.api.nvim_set_option_value("filetype", filetype, { buf = from_bufnr })
     else
       for _, client in ipairs(clients) do
-        if not vim.lsp.is_enabled(client.name) then
-          vim.lsp.buf_attach_client(from_bufnr, client.id)
-        end
+        if not vim.lsp.is_enabled(client.name) then vim.lsp.buf_attach_client(from_bufnr, client.id) end
       end
       -- Same-language moves can cross project roots; only rerun LSP config selection.
       for _, autocmd in ipairs(vim.api.nvim_get_autocmds({ event = "FileType" })) do
@@ -404,9 +386,7 @@ end
 ---@return nil
 local function reconcile_keymaps(bufnr, exclude_client_id)
   local state = keymap_states[bufnr]
-  if state == nil then
-    return
-  end
+  if state == nil then return end
   if not vim.api.nvim_buf_is_valid(bufnr) then
     keymap_states[bufnr] = nil
     return
@@ -456,14 +436,10 @@ local function reconcile_keymaps(bufnr, exclude_client_id)
 
   local client_keymaps_list = {} ---@type era.m.lsp.event.IClientKeymaps[]
   for client_id, client_keymaps in pairs(state.clients) do
-    if attached_client_ids[client_id] then
-      client_keymaps_list[#client_keymaps_list + 1] = client_keymaps
-    end
+    if attached_client_ids[client_id] then client_keymaps_list[#client_keymaps_list + 1] = client_keymaps end
   end
   table.sort(client_keymaps_list, function(a, b)
-    if a.name == b.name then
-      return a.id < b.id
-    end
+    if a.name == b.name then return a.id < b.id end
     return a.name < b.name
   end)
   for _, client_keymaps in ipairs(client_keymaps_list) do
@@ -476,9 +452,7 @@ end
 ---@return boolean
 local function changes_keymaps(registrations)
   for _, registration in ipairs(registrations) do
-    if KEYMAP_METHODS[registration.method] then
-      return true
-    end
+    if KEYMAP_METHODS[registration.method] then return true end
   end
   return false
 end
@@ -487,9 +461,7 @@ end
 ---@return nil
 local function reconcile_client_keymaps(client_id)
   local client = vim.lsp.get_client_by_id(client_id)
-  if client == nil then
-    return
-  end
+  if client == nil then return end
   for bufnr in pairs(client.attached_buffers) do
     reconcile_keymaps(bufnr)
   end
@@ -497,9 +469,7 @@ end
 
 ---@return nil
 function M.dressing()
-  if dressed then
-    return
-  end
+  if dressed then return end
 
   local register_capability = assert(vim.lsp.handlers[Methods.client_registerCapability])
   local unregister_capability = assert(vim.lsp.handlers[Methods.client_unregisterCapability])
@@ -528,9 +498,7 @@ function M.dressing()
     group = augroup_inlayhint,
     callback = function(args)
       if not is_typing(args.match:match(":(.*)$") or "") then
-        if next(inlay_hints_paused) ~= nil then
-          queue_inlay_hints_reconcile()
-        end
+        if next(inlay_hints_paused) ~= nil then queue_inlay_hints_reconcile() end
       elseif not inlay_hints_paused[args.buf] then
         -- A typed key pauses at once, before a change made on the way in (cc, o) is notified and requests
         -- hints. Pending keys (a mapping, a repeat, a macro) may only pass through and wait for the mode
@@ -556,9 +524,7 @@ function M.dressing()
     group = augroup_detach,
     callback = function(args)
       local client = vim.lsp.get_client_by_id(args.data.client_id) ---@type vim.lsp.Client|nil
-      if client ~= nil then
-        M.on_detach(client, args.buf)
-      end
+      if client ~= nil then M.on_detach(client, args.buf) end
     end,
   })
   -- The display switches act on attached buffers without restarting servers; on_attach applies them to later
@@ -568,16 +534,12 @@ function M.dressing()
 
   vim.lsp.handlers[Methods.client_registerCapability] = function(err, params, ctx, config)
     local result = register_capability(err, params, ctx, config) ---@type any
-    if changes_keymaps(params.registrations or {}) then
-      reconcile_client_keymaps(ctx.client_id)
-    end
+    if changes_keymaps(params.registrations or {}) then reconcile_client_keymaps(ctx.client_id) end
     return result
   end
   vim.lsp.handlers[Methods.client_unregisterCapability] = function(err, params, ctx, config)
     local result = unregister_capability(err, params, ctx, config) ---@type any
-    if changes_keymaps(params.unregisterations or {}) then
-      reconcile_client_keymaps(ctx.client_id)
-    end
+    if changes_keymaps(params.unregisterations or {}) then reconcile_client_keymaps(ctx.client_id) end
     return result
   end
 
@@ -589,9 +551,7 @@ end
 ---@param keymaps                       stl.t.IKeymap[]
 ---@return nil
 function M.bindkeys(client, bufnr, keymaps)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then return end
   local state = get_keymap_state(bufnr)
   state.clients[client.id] = {
     id = client.id,
@@ -610,21 +570,13 @@ function M.on_attach(client, bufnr)
   local support_documentSymbol = vim.b[bufnr].support_documentSymbol or 0 ---@type integer
   local support_foldingRange = vim.b[bufnr].support_foldingRange or 0 ---@type integer
 
-  if client:supports_method("textDocument/codeLens") then
-    support_codelens = support_codelens + 1
-  end
-  if client:supports_method("textDocument/inlayHint") then
-    support_inlayhint = support_inlayhint + 1
-  end
+  if client:supports_method("textDocument/codeLens") then support_codelens = support_codelens + 1 end
+  if client:supports_method("textDocument/inlayHint") then support_inlayhint = support_inlayhint + 1 end
   if client:supports_method("textDocument/documentHighlight") then
     support_documentHighlight = support_documentHighlight + 1
   end
-  if client:supports_method("textDocument/documentSymbol") then
-    support_documentSymbol = support_documentSymbol + 1
-  end
-  if client:supports_method("textDocument/foldingRange") then
-    support_foldingRange = support_foldingRange + 1
-  end
+  if client:supports_method("textDocument/documentSymbol") then support_documentSymbol = support_documentSymbol + 1 end
+  if client:supports_method("textDocument/foldingRange") then support_foldingRange = support_foldingRange + 1 end
 
   vim.b[bufnr].support_codelens = support_codelens ---@type integer
   vim.b[bufnr].support_inlayhint = support_inlayhint ---@type integer
@@ -637,9 +589,7 @@ function M.on_attach(client, bufnr)
     if support_codelens == 1 then
       local enable_code_lens = dot.context.lsp.code_lens:snapshot() ---@type boolean
       -- Enabled lenses request themselves again after each edit and on a server refresh.
-      if enable_code_lens then
-        vim.lsp.codelens.enable(true, { bufnr = bufnr })
-      end
+      if enable_code_lens then vim.lsp.codelens.enable(true, { bufnr = bufnr }) end
     end
   end
 
@@ -660,14 +610,10 @@ function M.on_attach(client, bufnr)
     vim.lsp.document_color.enable(false, { bufnr = bufnr, client_id = client.id })
   end
 
-  if support_foldingRange == 1 then
-    apply_lsp_foldexpr(bufnr)
-  end
+  if support_foldingRange == 1 then apply_lsp_foldexpr(bufnr) end
 
   -- illuminate
-  if support_documentHighlight == 1 then
-    era.m.lsp.illuminate.dressing(bufnr)
-  end
+  if support_documentHighlight == 1 then era.m.lsp.illuminate.dressing(bufnr) end
 
   ---@type era.m.lsp.event.IKeymap[]
   local keymaps = {
@@ -828,18 +774,14 @@ function M.on_detach(client, bufnr)
   if support_documentHighlight > 0 and client:supports_method("textDocument/documentHighlight") then
     support_documentHighlight = support_documentHighlight - 1
 
-    if support_documentHighlight == 0 then
-      era.m.lsp.illuminate.undressing(bufnr)
-    end
+    if support_documentHighlight == 0 then era.m.lsp.illuminate.undressing(bufnr) end
   end
   if support_documentSymbol > 0 and client:supports_method("textDocument/documentSymbol") then
     support_documentSymbol = support_documentSymbol - 1
   end
   if support_foldingRange > 0 and client:supports_method("textDocument/foldingRange") then
     support_foldingRange = support_foldingRange - 1
-    if support_foldingRange == 0 then
-      restore_foldexpr(bufnr)
-    end
+    if support_foldingRange == 0 then restore_foldexpr(bufnr) end
   end
 
   vim.b[bufnr].support_codelens = support_codelens ---@type integer

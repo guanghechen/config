@@ -75,18 +75,12 @@ function M.read_file_as_lines(params)
   local lines = {} ---@type string[]
   local max_lines = params.max_lines or math.huge ---@type integer
   for line in file:lines() do
-    if #lines >= max_lines then
-      break
-    end
+    if #lines >= max_lines then break end
     -- Lines end at "\n"; like `readfile()`, drop the "\r" of a CRLF line break.
-    if line:byte(-1) == 13 then
-      line = line:sub(1, -2)
-    end
+    if line:byte(-1) == 13 then line = line:sub(1, -2) end
     -- As in a buffer Neovim loads, and in the text file search matches, the text starts after a leading UTF-8 byte
     -- order mark; a mark further on is text.
-    if #lines == 0 and line:sub(1, 3) == "\239\187\191" then
-      line = line:sub(4)
-    end
+    if #lines == 0 and line:sub(1, 3) == "\239\187\191" then line = line:sub(4) end
     table.insert(lines, line)
   end
 
@@ -101,13 +95,9 @@ function M.read_json(params)
   local silent_on_bad_json = not not params.silent_on_bad_json ---@type boolean
   local silent_on_bad_path = not not params.silent_on_bad_path ---@type boolean
   local ok_to_load_json, json_text = pcall(M.read_file, { filepath = filepath, silent = silent_on_bad_path })
-  if not ok_to_load_json then
-    return
-  end
+  if not ok_to_load_json then return end
 
-  if json_text == nil then
-    return nil
-  end
+  if json_text == nil then return nil end
 
   local ok_to_decode_json, data = pcall(vim.json.decode, json_text, {
     luanil = {
@@ -156,9 +146,7 @@ function M.watch_file(opts)
   local unwatch = function()
     if handle ~= nil then
       vim.uv.fs_event_stop(handle)
-      if not handle:is_closing() then
-        handle:close()
-      end
+      if not handle:is_closing() then handle:close() end
       handle = nil
     end
   end
@@ -225,9 +213,7 @@ function M.write_file(filepath, content)
         local _, err_rename = vim.uv.fs_rename(tmppath, target)
         err = err_rename
       end
-      if err ~= nil then
-        vim.uv.fs_unlink(tmppath)
-      end
+      if err ~= nil then vim.uv.fs_unlink(tmppath) end
     end
   end
 
@@ -250,9 +236,7 @@ end
 ---@return string|nil                   Why it was not
 function M.write_json(filepath, data, prettier)
   local ok_to_encode_json, json_text = pcall(function()
-    if prettier then
-      return vim.json.encode(data, { indent = "  ", sort_keys = true })
-    end
+    if prettier then return vim.json.encode(data, { indent = "  ", sort_keys = true }) end
     return vim.json.encode(data, { indent = "", sort_keys = true })
   end)
   if not ok_to_encode_json then

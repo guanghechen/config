@@ -61,9 +61,7 @@ local function assert_windows_case_only_rename(old_filepath, new_filepath)
 end
 
 t:test("POSIX lookup keeps literal backslashes distinct from separators", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("a backslash is a path separator on Windows")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("a backslash is a path separator on Windows") end
   local prefix = vim.fn.tempname()
   local literal = prefix .. "/back\\slash.lua"
   local nested = prefix .. "/back/slash.lua"
@@ -106,9 +104,7 @@ t:test("refreshing a renamed buffer replaces the cached filepath", function()
     if vim.api.nvim_buf_get_name(old_bufnr) == old_filepath then
       t:defer(function()
         buf.on_buf_close(old_bufnr)
-        if vim.api.nvim_buf_is_valid(old_bufnr) then
-          vim.api.nvim_buf_delete(old_bufnr, { force = true })
-        end
+        if vim.api.nvim_buf_is_valid(old_bufnr) then vim.api.nvim_buf_delete(old_bufnr, { force = true }) end
       end)
     end
   end

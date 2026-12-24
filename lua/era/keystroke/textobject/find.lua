@@ -28,16 +28,10 @@ local CAPTURES = {
 ---@param bufnr                         integer
 ---@return boolean
 function M.is_enabled(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
-    return false
-  end
+  if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then return false end
   local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if DISABLED_BUFTYPES[buftype] then
-    return false
-  end
-  if buftype ~= "nofile" then
-    return true
-  end
+  if DISABLED_BUFTYPES[buftype] then return false end
+  if buftype ~= "nofile" then return true end
   -- Source scratch buffers and notepads remain selectable; diff scratch buffers are hunk previews.
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
   return filetype ~= "diff" and Filetype.is_sourcefile(filetype)
@@ -62,9 +56,7 @@ local function buffer_range(bufnr, kind)
     while first <= last and lines[last]:match("^%s*$") do
       last = last - 1
     end
-    if first > last then
-      return { 0, 0, 0, 0 }
-    end
+    if first > last then return { 0, 0, 0, 0 } end
   end
   return { first - 1, 0, last - 1, #lines[last] }
 end
@@ -84,9 +76,7 @@ local function range_candidates(ranges, source, envelopes)
     local ends_at_boundary = range[3] == last_row + 1 and range[4] == 0 ---@type boolean
     if source.first_row <= range[1] and (range[3] <= last_row or ends_at_boundary) then
       local span = Source.span(source, range)
-      if ends_at_boundary and range.vis_mode ~= "V" then
-        span.to = span.to - 1
-      end
+      if ends_at_boundary and range.vis_mode ~= "V" then span.to = span.to - 1 end
       result[#result + 1] = { span = span, outer = span, inner = span, vis_mode = range.vis_mode }
     end
   end
@@ -132,23 +122,15 @@ end
 function M.find(kind, id, opts)
   opts = opts or {}
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
-  if not M.is_enabled(bufnr) then
-    return nil, nil
-  end
+  if not M.is_enabled(bufnr) then return nil, nil end
   local winnr = vim.api.nvim_get_current_win() ---@type integer
   local cursor = vim.api.nvim_win_get_cursor(winnr) ---@type integer[]
   local reference = opts.reference or { cursor[1] - 1, cursor[2], cursor[1] - 1, cursor[2] }
   local reference_last = reference[3] > reference[1] and reference[4] == 0 and reference[3] - 1 or reference[3] ---@type integer
   local count = opts.count or 1 ---@type integer
-  if count < 1 then
-    return nil, nil
-  end
-  if id == "g" then
-    return buffer_range(bufnr, kind), nil
-  end
-  if id == "s" then
-    return era.keystroke.splitline.textobject(kind), nil
-  end
+  if count < 1 then return nil, nil end
+  if id == "g" then return buffer_range(bufnr, kind), nil end
+  if id == "s" then return era.keystroke.splitline.textobject(kind), nil end
 
   local captures = CAPTURES[id]
   local whole_buffer = id == "f" or id == "c" or id == "S" ---@type boolean
@@ -172,9 +154,7 @@ function M.find(kind, id, opts)
     assert(captures ~= nil)
     local paired = kind == "i" and (id == "f" or id == "c") ---@type boolean
     local requested = vim.list_slice(captures[kind]) ---@type string[]
-    if paired then
-      vim.list_extend(requested, captures.a)
-    end
+    if paired then vim.list_extend(requested, captures.a) end
     local ranges, err, searched_all =
       Treesitter.ranges(bufnr, requested, id == "S" and "locals" or "textobjects", { cursor[1] - 1, cursor[2] }, rows)
     local envelopes = nil ---@type era.keystroke.textobject.Range[]|nil
@@ -210,9 +190,7 @@ function M.find(kind, id, opts)
     candidates, reason = query_candidates(not whole_buffer and { first_row, last_row } or nil)
     selected, vis_mode = Search.find(candidates, Source.span(source, reference), kind, count, local_bounds)
   end
-  if selected == nil then
-    return nil, reason
-  end
+  if selected == nil then return nil, reason end
   if kind == "a" and id == "f" then
     vis_mode = opts.vis_mode or "V"
   elseif kind == "a" and id == "c" then

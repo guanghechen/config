@@ -152,9 +152,7 @@ t:test("a step whose child still holds its output ends at the timeout as its pro
     local pidfile = bin .. "/orphan.pid" ---@type string
     for _, line in ipairs(vim.fn.filereadable(pidfile) == 1 and vim.fn.readfile(pidfile) or {}) do
       local pid = tonumber(line) ---@type integer|nil
-      if pid ~= nil then
-        vim.uv.kill(pid, "sigkill")
-      end
+      if pid ~= nil then vim.uv.kill(pid, "sigkill") end
     end
   end)
   local file = t:tempdir() .. "/orphan.png" ---@type string
@@ -270,9 +268,7 @@ t:test("a data URI names the format of its decoded file, never a path", function
 end)
 
 t:test("the cache is the account's own and keeps what a conversion used within a month", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix file permissions")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix file permissions") end
   support.require_tool_doubles(t)
   local dir = t:tempdir() ---@type string
   t:patch_table(state.data, "tmpdir", dir)
@@ -343,9 +339,7 @@ end)
 ---@return number
 local function position(events, match)
   for i, event in ipairs(events) do
-    if match(event) then
-      return i
-    end
+    if match(event) then return i end
   end
   return math.huge
 end
@@ -407,9 +401,7 @@ t:test("a formula nothing shows is left alone by a theme change and takes the ne
   local Image = require("era.m.image.image")
   local transmitted = {} ---@type table[]
   t:patch_table(package.loaded["era.m.image.terminal"], "request", function(opts)
-    if opts.t == "f" then
-      transmitted[#transmitted + 1] = opts
-    end
+    if opts.t == "f" then transmitted[#transmitted + 1] = opts end
   end)
   t:defer(function()
     vim.api.nvim_set_hl(0, "m_img_math", {})
@@ -448,9 +440,7 @@ t:test("a formula in black ink alone takes the color", function()
     vim.env.PATH = previous
   end)
   vim.env.PATH = path_env
-  if vim.fn.executable("magick") == 0 then
-    t.skip("needs ImageMagick")
-  end
+  if vim.fn.executable("magick") == 0 then t.skip("needs ImageMagick") end
   local tex_bin = t:tempdir() ---@type string
   local ink = tex_bin .. "/ink.png" ---@type string
   local drawn = vim
@@ -477,9 +467,7 @@ t:test("a formula in black ink alone takes the color", function()
     :wait().stdout or "" ---@type string
   local colors = {} ---@type table<string, boolean>
   for rgb, alpha in histogram:gmatch("#(%x%x%x%x%x%x)(%x%x)") do
-    if alpha ~= "00" then
-      colors[rgb] = true
-    end
+    if alpha ~= "00" then colors[rgb] = true end
   end
   t.assert_same({ ["005FB8"] = true }, colors, histogram)
 end)

@@ -164,9 +164,7 @@ function M:push(element)
   local present = self._present ---@type integer
   local stack = self._stack ---@type stl.c.CircularQueue
   local el_present = stack:at(present) ---@type stl.t.T|nil
-  if el_present ~= nil and self.equals(el_present, element) then
-    return
-  end
+  if el_present ~= nil and self.equals(el_present, element) then return end
 
   if present < stack:size() then
     local el_next = stack:at(present + 1) ---@type stl.t.T
@@ -194,9 +192,7 @@ function M:rearrange(filter)
   stack:rearrange(function(element, index)
     if filter(element, index) then
       idx = idx + 1
-      if index < old_present then
-        new_present = idx
-      end
+      if index < old_present then new_present = idx end
       return true
     end
     return false

@@ -31,34 +31,22 @@ function M.noop(...) end
 ---@param right                         any
 ---@return boolean
 function M.equals_deep(left, right)
-  if left == right then
-    return true
-  end
+  if left == right then return true end
 
-  if type(left) ~= "table" or type(right) ~= "table" then
-    return false
-  end
+  if type(left) ~= "table" or type(right) ~= "table" then return false end
 
-  if #left ~= #right then
-    return false
-  end
+  if #left ~= #right then return false end
 
   for i = 1, #left, 1 do
-    if not M.equals_deep(left[i], right[i]) then
-      return false
-    end
+    if not M.equals_deep(left[i], right[i]) then return false end
   end
 
   for key, val in pairs(left) do
-    if not M.equals_deep(val, right[key]) then
-      return false
-    end
+    if not M.equals_deep(val, right[key]) then return false end
   end
 
   for key, val in pairs(right) do
-    if not M.equals_deep(val, left[key]) then
-      return false
-    end
+    if not M.equals_deep(val, left[key]) then return false end
   end
 
   return true
@@ -76,29 +64,21 @@ end
 ---@param deep                          ?boolean
 ---@return boolean
 function M.equals_list(left, right, deep)
-  if left == right then
-    return true
-  end
+  if left == right then return true end
 
-  if #left ~= #right then
-    return false
-  end
+  if #left ~= #right then return false end
 
   local N = #left ---@type integer
   if not deep then
     for i = 1, N, 1 do
-      if left[i] ~= right[i] then
-        return false
-      end
+      if left[i] ~= right[i] then return false end
     end
     return true
   end
 
   local equals = M.equals_deep
   for i = 1, N, 1 do
-    if not equals(left[i], right[i]) then
-      return false
-    end
+    if not equals(left[i], right[i]) then return false end
   end
   return true
 end
@@ -110,9 +90,7 @@ end
 ---@param total                         integer  total index
 ---@return integer
 function M.navigate_circular(current, step, total)
-  if total <= 0 then
-    return 1
-  end
+  if total <= 0 then return 1 end
 
   -- Convert to 0-based indexing, apply step, then normalize and convert back
   local candidate = ((current - 1 + step) % total + total) % total + 1
@@ -126,13 +104,9 @@ end
 function M.navigate_limit(current, step, total)
   local candidate = current + step
 
-  if candidate < 1 then
-    return 1
-  end
+  if candidate < 1 then return 1 end
 
-  if candidate > total then
-    return total
-  end
+  if candidate > total then return total end
 
   return candidate
 end
@@ -160,9 +134,7 @@ function M.observe(observables, callback, ignore_initial)
   ---@type stl.c.IUnsubscribable
   local unsubscribe = {
     unsubscribe = function()
-      if unsubscribed then
-        return
-      end
+      if unsubscribed then return end
       unsubscribed = true
 
       local batcher = stl.c.BatchHandler.new()

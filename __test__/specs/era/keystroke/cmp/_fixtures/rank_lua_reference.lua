@@ -17,9 +17,7 @@ function M.query(context, groups, history)
     ),
     "\n"
   )
-  if #nearby > 10000 then
-    nearby = ""
-  end
+  if #nearby > 10000 then nearby = "" end
   for _, group in ipairs(groups) do
     local labels = {}
     for index, item in ipairs(group.items) do
@@ -45,14 +43,10 @@ function M.query(context, groups, history)
     offset = offset + #group.items
   end
   table.sort(results, function(a, b)
-    if a.score ~= b.score then
-      return a.score > b.score
-    end
+    if a.score ~= b.score then return a.score > b.score end
     local left = type(a.item.raw.sortText) == "string" and a.item.raw.sortText or nil
     local right = type(b.item.raw.sortText) == "string" and b.item.raw.sortText or nil
-    if left ~= right then
-      return left == nil or (right ~= nil and left < right)
-    end
+    if left ~= right then return left == nil or (right ~= nil and left < right) end
     return a.order < b.order
   end)
   return vim.list_slice(results, 1, 200)

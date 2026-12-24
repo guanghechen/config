@@ -38,9 +38,7 @@ local _instance = nil
 
 ---@return era.keystroke.colorpicker.ColorPicker
 function M.instance()
-  if _instance == nil then
-    _instance = M.new()
-  end
+  if _instance == nil then _instance = M.new() end
   return _instance
 end
 
@@ -94,12 +92,8 @@ function M:close()
   self._bufnr = nil
   self._winnr = nil
 
-  if winnr and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_close(winnr, true)
-  end
-  if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_delete(bufnr, { force = true })
-  end
+  if winnr and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
+  if bufnr and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
 
   self._ui:on_close()
 end
@@ -171,9 +165,7 @@ end
 ---@protected
 ---@return nil
 function M:__attach_autocmds__()
-  if not self._winnr then
-    return
-  end
+  if not self._winnr then return end
 
   local augroup = vim.api.nvim_create_augroup("dot-colorpicker-" .. self._winnr, { clear = true })
   vim.api.nvim_create_autocmd("WinClosed", {
@@ -344,9 +336,7 @@ function M:__build_keymaps__()
       desc = "colorpicker: reset to initial",
       callback = function()
         local before = self._ui:get_before_color()
-        if before then
-          self:__restore_from__(before)
-        end
+        if before then self:__restore_from__(before) end
         self:__reset_to_current__()
         self._ui:update()
       end,
@@ -417,9 +407,7 @@ end
 ---@protected
 ---@return integer
 function M:__create_buf_as_needed__()
-  if self._bufnr and vim.api.nvim_buf_is_valid(self._bufnr) then
-    return self._bufnr
-  end
+  if self._bufnr and vim.api.nvim_buf_is_valid(self._bufnr) then return self._bufnr end
 
   local bufnr = vim.api.nvim_create_buf(false, true)
   self._bufnr = bufnr
@@ -439,9 +427,7 @@ end
 ---@param bufnr                         integer
 ---@return integer
 function M:__create_win_as_needed__(bufnr)
-  if self._winnr and vim.api.nvim_win_is_valid(self._winnr) then
-    return self._winnr
-  end
+  if self._winnr and vim.api.nvim_win_is_valid(self._winnr) then return self._winnr end
 
   local win_opts = self._ui:get_win_opts()
   win_opts.zindex = dot.win.resolve_zindex()
@@ -461,16 +447,12 @@ end
 ---@protected
 ---@return nil
 function M:__goto_next_history__()
-  if self._history_index <= 0 then
-    return
-  end
+  if self._history_index <= 0 then return end
 
   if self._history_index == 1 then
     self._history_index = 0
     self._ui:set_history_index(0)
-    if self._saved_color then
-      self:__restore_from__(self._saved_color)
-    end
+    if self._saved_color then self:__restore_from__(self._saved_color) end
     self._ui:update()
   else
     self._history_index = self._history_index - 1
@@ -483,9 +465,7 @@ end
 ---@return nil
 function M:__goto_prev_history__()
   local size = dot.context.colorpicker.size()
-  if size == 0 then
-    return
-  end
+  if size == 0 then return end
 
   if self._history_index == 0 then
     self._saved_color = self._color:copy()
@@ -503,9 +483,7 @@ end
 ---@return nil
 function M:__load_history_item__(index)
   local item = dot.context.colorpicker.get(index)
-  if not item then
-    return
-  end
+  if not item then return end
 
   local r, g, b = S.convert.hex_parse(item.hex)
   if r and g and b then
@@ -517,14 +495,10 @@ end
 ---@protected
 ---@return nil
 function M:__on_click__()
-  if not self._winnr then
-    return
-  end
+  if not self._winnr then return end
 
   local mouse = vim.fn.getmousepos()
-  if mouse.winid ~= self._winnr then
-    return
-  end
+  if mouse.winid ~= self._winnr then return end
 
   local row = mouse.line
   local col = mouse.wincol
@@ -534,9 +508,7 @@ function M:__on_click__()
   local bar_char_width = self._ui:get_bar_char_width()
   local point_char_width = self._ui:get_point_char_width()
 
-  if bar_len <= 0 or bar_char_width <= 0 or point_char_width <= 0 then
-    return
-  end
+  if bar_len <= 0 or bar_char_width <= 0 or point_char_width <= 0 then return end
   local bar_width = (bar_len - 1) * bar_char_width + point_char_width
 
   if row >= 1 and row <= #input.bar_name then
@@ -567,14 +539,10 @@ end
 ---@param d                             integer
 ---@return nil
 function M:__on_scroll__(d)
-  if not self._winnr then
-    return
-  end
+  if not self._winnr then return end
 
   local mouse = vim.fn.getmousepos()
-  if mouse.winid ~= self._winnr then
-    return
-  end
+  if mouse.winid ~= self._winnr then return end
 
   local row = mouse.line
   local input = self._color:input()

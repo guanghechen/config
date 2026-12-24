@@ -194,9 +194,7 @@ end
 ---@return integer|nil
 local function loaded_bufnr(filepath)
   local bufnr = stl.nvim.buf.locate_bufnr(filepath) ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_loaded(bufnr) then
-    return bufnr
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_loaded(bufnr) then return bufnr end
   return nil
 end
 
@@ -309,16 +307,12 @@ function M.new(props)
     local highlights = locationstate.highlights ---@type stl.t.IHighlightInline[]|nil
     if highlights ~= nil then
       for _, highlight in ipairs(highlights) do
-        if start_col0 == nil and type(highlight.coll) == "number" then
-          start_col0 = math.floor(highlight.coll)
-        end
+        if start_col0 == nil and type(highlight.coll) == "number" then start_col0 = math.floor(highlight.coll) end
         if type(highlight.colr) == "number" then
           local colr = math.floor(highlight.colr) ---@type integer
           end_col0 = end_col0 ~= nil and math.max(end_col0, colr) or colr
         end
-        if start_col0 ~= nil and end_col0 ~= nil then
-          break
-        end
+        if start_col0 ~= nil and end_col0 ~= nil then break end
       end
     end
 
@@ -346,15 +340,11 @@ function M.new(props)
   ---@param include_directory           boolean
   ---@return nil
   local function append_location_payload(target, data, nodestate, include_directory)
-    if data == nil then
-      return
-    end
+    if data == nil then return end
 
     local filepath = data.filepath ---@type string|nil
     local filetype = data.filetype ---@type string|nil
-    if type(filepath) ~= "string" or #filepath == 0 then
-      return
-    end
+    if type(filepath) ~= "string" or #filepath == 0 then return end
 
     if nodestate ~= nil and nodestate.nodetype == "location" and filetype == "file" then
       ---@cast nodestate                    era.m.searcher.view.filetree.ILocationEntry
@@ -381,9 +371,7 @@ function M.new(props)
     value = stl.c.Observable.from_value(true),
     task = function(_, context)
       local generation = context --[[@as integer]]
-      if not self._disposed and self._file_search:is_current_generation(generation) then
-        self:__submit_search__()
-      end
+      if not self._disposed and self._file_search:is_current_generation(generation) then self:__submit_search__() end
     end,
   })
 
@@ -403,9 +391,7 @@ function M.new(props)
       self:__pulse_search_indicator__()
     end,
     on_error = function(phase, err, request)
-      if phase ~= "progress" then
-        self:__stop_search_indicator__()
-      end
+      if phase ~= "progress" then self:__stop_search_indicator__() end
       stl.reporter.error({
         from = fullname,
         subject = "file_search",
@@ -452,12 +438,8 @@ function M.new(props)
       end,
       snapshot = function()
         local viewtype = o_flag_viewtype:snapshot() ---@type era.view.result_tree.Viewtype
-        if viewtype == "tree" then
-          return stl.icon.symbols.flag_tree, "picker_flag_aqua"
-        end
-        if viewtype == "list" then
-          return stl.icon.symbols.flag_list, "picker_flag_aqua"
-        end
+        if viewtype == "tree" then return stl.icon.symbols.flag_tree, "picker_flag_aqua" end
+        if viewtype == "list" then return stl.icon.symbols.flag_list, "picker_flag_aqua" end
 
         local message = string.format("[%s#%s] Unknown viewtype: %s", __module_name__, name, viewtype)
         error(message)
@@ -546,9 +528,7 @@ function M.new(props)
         while lnum <= last do
           local _, _, data, nodestate = treeview:iter_rows(frame, lnum, lnum)()
           append_location_payload(locations, data, nodestate, true)
-          if data and data.filetype == "directory" then
-            lnum = frame:subtree_end(lnum) or lnum
-          end
+          if data and data.filetype == "directory" then lnum = frame:subtree_end(lnum) or lnum end
           lnum = lnum + 1
         end
         era.fn.add_locations_to_ai(locations)
@@ -557,20 +537,14 @@ function M.new(props)
     attach_node = function()
       local frame = treeview:frame()
       local nodeuuid = self:__retrieve_nodeuuid__(frame) ---@type string|nil
-      if nodeuuid == nil then
-        return
-      end
+      if nodeuuid == nil then return end
 
       local nodestate = treeview:retrieve(nodeuuid, frame) ---@type era.m.searcher.view.filetree.IEntry|nil
-      if nodestate == nil then
-        return
-      end
+      if nodestate == nil then return end
 
       local rootuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid
       local data = treeview:data(rootuuid, frame) ---@type era.view.result_paths.IFile|nil
-      if data == nil then
-        return
-      end
+      if data == nil then return end
 
       self._uuid_root = rootuuid
       self:mark_result_dirty()
@@ -584,31 +558,23 @@ function M.new(props)
         self:mark_result_dirty()
 
         local parentdata = treeview:data(parentuuid, frame) ---@type era.view.result_paths.IFile|nil
-        if parentdata ~= nil then
-          on_attached(self, parentdata.filepath)
-        end
+        if parentdata ~= nil then on_attached(self, parentdata.filepath) end
       end
     end,
     show_node_info = function()
       local data = self:__retrieve_filedata__() ---@type era.view.result_paths.IFile|nil
-      if data == nil then
-        return
-      end
+      if data == nil then return end
       require("era.m.filetree.jobs").show_info(data.filepath):catch(function(error)
         stl.reporter.error({ from = __module_name__, subject = "info", message = tostring(error) })
       end)
     end,
     copy_node_filepath = function()
       local data = self:__retrieve_filedata__() ---@type era.view.result_paths.IFile|nil
-      if data == nil then
-        return
-      end
+      if data == nil then return end
 
       local winnr_current = vim.api.nvim_get_current_win() ---@type integer
       local winnr_result = self._composer.result:get_winnr() ---@type integer|nil
-      if winnr_result == nil or winnr_result < 1 or not vim.api.nvim_win_is_valid(winnr_result) then
-        return
-      end
+      if winnr_result == nil or winnr_result < 1 or not vim.api.nvim_win_is_valid(winnr_result) then return end
 
       ---@return nil
       local function handle()
@@ -625,9 +591,7 @@ function M.new(props)
       local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
       if nodeuuid ~= nil then
         local lnum_lastchild = retriever:retrieve_lastchild_lnum(lnum) ---@type integer|nil
-        if lnum_lastchild ~= nil then
-          self._composer.result:set_lnum_current(lnum_lastchild)
-        end
+        if lnum_lastchild ~= nil then self._composer.result:set_lnum_current(lnum_lastchild) end
       end
     end,
     goto_lnum_parent = function()
@@ -656,9 +620,7 @@ function M.new(props)
     end,
     open_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid == nil then
-        return
-      end
+      if nodeuuid == nil then return end
 
       if on_confirm == nil then
         self:__open_node__(nodeuuid, true)
@@ -668,9 +630,7 @@ function M.new(props)
     end,
     advance_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__advance_node__(nodeuuid)
-      end
+      if nodeuuid ~= nil then self:__advance_node__(nodeuuid) end
     end,
     collapse_node = function()
       self:__collapse_node__(false)
@@ -692,12 +652,8 @@ function M.new(props)
     end,
     replace_all = function()
       treeview:range_action(function(frame)
-        if not self:__require_exhaustive_search_projection__("replace_all") then
-          return
-        end
-        if not self:__require_replaceable_pattern__("replace_all") then
-          return
-        end
+        if not self:__require_exhaustive_search_projection__("replace_all") then return end
+        if not self:__require_replaceable_pattern__("replace_all") then return end
 
         local dirtied = false
         for _, key, data, entry in treeview:iter_rows(frame) do
@@ -714,30 +670,20 @@ function M.new(props)
     end,
     replace_in_node = function()
       treeview:range_action(function(frame, first, last)
-        if not self:__require_current_search_projection__("replace_in_node") then
-          return
-        end
-        if not self:__require_replaceable_pattern__("replace_in_node") then
-          return
-        end
+        if not self:__require_current_search_projection__("replace_in_node") then return end
+        if not self:__require_replaceable_pattern__("replace_in_node") then return end
 
         -- The active endpoint still decides location/file behavior in Visual mode.
         local row = vim.api.nvim_win_get_cursor(treeview.view.winnr)[1]
         local nodeuuid = treeview:retrieve_uuid(row, frame)
-        if nodeuuid == nil then
-          return
-        end
+        if nodeuuid == nil then return end
 
         local nodestate = treeview:retrieve(nodeuuid, frame) ---@type era.m.searcher.view.filetree.IEntry|nil
-        if nodestate == nil then
-          return
-        end
+        if nodestate == nil then return end
 
         local rootuuid = treeview:root_key(frame)
         local rootdata = rootuuid ~= nil and treeview:data(rootuuid, frame) or nil ---@type era.view.result_paths.IFile|nil
-        if rootdata == nil then
-          return
-        end
+        if rootdata == nil then return end
 
         local flag_case_sensitive = o_flag_case_sensitive:snapshot() ---@type boolean
         local flag_regex = o_flag_regex:snapshot() ---@type boolean
@@ -902,9 +848,7 @@ function M.new(props)
           plainfile:mark_dirty()
           treeview:remove_location(leafnodestate, nodestate.locationuuid)
           restamp(treeview.entries[nodestate.leafuuid].filematch, filepath)
-          if bufnr ~= nil then
-            vim.cmd.checktime(bufnr)
-          end
+          if bufnr ~= nil then vim.cmd.checktime(bufnr) end
           self:mark_result_dirty()
           return
         end
@@ -990,9 +934,7 @@ function M.new(props)
     end,
     toggle_node = function()
       local nodeuuid = self:__retrieve_nodeuuid__() ---@type string|nil
-      if nodeuuid ~= nil then
-        self:__toggle_node__(nodeuuid, false)
-      end
+      if nodeuuid ~= nil then self:__toggle_node__(nodeuuid, false) end
     end,
     toggle_selection = function()
       treeview:toggle_selection()
@@ -1003,12 +945,8 @@ function M.new(props)
     if key ~= "toggle_selection" then
       -- A deferred action checks again: an action deferred before it may have submitted a new change.
       local function gated()
-        if self._disposed then
-          return
-        end
-        if treeview:after_selection(gated) or treeview:after_collapse(gated) then
-          return
-        end
+        if self._disposed then return end
+        if treeview:after_selection(gated) or treeview:after_collapse(gated) then return end
         action()
       end
       actions[key] = gated
@@ -1321,9 +1259,7 @@ function M.new(props)
         local result_winnr = self._composer.result:get_winnr() ---@type integer|nil
         if result_winnr ~= nil and vim.api.nvim_win_is_valid(result_winnr) then
           local cursor = vim.fn.getmousepos()
-          if cursor.winid == result_winnr then
-            actions.toggle_node()
-          end
+          if cursor.winid == result_winnr then actions.toggle_node() end
         end
       end,
     },
@@ -1427,9 +1363,7 @@ function M.new(props)
 
     result_status = function()
       local inputs = self._published_search_inputs ---@type era.m.searcher.composer.filetree.ISearchInputs|nil
-      if not self._published_search_limit_reached or inputs == nil then
-        return nil, nil
-      end
+      if not self._published_search_limit_reached or inputs == nil then return nil, nil end
       return string.format("LIMIT %d", inputs.max_matches), "picker_result_limit"
     end,
 
@@ -1577,9 +1511,7 @@ function M.new(props)
     end or nil,
 
     on_cancel = function()
-      if on_confirm ~= nil then
-        on_confirm(self, nil)
-      end
+      if on_confirm ~= nil then on_confirm(self, nil) end
     end,
     on_closed = function()
       on_closed(self)
@@ -1708,9 +1640,7 @@ function M.new(props)
   observer_unsubs[#observer_unsubs + 1] = stl.fn.observe({ composer.result.lnum_current }, function()
     local lnum = composer.result.lnum_current:snapshot() ---@type integer
     local uuid = retriever:retrieve_uuid(lnum) ---@type string|nil
-    if uuid ~= nil then
-      self._uuid_current = uuid
-    end
+    if uuid ~= nil then self._uuid_current = uuid end
   end)
   self._observer_unsubs = observer_unsubs
 
@@ -1719,9 +1649,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   self:__stop_search_indicator__(false)
 
@@ -1869,9 +1797,7 @@ end
 ---@return era.m.searcher.FiletreeComposer
 function M:attach(rootuuid)
   self:__health__()
-  if self._uuid_root == rootuuid then
-    return self
-  end
+  if self._uuid_root == rootuuid then return self end
 
   local filetree = self._filetree ---@type era.view.ResultPaths
   local data = filetree:get(rootuuid) ---@type era.view.result_paths.IFile|nil
@@ -1950,15 +1876,11 @@ end
 ---@return nil
 function M:schedule_search(immediate)
   self:__health__()
-  if self._search_schedule_pending then
-    return
-  end
+  if self._search_schedule_pending then return end
 
   self._search_schedule_pending = true
   vim.schedule(function()
-    if not self._disposed then
-      self._search_schedule_pending = false
-    end
+    if not self._disposed then self._search_schedule_pending = false end
   end)
 
   local generation = self._file_search:invalidate() ---@type integer
@@ -1977,9 +1899,7 @@ end
 ---@protected
 ---@return nil
 function M:__start_search_indicator__()
-  if self._search_indicator_started_at ~= nil then
-    return
-  end
+  if self._search_indicator_started_at ~= nil then return end
   self._search_indicator_started_at = vim.uv.hrtime()
 end
 
@@ -1987,9 +1907,7 @@ end
 ---@return nil
 function M:__pulse_search_indicator__()
   local started_at = self._search_indicator_started_at ---@type integer|nil
-  if started_at == nil or vim.uv.hrtime() - started_at < SEARCH_INDICATOR_DELAY_NS then
-    return
-  end
+  if started_at == nil or vim.uv.hrtime() - started_at < SEARCH_INDICATOR_DELAY_NS then return end
 
   local previous_frame = self._search_indicator_frame ---@type string|nil
   local title = self._search_indicator_title ---@type string|nil
@@ -2001,9 +1919,7 @@ function M:__pulse_search_indicator__()
   end
 
   local frame = stl.anim.spinner() ---@type string
-  if frame == previous_frame and current_title == rendered_title then
-    return
-  end
+  if frame == previous_frame and current_title == rendered_title then return end
 
   local hl_index = self._search_indicator_hl_index or 0 ---@type integer
   if frame ~= previous_frame then
@@ -2026,18 +1942,14 @@ function M:__stop_search_indicator__(restore_title)
   local title = self._search_indicator_title ---@type string|nil
   if frame ~= nil and title ~= nil then
     local current_title = vim.trim(self.finder.title) ---@type string
-    if current_title ~= string.format("%s %s", frame, title) then
-      title = current_title
-    end
+    if current_title ~= string.format("%s %s", frame, title) then title = current_title end
   end
 
   self._search_indicator_started_at = nil
   self._search_indicator_frame = nil
   self._search_indicator_title = nil
   self._search_indicator_hl_index = nil
-  if frame ~= nil and title ~= nil and restore_title ~= false then
-    pcall(self.finder.set_title, self.finder, title)
-  end
+  if frame ~= nil and title ~= nil and restore_title ~= false then pcall(self.finder.set_title, self.finder, title) end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -2074,9 +1986,7 @@ end
 ---@return era.m.searcher.composer.filetree.ISearchInputs
 function M:__snapshot_search_inputs__()
   local rootpath = self.rootpath:snapshot() ---@type string
-  if rootpath ~= "" then
-    rootpath = yoz.canonical_path.from_os_path(rootpath, false)
-  end
+  if rootpath ~= "" then rootpath = yoz.canonical_path.from_os_path(rootpath, false) end
   return {
     excludes = vim.list_slice(self.excludes:snapshot()),
     flag_case_sensitive = self.flag_case_sensitive:snapshot(),
@@ -2114,9 +2024,7 @@ end
 ---@param subject                       string
 ---@return boolean
 function M:__require_current_search_projection__(subject)
-  if self:__is_search_projection_current__() then
-    return true
-  end
+  if self:__is_search_projection_current__() then return true end
 
   stl.reporter.warn({
     from = self.fullname,
@@ -2130,12 +2038,8 @@ end
 ---@param subject                       string
 ---@return boolean
 function M:__require_exhaustive_search_projection__(subject)
-  if not self:__require_current_search_projection__(subject) then
-    return false
-  end
-  if not self._published_search_limit_reached then
-    return true
-  end
+  if not self:__require_current_search_projection__(subject) then return false end
+  if not self._published_search_limit_reached then return true end
 
   stl.reporter.warn({
     from = self.fullname,
@@ -2150,9 +2054,7 @@ end
 ---@return boolean
 function M:__require_replaceable_pattern__(subject)
   local replace_error = self._published_replace_error ---@type string|nil
-  if replace_error == nil then
-    return true
-  end
+  if replace_error == nil then return true end
 
   stl.reporter.warn({
     from = self.fullname,
@@ -2169,9 +2071,7 @@ function M:__snapshot_search_request__()
   local inputs = self:__snapshot_search_inputs__()
   local rootpath = inputs.rootpath ---@type string
   local os_rootpath = yoz.canonical_path.to_os_path(rootpath) ---@type string
-  if not yoz.path.is_exist(os_rootpath) then
-    return nil, string.format("Root path does not exist: %s", rootpath)
-  end
+  if not yoz.path.is_exist(os_rootpath) then return nil, string.format("Root path does not exist: %s", rootpath) end
 
   local cwd = rootpath ---@type string
   local specified_filepath = nil ---@type string|nil
@@ -2362,9 +2262,7 @@ end
 ---@return nil
 function M:__collapse_node__(recursive)
   local nodeuuid, lnum = self:__retrieve_nodeuuid__() ---@type string|nil, integer
-  if nodeuuid == nil then
-    return
-  end
+  if nodeuuid == nil then return end
   local lnum_parent = self._treeview:collapse_or_parent(nodeuuid, recursive) ---@type integer|nil
   self._composer:mark_result_dirty()
   self._composer.result:set_lnum_current(lnum_parent or lnum)
@@ -2450,9 +2348,7 @@ end
 ---@return boolean
 function M:__replace_file__(data, nodestate)
   local locations = nodestate.locations ---@type era.m.searcher.view.filetree.ILocationEntry[]|nil
-  if locations == nil then
-    return false
-  end
+  if locations == nil then return false end
 
   -- Only the listed matches: the file may hold others, past a match limit or brought in by a single replacement.
   local treeview = self._treeview ---@type era.m.searcher.FiletreeView
@@ -2466,9 +2362,7 @@ function M:__replace_file__(data, nodestate)
     end
   end
 
-  if #match_offsets == 0 then
-    return false
-  end
+  if #match_offsets == 0 then return false end
 
   local filepath = yoz.canonical_path.to_os_path(data.filepath) ---@type string
   if not unchanged_since_search(nodestate.filematch, filepath) then
@@ -2495,9 +2389,7 @@ function M:__replace_file__(data, nodestate)
     treeview:remove_visible_locations(nodestate)
     restamp(treeview.entries[nodestate.key].filematch, filepath)
     -- A buffer without changes shows the replaced file at once, not when the file is next checked.
-    if bufnr ~= nil then
-      vim.cmd.checktime(bufnr)
-    end
+    if bufnr ~= nil then vim.cmd.checktime(bufnr) end
   elseif replace_error ~= nil then
     stl.reporter.error({
       from = self.fullname,
@@ -2625,9 +2517,7 @@ end
 function M:__retrieve__(nodeuuid, frame)
   ---@type era.m.searcher.view.filetree.IEntry|nil
   local nodestate = self._treeview:retrieve(nodeuuid, frame)
-  if nodestate == nil then
-    error(string.format("Cannot retrieve nodestate by the given uuid(%s)", nodeuuid))
-  end
+  if nodestate == nil then error(string.format("Cannot retrieve nodestate by the given uuid(%s)", nodeuuid)) end
 
   local treeuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid ---@type string
   local data = self._treeview:data(treeuuid, frame) ---@type era.view.result_paths.IFile|nil
@@ -2641,19 +2531,13 @@ end
 ---@return era.view.result_paths.IFile|nil
 function M:__retrieve_filedata__()
   local lnum = self.result.lnum_current:snapshot() ---@type integer
-  if lnum < 1 then
-    return
-  end
+  if lnum < 1 then return end
 
   local nodeuuid = self._treeview:retrieve_uuid(lnum) ---@type string|nil
-  if nodeuuid == nil then
-    return
-  end
+  if nodeuuid == nil then return end
 
   local nodestate = self._treeview:retrieve(nodeuuid) ---@type era.m.searcher.view.filetree.IEntry|nil
-  if nodestate == nil then
-    return
-  end
+  if nodestate == nil then return end
 
   local fileuuid = nodestate.nodetype == "location" and nodestate.leafuuid or nodeuuid ---@type string
   return self._treeview:data(fileuuid) ---@type era.view.result_paths.IFile|nil
@@ -2664,9 +2548,7 @@ end
 ---@return integer
 function M:__retrieve_nodeuuid__(frame)
   local lnum = self.result.lnum_current:snapshot() ---@type integer
-  if lnum < 1 then
-    return nil, lnum
-  end
+  if lnum < 1 then return nil, lnum end
 
   local nodeuuid = self._treeview:retrieve_uuid(lnum, frame) ---@type string|nil
   return nodeuuid, lnum
@@ -2700,9 +2582,7 @@ function M:__toggle_node__(nodeuuid, open)
     return
   end
 
-  if not open or self._on_confirm ~= nil then
-    return
-  end
+  if not open or self._on_confirm ~= nil then return end
 
   local lnum ---@type integer|nil
   local col ---@type integer|nil

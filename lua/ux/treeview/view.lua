@@ -61,18 +61,14 @@ end
 
 ---@return string|nil
 function M:_visual_mode()
-  if vim.api.nvim_get_current_win() ~= self.winnr or vim.api.nvim_get_current_buf() ~= self.bufnr then
-    return nil
-  end
+  if vim.api.nvim_get_current_win() ~= self.winnr or vim.api.nvim_get_current_buf() ~= self.bufnr then return nil end
   local mode = vim.api.nvim_get_mode().mode:sub(1, 1)
   return (mode == "v" or mode == "V" or mode == "\22") and mode or nil
 end
 
 ---@return nil
 function M:_sync_gesture()
-  if self._publishing or self._desynced or not self._frame then
-    return
-  end
+  if self._publishing or self._desynced or not self._frame then return end
   local mode = self:_visual_mode()
   if mode and not self._gesture then
     self._gesture_sequence = self._gesture_sequence + 1
@@ -87,9 +83,7 @@ end
 function M:_notify_error(error)
   if self._options.on_error then
     local ok, callback_error = pcall(self._options.on_error, error)
-    if not ok then
-      async.report(callback_error)
-    end
+    if not ok then async.report(callback_error) end
   else
     async.report(error)
   end
@@ -97,9 +91,7 @@ end
 
 ---@return nil
 function M:_redraw()
-  if self:_valid() then
-    vim.api.nvim__redraw({ win = self.winnr, valid = false })
-  end
+  if self:_valid() then vim.api.nvim__redraw({ win = self.winnr, valid = false }) end
 end
 
 ---@return nil
@@ -115,9 +107,7 @@ end
 
 ---@return nil
 function M:_poll()
-  if self._closed or self._suspended then
-    return
-  end
+  if self._closed or self._suspended then return end
   if not self:_valid() then
     self:detach()
     return
@@ -130,23 +120,13 @@ function M:_poll()
   elseif not projection_error then
     self._projection_error = nil
   end
-  if latest then
-    self._latest = latest
-  end
-  if projection_error then
-    return
-  end
+  if latest then self._latest = latest end
+  if projection_error then return end
   local target = self._latest or self._decoration_pending and self._frame
-  if not target or self._busy or self._submission or self._failed_target == target:id() then
-    return
-  end
-  if self._desynced and self._resync_attempted then
-    return
-  end
+  if not target or self._busy or self._submission or self._failed_target == target:id() then return end
+  if self._desynced and self._resync_attempted then return end
   local header = target:header()
-  if self._gesture and header.layout_revision ~= self._header.layout_revision then
-    return
-  end
+  if self._gesture and header.layout_revision ~= self._header.layout_revision then return end
   if
     self._header
     and not self._desynced
@@ -165,13 +145,9 @@ function M:_poll()
       if not self._source_timer then
         local timer
         timer = vim.defer_fn(function()
-          if self._source_timer ~= timer then
-            return
-          end
+          if self._source_timer ~= timer then return end
           self._source_timer = nil
-          if not self._closed then
-            async.watch(self._state._data)
-          end
+          if not self._closed then async.watch(self._state._data) end
         end, math.max(1, math.ceil(remaining / 1000000)))
         self._source_timer = timer
       end
@@ -187,9 +163,7 @@ end
 
 ---@return yoz.ux.treeview.Frame|nil
 function M:frame()
-  if self._desynced then
-    return nil
-  end
+  if self._desynced then return nil end
   return self._frame
 end
 
@@ -214,15 +188,14 @@ end
 
 ---@return nil
 function M:refresh_decorations()
-  if not self:_valid() then
-    return
-  end
+  if not self:_valid() then return end
   self._failed_target = nil
   self._render_error = nil
   self._resync_attempted = false
   local pending = self._decoration_pending
   self._decoration_revision = (self._decoration_revision or 0) + 1
   self._decoration_pending = true
+  -- stylua: ignore
   if not pending then
     vim.schedule(function()
       if not self._closed then
@@ -234,24 +207,18 @@ end
 
 ---@return nil
 function M:refresh()
-  if not self:_valid() then
-    return
-  end
+  if not self:_valid() then return end
   self._resync_attempted = false
   self._failed_target = nil
   self._render_error = nil
   if self._state:status().projection_error then
     async.run(self._state._native:refresh()):finally(function()
-      if not self._closed then
-        self:_poll()
-      end
+      if not self._closed then self:_poll() end
     end)
     return
   end
   self._latest = self._native:snapshot()
-  if not self._busy then
-    surface.request(self, self._latest, true)
-  end
+  if not self._busy then surface.request(self, self._latest, true) end
 end
 
 ---@param row                           integer
@@ -261,70 +228,48 @@ function M:set_cursor(row)
     return Future.resolve(async.rejected("Stale", "Treeview surface has no valid input frame"))
   end
   local node = self._frame:node_at(row)
-  if not node then
-    return Future.resolve({ kind = "NoChange" })
-  end
+  if not node then return Future.resolve({ kind = "NoChange" }) end
   local previous_row = vim.api.nvim_win_get_cursor(self.winnr)[1]
   vim.api.nvim_win_set_cursor(self.winnr, { row, 0 })
   self._observed_cursor = vim.api.nvim_win_get_cursor(self.winnr)
-  if row ~= previous_row then
-    decorations.cursor_moved(self, self._observed_cursor[1] - 1)
-  end
+  if row ~= previous_row then decorations.cursor_moved(self, self._observed_cursor[1] - 1) end
   return self._state:dispatch({ kind = "set_cursor", node = node }, { frame = self._frame })
 end
 
 ---Commits a cursor that Neovim moved to a new position.
 ---@return nil
 function M:_observe_cursor()
-  if not self:_valid() or self._publishing or self._desynced or not self._frame then
-    return
-  end
+  if not self:_valid() or self._publishing or self._desynced or not self._frame then return end
   local cursor = vim.api.nvim_win_get_cursor(self.winnr)
   local observed = self._observed_cursor
-  if observed and cursor[1] == observed[1] and cursor[2] == observed[2] then
-    return
-  end
+  if observed and cursor[1] == observed[1] and cursor[2] == observed[2] then return end
   -- Repeated or delayed events at an unchanged position carry no new navigation intent.
   self._observed_cursor = cursor
-  if not observed or cursor[1] ~= observed[1] then
-    decorations.cursor_moved(self, cursor[1] - 1)
-  end
+  if not observed or cursor[1] ~= observed[1] then decorations.cursor_moved(self, cursor[1] - 1) end
   local node = self._frame:node_at(cursor[1])
-  if node then
-    self._state:dispatch({ kind = "set_cursor", node = node }, { frame = self._frame })
-  end
+  if node then self._state:dispatch({ kind = "set_cursor", node = node }, { frame = self._frame }) end
 end
 
 ---@param direction                     string
 ---@return nil
 function M:navigate(direction)
-  if not self:_valid() or self._desynced or self._publishing or not self._frame then
-    return
-  end
+  if not self:_valid() or self._desynced or self._publishing or not self._frame then return end
   local row = self._frame:navigate(vim.api.nvim_win_get_cursor(self.winnr)[1], direction)
-  if row then
-    self:set_cursor(row)
-  end
+  if row then self:set_cursor(row) end
 end
 
 ---@return nil
 function M:activate()
-  if not self:_valid() or self._desynced or self._publishing or not self._frame then
-    return
-  end
+  if not self:_valid() or self._desynced or self._publishing or not self._frame then return end
   local row = vim.api.nvim_win_get_cursor(self.winnr)[1]
   local node = self._frame:node_at(row)
-  if not node then
-    return
-  end
+  if not node then return end
   local info = self._frame:rows(row, row)
   if info.can_expand[1] and self._header.mode == "tree" then
     self._state
       :dispatch({ kind = "toggle_expanded", node = node, recursive = false }, { frame = self._frame })
       :finally(function(_, result)
-        if not self._closed and result.kind == "Rejected" then
-          self:_notify_error(result.error)
-        end
+        if not self._closed and result.kind == "Rejected" then self:_notify_error(result.error) end
       end)
   elseif self._options.on_activate then
     self._options.on_activate(self._frame, node)
@@ -367,29 +312,21 @@ function M:range_action(submit, notify)
     local anchor = vim.fn.getpos("v")[2]
     first, last = math.min(anchor, row), math.max(anchor, row)
   end
-  if not frame:node_at(first) then
-    return Future.resolve({ kind = "NoChange" })
-  end
+  if not frame:node_at(first) then return Future.resolve({ kind = "NoChange" }) end
   self._action_sequence = self._action_sequence + 1
   local submission = { gesture = gesture, sequence = self._action_sequence, epoch = self._epoch }
   self._submission = submission
   local future = submit(frame, first, last, gesture ~= nil)
   future:finally(function(ok, result)
-    if self._closed or self._epoch ~= submission.epoch then
-      return
-    end
-    if self._submission == submission then
-      self._submission = nil
-    end
+    if self._closed or self._epoch ~= submission.epoch then return end
+    if self._submission == submission then self._submission = nil end
     if ok and result.kind == "Applied" and submission.sequence >= self._minimum_sequence then
       self._minimum_sequence = submission.sequence
       self._minimum_commit = result.revisions.commit
     end
     if gesture and self._gesture and self._gesture.id == gesture then
       self._publishing = true
-      if self:_visual_mode() then
-        vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
-      end
+      if self:_visual_mode() then vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true }) end
       self._gesture = nil
       self._publishing = false
     end
@@ -403,9 +340,7 @@ end
 
 ---@return nil
 function M:_release_window()
-  if self._group then
-    vim.api.nvim_clear_autocmds({ group = self._group, event = "WinClosed" })
-  end
+  if self._group then vim.api.nvim_clear_autocmds({ group = self._group, event = "WinClosed" }) end
   if vim.api.nvim_win_is_valid(self.winnr) and vim.api.nvim_win_get_buf(self.winnr) == self.bufnr then
     if self._previous_bufnr and vim.api.nvim_buf_is_valid(self._previous_bufnr) then
       vim.api.nvim_win_set_buf(self.winnr, self._previous_bufnr)
@@ -435,9 +370,7 @@ function M:_bind_window(winnr)
   for name in pairs(options) do
     self._window_options[name] = vim.api.nvim_get_option_value(name, { win = winnr })
   end
-  if previous ~= self.bufnr then
-    vim.api.nvim_win_set_buf(winnr, self.bufnr)
-  end
+  if previous ~= self.bufnr then vim.api.nvim_win_set_buf(winnr, self.bufnr) end
   for name, value in pairs(options) do
     vim.api.nvim_set_option_value(name, value, { win = winnr })
   end
@@ -454,18 +387,14 @@ end
 ---Keep the owned buffer and published frame while releasing its window binding.
 ---@return nil
 function M:suspend()
-  if self._closed or self._suspended then
-    return
-  end
+  if self._closed or self._suspended then return end
   if not self:_valid() then
     self:detach()
     return
   end
   self._saved_window = vim.api.nvim_win_call(self.winnr, vim.fn.winsaveview)
   self._publishing = true
-  if self:_visual_mode() then
-    vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
-  end
+  if self:_visual_mode() then vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true }) end
   self._suspended = true
   self._epoch = self._epoch + 1
   self:_cancel_source_timer()
@@ -510,9 +439,7 @@ function M:resume(winnr)
       error(failure, 0)
     end
   end
-  if self._closed or self._suspended then
-    return
-  end
+  if self._closed or self._suspended then return end
   self._latest = self._native:snapshot()
   async.watch(self._state._data)
   self:_poll()
@@ -529,9 +456,7 @@ end
 ---@return nil
 function M:_detach(closing)
   self:_cancel_source_timer()
-  if self._detached then
-    return
-  end
+  if self._detached then return end
   self._detached = true
   if not self._closed then
     self._closed = true
@@ -546,12 +471,8 @@ function M:_detach(closing)
   self._guide_dirty, self._guide_redraw_pending = nil, nil
   self._render_guard = nil
   self:_release_window()
-  if self._group then
-    vim.api.nvim_del_augroup_by_id(self._group)
-  end
-  if not vim.api.nvim_buf_is_valid(self.bufnr) then
-    return
-  end
+  if self._group then vim.api.nvim_del_augroup_by_id(self._group) end
+  if not vim.api.nvim_buf_is_valid(self.bufnr) then return end
   if not closing then
     vim.api.nvim_buf_delete(self.bufnr, { force = true })
     return
@@ -560,9 +481,7 @@ function M:_detach(closing)
   -- that way never reports TabClosed. The buffer goes once the window is gone.
   local bufnr = self.bufnr
   vim.schedule(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
 end
 
@@ -623,9 +542,7 @@ function M.new(state, options)
   }, M)
   -- Renaming an already named buffer leaves an unloaded entry for its previous name.
   local bufname = options.bufname or ("treeview://" .. native:id())
-  if vim.api.nvim_buf_get_name(self.bufnr) ~= bufname then
-    vim.api.nvim_buf_set_name(self.bufnr, bufname)
-  end
+  if vim.api.nvim_buf_get_name(self.bufnr) ~= bufname then vim.api.nvim_buf_set_name(self.bufnr, bufname) end
   local filetype = options.bufnr and vim.api.nvim_get_option_value("filetype", { buf = self.bufnr }) or ""
   -- A transferred Picker buffer may be readonly; nomodifiable protects the owned surface between writes.
   for name, value in pairs({
@@ -638,16 +555,12 @@ function M.new(state, options)
   }) do
     vim.api.nvim_set_option_value(name, value, { buf = self.bufnr })
   end
-  if filetype == "" then
-    vim.api.nvim_set_option_value("filetype", "treeview", { buf = self.bufnr })
-  end
+  if filetype == "" then vim.api.nvim_set_option_value("filetype", "treeview", { buf = self.bufnr }) end
   self._group = vim.api.nvim_create_augroup("UxTreeview" .. native:id(), { clear = true })
   self:_bind_window(winnr)
   ---@return nil
   local function unload()
-    if self._closed then
-      return
-    end
+    if self._closed then return end
     -- BufUnload precedes exit-time Future settlement and forbids switching windows.
     self._closed = true
     self._epoch = self._epoch + 1
@@ -698,9 +611,7 @@ function M.new(state, options)
     group = self._group,
     callback = function()
       local changes = not self._suspended and vim.v.event[tostring(self.winnr)]
-      if changes and changes.width == 0 and changes.height == 0 then
-        self:_observe_cursor()
-      end
+      if changes and changes.width == 0 and changes.height == 0 then self:_observe_cursor() end
     end,
   })
   if options.keymaps ~= false then
@@ -711,13 +622,9 @@ function M.new(state, options)
         key = "<Esc><Esc>",
         desc = "Treeview clear selection",
         callback = function()
-          if self:_visual_mode() then
-            vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
-          end
+          if self:_visual_mode() then vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true }) end
           self._state:clear_selection():finally(function(ok, result)
-            if not ok or result.kind == "Rejected" then
-              self:_notify_error(ok and result.error or result)
-            end
+            if not ok or result.kind == "Rejected" then self:_notify_error(ok and result.error or result) end
           end)
         end,
       },
@@ -767,9 +674,7 @@ function M.new(state, options)
       error(failure, 0)
     end
   end
-  if self._closed or self._suspended then
-    return self
-  end
+  if self._closed or self._suspended then return self end
   async.watch(state._data)
   self._latest = native:snapshot()
   self:_poll()

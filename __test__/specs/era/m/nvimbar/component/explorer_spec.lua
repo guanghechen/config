@@ -215,12 +215,8 @@ t:test("scan errors remain visible before paths and flags at the default pane wi
       t.assert_eq(text, rendered)
       t.assert_true(vim.api.nvim_strwidth(text) <= width, text)
       t.assert_true(text:find(width < 9 and "!" or width < 30 and "error" or "read failed", 1, true) ~= nil, text)
-      if width >= 3 then
-        t.assert_true(text:find("R", 1, true) ~= nil, text)
-      end
-      if width >= 30 then
-        t.assert_true(text:find(message, 1, true) ~= nil, text)
-      end
+      if width >= 3 then t.assert_true(text:find("R", 1, true) ~= nil, text) end
+      if width >= 30 then t.assert_true(text:find(message, 1, true) ~= nil, text) end
     end
   end
 end)

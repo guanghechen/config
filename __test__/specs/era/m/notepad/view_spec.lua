@@ -19,9 +19,7 @@ local function open_view()
     local bufnr = view:get_bufnr()
     view:hide()
     view:dispose()
-    if bufnr ~= nil then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if bufnr ~= nil then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     store._flush_debounced:cancel()
     store._state = nil
   end)
@@ -47,9 +45,7 @@ t:test("switching, history, removal and renaming reach the buffer and the winbar
   local function shows(content, present, absent)
     t.wait_until(function()
       local bufnr, winnr = view:get_bufnr(), view:get_winnr()
-      if bufnr == nil or winnr == nil then
-        return false
-      end
+      if bufnr == nil or winnr == nil then return false end
       local bar = vim.api.nvim_get_option_value("winbar", { win = winnr })
       return table.concat(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false), "\n") == content
         and bar ~= winbar
@@ -95,9 +91,7 @@ t:test("a split shows the notes on the given side without touching the global sp
       view:split(direction)
       local winnr = vim.api.nvim_get_current_win()
       t:defer(function()
-        if vim.api.nvim_win_is_valid(winnr) then
-          vim.api.nvim_win_close(winnr, true)
-        end
+        if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
       end)
       t.assert_true(winnr ~= origin, name .. " opens a window")
       t.assert_eq(view:get_bufnr(), vim.api.nvim_win_get_buf(winnr), name .. " shows the notes")

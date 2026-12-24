@@ -23,22 +23,16 @@ end
 ---@return nil
 function M.operator(side, add_to_jumplist, get_scope)
   local scope = get_scope(nil, nil, nil) ---@type era.dressing.indentscope.IScope
-  if Scope.get_draw_col(scope) < 0 then
-    return
-  end
+  if Scope.get_draw_col(scope) < 0 then return end
 
   local count = vim.v.count1 ---@type integer
-  if add_to_jumplist then
-    vim.cmd("normal! m`")
-  end
+  if add_to_jumplist then vim.cmd("normal! m`") end
 
   for index = 1, count do
     M.move_cursor(side, true, scope)
     if index < count then
       scope = get_scope(nil, nil, { try_as_border = false })
-      if Scope.get_draw_col(scope) < 0 then
-        return
-      end
+      if Scope.get_draw_col(scope) < 0 then return end
     end
   end
 end
@@ -47,9 +41,7 @@ end
 local function exit_visual_mode()
   local ctrl_v = vim.api.nvim_replace_termcodes("<C-v>", true, true, true) ---@type string
   local mode = vim.fn.mode() ---@type string
-  if mode == "v" or mode == "V" or mode == ctrl_v then
-    vim.cmd("normal! " .. mode)
-  end
+  if mode == "v" or mode == "V" or mode == ctrl_v then vim.cmd("normal! " .. mode) end
 end
 
 ---@param use_border                    boolean
@@ -57,9 +49,7 @@ end
 ---@return nil
 function M.textobject(use_border, get_scope)
   local scope = get_scope(nil, nil, nil) ---@type era.dressing.indentscope.IScope
-  if Scope.get_draw_col(scope) < 0 then
-    return
-  end
+  if Scope.get_draw_col(scope) < 0 then return end
 
   local count = use_border and vim.v.count1 or 1 ---@type integer
   for _ = 1, count do
@@ -77,9 +67,7 @@ function M.textobject(use_border, get_scope)
     vim.cmd("normal! g_")
 
     scope = get_scope(nil, nil, { try_as_border = false })
-    if Scope.get_draw_col(scope) < 0 then
-      return
-    end
+    if Scope.get_draw_col(scope) < 0 then return end
   end
 end
 

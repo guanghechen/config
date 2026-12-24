@@ -97,9 +97,7 @@ local function setup(initially_enabled)
 
   local function record(task)
     local id = task.args[6]
-    if runtime.fail_id ~= nil and runtime.fail_id == id then
-      error("handler failure")
-    end
+    if runtime.fail_id ~= nil and runtime.fail_id == id then error("handler failure") end
     runtime.events[#runtime.events + 1] = string.format("%s:%s", task.event, tostring(id or task.args[1]))
   end
   t:patch_table(package.loaded, "era.dressing.ui_attach.cmdline", {

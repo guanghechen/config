@@ -48,9 +48,7 @@ function M.encoding(position)
       local hl_text = txt(text, hln_text)
 
       local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-      if buftype == "" or buftype == "nowrite" then
-        hl_text = btn(hl_text, fn_on_fileencoding_clicked)
-      end
+      if buftype == "" or buftype == "nowrite" then hl_text = btn(hl_text, fn_on_fileencoding_clicked) end
       return { text = text, hltext = hl_text }
     end,
   }
@@ -182,13 +180,9 @@ function M.size(position)
       return context.changedtick ~= prev_context.changedtick
     end,
     refresh = function(context)
-      if context.filepath == nil or context.filepath == "" then
-        return { text = "", hltext = "" }
-      end
+      if context.filepath == nil or context.filepath == "" then return { text = "", hltext = "" } end
 
-      if not yoz.path.is_exist(context.filepath) then
-        return { text = "", hltext = "" }
-      end
+      if not yoz.path.is_exist(context.filepath) then return { text = "", hltext = "" } end
 
       local text, err = yoz.fs.get_filesize(context.filepath)
       if err ~= nil then
@@ -218,9 +212,7 @@ function M.status(position)
   ---@return string
   local function get_filestatus(bufnr)
     local hunk = package.loaded["era.m.git.hunk"]
-    if hunk == nil then
-      return ""
-    end
+    if hunk == nil then return "" end
     local summary = hunk.get_summary(bufnr) ---@type era.m.git.HunkSummary
     local text = "" ---@type string
     if summary.added > 0 then
@@ -244,9 +236,7 @@ function M.status(position)
     end,
     refresh = function(context)
       local text = get_filestatus(context.bufnr) ---@type string
-      if #text < 1 then
-        return { text = "", hltext = "" }
-      end
+      if #text < 1 then return { text = "", hltext = "" } end
 
       local hl_text = txt(text, hln_text) ---@type string
       return { text = text, hltext = hl_text }

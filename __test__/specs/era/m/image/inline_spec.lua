@@ -84,9 +84,7 @@ local function edited_file(lines)
   vim.cmd.edit({ file, magic = { file = false } })
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
   t:defer(function()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   return file, bufnr
 end
@@ -161,9 +159,7 @@ t:test("a document reloaded while another tab shows draws once its tab does, wit
   vim.api.nvim_set_current_tabpage(document_tab)
   t.wait_until(function()
     for _, placement in pairs(inline.imgs) do
-      if placement.img.src == "a" and #placement.eids > 0 then
-        return true
-      end
+      if placement.img.src == "a" and #placement.eids > 0 then return true end
     end
     return false
   end, 5000, "drawn once its tab shows")

@@ -141,9 +141,7 @@ t:test("one interpreter probe serves repeated buffer and window switches", funct
     t.wait_until(function()
       return component.status == "ready" or #jobs > probes
     end, 5000)
-    if #jobs > probes then
-      jobs[#jobs].callback({ code = 0, stdout = "Python 3.14.0\n" })
-    end
+    if #jobs > probes then jobs[#jobs].callback({ code = 0, stdout = "Python 3.14.0\n" }) end
     t.wait_until(function()
       return component.status == "ready"
     end, 5000)

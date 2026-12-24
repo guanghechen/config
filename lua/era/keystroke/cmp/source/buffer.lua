@@ -22,9 +22,7 @@ local M = {}
 ---@param standard                      boolean
 ---@return string[]
 local function line_words(bufnr, row, line, standard)
-  if line == "" then
-    return EMPTY_WORDS
-  end
+  if line == "" then return EMPTY_WORDS end
   local seen = {} ---@type table<string, boolean>
   local words = {} ---@type string[]
   if standard and not line:find("[%z\128-\255]") then
@@ -40,9 +38,7 @@ local function line_words(bufnr, row, line, standard)
     local offset = 0
     while offset < length do
       local left, right = word_pattern:match_line(bufnr, row, offset, length)
-      if left == nil or right == nil or right <= left then
-        break
-      end
+      if left == nil or right == nil or right <= left then break end
       local word = line:sub(offset + left + 1, offset + right)
       if not seen[word] and (valid_utf8 or yoz.string.is_utf8(word)) then
         seen[word] = true
@@ -81,9 +77,7 @@ end
 local function refresh(bufnr, keyword)
   local tick = vim.api.nvim_buf_get_changedtick(bufnr)
   local entry = cache[bufnr]
-  if entry ~= nil and entry.keyword == keyword and entry.tick == tick and #entry.pending == 0 then
-    return entry
-  end
+  if entry ~= nil and entry.keyword == keyword and entry.tick == tick and #entry.pending == 0 then return entry end
   if entry == nil or entry.keyword ~= keyword or (entry.tick ~= tick and #entry.pending == 0) then
     entry =
       { tick = tick, keyword = keyword, lines = {}, counts = {}, positions = {}, words = {}, raw = {}, pending = {} }
@@ -165,9 +159,7 @@ local function buffer_numbers()
   local bufnrs = {}
   local total_size = 0
   for _, entry in ipairs(entries) do
-    if #bufnrs >= 10 then
-      break
-    end
+    if #bufnrs >= 10 then break end
     local bufnr = entry.bufnr
     if
       vim.api.nvim_buf_is_valid(bufnr)
@@ -204,9 +196,7 @@ function M.complete(context, callback)
     end
   end
   for bufnr in pairs(cache) do
-    if not live[bufnr] then
-      cache[bufnr] = nil
-    end
+    if not live[bufnr] then cache[bufnr] = nil end
   end
   callback({ items = items, incomplete = false })
 end

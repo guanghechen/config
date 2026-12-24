@@ -99,9 +99,7 @@ t:test("a delayed File Info request preserves its cursor target and respects los
     local panels = capture_panels()
     local future = widget:action():auxiliary("info")
     fixture.cursor(widget, path .. "/b")
-    if leave then
-      vim.api.nvim_set_current_win(source_winnr)
-    end
+    if leave then vim.api.nvim_set_current_win(source_winnr) end
     resolve(details)
     await(future)
     t.assert_eq(leave and 0 or 1, #panels)

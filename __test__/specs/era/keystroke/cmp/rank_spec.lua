@@ -295,9 +295,7 @@ t:test("bounded ranking returns the same top 200 as a full sort across scores an
         { item = items[index], score = scores[position] + items[index].score_offset, order = index }
     end
     table.sort(expected, function(a, b)
-      if a.score ~= b.score then
-        return a.score > b.score
-      end
+      if a.score ~= b.score then return a.score > b.score end
       local left, right = a.item.raw.sortText, b.item.raw.sortText
       return left < right or (left == right and a.order < b.order)
     end)
@@ -344,12 +342,8 @@ t:test("native global ranking agrees with full sorting across metadata and conte
       item.score_offset = index % 19 / 2 - 9
       item.filter_start_col = index % 3 == 0 and 0 or 4
       items[#items + 1] = item
-      if index % 17 == 0 then
-        history:access("lua\0" .. item.frecency_key)
-      end
-      if index % 37 == 0 then
-        items[#items + 1] = item
-      end
+      if index % 17 == 0 then history:access("lua\0" .. item.frecency_key) end
+      if index % 37 == 0 then items[#items + 1] = item end
     end
     vim.list_extend(groups, Rank.prepare(items))
   end

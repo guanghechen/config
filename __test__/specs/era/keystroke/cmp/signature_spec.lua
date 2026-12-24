@@ -37,12 +37,8 @@ local function fixture()
       request = function(client, method, params, callback)
         t.assert_eq("textDocument/signatureHelp", method)
         self.requests[#self.requests + 1] = { client = client.id, params = params, callback = callback }
-        if self.reject then
-          return false
-        end
-        if not self.delay then
-          callback(nil, self.response)
-        end
+        if self.reject then return false end
+        if not self.delay then callback(nil, self.response) end
         return true, #self.requests
       end,
       cancel_request = function() end,

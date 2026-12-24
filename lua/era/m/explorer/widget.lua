@@ -59,9 +59,7 @@ M.__index = M
 
 ---@return yoz.ux.treeview.IDisplay
 function M:get_display()
-  if self._session then
-    return (self._session.state:display())
-  end
+  if self._session then return (self._session.state:display()) end
   return {
     selected_only = self._options[1]:snapshot(),
     mode = self._options[2]:snapshot(),
@@ -108,14 +106,10 @@ function M.new(props)
     self._subscriptions[#self._subscriptions + 1] = observable:subscribe(
       Subscriber.new({
         on_next = function(value)
-          if value ~= observable:snapshot() then
-            return
-          end
+          if value ~= observable:snapshot() then return end
           if self._session then
             local inputs = self._session._display_inputs
-            if inputs[observable] == value then
-              return
-            end
+            if inputs[observable] == value then return end
             inputs[observable] = value
             self._session.state:note_navigation()
           end
@@ -146,9 +140,7 @@ function M.new(props)
         for tabnr, owned in pairs(self._tab_wins) do
           if winnr == owned and self:get_winnr(tabnr) == owned then
             -- A maximized Explorer is wider only for the while; the width stays the one it restores to.
-            if not era.m.maximize.is_maximized(owned) then
-              self._o_width:next(vim.api.nvim_win_get_width(owned))
-            end
+            if not era.m.maximize.is_maximized(owned) then self._o_width:next(vim.api.nvim_win_get_width(owned)) end
             return
           end
         end
@@ -173,23 +165,17 @@ end
 
 ---@return nil
 function M:_schedule_display()
-  if self._display_scheduled or self._disposed then
-    return
-  end
+  if self._display_scheduled or self._disposed then return end
   self._display_scheduled = true
   vim.schedule(function()
-    if self._disposed then
-      return
-    end
+    if self._disposed then return end
     local changes = self._display_changes
     self._display_changes = {}
     self._display_inflight = changes
     local ready = self._ready
     ready
       :then_(function(session)
-        if self._disposed then
-          return nil
-        end
+        if self._disposed then return nil end
         local display, revision = session.state:display()
         return session.state:dispatch(
           { kind = "set_display", display = vim.tbl_extend("force", display, changes) },
@@ -197,14 +183,10 @@ function M:_schedule_display()
         )
       end)
       :then_(function(result)
-        if not result or result.kind ~= "Rejected" or self._disposed then
-          return
-        end
+        if not result or result.kind ~= "Rejected" or self._disposed then return end
         if result.error.code == "Stale" or result.error.code == "Busy" then
           for name, value in pairs(changes) do
-            if self._display_changes[name] == nil then
-              self._display_changes[name] = value
-            end
+            if self._display_changes[name] == nil then self._display_changes[name] = value end
           end
         else
           Session.report(result.error)
@@ -216,9 +198,7 @@ function M:_schedule_display()
       :finally(function()
         self._display_scheduled = false
         self._display_inflight = nil
-        if self._disposed then
-          return
-        end
+        if self._disposed then return end
         if next(self._display_changes) then
           vim.defer_fn(function()
             self:_schedule_display()
@@ -233,9 +213,7 @@ end
 ---@return nil
 function M:toggle_flag(index)
   local display = vim.tbl_extend("force", self:get_display(), self._display_inflight or {}, self._display_changes)
-  if index == 3 and display.mode ~= "tree" then
-    return
-  end
+  if index == 3 and display.mode ~= "tree" then return end
   local name = DISPLAY_FIELDS[index]
   local value = display[name]
   value = index == 2 and (value == "tree" and "list" or "tree") or not value
@@ -266,9 +244,7 @@ end
 ---@param winnr                         integer
 ---@return nil
 function M:_forget_window(tabnr, winnr)
-  if self._tab_wins[tabnr] ~= winnr then
-    return
-  end
+  if self._tab_wins[tabnr] ~= winnr then return end
   self._tab_wins[tabnr], self._tab_bufs[tabnr], self._views[tabnr] = nil, nil, nil
   self._titles[winnr], self._focus_highlights[winnr] = nil, nil
 end
@@ -278,9 +254,7 @@ end
 function M:get_winnr(tabnr)
   tabnr = tabnr or vim.api.nvim_get_current_tabpage()
   local winnr = self._tab_wins[tabnr]
-  if not winnr then
-    return nil
-  end
+  if not winnr then return nil end
   local view = self._views[tabnr]
   if
     vim.api.nvim_win_is_valid(winnr)
@@ -295,9 +269,7 @@ function M:get_winnr(tabnr)
     vim.api.nvim_set_option_value("winfixbuf", false, { win = winnr })
   end
   self:_forget_window(tabnr, winnr)
-  if view then
-    view:detach()
-  end
+  if view then view:detach() end
   return nil
 end
 
@@ -320,12 +292,8 @@ end
 ---@return string
 ---@return "error"|"progress"|nil priority
 function M:status_text()
-  if self._open_error then
-    return "open failed · R retry"
-  end
-  if self._session then
-    return self._session:status_text()
-  end
+  if self._open_error then return "open failed · R retry" end
+  if self._session then return self._session:status_text() end
   return "loading"
 end
 
@@ -364,9 +332,7 @@ end
 ---@return nil
 function M:_report_ready_error(ready, error)
   -- Initial-open failures belong to _begin, even when several views/actions await them.
-  if not self._disposed and self._ready == ready and not ready:is_failed() then
-    Session.report(error)
-  end
+  if not self._disposed and self._ready == ready and not ready:is_failed() then Session.report(error) end
 end
 
 ---@param root                          string
@@ -379,9 +345,7 @@ function M:_begin(root, session)
   self._ready = future
   future:finally(function(ok, value)
     if self._disposed or self._ready ~= future then
-      if ok and not value.owners then
-        value:dispose()
-      end
+      if ok and not value.owners then value:dispose() end
       return
     end
     if ok then
@@ -426,14 +390,10 @@ function M:_attach(tabnr, winnr)
           self._action:open(nil, session.data:inspect(frame:source(), node)):catch(Session.report)
         end,
         on_frame = function(frame)
-          if self._disposed then
-            return
-          end
+          if self._disposed then return end
           session:observe_root(frame)
           local root = frame:header().root.node
-          if root and frame:source():node(root) then
-            self._o_root:next(session:root(frame):path())
-          end
+          if root and frame:source():node(root) then self._o_root:next(session:root(frame):path()) end
           if view then
             local glyphs = SELECTION_GLYPHS[session:mode(frame) or "select"]
             view._glyphs.selected, view._glyphs.self_selected = glyphs.selected, glyphs.self_selected
@@ -457,9 +417,7 @@ function M:_attach(tabnr, winnr)
       local detach = view.detach
       view.detach = function(current, closing)
         session.views[current] = nil
-        if self._views[tabnr] == current then
-          self:_forget_window(tabnr, winnr)
-        end
+        if self._views[tabnr] == current then self:_forget_window(tabnr, winnr) end
         detach(current, closing)
       end
       require("era.m.explorer.keymaps").bind(self, view)
@@ -468,9 +426,7 @@ function M:_attach(tabnr, winnr)
       session:refresh():catch(Session.report)
     end)
     :catch(function(error)
-      if self._disposed or self._ready ~= ready then
-        return
-      end
+      if self._disposed or self._ready ~= ready then return end
       if
         not self._tab_wins[tabnr]
         and vim.api.nvim_win_is_valid(winnr)
@@ -549,20 +505,12 @@ end
 function M:hide(tabnr)
   tabnr = tabnr or vim.api.nvim_get_current_tabpage()
   local winnr = self:get_winnr(tabnr)
-  if not winnr then
-    return
-  end
-  if not era.m.maximize.is_maximized(winnr) then
-    self._o_width:next(vim.api.nvim_win_get_width(winnr))
-  end
+  if not winnr then return end
+  if not era.m.maximize.is_maximized(winnr) then self._o_width:next(vim.api.nvim_win_get_width(winnr)) end
   local view = self._views[tabnr]
   self:_forget_window(tabnr, winnr)
-  if view then
-    view:detach()
-  end
-  if vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_close(winnr, true)
-  end
+  if view then view:detach() end
+  if vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
 end
 
 ---@return nil
@@ -613,16 +561,12 @@ function M:refresh()
   local ready = self._ready
   return ready
     :then_(function(session)
-      if self._disposed then
-        return
-      end
+      if self._disposed then return end
       for _, tabnr in ipairs(vim.tbl_keys(self._views)) do
         local view = self._views[tabnr]
         if view and self:get_winnr(tabnr) == view.winnr then
           local status = view:status()
-          if status.desynced or status.error or session.state:status().projection_error then
-            view:refresh()
-          end
+          if status.desynced or status.error or session.state:status().projection_error then view:refresh() end
         end
       end
       return session:refresh()
@@ -678,9 +622,7 @@ end
 
 ---@return nil
 function M:render_winbar()
-  if self._disposed or next(self._tab_wins) == nil then
-    return
-  end
+  if self._disposed or next(self._tab_wins) == nil then return end
   local icons = stl.icon.symbols
   local display = self:get_display()
   local labels = {
@@ -693,9 +635,7 @@ function M:render_winbar()
   for index, label in ipairs(labels) do
     local enabled = index == 2 or display[DISPLAY_FIELDS[index]]
     local hlname = "f_wl_explorer_flag_grey"
-    if enabled then
-      hlname = index == 1 and "f_wl_explorer_flag_orange" or "f_wl_explorer_flag_blue"
-    end
+    if enabled then hlname = index == 1 and "f_wl_explorer_flag_orange" or "f_wl_explorer_flag_blue" end
     local mark = stl.icon.toggle_supscript(DISPLAY_KEYS[index])
     flags[#flags + 1] = "%#" .. hlname .. "#%@v:lua." .. self._callbacks[index] .. "@ " .. label .. mark .. "%X"
   end
@@ -738,9 +678,7 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   local tabs = vim.tbl_keys(self._tab_wins)
   for _, tabnr in ipairs(tabs) do
     self:hide(tabnr)
@@ -755,14 +693,10 @@ function M:dispose()
   vim.api.nvim_del_augroup_by_id(self._group)
   if self._session then
     self._session.owners = self._session.owners - 1
-    if self._session.owners == 0 then
-      self._session:dispose()
-    end
+    if self._session.owners == 0 then self._session:dispose() end
   end
   self._session, self._ready = nil, nil
-  if self._on_disposed then
-    self._on_disposed()
-  end
+  if self._on_disposed then self._on_disposed() end
 end
 
 return M

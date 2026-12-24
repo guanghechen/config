@@ -69,9 +69,7 @@ t:test("frecency preparation reads each score once and keeps deterministic ties"
   for _, key in ipairs(composer._uuids_order:keys()) do
     local score, path = scores[key], composer._filetree:get(key).filepath
     t.assert_true(score <= previous_score)
-    if score == previous_score then
-      t.assert_true(previous_path < path, "equal scores retain source name order")
-    end
+    if score == previous_score then t.assert_true(previous_path < path, "equal scores retain source name order") end
     previous_score, previous_path = score, path
   end
 end)
@@ -111,9 +109,7 @@ t:test("a reentrant attached callback keeps the newer preparation as the render 
   local composer = fixture()
   local next_request
   composer._on_attached = function(_, cwd)
-    if cwd == "/first" then
-      next_request = composer:prepare_filepaths("/second", paths(5000))
-    end
+    if cwd == "/first" then next_request = composer:prepare_filepaths("/second", paths(5000)) end
   end
   treeview.await(composer:prepare_filepaths("/first", { "one.lua" }))
   t.assert_true(next_request ~= nil and composer._path_future == next_request)

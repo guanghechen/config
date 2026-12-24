@@ -11,14 +11,10 @@ local M = {}
 ---@param ctx                           era.keystroke.pairs.Context
 ---@return boolean
 local function enabled(ctx)
-  if ctx.mode:find("R", 1, true) then
-    return false
-  end
+  if ctx.mode:find("R", 1, true) then return false end
   if ctx.cmdline then
     local cmdtype = vim.fn.getcmdtype() ---@type string
-    if cmdtype == "/" or cmdtype == "?" then
-      return false
-    end
+    if cmdtype == "/" or cmdtype == "?" then return false end
   end
   return not stl.filetype.is_not_sourcefile(vim.api.nvim_get_option_value("filetype", { buf = ctx.bufnr }))
 end
@@ -39,13 +35,9 @@ end
 ---@param offset                        ?integer Where in the opening the typed key is.
 ---@return string
 local function open_pair(ctx, key, rule, offset)
-  if ctx.is_escaped then
-    return key
-  end
+  if ctx.is_escaped then return key end
   local doc = ctx.document
-  if doc and doc:unmatched_closing_after(rule.opening, rule.closing, ctx.row - 1, ctx.col) ~= nil then
-    return key
-  end
+  if doc and doc:unmatched_closing_after(rule.opening, rule.closing, ctx.row - 1, ctx.col) ~= nil then return key end
   return rule.opening:sub(offset or 1) .. rule.closing .. shift(ctx, -#rule.closing)
 end
 
@@ -58,12 +50,8 @@ local function close_pair(ctx, rule)
   if doc and doc:unmatched_opening_before(rule.opening, rule.closing, ctx.row - 1, ctx.col) ~= nil then
     return rule.closing
   end
-  if ctx:text_after_cursor(1) == rule.closing:sub(1, 1) then
-    return shift(ctx, #rule.closing)
-  end
-  if ctx:text_after_cursor(2) == " " .. rule.closing then
-    return shift(ctx, 2)
-  end
+  if ctx:text_after_cursor(1) == rule.closing:sub(1, 1) then return shift(ctx, #rule.closing) end
+  if ctx:text_after_cursor(2) == " " .. rule.closing then return shift(ctx, 2) end
   return rule.closing
 end
 
@@ -73,13 +61,9 @@ end
 ---@param rule                          era.keystroke.pairs.Rule
 ---@return string
 local function open_or_close_pair(ctx, key, rule)
-  if ctx.is_escaped then
-    return key
-  end
+  if ctx.is_escaped then return key end
   local pair = rule.opening ---@type string
-  if ctx:is_after_cursor(pair) then
-    return shift(ctx, #pair)
-  end
+  if ctx:is_after_cursor(pair) then return shift(ctx, #pair) end
   return pair .. pair .. shift(ctx, -#pair)
 end
 
@@ -90,18 +74,12 @@ end
 function M.on_key(key, rules)
   return function()
     local ctx = Context.new()
-    if not enabled(ctx) then
-      return key
-    end
+    if not enabled(ctx) then return key end
     for _, rule in ipairs(rules) do
       if Rule.is_active(ctx, rule) then
-        if rule.opening == rule.closing then
-          return open_or_close_pair(ctx, key, rule)
-        end
+        if rule.opening == rule.closing then return open_or_close_pair(ctx, key, rule) end
         if #rule.opening == 1 then
-          if rule.opening == key then
-            return open_pair(ctx, key, rule)
-          end
+          if rule.opening == key then return open_pair(ctx, key, rule) end
           return close_pair(ctx, rule)
         end
         -- A longer opening: `r#|` + `"` → `r#"|"#`; its last key after the whole opening closes it.
@@ -109,9 +87,7 @@ function M.on_key(key, rules)
         if prefix == 0 or ctx:is_before_cursor(rule.opening:sub(1, prefix)) then
           return open_pair(ctx, key, rule, prefix + 1)
         end
-        if ctx:is_before_cursor(rule.opening) then
-          return close_pair(ctx, rule)
-        end
+        if ctx:is_before_cursor(rule.opening) then return close_pair(ctx, rule) end
       end
     end
     return key
@@ -133,9 +109,7 @@ local function surrounding(ctx, rules, mode, spaced)
     local opening, closing = rule.opening, rule.closing ---@type string, string
     local around = spaced and opening == before:sub(-#opening - 1, -2) and closing == after:sub(2, #closing + 1)
     local inside = opening == before:sub(-#opening) and closing == after:sub(1, #closing)
-    if (around or inside) and Rule.is_active(ctx, rule, mode) then
-      return rule, around
-    end
+    if (around or inside) and Rule.is_active(ctx, rule, mode) then return rule, around end
   end
   return nil, false
 end
@@ -146,16 +120,10 @@ end
 function M.backspace(rules)
   return function()
     local ctx = Context.new()
-    if not enabled(ctx) then
-      return "<BS>"
-    end
+    if not enabled(ctx) then return "<BS>" end
     local rule, spaced = surrounding(ctx, rules, nil, true)
-    if not rule then
-      return "<BS>"
-    end
-    if spaced then
-      return "<Del><BS>"
-    end
+    if not rule then return "<BS>" end
+    if spaced then return "<Del><BS>" end
     return shift(ctx, #rule.closing) .. string.rep("<BS>", #rule.opening + #rule.closing)
   end
 end
@@ -167,16 +135,10 @@ function M.enter(rules)
   return function()
     local ctx = Context.new()
     -- `<C-]>` expands an abbreviation, which a mapped key would not.
-    if not enabled(ctx) then
-      return "<C-g>u<C-]><CR>"
-    end
+    if not enabled(ctx) then return "<C-g>u<C-]><CR>" end
     local rule, spaced = surrounding(ctx, rules, "enter", true)
-    if not rule then
-      return "<C-g>u<C-]><CR>"
-    end
-    if spaced then
-      return "<C-g>u" .. shift(ctx, 1) .. "<BS><BS><CR><C-o>O"
-    end
+    if not rule then return "<C-g>u<C-]><CR>" end
+    if spaced then return "<C-g>u" .. shift(ctx, 1) .. "<BS><BS><CR><C-o>O" end
     return "<C-g>u<CR><C-o>O"
   end
 end
@@ -189,9 +151,7 @@ function M.space(rules)
     local ctx = Context.new()
     local before = ctx:text_before_cursor(1) ---@type string
     local undo = (not ctx.cmdline and before ~= "" and not before:match("%s")) and "<C-g>u" or "" ---@type string
-    if not enabled(ctx) or not surrounding(ctx, rules, "space", false) then
-      return undo .. "<C-]><Space>"
-    end
+    if not enabled(ctx) or not surrounding(ctx, rules, "space", false) then return undo .. "<C-]><Space>" end
     return undo .. "<Space><Space>" .. shift(ctx, -1)
   end
 end

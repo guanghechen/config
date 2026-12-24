@@ -281,18 +281,12 @@ if not ok and ui then
       lines = vim.api.nvim_buf_get_lines(view.bufnr, 0, -1, false), errors = bench.errors }
   ]]
   )
-  if captured then
-    io.stderr:write(vim.inspect(state), "\n")
-  end
+  if captured then io.stderr:write(vim.inspect(state), "\n") end
   screen("failure")
   io.stderr:write(vim.inspect(screens[#screens]), "\n")
 end
-if ui then
-  ui:close()
-end
-if directory then
-  vim.fn.delete(directory, "rf")
-end
+if ui then ui:close() end
+if directory then vim.fn.delete(directory, "rf") end
 assert(ok, failure)
 io.stdout:write(
   vim.json.encode({

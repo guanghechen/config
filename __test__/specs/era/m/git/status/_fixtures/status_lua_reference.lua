@@ -70,9 +70,7 @@ do
     items[#items + 1] = { code = code, bit = bitflag }
   end
   table.sort(items, function(left, right)
-    if left.bit == right.bit then
-      return left.code < right.code
-    end
+    if left.bit == right.bit then return left.code < right.code end
     return left.bit < right.bit
   end)
 
@@ -107,9 +105,7 @@ M.STATUS_CODE_ORDER = STATUS_CODE_ORDER
 local function normalize_status_path(filepath)
   -- Git status cache keys use forward slashes on Windows. On POSIX, backslash is a legal filename
   -- byte and must not be interpreted as a separator.
-  if stl.env.PATH_SEP == "\\" then
-    return yoz.canonical_path.normalize(filepath, false)
-  end
+  if stl.env.PATH_SEP == "\\" then return yoz.canonical_path.normalize(filepath, false) end
   if filepath ~= "/" then
     local normalized = filepath:gsub("/+$", "") ---@type string
     return normalized
@@ -128,22 +124,16 @@ end
 ---@param code                       string
 ---@return integer
 local function ensure_status_bit(code)
-  if type(code) ~= "string" or #code == 0 then
-    return 0
-  end
+  if type(code) ~= "string" or #code == 0 then return 0 end
 
   local bitflag = STATUS_CODE_BIT_MAP[code]
-  if bitflag ~= nil then
-    return bitflag
-  end
+  if bitflag ~= nil then return bitflag end
 
   next_status_bit_index = next_status_bit_index + 1
   bitflag = bit.lshift(1, next_status_bit_index - 1)
   STATUS_CODE_BIT_MAP[code] = bitflag
   STATUS_CODE_ORDER[#STATUS_CODE_ORDER + 1] = code
-  if code ~= "?" and code ~= "!" then
-    STATUS_STAGE_RELEVANT_BITS = bit.bor(STATUS_STAGE_RELEVANT_BITS, bitflag)
-  end
+  if code ~= "?" and code ~= "!" then STATUS_STAGE_RELEVANT_BITS = bit.bor(STATUS_STAGE_RELEVANT_BITS, bitflag) end
   return bitflag
 end
 
@@ -162,16 +152,10 @@ function M.merge_priority_status(status, other)
   local bit_status = ensure_status_bit(status)
   local bit_other = ensure_status_bit(other)
 
-  if bit_other == 0 then
-    return status
-  end
-  if bit_status == 0 then
-    return other
-  end
+  if bit_other == 0 then return status end
+  if bit_status == 0 then return other end
 
-  if bit_other < bit_status then
-    return other
-  end
+  if bit_other < bit_status then return other end
   return status
 end
 
@@ -179,12 +163,8 @@ end
 ---@param incoming                   era.m.git.StageState
 ---@return era.m.git.StageState
 function M.combine_stage(existing, incoming)
-  if incoming == nil then
-    return existing
-  end
-  if existing == nil or existing == incoming then
-    return incoming
-  end
+  if incoming == nil then return existing end
+  if existing == nil or existing == incoming then return incoming end
   return "mixed"
 end
 
@@ -254,9 +234,7 @@ local function collect_display_from_bits(bits, codes)
     end
   end
 
-  if count == 0 then
-    return ""
-  end
+  if count == 0 then return "" end
 
   return table.concat(chars)
 end
@@ -264,15 +242,11 @@ end
 ---@param codes                      ?table<string, boolean>
 ---@return string
 function M.codes_to_display(codes)
-  if type(codes) ~= "table" then
-    return ""
-  end
+  if type(codes) ~= "table" then return "" end
 
   local bits = 0 ---@type integer
   for code, enabled in pairs(codes) do
-    if enabled then
-      bits = bit.bor(bits, ensure_status_bit(code))
-    end
+    if enabled then bits = bit.bor(bits, ensure_status_bit(code)) end
   end
 
   return collect_display_from_bits(bits, codes)
@@ -297,9 +271,7 @@ end
 ---@param object_name                   string|nil
 ---@return string|nil
 local function normalize_object_name(object_name)
-  if type(object_name) ~= "string" or object_name == "" or not object_name:find("[^0]") then
-    return nil
-  end
+  if type(object_name) ~= "string" or object_name == "" or not object_name:find("[^0]") then return nil end
   return object_name
 end
 
@@ -316,14 +288,10 @@ local function parse_raw_records(lines)
 
   while index <= #fields do
     local header = fields[index]
-    if type(header) ~= "string" or header:sub(1, 1) ~= ":" then
-      break
-    end
+    if type(header) ~= "string" or header:sub(1, 1) ~= ":" then break end
 
     local old_object_name, new_object_name, status = header:match("^:%d+ %d+ (%x+) (%x+) ([^ ]+)$")
-    if status == nil or status == "" or old_object_name == nil or new_object_name == nil then
-      break
-    end
+    if status == nil or status == "" or old_object_name == nil or new_object_name == nil then break end
 
     local code = status:sub(1, 1) ---@type string
     local previous = nil ---@type string|nil
@@ -402,9 +370,7 @@ local function parse_path_output(lines)
 
   local paths = {} ---@type string[]
   for _, relative in ipairs(vim.split(output, "\0", { plain = true })) do
-    if relative ~= "" then
-      paths[#paths + 1] = relative
-    end
+    if relative ~= "" then paths[#paths + 1] = relative end
   end
   return paths
 end
@@ -444,14 +410,10 @@ end
 ---@param stage_key                  "staged"|"unstaged"
 ---@param status                     ?string
 local function apply_status_code(entry, stage_key, status)
-  if type(status) ~= "string" or #status < 1 then
-    return
-  end
+  if type(status) ~= "string" or #status < 1 then return end
 
   local code = status:sub(1, 1) ---@type string
-  if code == " " or code == "\t" then
-    return
-  end
+  if code == " " or code == "\t" then return end
 
   entry.codes[code] = true
   entry[stage_key][code] = true
@@ -473,17 +435,13 @@ local function resolve_entry_summary(entry)
   if summary_bits ~= 0 then
     for _, code in ipairs(STATUS_CODE_ORDER) do
       local flag = STATUS_CODE_BIT_MAP[code]
-      if bit.band(summary_bits, flag) ~= 0 then
-        return code
-      end
+      if bit.band(summary_bits, flag) ~= 0 then return code end
     end
   end
 
   local summary = nil ---@type string|nil
   for code, enabled in pairs(entry.codes) do
-    if enabled then
-      summary = M.merge_priority_status(summary, code)
-    end
+    if enabled then summary = M.merge_priority_status(summary, code) end
   end
 
   return summary
@@ -543,9 +501,7 @@ end
 ---@return table<string, era.m.git.StatusEntry>|nil
 ---@return string[]                     untracked paths reusable by the raw queries
 local function parse_porcelain_output(output, workspace)
-  if output ~= "" and output:sub(-1) ~= "\0" then
-    error("Incomplete Git status porcelain-v2 output")
-  end
+  if output ~= "" and output:sub(-1) ~= "\0" then error("Incomplete Git status porcelain-v2 output") end
 
   local fields = vim.split(output, "\0", { plain = true }) ---@type string[]
   local status_map = {} ---@type table<string, era.m.git.StatusEntry>
@@ -563,19 +519,13 @@ local function parse_porcelain_output(output, workspace)
     elseif kind == "1" or kind == "2" then
       local xy, sub, head_object, index_object, relative =
         record:match("^[12] ([.A-Z][.A-Z]) (....) [0-7]+ [0-7]+ [0-7]+ (%x+) (%x+) (.+)$")
-      if not xy then
-        error("Malformed Git status porcelain-v2 tracked record")
-      end
+      if not xy then error("Malformed Git status porcelain-v2 tracked record") end
       -- Status and diff have different submodule dirtiness rules.
-      if sub ~= "N..." then
-        needs_raw = true
-      end
+      if sub ~= "N..." then needs_raw = true end
 
       local staged = xy:sub(1, 1) ---@type string
       local unstaged = xy:sub(2, 2) ---@type string
-      if unstaged == "R" or unstaged == "C" then
-        needs_raw = true
-      end
+      if unstaged == "R" or unstaged == "C" then needs_raw = true end
       if kind == "2" then
         relative = relative:match("^[RC]%d+ (.+)$")
         index = index + 1
@@ -604,9 +554,7 @@ local function parse_porcelain_output(output, workspace)
       end
     elseif kind == "?" then
       local relative = record:match("^%? (.+)$") ---@type string|nil
-      if not relative then
-        error("Malformed Git status porcelain-v2 untracked record")
-      end
+      if not relative then error("Malformed Git status porcelain-v2 untracked record") end
       untracked_paths[#untracked_paths + 1] = relative
       local entry = ensure_entry(status_map, join_status_path(workspace, relative), relative)
       apply_status_code(entry, "unstaged", "?")
@@ -689,9 +637,7 @@ function M.collect(opts, token)
       end
       staged_args[#staged_args + 1] = "-z"
       unstaged_args[#unstaged_args + 1] = "-z"
-      if base ~= nil then
-        staged_args[#staged_args + 1] = base
-      end
+      if base ~= nil then staged_args[#staged_args + 1] = base end
       staged_args[#staged_args + 1] = "--"
       unstaged_args[#unstaged_args + 1] = "--"
 
@@ -756,9 +702,7 @@ function M.collect(opts, token)
 
       -- Process untracked files (ls-files)
       if include_untracked then
-        if not untracked_paths then
-          untracked_paths = parse_path_output(assert(results[3]).lines)
-        end
+        if not untracked_paths then untracked_paths = parse_path_output(assert(results[3]).lines) end
         for _, path in ipairs(untracked_paths) do
           local relative = path
           local absolute = join_status_path(canonical_workspace, relative)
@@ -766,24 +710,18 @@ function M.collect(opts, token)
           entry.codes["?"] = true
           entry.unstaged["?"] = true
           local bitflag = ensure_status_bit("?")
-          if bitflag ~= 0 then
-            entry.unstaged_bits = bit.bor(entry.unstaged_bits or 0, bitflag)
-          end
+          if bitflag ~= 0 then entry.unstaged_bits = bit.bor(entry.unstaged_bits or 0, bitflag) end
         end
       end
 
       local numstats = nil ---@type { staged: table<string, era.m.git.status.INumstat>, unstaged: table<string, era.m.git.status.INumstat> }|nil
-      if include_numstat then
-        numstats = { staged = assert(staged_numstats), unstaged = assert(unstaged_numstats) }
-      end
+      if include_numstat then numstats = { staged = assert(staged_numstats), unstaged = assert(unstaged_numstats) } end
       resolve({ status_map = status_map, status_groups = finalize_status_map(status_map), numstats = numstats })
     end
 
     stl.async.run(function()
       local ok, err = xpcall(collect, debug.traceback)
-      if not ok then
-        reject(err)
-      end
+      if not ok then reject(err) end
     end)
   end)
 end
@@ -796,47 +734,25 @@ end
 ---@return string|nil
 function M.resolve_highlight(stage_state, codes, summary, display, categories)
   local resolved = categories ---@type table<string, boolean>|nil
-  if type(resolved) ~= "table" then
-    resolved = M.collect_entry_categories(stage_state, codes)
-  end
+  if type(resolved) ~= "table" then resolved = M.collect_entry_categories(stage_state, codes) end
 
   resolved = resolved or {}
 
-  if resolved.deleted then
-    return GIT_STATUS_HIGHLIGHT.D
-  end
-  if resolved.conflict then
-    return GIT_STATUS_HIGHLIGHT.U
-  end
-  if resolved.unstaged then
-    return "m_ft_git_unstaged"
-  end
-  if resolved.staged then
-    return "m_ft_git_staged"
-  end
-  if resolved.modified then
-    return GIT_STATUS_HIGHLIGHT.M
-  end
-  if resolved.added then
-    return GIT_STATUS_HIGHLIGHT.A
-  end
-  if resolved.untracked then
-    return GIT_STATUS_HIGHLIGHT["?"]
-  end
-  if resolved.ignored then
-    return GIT_STATUS_HIGHLIGHT["!"]
-  end
+  if resolved.deleted then return GIT_STATUS_HIGHLIGHT.D end
+  if resolved.conflict then return GIT_STATUS_HIGHLIGHT.U end
+  if resolved.unstaged then return "m_ft_git_unstaged" end
+  if resolved.staged then return "m_ft_git_staged" end
+  if resolved.modified then return GIT_STATUS_HIGHLIGHT.M end
+  if resolved.added then return GIT_STATUS_HIGHLIGHT.A end
+  if resolved.untracked then return GIT_STATUS_HIGHLIGHT["?"] end
+  if resolved.ignored then return GIT_STATUS_HIGHLIGHT["!"] end
 
   if summary ~= nil then
     local hl = GIT_STATUS_HIGHLIGHT[summary]
-    if hl ~= nil then
-      return hl
-    end
+    if hl ~= nil then return hl end
   end
 
-  if display ~= nil and #display > 0 then
-    return GIT_STATUS_HIGHLIGHT[display:sub(1, 1)]
-  end
+  if display ~= nil and #display > 0 then return GIT_STATUS_HIGHLIGHT[display:sub(1, 1)] end
 
   return nil
 end
@@ -848,14 +764,10 @@ local function nearest_untracked_ancestor(aggregated, path)
   local ancestor = path:sub(-1) == "/" and path:sub(1, -2) or path ---@type string
   while true do
     local parent = ancestor:match("^(.*)/[^/]+$") ---@type string|nil
-    if parent == nil or parent == "" then
-      return nil
-    end
+    if parent == nil or parent == "" then return nil end
     ancestor = parent
     local entry = aggregated.status_table[ancestor] ---@type era.m.git.StatusEntry|nil
-    if entry ~= nil and entry.codes and entry.codes["?"] then
-      return entry
-    end
+    if entry ~= nil and entry.codes and entry.codes["?"] then return entry end
   end
 end
 
@@ -864,9 +776,7 @@ end
 ---@return string|nil
 ---@return string|nil
 function M.resolve(filepath, filetype)
-  if type(filepath) ~= "string" or #filepath < 1 then
-    return nil, nil
-  end
+  if type(filepath) ~= "string" or #filepath < 1 then return nil, nil end
 
   local normalized_filepath = normalize_status_path(filepath)
   local kind = filetype or "file"
@@ -874,9 +784,7 @@ function M.resolve(filepath, filetype)
 
   if kind == "directory" then
     local dir_info = M.compute_dir_status(aggregated, normalized_filepath)
-    if not dir_info or not dir_info.display or #dir_info.display < 1 then
-      return nil, nil
-    end
+    if not dir_info or not dir_info.display or #dir_info.display < 1 then return nil, nil end
     local highlight = M.resolve_highlight(dir_info.stage, dir_info.codes, dir_info.summary, dir_info.display, nil)
     return dir_info.display, highlight
   end
@@ -885,9 +793,7 @@ function M.resolve(filepath, filetype)
   if display == nil or #display < 1 then
     -- A file with no status of its own may still live under an untracked directory symlink,
     -- whose descendants git never enumerates. Inherit untracked from the nearest such ancestor.
-    if nearest_untracked_ancestor(aggregated, normalized_filepath) ~= nil then
-      return "U", GIT_STATUS_HIGHLIGHT["?"]
-    end
+    if nearest_untracked_ancestor(aggregated, normalized_filepath) ~= nil then return "U", GIT_STATUS_HIGHLIGHT["?"] end
     return nil, nil
   end
   local summary = aggregated.file_summary[normalized_filepath]
@@ -906,14 +812,10 @@ end
 ---@return string
 ---@return string|nil
 function M.calc_info(filepath, filetype, offset, highlights)
-  if type(highlights) ~= "table" then
-    return "", nil
-  end
+  if type(highlights) ~= "table" then return "", nil end
 
   local display, highlight = M.resolve(filepath, filetype)
-  if display == nil or #display < 1 then
-    return "", nil
-  end
+  if display == nil or #display < 1 then return "", nil end
 
   local part = " " .. display
   local leading_space_colr = offset + 1
@@ -933,9 +835,7 @@ function M.calc_info(filepath, filetype, offset, highlights)
       is_untracked = nearest_untracked_ancestor(aggregated, normalized_filepath) ~= nil
     end
   end
-  if entry ~= nil then
-    staged_len = #(entry.staged_display or "")
-  end
+  if entry ~= nil then staged_len = #(entry.staged_display or "") end
   for index = 1, #display do
     local char = display:sub(index, index)
     local hlname ---@type string
@@ -945,9 +845,7 @@ function M.calc_info(filepath, filetype, offset, highlights)
       hlname = GIT_STATUS_HIGHLIGHT[char] or DEFAULT_GIT_STATUS_HL
     end
     local is_staged_char = index <= staged_len
-    if is_staged_char and char ~= "D" and char ~= "U" then
-      hlname = "m_ft_git_staged"
-    end
+    if is_staged_char and char ~= "D" and char ~= "U" then hlname = "m_ft_git_staged" end
     local coll = status_offset + index - 1
     local colr = coll + 1
     highlights[#highlights + 1] = { coll = coll, colr = colr, hlname = hlname }
@@ -959,17 +857,11 @@ end
 ---@param filepath                   string
 ---@return string|nil
 local function status_parent(filepath)
-  if filepath == "/" or filepath:match("^%a:$") then
-    return nil
-  end
+  if filepath == "/" or filepath:match("^%a:$") then return nil end
 
   local index = filepath:match("^.*()/") ---@type integer|nil
-  if not index then
-    return nil
-  end
-  if index == 1 then
-    return "/"
-  end
+  if not index then return nil end
+  if index == 1 then return "/" end
   return filepath:sub(1, index - 1)
 end
 
@@ -987,14 +879,10 @@ end
 ---@param entry                      era.m.git.StatusEntry
 ---@return nil
 local function merge_dir_entry(info, entry)
-  if entry.summary then
-    info.summary = M.merge_priority_status(info.summary, entry.summary)
-  end
+  if entry.summary then info.summary = M.merge_priority_status(info.summary, entry.summary) end
   info.stage = M.combine_stage(info.stage, entry.stage)
   for code, enabled in pairs(entry.codes or {}) do
-    if enabled then
-      info.codes[code] = true
-    end
+    if enabled then info.codes[code] = true end
   end
 end
 
@@ -1025,9 +913,7 @@ local function build_dir_cache(status_table)
   -- directory symlink. Merge it when descendants already made that path a directory.
   for filepath, entry in pairs(status_table) do
     local info = dir_cache[filepath]
-    if info then
-      merge_dir_entry(info, entry)
-    end
+    if info then merge_dir_entry(info, entry) end
   end
 
   for _, info in pairs(dir_cache) do
@@ -1049,24 +935,16 @@ function M.aggregate(status_table)
   local unstaged_files = {} ---@type string[]
 
   for filepath, entry in pairs(status_table) do
-    if type(filepath) ~= "string" or type(entry) ~= "table" then
-      goto continue
-    end
+    if type(filepath) ~= "string" or type(entry) ~= "table" then goto continue end
 
     entry.path = filepath
     status_entries[filepath] = entry
     file_display[filepath] = entry.display or ""
 
-    if entry.summary then
-      file_summary[filepath] = entry.summary
-    end
-    if entry.stage then
-      file_stage[filepath] = entry.stage
-    end
+    if entry.summary then file_summary[filepath] = entry.summary end
+    if entry.stage then file_stage[filepath] = entry.stage end
 
-    if entry.stage == "staged" or entry.stage == "mixed" then
-      staged_files[#staged_files + 1] = filepath
-    end
+    if entry.stage == "staged" or entry.stage == "mixed" then staged_files[#staged_files + 1] = filepath end
     if entry.stage == "unstaged" or entry.stage == "mixed" or entry.codes["?"] == true then
       unstaged_files[#unstaged_files + 1] = filepath
     end
@@ -1097,16 +975,12 @@ function M.compute_dir_status(aggregated, dirpath)
   end
 
   local cached = aggregated.dir_cache[normalized_dir]
-  if cached ~= nil then
-    return cached or nil
-  end
+  if cached ~= nil then return cached or nil end
 
   -- An own-only directory entry and descendants below an untracked directory symlink cannot be
   -- precomputed from child paths. Resolve those sparse cases lazily and memoize the result.
   local entry = aggregated.status_table[normalized_dir] ---@type era.m.git.StatusEntry|nil
-  if not entry then
-    entry = nearest_untracked_ancestor(aggregated, normalized_dir)
-  end
+  if not entry then entry = nearest_untracked_ancestor(aggregated, normalized_dir) end
   if not entry then
     aggregated.dir_cache[normalized_dir] = false
     return nil

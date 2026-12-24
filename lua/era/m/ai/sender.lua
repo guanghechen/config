@@ -37,12 +37,8 @@ local function poll(pane_id, predicate, timeout, interval, callback)
   local start = vim.uv.now()
   local function tick()
     S.tmux.capture(pane_id, function(content)
-      if predicate(content) then
-        return callback(true)
-      end
-      if vim.uv.now() - start >= timeout then
-        return callback(false)
-      end
+      if predicate(content) then return callback(true) end
+      if vim.uv.now() - start >= timeout then return callback(false) end
       vim.defer_fn(tick, interval)
     end)
   end
@@ -79,13 +75,9 @@ function M.deliver(opts, on_done)
 
   local finished = false
   local function done(ok, reason)
-    if finished then
-      return
-    end
+    if finished then return end
     finished = true
-    if on_done then
-      on_done(ok, reason)
-    end
+    if on_done then on_done(ok, reason) end
   end
 
   -- Send the submit keystrokes - NORMAL-mode Escape then Enter for a modal editor,
@@ -126,21 +118,15 @@ function M.deliver(opts, on_done)
       VERIFY_TIMEOUT,
       VERIFY_INTERVAL,
       function(ok)
-        if ok then
-          return done(true, "submitted")
-        end
+        if ok then return done(true, "submitted") end
         S.tmux.capture(pane, function(c)
           local state = capture.classify(c, signature, busy_pat)
-          if state == "submitted" then
-            return done(true, "submitted")
-          end
+          if state == "submitted" then return done(true, "submitted") end
           if state == "unknown" then
             return done(true, "unverified") -- cannot parse the screen: report honestly, send no keys
           end
           -- state == "pending": idle and provably still in the box, so resubmit once.
-          if attempt >= 2 then
-            return done(false, "not submitted")
-          end
+          if attempt >= 2 then return done(false, "not submitted") end
           submit_keys(function()
             verify_submit(attempt + 1)
           end)
@@ -151,9 +137,7 @@ function M.deliver(opts, on_done)
 
   -- Stage 3: submit. A modal editor must be in NORMAL mode for Enter to submit.
   local function do_submit()
-    if not submit then
-      return done(true, "placed")
-    end
+    if not submit then return done(true, "placed") end
     submit_keys(function()
       if can_verify then
         verify_submit(1)
@@ -165,9 +149,7 @@ function M.deliver(opts, on_done)
 
   -- Stage 2: paste the text (lands in the box without submitting).
   local function do_paste()
-    if not S.tmux.send_text(pane, opts.text) then
-      return done(false, "paste failed")
-    end
+    if not S.tmux.send_text(pane, opts.text) then return done(false, "paste failed") end
     vim.defer_fn(do_submit, SETTLE)
   end
 
@@ -178,9 +160,7 @@ function M.deliver(opts, on_done)
     vim.defer_fn(function()
       S.tmux.send_key(pane, "i")
       vim.defer_fn(function()
-        if not insert_pat then
-          return do_paste()
-        end
+        if not insert_pat then return do_paste() end
         poll(
           pane,
           function(c)
@@ -189,15 +169,11 @@ function M.deliver(opts, on_done)
           VERIFY_TIMEOUT,
           VERIFY_INTERVAL,
           function(ok)
-            if ok then
-              return do_paste()
-            end
+            if ok then return do_paste() end
             -- Fail closed: with a configured insert_pattern we must never paste into
             -- an unconfirmed modal editor, where the text could be read as NORMAL-mode
             -- commands. Report "insert unverified" instead of risking the buffer.
-            if attempt >= INSERT_TRIES then
-              return done(false, "insert unverified")
-            end
+            if attempt >= INSERT_TRIES then return done(false, "insert unverified") end
             ensure_insert(attempt + 1)
           end
         )
@@ -224,9 +200,7 @@ function M.deliver(opts, on_done)
       IDLE_TIMEOUT,
       IDLE_INTERVAL,
       function(idle)
-        if not idle then
-          return done(false, "busy")
-        end
+        if not idle then return done(false, "busy") end
         start()
       end
     )

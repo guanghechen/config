@@ -8,9 +8,7 @@ local nsnrs = dot.var.nsnr ---@type dot.var.nsnr
 local function update_syntax(bufnr, syntax)
   local expected = syntax or "" ---@type string
   local actual = vim.api.nvim_get_option_value("syntax", { buf = bufnr }) ---@type string
-  if actual ~= expected then
-    vim.api.nvim_set_option_value("syntax", syntax, { buf = bufnr })
-  end
+  if actual ~= expected then vim.api.nvim_set_option_value("syntax", syntax, { buf = bufnr }) end
 end
 
 ---@param entries                       era.dressing.ui_attach.IContent[]|nil
@@ -19,9 +17,7 @@ end
 local function parse_block_entries(entries)
   local lines = {} ---@type string[]
   local highlights = {} ---@type stl.t.IHighlight[]
-  if type(entries) ~= "table" then
-    return lines, highlights
-  end
+  if type(entries) ~= "table" then return lines, highlights end
 
   for idx, entry in ipairs(entries) do
     local text = ""
@@ -111,18 +107,12 @@ function M.hide(task)
     state.winnr = nil
     state.bufnr = nil
 
-    if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-      vim.api.nvim_win_close(winnr, true)
-    end
+    if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
 
-    if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end
 
-  if abort then
-    states.message.confirming_task = nil
-  end
+  if abort then states.message.confirming_task = nil end
 
   local active = states.get_active_cmdline()
   if active == nil then
@@ -421,15 +411,11 @@ end
 ---@param winnr                         integer
 ---@return nil
 function M._update_cmdline_position(state, winnr)
-  if not winnr or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not winnr or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local _, buffer_cursor_col = resolve_cursor_position(state, state.pos)
   local screenpos = vim.fn.screenpos(winnr, 1, buffer_cursor_col + 1)
-  if screenpos.row < 1 or screenpos.col < 1 then
-    return
-  end
+  if screenpos.row < 1 or screenpos.col < 1 then return end
 
   local content = state.first .. state.second ---@type string
   local prefix_width = vim.fn.strdisplaywidth(content:sub(1, state.pos)) ---@type integer
@@ -469,9 +455,7 @@ end
 ---@param block                         era.dressing.ui_attach.cmdline_block.IState
 ---@return nil
 function M._render_block(block)
-  if #block.lines < 1 then
-    return
-  end
+  if #block.lines < 1 then return end
 
   local bufnr = block.bufnr ---@type integer|nil
   if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
@@ -565,9 +549,7 @@ local function try_append_block_line(block, line, highlights, previous_line_coun
   end
 
   local next_content_width = math.max(content_width, vim.api.nvim_strwidth(line)) ---@type integer
-  if constrain_block_width(next_content_width) ~= width then
-    return false
-  end
+  if constrain_block_width(next_content_width) ~= width then return false end
 
   local wincfg = create_block_window_config(width, #block.lines)
   vim.api.nvim_win_set_config(winnr, wincfg)
@@ -764,9 +746,7 @@ function M.special_char(task)
   ---@cast shift                        boolean
   ---@cast level                        integer
   local state = states.cmdline[level] ---@type era.dressing.ui_attach.cmdline.IState|nil
-  if state == nil then
-    return
-  end
+  if state == nil then return end
 
   state.special = { c = c, shift = shift }
   render_state(state)
@@ -799,9 +779,7 @@ function M.block_append(task)
     hl.lnum = hl.lnum + base
     block.highlights[#block.highlights + 1] = hl
   end
-  if #lines ~= 1 or not try_append_block_line(block, lines[1], highlights, base) then
-    M._render_block(block)
-  end
+  if #lines ~= 1 or not try_append_block_line(block, lines[1], highlights, base) then M._render_block(block) end
 end
 
 ---@param task                          era.dressing.ui_attach.ITask
@@ -815,13 +793,9 @@ function M.block_hide(task)
   block.rendered_width = nil
 
   local winnr = block.winnr ---@type integer|nil
-  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then
-    vim.api.nvim_win_close(winnr, true)
-  end
+  if winnr ~= nil and vim.api.nvim_win_is_valid(winnr) then vim.api.nvim_win_close(winnr, true) end
   local bufnr = block.bufnr ---@type integer|nil
-  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then
-    vim.api.nvim_buf_delete(bufnr, { force = true })
-  end
+  if bufnr ~= nil and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   block.winnr = nil
   block.bufnr = nil
 end

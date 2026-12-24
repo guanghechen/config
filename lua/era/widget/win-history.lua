@@ -40,9 +40,7 @@ local function fetch_data(winnr_sourcefile)
   end
 
   local _, present_ordinal = meta.history:present() ---@type dot.win.IFilepathHistoryItem|nil, integer|nil
-  if present_ordinal ~= nil then
-    uuid_present = gen_uuid_from_ordinal(present_ordinal)
-  end
+  if present_ordinal ~= nil then uuid_present = gen_uuid_from_ordinal(present_ordinal) end
 
   for history_item, ordinal in meta.history:iterator_reverse() do
     local bufnr = history_item.bufnr ---@type integer|nil
@@ -152,9 +150,7 @@ local picker = era.m.picker.ListComposer.new({
 
       if item_index ~= nil and winnr_sourcefile ~= nil then
         local meta = dot.win.resolve(winnr_sourcefile, false) ---@type dot.win.IMeta|nil
-        if meta ~= nil then
-          meta.history:go(item_index)
-        end
+        if meta ~= nil then meta.history:go(item_index) end
       end
 
       composer:reset_uuid_present(item.uuid)
@@ -265,9 +261,7 @@ function M.history_backward()
     ---@cast item                       dot.win.IFilepathHistoryItem|nil
     ---@cast is_bot                     boolean
 
-    if item == nil then
-      break
-    end
+    if item == nil then break end
 
     if item.bufnr ~= nil and vim.api.nvim_buf_is_valid(item.bufnr) then
       bufnr_target = item.bufnr ---@type integer
@@ -283,14 +277,10 @@ function M.history_backward()
       end
     end
 
-    if is_bot then
-      break
-    end
+    if is_bot then break end
   end
 
-  if bufnr_target ~= nil and bufnr_target ~= bufnr then
-    vim.api.nvim_win_set_buf(winnr, bufnr_target)
-  end
+  if bufnr_target ~= nil and bufnr_target ~= bufnr then vim.api.nvim_win_set_buf(winnr, bufnr_target) end
 end
 
 ---@return nil
@@ -322,9 +312,7 @@ function M.history_forward()
     ---@cast item                       dot.win.IFilepathHistoryItem|nil
     ---@cast is_top                     boolean
 
-    if item == nil then
-      break
-    end
+    if item == nil then break end
 
     if item.bufnr ~= nil and vim.api.nvim_buf_is_valid(item.bufnr) then
       bufnr_target = item.bufnr ---@type integer
@@ -340,14 +328,10 @@ function M.history_forward()
       end
     end
 
-    if is_top then
-      break
-    end
+    if is_top then break end
   end
 
-  if bufnr_target ~= nil and bufnr_target ~= bufnr then
-    vim.api.nvim_win_set_buf(winnr, bufnr_target)
-  end
+  if bufnr_target ~= nil and bufnr_target ~= bufnr then vim.api.nvim_win_set_buf(winnr, bufnr_target) end
 end
 
 return M

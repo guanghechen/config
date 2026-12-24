@@ -330,13 +330,9 @@ return {
       wiki = {
         icon = " ",
         body = function(ctx)
-          if ctx.alias and ctx.alias ~= "" then
-            return ctx.alias
-          end
+          if ctx.alias and ctx.alias ~= "" then return ctx.alias end
           local destination = (ctx.destination or ""):gsub("^%s*(.-)%s*$", "%1")
-          if destination == "" then
-            return nil
-          end
+          if destination == "" then return nil end
           local leaf = destination:match("([^/\\]+)$") or destination
           return leaf:gsub("%.%w+$", "")
         end,
@@ -358,9 +354,7 @@ return {
         -- is not a public API.
         parse = function(ctx)
           local bufnr = ctx.buf ---@type integer
-          if not require("era.dressing.hipattern").is_enabled(bufnr) then
-            return {}
-          end
+          if not require("era.dressing.hipattern").is_enabled(bufnr) then return {} end
           local matcher = require("era.dressing.hipattern.matcher")
           local render = require("era.dressing.hipattern.render")
           local context = require("render-markdown.request.context").get(bufnr)
@@ -416,9 +410,7 @@ return {
     plugin.setup(opts)
 
     local refresh_after_paste = stl.timer.debounce(function(bufnr, manager)
-      if not vim.api.nvim_buf_is_valid(bufnr) or not manager.attached(bufnr) then
-        return
-      end
+      if not vim.api.nvim_buf_is_valid(bufnr) or not manager.attached(bufnr) then return end
       plugin.render({ buf = bufnr })
     end, opts.debounce + 1)
 
@@ -427,13 +419,9 @@ return {
       pattern = "EraPasteSettled",
       callback = function(event)
         local bufnr = event.data and event.data.bufnr or nil ---@type integer|nil
-        if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then
-          return
-        end
+        if bufnr == nil or not vim.api.nvim_buf_is_valid(bufnr) then return end
         local manager = require("render-markdown.core.manager")
-        if not manager.attached(bufnr) then
-          return
-        end
+        if not manager.attached(bufnr) then return end
         refresh_after_paste(bufnr, manager)
       end,
     })

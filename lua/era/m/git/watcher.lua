@@ -74,9 +74,7 @@ local BRANCH_REFRESH_FILENAMES = {
 ---@return boolean
 local function should_ignore(filename)
   for _, name in ipairs(IGNORE_FILENAMES) do
-    if filename == name or vim.startswith(filename, name .. "/") then
-      return true
-    end
+    if filename == name or vim.startswith(filename, name .. "/") then return true end
   end
   return false
 end
@@ -85,9 +83,7 @@ end
 ---@return boolean
 local function is_head_change(filename)
   for _, name in ipairs(HEAD_CHANGE_FILENAMES) do
-    if filename == name or vim.startswith(filename, name .. "/") then
-      return true
-    end
+    if filename == name or vim.startswith(filename, name .. "/") then return true end
   end
   return false
 end
@@ -96,18 +92,14 @@ end
 ---@return boolean
 local function should_refresh_branch(filename)
   for _, name in ipairs(BRANCH_REFRESH_FILENAMES) do
-    if filename == name or vim.startswith(filename, name .. "/") then
-      return true
-    end
+    if filename == name or vim.startswith(filename, name .. "/") then return true end
   end
   return false
 end
 
 local function refresh_branch()
   local r = era.m.git.buffer.get_repo()
-  if not r then
-    return
-  end
+  if not r then return end
 
   stl.async.run(function()
     local result = stl.git.info.get_abbrev_head(r.toplevel):await()
@@ -120,13 +112,9 @@ local function refresh_branch()
 end
 
 local function trigger_gitdir_refresh()
-  if not debounce_timer then
-    debounce_timer = vim.uv.new_timer()
-  end
+  if not debounce_timer then debounce_timer = vim.uv.new_timer() end
 
-  if not debounce_timer then
-    return
-  end
+  if not debounce_timer then return end
 
   debounce_timer:stop()
   debounce_timer:start(
@@ -141,9 +129,7 @@ local function trigger_gitdir_refresh()
       pending_branch_refresh = false
       pending_status_change = false
 
-      if do_branch then
-        refresh_branch()
-      end
+      if do_branch then refresh_branch() end
 
       if do_head then
         era.m.git.buffer.invalidate_compare_text_all()
@@ -159,22 +145,16 @@ local function trigger_gitdir_refresh()
 end
 
 local function trigger_index_refresh()
-  if not index_debounce_timer then
-    index_debounce_timer = vim.uv.new_timer()
-  end
+  if not index_debounce_timer then index_debounce_timer = vim.uv.new_timer() end
 
-  if not index_debounce_timer then
-    return
-  end
+  if not index_debounce_timer then return end
 
   index_debounce_timer:stop()
   index_debounce_timer:start(
     INDEX_DEBOUNCE_MS,
     0,
     vim.schedule_wrap(function()
-      if not pending_index_change then
-        return
-      end
+      if not pending_index_change then return end
       pending_index_change = false
 
       era.m.git.buffer.invalidate_index_all()
@@ -186,9 +166,7 @@ end
 
 ---@param filename                   string
 local function on_fs_event(filename)
-  if should_ignore(filename) then
-    return
-  end
+  if should_ignore(filename) then return end
 
   if is_head_change(filename) then
     -- The debounced refresh clears ignore results once; every clear also makes the Explorer evaluate them again.
@@ -197,9 +175,7 @@ local function on_fs_event(filename)
     pending_status_change = true
   end
 
-  if should_refresh_branch(filename) then
-    pending_branch_refresh = true
-  end
+  if should_refresh_branch(filename) then pending_branch_refresh = true end
 
   trigger_gitdir_refresh()
 end
@@ -222,16 +198,12 @@ end
 ---@return string|nil
 local function read_head_ref(gitdir)
   local fd = vim.uv.fs_open(gitdir .. "/HEAD", "r", 438)
-  if not fd then
-    return nil
-  end
+  if not fd then return nil end
 
   local stat = vim.uv.fs_fstat(fd)
   local content = stat and vim.uv.fs_read(fd, stat.size, 0) or nil ---@type string|nil
   vim.uv.fs_close(fd)
-  if not content then
-    return nil
-  end
+  if not content then return nil end
 
   return content:match("^ref:%s*(refs/[^\r\n]+)")
 end
@@ -243,16 +215,10 @@ local function nearest_existing_dir(dirpath, root)
   local current = dirpath ---@type string
   while yoz.path.is_descendant(root, current) do
     local stat = vim.uv.fs_stat(current) ---@type uv.fs_stat.result|nil
-    if stat and stat.type == "directory" then
-      return current
-    end
-    if current == root then
-      break
-    end
+    if stat and stat.type == "directory" then return current end
+    if current == root then break end
     local parent = dot.path.dirname(current) ---@type string
-    if parent == "" or parent == current then
-      break
-    end
+    if parent == "" or parent == current then break end
     current = parent
   end
   return nil
@@ -260,9 +226,7 @@ end
 
 ---@return nil
 local function start_polling()
-  if poll_timer or not current_gitdir or not current_commondir then
-    return
-  end
+  if poll_timer or not current_gitdir or not current_commondir then return end
   local gitdir, commondir = current_gitdir, current_commondir
 
   close_watcher(fs_watcher_dir)
@@ -271,9 +235,7 @@ local function start_polling()
   fs_watcher_dir, fs_watcher_commondir, fs_watcher_head_ref = nil, nil, nil
 
   local timer = vim.uv.new_timer()
-  if not timer then
-    return
-  end
+  if not timer then return end
   poll_timer = timer
   current_head_ref = read_head_ref(gitdir)
   local fingerprints = {} ---@type table<string, string|false>
@@ -281,9 +243,7 @@ local function start_polling()
 
   -- Poll logical files asynchronously: watching directory mtimes misses in-place ref/index writes.
   timer:start(0, POLL_INTERVAL_MS, function()
-    if pending or poll_timer ~= timer then
-      return
-    end
+    if pending or poll_timer ~= timer then return end
     pending = true
     local targets = {
       { path = gitdir .. "/HEAD", index = false },
@@ -291,17 +251,13 @@ local function start_polling()
       { path = commondir .. "/packed-refs", index = false },
       { path = commondir .. "/reftable/tables.list", index = false },
     }
-    if current_head_ref then
-      targets[#targets + 1] = { path = commondir .. "/" .. current_head_ref, index = false }
-    end
+    if current_head_ref then targets[#targets + 1] = { path = commondir .. "/" .. current_head_ref, index = false } end
 
     local remaining = #targets ---@type integer
     local head_changed, index_changed = false, false
     for _, target in ipairs(targets) do
       vim.uv.fs_stat(target.path, function(_, stat)
-        if poll_timer ~= timer then
-          return
-        end
+        if poll_timer ~= timer then return end
         local fingerprint = false ---@type string|false
         if stat then
           fingerprint = table.concat({
@@ -326,9 +282,7 @@ local function start_polling()
         remaining = remaining - 1
         if remaining == 0 then
           vim.schedule(function()
-            if poll_timer ~= timer then
-              return
-            end
+            if poll_timer ~= timer then return end
             pending = false
             if head_changed then
               local head_ref = read_head_ref(gitdir)
@@ -338,9 +292,7 @@ local function start_polling()
               end
               on_fs_event("HEAD")
             end
-            if index_changed then
-              on_index_event()
-            end
+            if index_changed then on_index_event() end
           end)
         end
       end)
@@ -358,9 +310,7 @@ local function watch_directory(dirpath, callback)
     return nil
   end
   local started = handle:start(dirpath, {}, function(err, filename)
-    if handle:is_closing() then
-      return
-    end
+    if handle:is_closing() then return end
     if err then
       start_polling()
       return
@@ -378,31 +328,23 @@ end
 ---@param force                         ?boolean
 ---@return nil
 local function sync_head_ref_watcher(force)
-  if not current_gitdir or not current_commondir then
-    return
-  end
+  if not current_gitdir or not current_commondir then return end
 
   local head_ref = read_head_ref(current_gitdir) ---@type string|nil
   if poll_timer then
     current_head_ref = head_ref
     return
   end
-  if not force and head_ref == current_head_ref and fs_watcher_head_ref then
-    return
-  end
+  if not force and head_ref == current_head_ref and fs_watcher_head_ref then return end
 
   close_watcher(fs_watcher_head_ref)
   fs_watcher_head_ref = nil
   current_head_ref = head_ref
-  if not head_ref then
-    return
-  end
+  if not head_ref then return end
 
   local refpath = dot.path.join(current_commondir, head_ref) ---@type string
   local watch_dir = nearest_existing_dir(dot.path.dirname(refpath), current_commondir) ---@type string|nil
-  if not watch_dir then
-    return
-  end
+  if not watch_dir then return end
   -- Other branches share the directory, as the worktrees of one user do. Only HEAD's ref counts, or while its
   -- directory is missing, the entry on the way to it; an event without a name may be either.
   local relpath = vim.startswith(refpath, watch_dir) and refpath:sub(#watch_dir + 2) or "" ---@type string
@@ -410,17 +352,11 @@ local function sync_head_ref_watcher(force)
 
   local handle ---@type uv.uv_fs_event_t|nil
   handle = watch_directory(watch_dir, function(filename)
-    if fs_watcher_head_ref ~= handle or (filename ~= nil and entry ~= nil and filename ~= entry) then
-      return
-    end
+    if fs_watcher_head_ref ~= handle or (filename ~= nil and entry ~= nil and filename ~= entry) then return end
     local ref = current_head_ref
-    if ref then
-      on_fs_event(ref)
-    end
+    if ref then on_fs_event(ref) end
     vim.schedule(function()
-      if fs_watcher_head_ref == handle then
-        sync_head_ref_watcher(true)
-      end
+      if fs_watcher_head_ref == handle then sync_head_ref_watcher(true) end
     end)
   end)
   fs_watcher_head_ref = handle
@@ -469,9 +405,7 @@ end
 ---@return nil
 local function start_watcher(gitdir, commondir)
   commondir = commondir or gitdir
-  if current_gitdir == gitdir and current_commondir == commondir then
-    return
-  end
+  if current_gitdir == gitdir and current_commondir == commondir then return end
 
   stop_watcher()
   current_gitdir = gitdir
@@ -485,23 +419,20 @@ local function start_watcher(gitdir, commondir)
       end)
       return
     end
-    if vim.startswith(filename, "index.lock") or vim.startswith(filename, ".watchman-cookie") then
-      return
-    end
+    if vim.startswith(filename, "index.lock") or vim.startswith(filename, ".watchman-cookie") then return end
     if filename == "index" then
       on_index_event()
       return
     end
     on_fs_event(filename)
+    -- stylua: ignore
     if filename == "HEAD" then
       vim.schedule(function()
         sync_head_ref_watcher(true)
       end)
     end
   end)
-  if poll_timer then
-    return
-  end
+  if poll_timer then return end
 
   -- Linked worktrees keep shared ref storage and packed-refs in commondir.
   if commondir ~= gitdir then
@@ -516,9 +447,7 @@ local function start_watcher(gitdir, commondir)
 end
 
 local function init_watcher()
-  if not dot.path.is_git_repo() then
-    return
-  end
+  if not dot.path.is_git_repo() then return end
 
   local workspace = dot.path.workspace() ---@type string
   stl.async.run(function()

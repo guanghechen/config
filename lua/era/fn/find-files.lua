@@ -63,9 +63,7 @@ local function edit_setting(picker)
       width = 100,
       title = string.format("Edit Configuration (%s)", title),
       validate = function(raw_data)
-        if type(raw_data) ~= "table" then
-          return "Invalid find_files configuration, expect an object."
-        end
+        if type(raw_data) ~= "table" then return "Invalid find_files configuration, expect an object." end
         ---@cast raw_data               era.fn.find_files.ISettingData
 
         if raw_data.keyword == nil or type(raw_data.keyword) ~= "string" then
@@ -92,9 +90,7 @@ local function edit_setting(picker)
 
           o_includes:next(includes)
           o_excludes:next(excludes)
-          if keyword ~= last_keyword then
-            picker.finder:set_content(keyword)
-          end
+          if keyword ~= last_keyword then picker.finder:set_content(keyword) end
         end)
         return true
       end,
@@ -122,9 +118,7 @@ local function refresh(picker, rootpath)
     include_patterns = table.concat(includes, ","),
     exclude_patterns = table.concat(excludes, ","),
   }
-  if pending_refresh and vim.deep_equal(pending_refresh.options, find_files_options) then
-    return
-  end
+  if pending_refresh and vim.deep_equal(pending_refresh.options, find_files_options) then return end
   forget_refresh()
   local token = stl.c.CancellationToken.new()
   local request = { rootpath = rootpath, options = find_files_options, token = token } ---@type era.fn.find_files.IRefresh
@@ -153,9 +147,7 @@ local function refresh(picker, rootpath)
       end
       return filepaths
     end, function(failure)
-      if stl.async.is_cancellation(failure) then
-        error(failure, 0)
-      end
+      if stl.async.is_cancellation(failure) then error(failure, 0) end
       stl.reporter.warn({ from = name, subject = "find_files", message = tostring(failure):match("^[^\n]*") })
       return {}
     end)
@@ -167,16 +159,12 @@ local function refresh(picker, rootpath)
   end, LOADING_TITLE_DELAY_MS)
 
   picker:prepare_filepaths(rootpath, found):finally(function(ok, error)
-    if pending_refresh == request then
-      pending_refresh = nil
-    end
+    if pending_refresh == request then pending_refresh = nil end
     if loading and pending_refresh == nil then
       loading = false
       render_title()
     end
-    if not ok then
-      stl.reporter.error({ from = name, subject = "prepare files", message = tostring(error) })
-    end
+    if not ok then stl.reporter.error({ from = name, subject = "prepare files", message = tostring(error) }) end
   end)
 end
 
@@ -185,9 +173,7 @@ end
 ---@return nil
 local function attach(picker, rootpath)
   local rootuuid = require("era.view.result_paths").key(rootpath) ---@type string
-  if pending_refresh and require("era.view.result_paths").key(pending_refresh.rootpath) == rootuuid then
-    return
-  end
+  if pending_refresh and require("era.view.result_paths").key(pending_refresh.rootpath) == rootuuid then return end
   if picker:isexistent(rootuuid) then
     forget_refresh()
     picker:attach(rootuuid)
@@ -326,13 +312,9 @@ end, true)
 local function outside_root(pattern, rootpath)
   local term = vim.trim(pattern):match("^['^]*(%S+)$") ---@type string|nil
   local path = term and dot.path.typed_path(term)
-  if path == nil then
-    return nil
-  end
+  if path == nil then return nil end
   local root = yoz.canonical_path.from_os_path(rootpath, false) ---@type string
-  if path == root or vim.startswith(path, root .. "/") or vim.startswith(root, path) then
-    return nil
-  end
+  if path == root or vim.startswith(path, root .. "/") or vim.startswith(root, path) then return nil end
   return term
 end
 
@@ -350,9 +332,7 @@ end, true)
 ---@param reset_input                   boolean|nil
 ---@return nil
 local function find_files(rootpath, reset_input)
-  if reset_input then
-    picker.finder:set_content("")
-  end
+  if reset_input then picker.finder:set_content("") end
 
   if rootpath == "cwd" then
     rootpath = dot.path.cwd()

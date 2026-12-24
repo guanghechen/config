@@ -25,9 +25,7 @@ end
 ---@return integer
 local function find_line(lines, pattern)
   for index, line in ipairs(lines) do
-    if line:find(pattern, 1, true) then
-      return index
-    end
+    if line:find(pattern, 1, true) then return index end
   end
   error("line not found: " .. pattern, 2)
 end

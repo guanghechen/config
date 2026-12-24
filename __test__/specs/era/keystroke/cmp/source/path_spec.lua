@@ -126,9 +126,7 @@ t:test("cancelled path scans never publish and the same context can retry", func
 end)
 
 t:test("path documentation reads regular files and skips current FIFO targets", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix FIFOs")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix FIFOs") end
   local directory = t:tempdir()
   vim.fn.writefile({ "preview body" }, directory .. "/regular.txt")
   vim.fn.writefile({}, directory .. "/changed")
@@ -167,9 +165,7 @@ t:test("path documentation reads regular files and skips current FIFO targets", 
     local cancel = Path.resolve(item, function(raw)
       resolved = raw
     end)
-    if cancel ~= nil then
-      t:defer(cancel)
-    end
+    if cancel ~= nil then t:defer(cancel) end
     t.wait_until(function()
       return resolved ~= nil
     end, 5000, item.raw.label .. " documentation")

@@ -104,9 +104,7 @@ local ok, result = xpcall(function()
         )))
       end
       published = ui:rpc("nvim_exec_lua", "return bench.row == ... and bench.published or false", { row })
-      if ui.last_flush and ui.last_flush >= started then
-        first_flush = first_flush or ui.last_flush
-      end
+      if ui.last_flush and ui.last_flush >= started then first_flush = first_flush or ui.last_flush end
       return published and first_flush ~= nil
     end, 10000, "cursor frame did not flush", 1)
     samples[#samples + 1] = (first_flush - started) / 1e6
@@ -158,9 +156,7 @@ local ok, result = xpcall(function()
   }
 end, debug.traceback)
 ui:close()
-if not ok then
-  error(result)
-end
+if not ok then error(result) end
 io.stdout:write(vim.json.encode(result), "\n")
 local conditions = { files = count, cursor_iterations = 30, ui = { 100, 40 } }
 io.stdout:write("results: ", Record.write("treeview_results", { conditions = conditions, results = result }), "\n")

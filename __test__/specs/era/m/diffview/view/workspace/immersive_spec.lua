@@ -246,9 +246,7 @@ end)
 local function maximize(winnr)
   t:defer(function()
     local in_place = dot.state.maximized.get_in_place()
-    if in_place ~= nil then
-      dot.state.maximized.dispose_in_place(in_place)
-    end
+    if in_place ~= nil then dot.state.maximized.dispose_in_place(in_place) end
   end)
   vim.api.nvim_set_current_win(winnr)
   dot.state.status.set_winnr_command(winnr)

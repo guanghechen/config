@@ -9,9 +9,7 @@ local fn_switch_notepad = dot.G.register_anonymous_fn(function(encoded)
   if index ~= nil then
     local cmd_key = "focus_" .. tostring(index)
     local cmd = dot.command.definitions.notepad[cmd_key]
-    if cmd ~= nil then
-      cmd:execute()
-    end
+    if cmd ~= nil then cmd:execute() end
   end
 end) or "dot.G.noop"
 
@@ -59,12 +57,8 @@ function M.items(position, notepad)
   ---@return string
   local function format_name(item)
     local name = vim.trim(item.name or "") ---@type string
-    if #name == 0 then
-      name = dot.var.BUF_UNTITLED
-    end
-    if #name > 20 then
-      name = name:sub(1, 17) .. "..."
-    end
+    if #name == 0 then name = dot.var.BUF_UNTITLED end
+    if #name > 20 then name = name:sub(1, 17) .. "..." end
     return name
   end
 
@@ -120,9 +114,7 @@ function M.items(position, notepad)
       end
 
       local total = #entries ---@type integer
-      if total == 0 then
-        return nil
-      end
+      if total == 0 then return nil end
 
       local active_index, active_uuid = notepad:current()
       local active_uuid_text = type(active_uuid) == "string" and active_uuid or nil ---@type string|nil
@@ -169,14 +161,10 @@ function M.items(position, notepad)
     render = function(snapshot, _, remain_width)
       local segments, active_display_index, total = snapshot.segments, snapshot.active, snapshot.total
       local center = segments[active_display_index]
-      if center == nil then
-        return "", ""
-      end
+      if center == nil then return "", "" end
 
       remain_width = remain_width - center.width
-      if remain_width < 0 then
-        return "", ""
-      end
+      if remain_width < 0 then return "", "" end
 
       local left_reserved_width = active_display_index > 1 and arrow_reserved_width or 0
       local right_reserved_width = active_display_index < total and arrow_reserved_width or 0
@@ -199,9 +187,7 @@ function M.items(position, notepad)
           break
         end
 
-        if remain_width < width then
-          break
-        end
+        if remain_width < width then break end
 
         text = segment.text .. text
         hl_text = segment.hl .. hl_text
@@ -223,9 +209,7 @@ function M.items(position, notepad)
           break
         end
 
-        if remain_width < width then
-          break
-        end
+        if remain_width < width then break end
 
         text = text .. segment.text
         hl_text = hl_text .. segment.hl

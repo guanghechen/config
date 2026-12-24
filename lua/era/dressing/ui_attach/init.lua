@@ -7,19 +7,13 @@ local M = {}
 --- Initialize after a successful attach so disabled or skipped setup can be retried.
 ---@return nil
 function M.dressing()
-  if initialized then
-    return
-  end
+  if initialized then return end
 
   local enabled = dot.context.flight.dressing_ui_attach:snapshot() ---@type boolean
-  if not enabled then
-    return
-  end
+  if not enabled then return end
 
   local timer = vim.uv.new_timer()
-  if timer == nil then
-    return
-  end
+  if timer == nil then return end
 
   -- `vim.ui_attach` is the single writer into this lossless FIFO. Handlers
   -- consume in order; after an event is claimed there is no remote fallback,
@@ -99,16 +93,12 @@ function M.dressing()
       anonymous = false,
     }
     local reported = pcall(stl.reporter.error, options)
-    if not reported then
-      stl.debug.log_silent(options.message, options.details)
-    end
+    if not reported then stl.debug.log_silent(options.message, options.details) end
   end
 
   ---@return nil
   local function process_queue()
-    if processing or task_head > #tasks then
-      return
-    end
+    if processing or task_head > #tasks then return end
 
     processing = true
     while task_head <= #tasks do
@@ -118,9 +108,7 @@ function M.dressing()
       local ok, err = xpcall(function()
         process_task(task)
       end, debug.traceback)
-      if not ok then
-        report_task_error(task, tostring(err))
-      end
+      if not ok then report_task_error(task, tostring(err)) end
     end
     tasks = {}
     task_head = 1
@@ -152,17 +140,13 @@ function M.dressing()
       end
     end
 
-    if vim.v.exiting ~= vim.NIL then
-      return
-    end
+    if vim.v.exiting ~= vim.NIL then return end
 
     local handler = handlers[event]
     if handler == nil then
       -- Remote UIs own grid/window rendering. Reporting these events creates
       -- notification floats that emit more multigrid events.
-      if vim.startswith(event, "grid_") or vim.startswith(event, "win_") then
-        return
-      end
+      if vim.startswith(event, "grid_") or vim.startswith(event, "win_") then return end
 
       stl.reporter.warn({
         from = __module_name__,
@@ -193,9 +177,7 @@ function M.dressing()
 
   stl.nvim.fn.make_keys({ "i", "n", "s", "x" }, "<esc>", function()
     local hunk_nav = package.loaded["era.m.git.hunk_nav"] ---@type era.m.git.hunk_nav|nil
-    if hunk_nav ~= nil then
-      hunk_nav.clear_nav()
-    end
+    if hunk_nav ~= nil then hunk_nav.clear_nav() end
 
     -- WHY: gate on v:hlsearch (ground truth) too — the `searching` flag is
     -- derived from ext_messages search_count events and desyncs for searches
@@ -210,9 +192,7 @@ function M.dressing()
       end)
     end
     local snippet = package.loaded["vim.snippet"]
-    if snippet ~= nil then
-      snippet.stop()
-    end
+    if snippet ~= nil then snippet.stop() end
     return "<esc>"
   end, "system: clear search highlights", true)
 

@@ -31,9 +31,7 @@ local ok, result = xpcall(function()
   ui = require("__test__.support.ui").new({ timeout_ms = 30000 })
   local watched
   local grid = require("__test__.support.ui_grid").new(ui, function(screen)
-    if watched and not watched.flushed and screen:find(watched.name) then
-      watched.flushed = vim.uv.hrtime()
-    end
+    if watched and not watched.flushed and screen:find(watched.name) then watched.flushed = vim.uv.hrtime() end
   end)
   ui:rpc("nvim_ui_attach", 110, 40, { rgb = true, ext_linegrid = true })
   ui:rpc(
@@ -184,12 +182,8 @@ local ok, result = xpcall(function()
     changes[#changes + 1] = (watched.flushed - watched.started) / 1000000
     name, watched = next_name, nil
     snapshots[#snapshots + 1] = ui:rpc("nvim_exec_lua", "return soak.finish(...)", { index })
-    if index % 20 == 0 then
-      ui:rpc("nvim_exec_lua", "soak.releases[#soak.releases + 1] = soak.check_release()", {})
-    end
-    if index % 20 == 0 and index < cycles then
-      ui:rpc("nvim_exec_lua", "soak.open()", {})
-    end
+    if index % 20 == 0 then ui:rpc("nvim_exec_lua", "soak.releases[#soak.releases + 1] = soak.check_release()", {}) end
+    if index % 20 == 0 and index < cycles then ui:rpc("nvim_exec_lua", "soak.open()", {}) end
   end
   table.sort(changes)
   local final = ui:rpc(
@@ -229,9 +223,7 @@ local ok, result = xpcall(function()
   }
 end, debug.traceback)
 
-if ui then
-  ui:close()
-end
+if ui then ui:close() end
 vim.fn.delete(directory, "rf")
 assert(ok, result)
 io.stdout:write(vim.json.encode(result), "\n")

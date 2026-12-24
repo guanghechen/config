@@ -39,9 +39,7 @@ local c__mods = {
 local c = setmetatable({ __mods = c__mods }, {
   __index = function(t, k)
     local m = c__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -59,9 +57,7 @@ local dict__mods = {
 local dict = setmetatable({ __mods = dict__mods }, {
   __index = function(t, k)
     local m = dict__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -91,9 +87,7 @@ local git__mods = {
 local git = setmetatable({ __mods = git__mods }, {
   __index = function(t, k)
     local m = git__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -113,9 +107,7 @@ local lang__mods = {
 local lang = setmetatable({ __mods = lang__mods }, {
   __index = function(t, k)
     local m = lang__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -139,9 +131,7 @@ local nvim__mods = {
 local nvim = setmetatable({ __mods = nvim__mods }, {
   __index = function(t, k)
     local m = nvim__mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })
@@ -220,9 +210,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local m = __mods[k] ---@type string|nil
-    if m == nil then
-      return rawget(t, k)
-    end
+    if m == nil then return rawget(t, k) end
     return require(m)
   end,
 })

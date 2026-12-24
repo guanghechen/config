@@ -26,9 +26,7 @@ local M = {}
 ---@param filetype                      string
 ---@return era.dressing.hipattern.IDecoration[]
 function M.match(line, filetype)
-  if not filetypes[filetype] then
-    return {}
-  end
+  if not filetypes[filetype] then return {} end
 
   local decorations = {} ---@type era.dressing.hipattern.IDecoration[]
   for _, match in ipairs(scan.collect(line, pattern)) do

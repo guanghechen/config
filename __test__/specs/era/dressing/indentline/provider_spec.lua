@@ -114,9 +114,7 @@ t:test("provider keeps horizontal scroll state window-local", function()
   vim.cmd("vsplit")
   local second_winnr = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(second_winnr) then
-      vim.api.nvim_win_close(second_winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(second_winnr) then vim.api.nvim_win_close(second_winnr, true) end
   end)
   vim.api.nvim_win_set_buf(second_winnr, bufnr)
   vim.api.nvim_set_option_value("wrap", false, { win = second_winnr, scope = "local" })
@@ -204,9 +202,7 @@ for _, case in ipairs({
 }) do
   t:test(case.name, function()
     local bufnr, winnr = buffer(case.lines)
-    if case.tabstop ~= nil then
-      vim.api.nvim_set_option_value("tabstop", case.tabstop, { buf = bufnr })
-    end
+    if case.tabstop ~= nil then vim.api.nvim_set_option_value("tabstop", case.tabstop, { buf = bufnr }) end
     vim.api.nvim_set_option_value("list", true, { win = winnr })
     vim.api.nvim_set_option_value("listchars", case.listchars, { win = winnr })
 

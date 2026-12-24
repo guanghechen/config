@@ -41,15 +41,9 @@ end
 function M.normalize(data)
   local resolved = M.defaults() ---@type dot.context.search_file.data
   if type(data) == "table" then
-    if type(data.flag_limit_matches) == "boolean" then
-      resolved.flag_limit_matches = data.flag_limit_matches
-    end
-    if type(data.flag_replace) == "boolean" then
-      resolved.flag_replace = data.flag_replace
-    end
-    if type(data.max_filesize) == "string" then
-      resolved.max_filesize = data.max_filesize
-    end
+    if type(data.flag_limit_matches) == "boolean" then resolved.flag_limit_matches = data.flag_limit_matches end
+    if type(data.flag_replace) == "boolean" then resolved.flag_replace = data.flag_replace end
+    if type(data.max_filesize) == "string" then resolved.max_filesize = data.max_filesize end
     if
       type(data.max_matches) == "number"
       and data.max_matches >= 1
@@ -58,9 +52,7 @@ function M.normalize(data)
     then
       resolved.max_matches = data.max_matches
     end
-    if type(data.replacement) == "string" then
-      resolved.replacement = data.replacement
-    end
+    if type(data.replacement) == "string" then resolved.replacement = data.replacement end
     if type(data.replace_pattern_history) == "table" then
       if type(data.replace_pattern_history.present) == "number" then
         resolved.replace_pattern_history.present = data.replace_pattern_history.present

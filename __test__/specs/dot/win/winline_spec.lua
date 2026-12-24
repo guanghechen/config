@@ -55,9 +55,7 @@ local function split()
   vim.cmd("vsplit")
   local target_winnr = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(target_winnr) then
-      vim.api.nvim_win_close(target_winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(target_winnr) then vim.api.nvim_win_close(target_winnr, true) end
   end)
   local Win = assert(loadfile("lua/dot/win.lua"))()
   local source_meta = assert(Win.resolve(source_winnr, true))

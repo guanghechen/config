@@ -22,9 +22,7 @@ local Context = {}
 local constructors = {
   prev_non_ws_col = function(ctx)
     for index = ctx.col, 1, -1 do
-      if not ctx.line:sub(index, index):match("%s") then
-        return index
-      end
+      if not ctx.line:sub(index, index):match("%s") then return index end
     end
     return 0
   end,
@@ -40,9 +38,7 @@ local constructors = {
   end,
   lang = function(ctx)
     local parser = ctx.parser
-    if not parser then
-      return false
-    end
+    if not parser then return false end
     local row = ctx.row - 1 ---@type integer
     return parser:language_for_range({ row, ctx.col, row, ctx.col }):lang()
   end,
@@ -57,9 +53,7 @@ local constructors = {
 
 local metatable = {
   __index = function(ctx, key)
-    if Context[key] ~= nil then
-      return Context[key]
-    end
+    if Context[key] ~= nil then return Context[key] end
     local constructor = constructors[key]
     if constructor then
       local value = constructor(ctx)
@@ -100,24 +94,16 @@ end
 ---@return boolean
 function Context:captures(query_name, capture_name)
   local parser = self.parser
-  if not parser then
-    return false
-  end
+  if not parser then return false end
   local row, col = self.row - 1, self.col ---@type integer, integer
   local matches = false ---@type boolean
   parser:for_each_tree(function(tree, ltree)
-    if matches then
-      return
-    end
+    if matches then return end
     local root = tree:root()
     local first_row, _, last_row = root:range()
-    if first_row > row or last_row < row then
-      return
-    end
+    if first_row > row or last_row < row then return end
     local query = vim.treesitter.query.get(ltree:lang(), "pairs_" .. query_name)
-    if not query then
-      return
-    end
+    if not query then return end
     for id, node in query:iter_captures(root, self.bufnr, row, row + 1) do
       local capture = query.captures[id] ---@type string
       local _, _, end_row, end_col = node:range()

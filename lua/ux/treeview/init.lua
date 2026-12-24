@@ -78,9 +78,7 @@ end
 ---@param result                        any
 ---@return nil
 function Data:_finish_page(event, work, ok, result)
-  if work.finished then
-    return
-  end
+  if work.finished then return end
   work.finished = true
   local native_ticket
   if work.cancelled then
@@ -103,15 +101,11 @@ function Data:_finish_page(event, work, ok, result)
       for _, event in ipairs(result.effects) do
         if event.kind == "NodeInvalidated" then
           local success, error = pcall(self._on_effect, event)
-          if not success then
-            async.report(error)
-          end
+          if not success then async.report(error) end
         end
       end
     end
-    if self._works[event.work] == work then
-      self._works[event.work] = nil
-    end
+    if self._works[event.work] == work then self._works[event.work] = nil end
   end)
 end
 
@@ -176,9 +170,7 @@ function Data:_poll()
       end
     elseif self._on_effect then
       local ok, error = pcall(self._on_effect, event)
-      if not ok then
-        async.report(error)
-      end
+      if not ok then async.report(error) end
     end
   end
   for view in pairs(self._views) do
@@ -210,9 +202,7 @@ function Data:_poll()
       self:_start_page(event)
     end
   end
-  if self._after_poll then
-    return self._after_poll(preparing)
-  end
+  if self._after_poll then return self._after_poll(preparing) end
   return preparing
 end
 

@@ -8,9 +8,7 @@ local M = {}
 function M.setup(specs)
   State.setup(specs)
 
-  if #specs > 0 then
-    require("era.m.plugin.loader").setup(specs)
-  end
+  if #specs > 0 then require("era.m.plugin.loader").setup(specs) end
 
   vim.api.nvim_create_user_command("Plugin", function()
     M.show()

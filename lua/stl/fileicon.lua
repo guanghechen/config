@@ -1390,9 +1390,7 @@ function M.get_directory_icon(filepath)
 
   local basename = yoz.path.basename(filepath) ---@type string
   local item = ICONS_DIRECTORY[basename]
-  if type(item) == "string" then
-    item = ICONS_DIRECTORY[item]
-  end
+  if type(item) == "string" then item = ICONS_DIRECTORY[item] end
   if item == nil then
     item = ICONS_DIRECTORY.unknown
     return item.glyph, item.hl, true
@@ -1412,23 +1410,17 @@ function M.get_extension_icon(filepath, filetype)
 
   while item == nil do
     local dot_index = string.find(extname, "%..")
-    if dot_index == nil then
-      break
-    end
+    if dot_index == nil then break end
 
     extname = extname:sub(dot_index + 1)
     item = ICONS_EXTENSION[extname]
   end
 
-  if type(item) == "string" then
-    item = ICONS_FILETYPE[item]
-  end
+  if type(item) == "string" then item = ICONS_FILETYPE[item] end
 
   if item == nil then
     filetype = filetype or stl.filetype.detect(filepath) ---@type string|nil
-    if filetype ~= nil then
-      return M.get_filetype_icon(filetype)
-    end
+    if filetype ~= nil then return M.get_filetype_icon(filetype) end
 
     item = ICONS_EXTENSION.unknown
     return item.glyph, item.hl, true
@@ -1448,16 +1440,12 @@ function M.get_file_icon(filepath, filetype)
   end
 
   local last_byte = string.byte(filepath, #filepath, #filepath) ---@type integer
-  if last_byte == BYTE_SLASH or last_byte == BYTE_BACKSLASH then
-    return M.get_directory_icon(filepath)
-  end
+  if last_byte == BYTE_SLASH or last_byte == BYTE_BACKSLASH then return M.get_directory_icon(filepath) end
 
   local filename = yoz.path.basename(filepath):lower() ---@type string
   local item = ICONS_FILE[filename]
 
-  if type(item) == "string" then
-    item = ICONS_FILETYPE[item]
-  end
+  if type(item) == "string" then item = ICONS_FILETYPE[item] end
 
   if item == nil then
     -- Resolve the final extension once instead of branching over every
@@ -1478,27 +1466,19 @@ function M.get_file_icon(filepath, filetype)
       if JS_TS_EXTNAMES[extname] and filename:byte(ext_index - JS_TS_TEST_MARKER_LENGTH) == BYTE_DOT then
         local test_key = filename:sub(ext_index - JS_TS_TEST_MARKER_LENGTH + 1) ---@type string
         local test_item = ICONS_EXTENSION[test_key]
-        if type(test_item) == "string" then
-          test_item = ICONS_FILETYPE[test_item]
-        end
-        if test_item ~= nil then
-          return test_item.glyph, test_item.hl, false
-        end
+        if type(test_item) == "string" then test_item = ICONS_FILETYPE[test_item] end
+        if test_item ~= nil then return test_item.glyph, test_item.hl, false end
       end
     end
 
     filetype = filetype or stl.filetype.detect(filepath) ---@type string|nil
     if filetype ~= nil then
       local glyph, hl, is_default = M.get_filetype_icon(filetype)
-      if not is_default then
-        return glyph, hl, false
-      end
+      if not is_default then return glyph, hl, false end
     end
 
     local glyph, hl, is_default = M.get_extension_icon(filepath, filetype)
-    if not is_default then
-      return glyph, hl, false
-    end
+    if not is_default then return glyph, hl, false end
 
     item = ICONS_FILE.unknown
   end
@@ -1511,9 +1491,7 @@ end
 ---@return boolean
 function M.get_filetype_icon(filetype)
   local item = ICONS_FILETYPE[filetype]
-  if type(item) == "string" then
-    item = ICONS_FILETYPE[item]
-  end
+  if type(item) == "string" then item = ICONS_FILETYPE[item] end
   if item == nil then
     item = ICONS_FILETYPE.unknown
     return item.glyph, item.hl, true
@@ -1527,9 +1505,7 @@ end
 ---@return boolean
 function M.get_lsp_icon(lsp_kind)
   local item = ICONS_LSP[lsp_kind]
-  if type(item) == "string" then
-    item = ICONS_LSP[item]
-  end
+  if type(item) == "string" then item = ICONS_LSP[item] end
   if item == nil then
     item = ICONS_LSP.unknown
     return item.glyph, item.hl, true
@@ -1543,9 +1519,7 @@ end
 ---@return boolean
 function M.get_os_icon(os_name)
   local item = ICONS_OS[os_name]
-  if type(item) == "string" then
-    item = ICONS_OS[item]
-  end
+  if type(item) == "string" then item = ICONS_OS[item] end
   if item == nil then
     item = ICONS_OS.unknown
     return item.glyph, item.hl, true
@@ -1572,9 +1546,7 @@ local GET_ICON_MAP = {
 ---@return boolean
 function M.get(category, name, filetype)
   local get_icon = GET_ICON_MAP[category] ---@type stl.fileicon.get_icon|nil
-  if get_icon == nil then
-    return "󰟢", "MiniIconsGrey", true
-  end
+  if get_icon == nil then return "󰟢", "MiniIconsGrey", true end
   return get_icon(name, filetype)
 end
 

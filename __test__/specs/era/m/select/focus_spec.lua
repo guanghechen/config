@@ -69,9 +69,7 @@ local function create_window_pair()
   vim.cmd("vsplit")
   local other_winnr = vim.api.nvim_get_current_win() ---@type integer
   t:defer(function()
-    if vim.api.nvim_win_is_valid(other_winnr) then
-      vim.api.nvim_win_close(other_winnr, true)
-    end
+    if vim.api.nvim_win_is_valid(other_winnr) then vim.api.nvim_win_close(other_winnr, true) end
   end)
   vim.api.nvim_set_current_win(origin_winnr)
   return origin_winnr, other_winnr

@@ -13,9 +13,7 @@ local function parse_blame_output(output)
   local commits = {} ---@type table<string, era.m.git.BlameInfo>
 
   for _, line in ipairs(lines) do
-    if line == "" then
-      goto continue
-    end
+    if line == "" then goto continue end
 
     local sha, orig_lnum, final_lnum, num_lines = line:match("^(%x+)%s+(%d+)%s+(%d+)%s*(%d*)$")
     if sha then
@@ -53,9 +51,7 @@ local function parse_blame_output(output)
     if current_info then
       if line:sub(1, 1) == "\t" then
         if current_sha and current_info then
-          if not commits[current_sha] then
-            commits[current_sha] = current_info
-          end
+          if not commits[current_sha] then commits[current_sha] = current_info end
           result[current_info.final_lnum] = current_info
         end
         current_info = nil
@@ -137,9 +133,7 @@ local function run_blame(bufnr, relpath, cwd, token)
     ---@param result                     table<integer, era.m.git.BlameInfo>|string
     ---@return nil
     local function finish(ok, result)
-      if settled then
-        return
-      end
+      if settled then return end
       settled = true
       if cancellation then
         cancellation:unsubscribe()
@@ -182,9 +176,7 @@ local function run_blame(bufnr, relpath, cwd, token)
 
     if timer then
       timer:start(30000, 0, function()
-        if proc then
-          pcall(proc.kill, proc, 15)
-        end
+        if proc then pcall(proc.kill, proc, 15) end
         vim.schedule(function()
           finish(false, "git blame timed out after 30000ms")
         end)
@@ -193,9 +185,7 @@ local function run_blame(bufnr, relpath, cwd, token)
 
     if token then
       cancellation = token:on_cancel(function()
-        if proc then
-          pcall(proc.kill, proc, 15)
-        end
+        if proc then pcall(proc.kill, proc, 15) end
         finish(false, CANCELLED)
       end)
     end

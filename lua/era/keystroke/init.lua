@@ -23,9 +23,7 @@ local M = setmetatable({
 }, {
   __index = function(t, k)
     local mod = __mods[k] ---@type string|nil
-    if mod == nil then
-      return rawget(t, k)
-    end
+    if mod == nil then return rawget(t, k) end
     return require(mod)
   end,
 })

@@ -97,14 +97,10 @@ t:test("changed staged or mutable unstaged preview retains diff refresh", functi
   end)
   local loader = {
     load = function(_, _, _, opts)
-      if mutable_phase then
-        return true, false
-      end
+      if mutable_phase then return true, false end
       load_count = load_count + 1
       local changed = load_count == 2
-      if changed then
-        opts.before_write()
-      end
+      if changed then opts.before_write() end
       return true, changed
     end,
   }
@@ -271,9 +267,7 @@ t:test("staged preview starts both immutable loads before publishing", function(
   local loader = {
     load = function(_, object)
       started[#started + 1] = object
-      if object == "HEAD:f.txt" then
-        left_gate:await()
-      end
+      if object == "HEAD:f.txt" then left_gate:await() end
       return true, true
     end,
   }
@@ -356,9 +350,7 @@ t:test("staged pair drains its sibling before propagating a load exception", fun
   end)
   local loader = {
     load = function(_, object)
-      if object == "HEAD:f.txt" then
-        error("left load failed")
-      end
+      if object == "HEAD:f.txt" then error("left load failed") end
       right_gate:await()
       return true, true
     end,
@@ -449,9 +441,7 @@ t:test("real staged preview reuses captured identities without resolver processe
   local right_bufnr = vim.api.nvim_win_get_buf(right_winnr) ---@type integer
   t:defer(function()
     for _, bufnr in ipairs({ left_bufnr, right_bufnr, vim.fn.bufnr(repo .. "/f.txt") }) do
-      if bufnr ~= -1 and vim.api.nvim_buf_is_valid(bufnr) then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if bufnr ~= -1 and vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end
   end)
   t.assert_eq(0, resolution_calls, "captured identities eliminate resolver processes")
@@ -527,9 +517,7 @@ t:test("conflict preview compares ours with the working tree", function()
   local buffers = assert(applied, "conflict preview applied")
   t:defer(function()
     for _, bufnr in ipairs(buffers) do
-      if vim.api.nvim_buf_is_valid(bufnr) then
-        vim.api.nvim_buf_delete(bufnr, { force = true })
-      end
+      if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
     end
   end)
   t.assert_eq("ours", vim.api.nvim_buf_get_lines(buffers[1], 0, 1, false)[1], "stage two on left")

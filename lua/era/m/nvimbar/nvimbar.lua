@@ -110,9 +110,7 @@ M.__index = M
 ---@return era.m.nvimbar.INvimbarContext|nil
 local function build_context(preset_context)
   local winnr = preset_context.winnr ---@type integer|nil
-  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then
-    return nil
-  end
+  if winnr == nil or not vim.api.nvim_win_is_valid(winnr) then return nil end
 
   local mode, mode_name = dot.theme.hlgroup.common.resolve_mode()
   local bufnr = vim.api.nvim_win_get_buf(winnr) ---@type integer
@@ -209,21 +207,15 @@ end
 
 ---@return nil
 function M:dispose()
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._disposed = true
   if self._publish_scheduled then
     queue.unwatch(self._publish_scheduled)
-    if self._publish_scheduled.task then
-      queue.cancel(self._publish_scheduled.task)
-    end
+    if self._publish_scheduled.task then queue.cancel(self._publish_scheduled.task) end
   end
   hub:unregister_role(self._role)
 
-  if self._close_autocmd ~= nil then
-    vim.api.nvim_del_autocmd(self._close_autocmd)
-  end
+  if self._close_autocmd ~= nil then vim.api.nvim_del_autocmd(self._close_autocmd) end
   local parent = self._parent ---@type era.m.nvimbar.Nvimbar|nil
   if parent ~= nil and parent._forks ~= nil and parent._forks[self._winnr] == self then
     parent._forks[self._winnr] = nil
@@ -268,9 +260,7 @@ function M:cancel_refresh()
   local tokens = {} ---@type stl.c.CancellationToken[]
   for _, component in ipairs(self._components) do
     local token = component.runtime:prepare_cancel()
-    if token then
-      tokens[#tokens + 1] = token
-    end
+    if token then tokens[#tokens + 1] = token end
   end
   -- Cleanup may request a new frame after every component has released its old work.
   for _, token in ipairs(tokens) do
@@ -312,15 +302,11 @@ function M:place(placement)
   local k = #components ---@type integer
   local role ---@type stl.c.signal_hub.IRole
   local runtime = Component.new(raw_component, function(context)
-    if not self._disposed then
-      notify(role, self._role, changed_signal, context)
-    end
+    if not self._disposed then notify(role, self._role, changed_signal, context) end
   end, function(context)
     return self:__is_current__(context)
   end, function()
-    if not self._disposed then
-      notify(role, self._role, stale_signal)
-    end
+    if not self._disposed then notify(role, self._role, stale_signal) end
   end)
   role = hub:register_role(string.format("%s:component:%d", self.fullname, k + 1))
 
@@ -336,9 +322,7 @@ function M:place(placement)
 
   while k >= 1 do
     local order = orders[k] ---@type integer
-    if components[order].priority >= priority then
-      break
-    end
+    if components[order].priority >= priority then break end
     orders[k + 1] = order
     k = k - 1
   end
@@ -451,16 +435,12 @@ end
 ---@return era.m.nvimbar.ISnapshot[]|nil
 function M:__render__()
   local context = self:__context__() ---@type era.m.nvimbar.INvimbarContext|nil
-  if context == nil then
-    return nil
-  end
+  if context == nil then return nil end
 
   local sep = self._isactive(context) and self._sep_active or self._sep ---@type string
   local width_sep = self._sep_width ---@type integer
   local width_full = self._get_max_width() ---@type integer
-  if width_full <= 1 then
-    return nil
-  end
+  if width_full <= 1 then return nil end
 
   local wl = width_sep ---@type integer
   local wc = width_sep + width_sep ---@type integer
@@ -484,17 +464,13 @@ function M:__render__()
     local has_peer = (position == "left" and hl) or (position == "center" and hc) or (position == "right" and hr)
     local available = width_remain - (has_peer and not tight and width_sep or 0) ---@type integer
     local ok, hltext, width = pcall(function()
-      if available < 1 then
-        return "", 0
-      end
+      if available < 1 then return "", 0 end
       return component.runtime:format(context, available)
     end)
 
     if ok then
       if width > 0 and width <= available then
-        if snapshot ~= nil then
-          snapshots[#snapshots + 1] = snapshot
-        end
+        if snapshot ~= nil then snapshots[#snapshots + 1] = snapshot end
         if position == "left" then
           if not hl or tight then
             hl = true
@@ -579,9 +555,7 @@ end
 ---@protected
 ---@return era.m.nvimbar.INvimbarContext|nil
 function M:__context__()
-  if self._disposed or self._validate() ~= nil then
-    return nil
-  end
+  if self._disposed or self._validate() ~= nil then return nil end
   local preset_context = self._get_preset_context() or {} ---@type era.m.nvimbar.INvimbarPresetContext
   return build_context(preset_context)
 end
@@ -590,9 +564,7 @@ end
 ---@param context                       era.m.nvimbar.INvimbarContext
 ---@return boolean
 function M:__is_current__(context)
-  if self._disposed or self._validate() ~= nil then
-    return false
-  end
+  if self._disposed or self._validate() ~= nil then return false end
   local preset = self._get_preset_context() ---@type era.m.nvimbar.INvimbarPresetContext|nil
   local winnr = preset and preset.winnr ---@type integer|nil
   return winnr ~= nil
@@ -609,9 +581,7 @@ end
 ---@param context                       era.m.nvimbar.INvimbarContext
 ---@return nil
 function M:__publish__(requested, context)
-  if self._disposed then
-    return
-  end
+  if self._disposed then return end
   self._publish_requested = self._publish_requested or requested == true
   if not requested and not self._has_changed then
     -- The bootstrap placeholder must not delay the first completed component.
@@ -619,29 +589,21 @@ function M:__publish__(requested, context)
     self._last_draw = nil
     if self._publish_scheduled then
       queue.unwatch(self._publish_scheduled)
-      if self._publish_scheduled.task then
-        queue.cancel(self._publish_scheduled.task)
-      end
+      if self._publish_scheduled.task then queue.cancel(self._publish_scheduled.task) end
       self._publish_scheduled = nil
     end
   end
   if self._publish_scheduled then
-    if not requested or self:__is_current__(self._publish_scheduled.context) then
-      return
-    end
+    if not requested or self:__is_current__(self._publish_scheduled.context) then return end
     queue.unwatch(self._publish_scheduled)
-    if self._publish_scheduled.task then
-      queue.cancel(self._publish_scheduled.task)
-    end
+    if self._publish_scheduled.task then queue.cancel(self._publish_scheduled.task) end
   end
   local scheduled = { context = context } ---@type era.m.nvimbar.IScheduledPublication
   self._publish_scheduled = scheduled
 
   ---@return nil
   local function publish()
-    if self._disposed or self._publish_scheduled ~= scheduled then
-      return
-    end
+    if self._disposed or self._publish_scheduled ~= scheduled then return end
     self._publish_scheduled = nil
     if not self:__is_current__(context) then
       self:refresh()
@@ -653,14 +615,10 @@ function M:__publish__(requested, context)
 
     local last_result = self._value ---@type string
     local result, snapshots = self:__render__()
-    if result == nil then
-      return
-    end
+    if result == nil then return end
     self._value = result
     self._drawn_snapshots = snapshots
-    if should_publish or result ~= last_result then
-      self._on_fulfilled(result, last_result)
-    end
+    if should_publish or result ~= last_result then self._on_fulfilled(result, last_result) end
   end
 
   local remaining = self._last_draw and self._last_draw + DRAW_INTERVAL - vim.uv.hrtime() / 1e6 or 0

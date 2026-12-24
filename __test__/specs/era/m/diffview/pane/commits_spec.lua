@@ -34,9 +34,7 @@ local function render(mode, input, compressed)
   local owner = panels.new()
   t:defer(function()
     owner:dispose()
-    if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_buf_delete(bufnr, { force = true })
-    end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
   end)
   treeview.await(commits.apply_to_buffer(
     bufnr,

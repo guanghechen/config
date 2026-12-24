@@ -57,9 +57,7 @@ t:test("server commands select each workspace executable independently of editor
 end)
 
 t:test("server commands keep ancestor lookup and PATH fallback for unavailable local executables", function()
-  if vim.fn.has("win32") == 1 then
-    t.skip("needs Unix executable permissions")
-  end
+  if vim.fn.has("win32") == 1 then t.skip("needs Unix executable permissions") end
   local root = project()
   local nested = root .. "/packages/app"
   vim.fn.mkdir(nested .. "/node_modules/.bin", "p")

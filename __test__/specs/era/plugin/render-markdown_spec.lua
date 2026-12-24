@@ -55,9 +55,7 @@ local function table_layout(grid, markers)
 end
 
 t:test("a color swatch in a table cell keeps the table's columns aligned", function()
-  if not vim.uv.fs_stat(PLUGIN) then
-    t.skip("render-markdown.nvim is not installed")
-  end
+  if not vim.uv.fs_stat(PLUGIN) then t.skip("render-markdown.nvim is not installed") end
   local path = vim.fs.joinpath(t:tempdir(), "colors.md")
   vim.fn.writefile(
     { "# Colors", "", "| name | color   |", "| ---- | ------- |", "| a    | #ff8800 |", "| bb   | plain   |" },

@@ -77,20 +77,14 @@ end
 ---@param normal                        dot.state.maximized.INormalContext
 ---@return nil
 local function dispose_normal(normal)
-  if dot.state.maximized.dispose_normal(normal) then
-    dot.state.status.dirtier_tabline:mark_dirty()
-  end
+  if dot.state.maximized.dispose_normal(normal) then dot.state.status.dirtier_tabline:mark_dirty() end
 end
 
 ---@param tabnr                         integer
 ---@return boolean
 local function close_tab(tabnr)
-  if not vim.api.nvim_tabpage_is_valid(tabnr) then
-    return true
-  end
-  if #vim.api.nvim_list_tabpages() <= 1 then
-    return false
-  end
+  if not vim.api.nvim_tabpage_is_valid(tabnr) then return true end
+  if #vim.api.nvim_list_tabpages() <= 1 then return false end
 
   local tabid = vim.api.nvim_tabpage_get_number(tabnr) ---@type integer
   local ok, err = pcall(vim.api.nvim_cmd, { cmd = "tabclose", args = { tostring(tabid) } }, {})
@@ -127,9 +121,7 @@ local function on_normal_tab_leave(normal)
 
   dot.state.maximized.sync_normal(normal)
   vim.schedule(function()
-    if dot.state.maximized.get_normal() ~= normal or normal.closing then
-      return
-    end
+    if dot.state.maximized.get_normal() ~= normal or normal.closing then return end
 
     if not vim.api.nvim_tabpage_is_valid(normal.maximize_tabnr) then
       dispose_normal(normal)
@@ -154,18 +146,14 @@ end
 ---@return boolean
 close_normal = function(return_to_source)
   local normal = dot.state.maximized.get_normal() ---@type dot.state.maximized.INormalContext|nil
-  if normal == nil then
-    return false
-  end
+  if normal == nil then return false end
 
   normal.closing = true
   dot.state.maximized.sync_normal(normal)
 
   if return_to_source and vim.api.nvim_tabpage_is_valid(normal.source_tabnr) then
     vim.api.nvim_set_current_tabpage(normal.source_tabnr)
-    if vim.api.nvim_win_is_valid(normal.source_winnr) then
-      vim.api.nvim_set_current_win(normal.source_winnr)
-    end
+    if vim.api.nvim_win_is_valid(normal.source_winnr) then vim.api.nvim_set_current_win(normal.source_winnr) end
   end
 
   if vim.api.nvim_tabpage_is_valid(normal.maximize_tabnr) and #vim.api.nvim_list_tabpages() == 1 then
@@ -196,18 +184,12 @@ local function maximize_normal(winnr)
       close_normal(true)
       return
     end
-    if not close_normal(false) then
-      return
-    end
+    if not close_normal(false) then return end
   end
 
   local source_tabnr = vim.api.nvim_win_get_tabpage(winnr) ---@type integer
-  if source_tabnr ~= vim.api.nvim_get_current_tabpage() then
-    return
-  end
-  if vim.api.nvim_get_current_win() ~= winnr then
-    vim.api.nvim_set_current_win(winnr)
-  end
+  if source_tabnr ~= vim.api.nvim_get_current_tabpage() then return end
+  if vim.api.nvim_get_current_win() ~= winnr then vim.api.nvim_set_current_win(winnr) end
 
   vim.cmd("tab split")
   local maximize_tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
@@ -237,9 +219,7 @@ local function maximize_normal(winnr)
   vim.api.nvim_create_autocmd("TabClosed", {
     group = augroup,
     callback = function()
-      if not vim.api.nvim_tabpage_is_valid(normal.maximize_tabnr) then
-        dispose_normal(normal)
-      end
+      if not vim.api.nvim_tabpage_is_valid(normal.maximize_tabnr) then dispose_normal(normal) end
     end,
   })
 end
@@ -255,13 +235,9 @@ end
 ---@param in_column                     ?boolean Whether a column above `node` holds other windows.
 ---@return boolean
 local function stacked(winnr, node, in_column)
-  if node[1] == "leaf" then
-    return in_column == true and node[2] == winnr
-  end
+  if node[1] == "leaf" then return in_column == true and node[2] == winnr end
   for _, child in ipairs(node[2]) do
-    if stacked(winnr, child, in_column or node[1] == "col") then
-      return true
-    end
+    if stacked(winnr, child, in_column or node[1] == "col") then return true end
   end
   return false
 end
@@ -285,17 +261,13 @@ end
 ---@param in_place                      dot.state.maximized.IInPlaceContext
 ---@return nil
 local function resize_back(in_place)
-  if not vim.api.nvim_tabpage_is_valid(in_place.tabnr) then
-    return
-  end
+  if not vim.api.nvim_tabpage_is_valid(in_place.tabnr) then return end
   local layout = vim.fn.winlayout(vim.api.nvim_tabpage_get_number(in_place.tabnr)) ---@type table
   for _ = 1, 2 do
     for _, size in ipairs(in_place.sizes) do
       if vim.api.nvim_win_is_valid(size.winnr) and vim.api.nvim_win_get_tabpage(size.winnr) == in_place.tabnr then
         vim.api.nvim_win_resize(size.winnr, size.width, -1)
-        if stacked(size.winnr, layout) then
-          vim.api.nvim_win_resize(size.winnr, -1, size.height)
-        end
+        if stacked(size.winnr, layout) then vim.api.nvim_win_resize(size.winnr, -1, size.height) end
       end
     end
   end
@@ -304,18 +276,14 @@ end
 ---@param in_place                      dot.state.maximized.IInPlaceContext
 ---@return nil
 local function restore_in_place(in_place)
-  if dot.state.maximized.dispose_in_place(in_place) then
-    resize_back(in_place)
-  end
+  if dot.state.maximized.dispose_in_place(in_place) then resize_back(in_place) end
 end
 
 ---@param winnr                         integer
 ---@return nil
 local function maximize_in_place(winnr)
   local tabnr = vim.api.nvim_win_get_tabpage(winnr) ---@type integer
-  if tabnr ~= vim.api.nvim_get_current_tabpage() then
-    return
-  end
+  if tabnr ~= vim.api.nvim_get_current_tabpage() then return end
 
   ---@type dot.state.maximized.IInPlaceContext
   local in_place = {
@@ -358,9 +326,7 @@ local function maximize_in_place(winnr)
       if dot.state.maximized.dispose_in_place(in_place) then
         -- The others take their sizes back once the window is gone, unless another window was maximized meanwhile.
         vim.schedule(function()
-          if dot.state.maximized.get_in_place() == nil then
-            resize_back(in_place)
-          end
+          if dot.state.maximized.get_in_place() == nil then resize_back(in_place) end
         end)
       end
     end,
@@ -386,9 +352,7 @@ M.in_place = {
     local in_place = dot.state.maximized.get_in_place() ---@type dot.state.maximized.IInPlaceContext|nil
     if in_place ~= nil then
       restore_in_place(in_place)
-      if in_place.winnr == winnr then
-        return
-      end
+      if in_place.winnr == winnr then return end
     end
     maximize_in_place(winnr)
   end,
@@ -410,13 +374,9 @@ end
 ---@param winnr                         integer
 ---@return boolean
 function M.is_maximized(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return false
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return false end
   local handler = handlers[vim.w[winnr].wintype] ---@type era.m.maximize.IHandler|nil
-  if handler ~= nil then
-    return handler.is_maximized(winnr)
-  end
+  if handler ~= nil then return handler.is_maximized(winnr) end
   local original = dot.state.maximized.get_original_float() ---@type dot.state.maximized.IOriginalFloatWindow|nil
   local normal = dot.state.maximized.get_normal() ---@type dot.state.maximized.INormalContext|nil
   return original ~= nil and original.winnr == winnr or normal ~= nil and normal.maximize_winnr == winnr
@@ -427,21 +387,15 @@ end
 ---@param winnr                         integer
 ---@return nil
 function M.restore(winnr)
-  if not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if not vim.api.nvim_win_is_valid(winnr) then return end
   local handler = handlers[vim.w[winnr].wintype] ---@type era.m.maximize.IHandler|nil
-  if handler ~= nil and handler.is_maximized(winnr) then
-    handler.toggle(winnr)
-  end
+  if handler ~= nil and handler.is_maximized(winnr) then handler.toggle(winnr) end
 end
 
 ---@return nil
 function M.toggle()
   local winnr = dot.state.status.get_winnr_command() ---@type integer|nil
-  if winnr == nil or winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then
-    return
-  end
+  if winnr == nil or winnr < 1 or not vim.api.nvim_win_is_valid(winnr) then return end
 
   local handler = handlers[vim.w[winnr].wintype] ---@type era.m.maximize.IHandler|nil
   if handler ~= nil then

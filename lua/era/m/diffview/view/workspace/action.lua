@@ -58,9 +58,7 @@ end
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 ---@return era.m.diffview.IFileEntry|nil
 local function get_action_entry(ctx)
-  if workspace_view.is_changes_buffer(ctx.layout, vim.api.nvim_get_current_buf()) then
-    return get_entry_at_cursor()
-  end
+  if workspace_view.is_changes_buffer(ctx.layout, vim.api.nvim_get_current_buf()) then return get_entry_at_cursor() end
   return ctx.state:get_current_entry()
 end
 
@@ -117,15 +115,11 @@ end
 local function get_navigation_entries(ctx)
   local entries = workspace_view.get_visible_entries(ctx.state:get_entries())
   local panes = get_navigation_panes(ctx)
-  if #panes == 0 then
-    return entries, nil
-  end
+  if #panes == 0 then return entries, nil end
   return pane_changes.get_entries_in_render_order(entries),
     function(entry)
       for _, pane in ipairs(panes) do
-        if pane_changes.find_entry_line(pane.bufnr, entry) then
-          return true
-        end
+        if pane_changes.find_entry_line(pane.bufnr, entry) then return true end
       end
       return false
     end
@@ -144,24 +138,18 @@ local function resolve_refreshed_entry(current, previous_entries, entries, is_vi
   for _, entry in ipairs(entries) do
     local entry_id = get_entry_id(entry)
     entries_by_id[entry_id] = entry
-    if entry_id == current_id then
-      return entry
-    end
+    if entry_id == current_id then return entry end
   end
 
   for _, entry in ipairs(entries) do
-    if entry.filepath == current.filepath then
-      return entry
-    end
+    if entry.filepath == current.filepath then return entry end
   end
 
   ---@param entry                       era.m.diffview.IFileEntry
   ---@return era.m.diffview.IFileEntry|nil
   local function get_visible_entry(entry)
     local refreshed = entries_by_id[get_entry_id(entry)]
-    if refreshed and (not is_visible or is_visible(refreshed)) then
-      return refreshed
-    end
+    if refreshed and (not is_visible or is_visible(refreshed)) then return refreshed end
   end
 
   local current_idx = nil ---@type integer|nil
@@ -175,22 +163,16 @@ local function resolve_refreshed_entry(current, previous_entries, entries, is_vi
   if current_idx then
     for i = current_idx + 1, #previous_entries do
       local entry = get_visible_entry(previous_entries[i])
-      if entry then
-        return entry
-      end
+      if entry then return entry end
     end
     for i = current_idx - 1, 1, -1 do
       local entry = get_visible_entry(previous_entries[i])
-      if entry then
-        return entry
-      end
+      if entry then return entry end
     end
   end
 
   for _, entry in ipairs(entries) do
-    if not is_visible or is_visible(entry) then
-      return entry
-    end
+    if not is_visible or is_visible(entry) then return entry end
   end
 end
 
@@ -218,9 +200,7 @@ local function goto_adjacent_entry(ctx, direction)
       for index, pane in ipairs(panes) do
         if pane.stage_type == current.stage_type then
           anchor = pane_changes.find_entry_anchor(pane.bufnr, current)
-          if anchor then
-            start = index
-          end
+          if anchor then start = index end
           break
         end
       end
@@ -235,9 +215,7 @@ local function goto_adjacent_entry(ctx, direction)
     end
   else
     local entries = workspace_view.get_visible_entries(ctx.state:get_entries())
-    if #entries == 0 then
-      return
-    end
+    if #entries == 0 then return end
     local index = direction == 1 and 0 or 1
     for i, entry in ipairs(entries) do
       if current and get_entry_id(entry) == get_entry_id(current) then
@@ -248,9 +226,7 @@ local function goto_adjacent_entry(ctx, direction)
     target_entry = entries[((index - 1 + direction) % #entries) + 1]
   end
 
-  if not target_entry then
-    return
-  end
+  if not target_entry then return end
 
   ctx.state:set_current_entry(target_entry)
   M.__update_changes_cursor__(ctx, target_entry)
@@ -279,9 +255,7 @@ function M.select(ctx)
   end
 
   local entry = pane_changes.get_entry_at_line(bufnr, lnum)
-  if not entry then
-    return
-  end
+  if not entry then return end
 
   ctx.state:set_current_entry(entry)
 
@@ -299,9 +273,7 @@ function M.toggle_collapse(ctx)
 
   -- Get item at line
   local item = pane_changes.get_item_at_line(bufnr, lnum)
-  if not item or item.type ~= "directory" or not item.uuid then
-    return
-  end
+  if not item or item.type ~= "directory" or not item.uuid then return end
 
   ctx.state:toggle_collapse(assert(item.stage_type), item.uuid)
 end
@@ -327,18 +299,14 @@ end
 function M.collapse_or_parent(ctx, recursive)
   local bufnr, lnum = get_cursor_info()
   local item = pane_changes.get_item_at_line(bufnr, lnum)
-  if not item then
-    return
-  end
+  if not item then return end
   local expanded = item.type == "directory"
     and item.uuid ~= nil
     and not ctx.state:is_collapsed(assert(item.stage_type), item.uuid)
   if not expanded then
     local row = pane_changes.resolve_parent_lnum(pane_changes.get_navigation(bufnr), lnum)
     item = row and pane_changes.get_item_at_line(bufnr, row)
-    if not item or item.type ~= "directory" or not item.uuid then
-      return
-    end
+    if not item or item.type ~= "directory" or not item.uuid then return end
     M.goto_parent_node()
   end
   ctx.state:collapse_dir(assert(item.stage_type), item.uuid, recursive)
@@ -411,9 +379,7 @@ end
 local function get_transfer_target(ctx, source_stage_type)
   local entry = get_action_entry(ctx)
   if entry then
-    if entry.stage_type ~= source_stage_type then
-      return nil
-    end
+    if entry.stage_type ~= source_stage_type then return nil end
     return {
       entries = { entry },
       filepath = entry.filepath,
@@ -421,15 +387,11 @@ local function get_transfer_target(ctx, source_stage_type)
     }
   end
 
-  if not workspace_view.is_changes_buffer(ctx.layout, vim.api.nvim_get_current_buf()) then
-    return nil
-  end
+  if not workspace_view.is_changes_buffer(ctx.layout, vim.api.nvim_get_current_buf()) then return nil end
 
   local bufnr, lnum = get_cursor_info()
   local item = pane_changes.get_item_at_line(bufnr, lnum)
-  if not item or item.type ~= "directory" or item.stage_type ~= source_stage_type or not item.uuid then
-    return nil
-  end
+  if not item or item.type ~= "directory" or item.stage_type ~= source_stage_type or not item.uuid then return nil end
 
   local entries = {} ---@type era.m.diffview.IFileEntry[]
   for _, candidate in ipairs(ctx.state:get_entries()) do
@@ -437,9 +399,7 @@ local function get_transfer_target(ctx, source_stage_type)
       entries[#entries + 1] = candidate
     end
   end
-  if #entries == 0 then
-    return nil
-  end
+  if #entries == 0 then return nil end
 
   return {
     entries = entries,
@@ -464,9 +424,7 @@ local function build_transfer_pathspec_input(target)
   end
 
   for _, entry in ipairs(target.entries) do
-    if entry.status == "R" then
-      append(entry.prev_filepath)
-    end
+    if entry.status == "R" then append(entry.prev_filepath) end
     append(entry.filepath)
   end
 
@@ -536,9 +494,7 @@ local function focus_sidebar_pane(ctx, name)
     workspace_view.show_immersive(lyt, name)
     refresh_sidebar(ctx, name)
   end
-  if name == "history" then
-    return workspace_view.focus_history(lyt)
-  end
+  if name == "history" then return workspace_view.focus_history(lyt) end
   ---@cast name stl.m.diffview.StageTypeEnum
   return workspace_view.focus_changes(lyt, name)
 end
@@ -548,18 +504,14 @@ end
 ---@param transfer                      era.m.diffview.view.workspace.ITransferContext
 ---@return nil
 local function refresh_after_transfer(ctx, transfer)
-  if ctx.state.is_disposed and ctx.state:is_disposed() then
-    return
-  end
+  if ctx.state.is_disposed and ctx.state:is_disposed() then return end
   local current = ctx.state:get_current_entry()
   if current and transfer.entry_ids[get_entry_id(current)] and transfer.fallback then
     ctx.state:set_current_entry(transfer.fallback)
   end
 
   ctx.state:request_refresh(function()
-    if ctx.state.is_disposed and ctx.state:is_disposed() then
-      return
-    end
+    if ctx.state.is_disposed and ctx.state:is_disposed() then return end
     local source = workspace_view.get_changes_pane(ctx.layout, transfer.source_stage_type)
     local source_has_visible_entries = false
     if source.bufnr and vim.api.nvim_buf_is_valid(source.bufnr) then
@@ -581,9 +533,7 @@ end
 ---@return nil
 function M.stage(ctx)
   local target = get_transfer_target(ctx, "unstaged")
-  if not target then
-    return
-  end
+  if not target then return end
 
   ---@type string[]
   local args = {
@@ -613,9 +563,7 @@ end
 ---@return nil
 function M.unstage(ctx)
   local target = get_transfer_target(ctx, "staged")
-  if not target then
-    return
-  end
+  if not target then return end
   local transfer = capture_transfer(ctx, target, "unstaged")
 
   local workspace = dot.path.workspace()
@@ -771,9 +719,7 @@ end
 ---@return stl.c.Future|nil
 function M.reset(ctx, entry, kind)
   entry = entry or get_entry_at_cursor()
-  if not entry or entry.stage_type ~= "unstaged" then
-    return
-  end
+  if not entry or entry.stage_type ~= "unstaged" then return end
 
   if entry.status == "?" then
     local Jobs = require("era.m.filetree.jobs")
@@ -781,18 +727,12 @@ function M.reset(ctx, entry, kind)
     local state, relative = ctx.state, entry.filepath
     local path = paths.from_os(util.workspace_path(relative))
     local pending = ctx.pending_discards
-    if pending[path] then
-      return pending[path]
-    end
+    if pending[path] then return pending[path] end
     local future = Jobs.capture(path):then_(function(captured)
-      if state:is_disposed() then
-        return nil
-      end
+      if state:is_disposed() then return nil end
       local resource = captured.resource
       -- Discard remains non-recursive; directory links are still removed as link entries.
-      if resource:info().kind == "directory" then
-        error("Discard does not delete directories", 0)
-      end
+      if resource:info().kind == "directory" then error("Discard does not delete directories", 0) end
       return Jobs.run(
         captured.data,
         { kind = kind or "delete", source = resource:source(), nodes = { resource:node() } }
@@ -801,9 +741,7 @@ function M.reset(ctx, entry, kind)
     pending[path] = future
     future:finally(function(ok, result)
       pending[path] = nil
-      if ok and result == nil then
-        return
-      end
+      if ok and result == nil then return end
       local item = ok and result.items[1]
       if item and item.status == "success" then
         local issue = item.sync_error or item.editor_error
@@ -852,17 +790,13 @@ end
 ---@return nil
 function M.confirm_reset(ctx)
   local entry = get_entry_at_cursor()
-  if not entry or entry.stage_type ~= "unstaged" then
-    return
-  end
+  if not entry or entry.stage_type ~= "unstaged" then return end
 
   local untracked = entry.status == "?" ---@type boolean
   local prompt = string.format(untracked and "Trash %q?" or "Discard changes to %q?", entry.filepath) ---@type string
   vim.ui.input({ prompt = prompt, inputtype = "confirmation" }, function(answer)
     answer = answer and vim.trim(answer):lower()
-    if answer == "y" or answer == "yes" then
-      M.reset(ctx, entry, untracked and "trash" or nil)
-    end
+    if answer == "y" or answer == "yes" then M.reset(ctx, entry, untracked and "trash" or nil) end
   end)
 end
 
@@ -874,9 +808,7 @@ end
 ---@return nil
 function M.copy_filepath()
   local entry = get_entry_at_cursor()
-  if not entry then
-    return
-  end
+  if not entry then return end
 
   local paths = require("ux.filetree.path")
   era.fn.select_copy_filepath({
@@ -891,9 +823,7 @@ end
 ---@return nil
 function M.show_info()
   local entry = get_entry_at_cursor()
-  if not entry then
-    return
-  end
+  if not entry then return end
   local filepath = util.workspace_path(entry.filepath)
   -- A dangling symlink has details of its own; only a missing entry has none.
   if not vim.uv.fs_lstat(filepath) then
@@ -909,9 +839,7 @@ end
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 function M.goto_file(ctx)
   local entry = ctx.state:get_current_entry()
-  if not entry then
-    return
-  end
+  if not entry then return end
 
   local filepath = util.workspace_path(entry.filepath)
   if not vim.uv.fs_stat(filepath) then
@@ -953,9 +881,7 @@ end
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 function M.goto_file_tab(ctx)
   local entry = ctx.state:get_current_entry()
-  if not entry then
-    return
-  end
+  if not entry then return end
 
   local filepath = util.workspace_path(entry.filepath)
   if not vim.uv.fs_stat(filepath) then
@@ -983,14 +909,10 @@ end
 function M.toggle_immersive(ctx)
   local lyt = ctx.layout
   local name = workspace_view.sidebar_pane_at(lyt, vim.api.nvim_get_current_win())
-  if not name then
-    return
-  end
+  if not name then return end
   workspace_view.toggle_immersive(lyt, name)
   -- Entering only hides panes; leaving opens the others again.
-  if not lyt.immersive then
-    refresh_sidebar(ctx)
-  end
+  if not lyt.immersive then refresh_sidebar(ctx) end
 end
 
 ---Focuses the next or previous sidebar pane, which the immersive sidebar shows in place of the current one.
@@ -999,9 +921,7 @@ end
 ---@return nil
 function M.cycle_sidebar(ctx, step)
   local name = workspace_view.cycle_sidebar(ctx.layout, step)
-  if name and ctx.layout.immersive then
-    refresh_sidebar(ctx, name)
-  end
+  if name and ctx.layout.immersive then refresh_sidebar(ctx, name) end
 end
 
 ---Focuses the sidebar pane whose entry the preview shows: History, or the Changes pane of the current entry; another
@@ -1051,9 +971,7 @@ function M.reveal(ctx)
   end
 
   workspace_view.render_changes(ctx)
-  if current then
-    M.__update_changes_cursor__(ctx, current)
-  end
+  if current then M.__update_changes_cursor__(ctx, current) end
   workspace_view.focus_changes(ctx.layout, current and current.stage_type or nil)
 end
 
@@ -1119,9 +1037,7 @@ function M.toggle_untracked(ctx)
   dot.state.status.dirtier_tabline:mark_dirty()
 
   local selected = ctx.state:get_current_entry()
-  if show_untracked or selected == nil or selected.status ~= "?" then
-    return
-  end
+  if show_untracked or selected == nil or selected.status ~= "?" then return end
 
   local entries, is_visible = get_navigation_entries(ctx)
   local target = nil ---@type era.m.diffview.IFileEntry|nil
@@ -1133,13 +1049,12 @@ function M.toggle_untracked(ctx)
   end
   ctx.state:set_current_entry(target)
   if target == nil then
-    if previews_changes(ctx) then
-      workspace_view.clear_sbs(ctx)
-    end
+    if previews_changes(ctx) then workspace_view.clear_sbs(ctx) end
     return
   end
 
   M.__update_changes_cursor__(ctx, target)
+  -- stylua: ignore
   if previews_changes(ctx) then
     stl.async.run(function()
       workspace_view.open_entry(ctx, target)
@@ -1179,14 +1094,10 @@ end
 ---@param token                         ?stl.c.CancellationToken
 ---@return nil
 function M.apply_entries(ctx, entries, token)
-  if token and token:is_cancelled() then
-    return
-  end
+  if token and token:is_cancelled() then return end
 
   stl.async.scheduler()
-  if token and token:is_cancelled() then
-    return
-  end
+  if token and token:is_cancelled() then return end
 
   local current = ctx.state:get_current_entry()
   if ctx.state:is_entries_snapshot_applied() and data.equal_diff_entries(ctx.state:get_entries(), entries) then
@@ -1200,15 +1111,11 @@ function M.apply_entries(ctx, entries, token)
   end
 
   local previous_entries = {} ---@type era.m.diffview.IFileEntry[]
-  if current then
-    previous_entries = get_navigation_entries(ctx)
-  end
+  if current then previous_entries = get_navigation_entries(ctx) end
 
   ctx.state:set_entries(entries)
   workspace_view.render_changes(ctx):await()
-  if (token and token:is_cancelled()) or ctx.state:is_disposed() then
-    return
-  end
+  if (token and token:is_cancelled()) or ctx.state:is_disposed() then return end
 
   if current then
     local refreshed_entries, is_visible = get_navigation_entries(ctx)
@@ -1260,9 +1167,7 @@ end
 function M.toggle_sidebar(ctx)
   local lyt = ctx.layout
   local _, visible = workspace_view.toggle_sidebar(lyt)
-  if not visible then
-    return
-  end
+  if not visible then return end
   refresh_sidebar(ctx, lyt.immersive and lyt.immersive.active)
   local current = ctx.state:get_current_entry()
   if not workspace_view.focus_changes(lyt, current and current.stage_type or nil) then
@@ -1292,13 +1197,9 @@ end
 ---@param entry                          era.m.diffview.IFileEntry
 function M.__update_changes_cursor__(ctx, entry)
   local lyt = ctx.layout
-  if not entry.stage_type then
-    return
-  end
+  if not entry.stage_type then return end
   local pane = workspace_view.get_changes_pane(lyt, entry.stage_type)
-  if not pane.bufnr or not vim.api.nvim_buf_is_valid(pane.bufnr) then
-    return
-  end
+  if not pane.bufnr or not vim.api.nvim_buf_is_valid(pane.bufnr) then return end
   local tree = ctx.state:get_tree(entry.stage_type)
   tree:focus_key(require("era.m.diffview.pane.tree").key(nil, entry.filepath, false))
 end

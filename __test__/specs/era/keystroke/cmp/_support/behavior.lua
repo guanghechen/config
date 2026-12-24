@@ -108,9 +108,7 @@ function M.setup(options)
     end,
   }
   vim.lsp.get_clients = function(filter)
-    if filter == nil or filter.method == nil or client:supports_method(filter.method) then
-      return { client }
-    end
+    if filter == nil or filter.method == nil or client:supports_method(filter.method) then return { client } end
     return {}
   end
   vim.lsp.get_client_by_id = function(id)
