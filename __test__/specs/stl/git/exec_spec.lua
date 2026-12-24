@@ -200,4 +200,35 @@ t:test("exec settles when a running command is cancelled", function()
   t.assert_eq(-1, assert(future:get_result()).code, "late process completion ignored")
 end)
 
+t:test("a process killed by a signal fails with the shell's code instead of exit code 0", function()
+  -- vim.system reports exit code 0 for a process a signal killed; its partial stdout must not pass for a result.
+  local killed = { code = 0, signal = 9, stdout = "partial\n", stderr = "" } ---@type vim.SystemCompleted
+  t:patch_table(vim, "system", function(_, _, callback)
+    if callback then
+      callback(killed)
+    end
+    return {
+      wait = function()
+        return killed
+      end,
+    }
+  end)
+
+  local result = assert(exec.exec({ "status" }, { cwd = "/repo" }):get_result(), "exec result")
+  t.assert_eq(137, result.code, "exec exit code")
+  t.assert_eq(9, result.signal, "exec signal")
+  t.assert_eq(0, #result.lines, "exec stdout discarded")
+
+  local async_code, async_lines = nil, nil ---@type integer|nil, string[]|nil
+  exec.exec_async({ "status" }, { cwd = "/repo" }, function(lines, code)
+    async_lines, async_code = lines, code
+  end)
+  t.assert_eq(137, async_code, "exec_async exit code")
+  t.assert_eq(0, #assert(async_lines), "exec_async stdout discarded")
+
+  local sync_lines, sync_code = exec.exec_sync({ "status" }, { cwd = "/repo" })
+  t.assert_eq(137, sync_code, "exec_sync exit code")
+  t.assert_eq(0, #sync_lines, "exec_sync stdout discarded")
+end)
+
 t:run()

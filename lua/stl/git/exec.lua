@@ -9,8 +9,18 @@ local M = {}
 
 ---@class stl.git.exec.IResult
 ---@field public lines                  string[]
----@field public code                   integer
+---@field public code                   integer                        128 + signal when a signal killed the process
+---@field public signal                 integer
 ---@field public stderr                 string
+
+---A process killed by a signal reports exit code 0 without having finished, so its run counts as a failure with the
+---shell's code for it.
+---@param obj                           vim.SystemCompleted
+---@return integer
+local function exit_code(obj)
+  local signal = obj.signal or 0 ---@type integer
+  return signal ~= 0 and 128 + signal or obj.code
+end
 
 ---The command line that runs Git with `args`, in `cwd` when given. Every command takes its paths as literal pathspecs:
 ---as a glob, `a[1].txt` would also match `a1.txt`, so a stage, checkout or history of it would take in that file too.
@@ -39,7 +49,7 @@ end
 function M.exec(args, opts, token)
   return stl.c.Future.new(function(resolve)
     if token and token:is_cancelled() then
-      resolve({ lines = {}, code = -1, stderr = "" })
+      resolve({ lines = {}, code = -1, signal = 0, stderr = "" })
       return
     end
 
@@ -57,8 +67,9 @@ function M.exec(args, opts, token)
           return
         end
 
+        local code = exit_code(obj) ---@type integer
         local lines = {}
-        if obj.code == 0 and obj.stdout then
+        if code == 0 and obj.stdout then
           if raw then
             lines = obj.stdout == "" and {} or { obj.stdout }
           else
@@ -68,13 +79,13 @@ function M.exec(args, opts, token)
             end
           end
         end
-        resolve({ lines = lines, code = obj.code, stderr = obj.stderr or "" })
+        resolve({ lines = lines, code = code, signal = obj.signal or 0, stderr = obj.stderr or "" })
       end)
     end)
 
     if token then
       token:on_cancel(function()
-        resolve({ lines = {}, code = -1, stderr = "Operation cancelled" })
+        resolve({ lines = {}, code = -1, signal = 0, stderr = "Operation cancelled" })
         pcall(proc.kill, proc, 9)
       end)
     end
@@ -90,14 +101,15 @@ function M.exec_async(args, opts, callback)
 
   vim.system(cmd, { text = true, stdin = opts and opts.stdin or nil }, function(obj)
     vim.schedule(function()
+      local code = exit_code(obj) ---@type integer
       local lines = {}
-      if obj.code == 0 and obj.stdout then
+      if code == 0 and obj.stdout then
         lines = vim.split(obj.stdout, "\n", { plain = true })
         if lines[#lines] == "" then
           lines[#lines] = nil
         end
       end
-      callback(lines, obj.code, obj.stderr or "")
+      callback(lines, code, obj.stderr or "")
     end)
   end)
 end
@@ -111,14 +123,15 @@ function M.exec_sync(args, opts)
   local cmd = M.command(args, opts and opts.cwd)
 
   local obj = vim.system(cmd, { text = true }):wait()
+  local code = exit_code(obj) ---@type integer
   local lines = {}
-  if obj.code == 0 and obj.stdout then
+  if code == 0 and obj.stdout then
     lines = vim.split(obj.stdout, "\n", { plain = true })
     if lines[#lines] == "" then
       lines[#lines] = nil
     end
   end
-  return lines, obj.code
+  return lines, code
 end
 
 return M
