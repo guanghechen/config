@@ -22,20 +22,6 @@ function M:prepare_sources(retry)
   return self._state:dispatch({ kind = "prepare_sources", lock = self.token, retry = retry })
 end
 
----@param cleanup                       string
----@param successful                    string[]
----@return stl.c.Future
-function M:unselect(cleanup, successful)
-  return self._state:dispatch({ kind = "unselect", lock = self.token, cleanup = cleanup, successful = successful })
-end
-
----@param cleanup                       string
----@param changes                       table[]
----@return stl.c.Future
-function M:authorize_update(cleanup, changes)
-  return async.run(self._state._native:authorize_update(self.token, cleanup, changes))
-end
-
 ---@return stl.c.Future
 function M:unlock()
   return async.run(self._state._native:unlock_selection(self.token))

@@ -6,8 +6,8 @@
 
 ## 生命周期
 
-每个 State 同时至多一个任务。锁定、准备、授权更新、清理与解锁各是一次独立的 owner 提交，
-Lua 入口见 [API 索引](module.md#api-索引)。
+每个 State 同时至多一个任务。锁定、准备、授权更新、清理与解锁各是一次独立的 owner 提交。
+Lua 入口（锁定、准备与解锁）见 [API 索引](module.md#api-索引)；授权更新与清理只由 native Job 提交。
 
 清理与解锁分开提交。Unselect 只写清理标记并把任务记为已清理，此后该任务的准备、授权、discovery 与再次清理均返回
 `Stale`；锁仍由任务持有，直到 owner 提交 `unlock_selection`（Lua `task:unlock()`，native Job 经 `ReleaseTask`）。清理返回 `Stale` 时同样不解锁，owner 记录清理失败后照常解锁。
@@ -74,7 +74,7 @@ Context 由 owner 持有；全局 revision、`frame_id` 或最新 source 不能�
 
 ### 成功项清理
 
-`task:unselect(cleanup, successful)` 在同一提交中校验并写入：
+`Unselect { lock, cleanup, successful }` 在同一提交中校验并写入：
 
 1. lock 与 cleanup token 必须属于当前任务，context 有效且尚未清理，否则返回 `Stale`。
 2. 每个 ID 必须属于某个 prepared `subtree_roots` 根：按 Ready 时 source 的祖先关系，或经读取资格、discovery 准入的成员；
@@ -97,16 +97,15 @@ context 失效检测按变更节点的祖先链与受保护祖先计数判定，
 
 本任务确认的 move/delete 会产生预期的节点更新。它们必须先取得一次性授权，否则按外部变化使 context 失效：
 
-- `task:authorize_update(cleanup, changes)` 要求任务已 Ready、context 有效且未清理，`changes` 非空。
+- 授权（`Authorize`，携带 lock、cleanup 与 `changes`）要求任务已 Ready、context 有效且未清理，`changes` 非空。
   每项的节点必须属于 prepared 子树（含已准入成员）、仍然存活且互不重复；Reparent 的新 parent（省略表示 forest 顶层）
   必须有效且不是节点自身，也不能位于其他引用节点的子树内，同一 prepared 根内除外。
   因此已准入的子项可随所属 prepared 子树整体移动或移回，但不能并入另一个 prepared 根。
-- Lua `changes` 只接受 `{ kind = "remove", node }` 与 `{ kind = "reparent", node, parent? }`。
-  Rust `ExpectedChange::Slot { node, can_expand, completeness }` 仅供 native provider 声明已授权移动导致的
-  展开能力或完整性的最终值。
-- 返回 `TaskUpdateToken`（Lua 为 opaque string）；任务同时只保留一份待消费授权，新授权替换旧授权。
-- `data:task_batch(authorization, operations, base_revision?)` 中每个结构变化（Reorder 除外）必须按顺序与授权逐项一致：
-  Reparent 对应 `reparent`，Remove 对应 `remove`，完整性或 `can_expand` 变化对应 `Slot` 的实际最终值。
+- `changes` 为 `ExpectedChange::Remove { node }`、`Reparent { node, parent? }` 与
+  `Slot { node, can_expand, completeness }`；`Slot` 声明已授权移动导致的展开能力或完整性的最终值。
+- 返回 `TaskUpdateToken`；任务同时只保留一份待消费授权，新授权替换旧授权。
+- 携带该授权的批次中每个结构变化（Reorder 除外）必须按顺序与授权逐项一致：
+  Reparent、Remove 分别对应同名授权项，完整性或 `can_expand` 变化对应 `Slot` 的实际最终值。
   出现未授权的结构变化（包括 Insert）或遗漏授权项时返回 `Stale`，整批不发布；metadata Update 与 Reorder 不需要授权。
   旧 children 的删除需要各自的 Remove 授权，不能借 `Slot` 插入新成员。
 - 授权在成功提交后消费。它只豁免本任务：已 Remove 的节点记入任务，供清理时跳过；其他任务仍按自身 context 判断。

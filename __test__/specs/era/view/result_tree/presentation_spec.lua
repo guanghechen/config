@@ -13,7 +13,6 @@ t:test("sparse presentation columns preserve defaults across import chunks and l
     return {
       label = data.label,
       icon = special[key] and "*" or nil,
-      score = special[key] and 5 or nil,
       fields = special[key] and { value = key } or nil,
     }
   end)

@@ -26,7 +26,7 @@ Lua 字段见[协议类型](../../../../lua/__types__/yoz/ux_treeview.lua)与
 | NodeId      | Data 实例内不复用的 opaque `u64`                                                                                     | opaque string                      |
 | Revision    | 单调 `u64`；溢出前拒绝更新，不回绕，见 [Revision](#revision-与过期输入)                                              | opaque string，原样回传            |
 
-Lock、cleanup、update authorization、read 与 query token 同样是 opaque 值，只能原样传回。
+Lock、cleanup、read 与 query token 同样是 opaque 值，只能原样传回。
 
 Source 是有序 forest；节点只有一个 parent，结构无环。Label、排序和压缩不改变 NodeId。
 Children 分别记录已知子项、`unknown / partial / complete` 完整性，以及 `idle / loading / error` 请求状态。
@@ -58,7 +58,7 @@ Rust 使用 `Batch { base_revision, operations }`，Lua 使用 `data:batch(opera
 | Remove    | 移除节点及其子树，失效相关状态和请求                                                 |
 
 需要保留的 child 先 Reparent，再 Remove 原 parent。显式 operations 不隐式改排；完整 import 的对齐由 owner 生成合法操作顺序。
-Children 读取结果不是 Operation，而是按 request token 提交的独立页（`ChildrenPage`），见 [Children 请求](#children-请求)。
+Children 读取结果不是 Operation，而是按 request token 提交的独立页，见 [Children 请求](#children-请求)。
 
 提交过程：
 
@@ -105,7 +105,7 @@ State 持有 display root、display options、逻辑 cursor、selection、expans
 | `select_node` / `deselect_node` / `toggle_node` | 见 [selection](selection.md#标记与交互)             | `nodes` 或 `range`、boolean `recursive`；toggle 需 `frame` |
 | `clear_selection`                               | 清空全部标记与用途；持锁规则见 [tasks](tasks.md#锁) | —                                                          |
 | `inspect_selection`                             | 查询两组源项，不取锁                                | —                                                          |
-| `prepare_sources` / `unselect`                  | 见 [tasks.md](tasks.md)                             | `lock` 等任务 token                                        |
+| `prepare_sources`                               | 见 [tasks.md](tasks.md)                             | `lock` 任务 token                                          |
 
 - 缺少 `expected_state` 的 `set_root` / `set_display` 返回 `InvalidUpdate`；Lua `state:set_root()` / `state:set_display()`
   从 `state:status()` 读取并填入当前 state revision。
@@ -126,8 +126,9 @@ State 持有 display root、display options、逻辑 cursor、selection、expans
 
 - `data:events()` 只收集上表前四行的 effect，按 work、lock 或 state 合并，同键只保留最新一项。
   这些 effect 也可能出现在触发它的提交的 `Applied.effects` 中，consumer 以 `data:events()` 为准。
-- Lua Data 在轮询中消费读取与 Query effect，调用 `read_children` 或 query handler；其余 effect 交给 `on_effect`。
-  Children 与 Query 页提交回复中的 `NodeInvalidated` 也转交 `on_effect`。
+- Lua Data 在轮询中把 Query effect 交给 query handler；Lua 不读取 children，未被 native reader 消费的 `NeedChildren`
+  立即以 `ProviderError` 结束读取，`CancelChildren` 直接回收。其余 effect 与 Query 页提交回复中的 `NodeInvalidated`
+  交给 `on_effect`。
 - Effects 在提交并释放可变借用后交付；异步结果作为新 action 入队，不携带旧交互快照覆盖当前状态。
   Rust worker 不调用 Lua/Neovim。
 
@@ -204,10 +205,8 @@ Lua 包装方法如下；native 方法签名见 [yoz/ux.lua](../../../../lua/__t
 | `treeview.new_data(options?)` / `treeview.from_native(native, options?)`   | [action.md](action.md#native-notifications) |
 | `data:batch(operations, base?)`                                            | [节点更新批次](#节点更新批次)               |
 | `data:import(records, scope?, base?)` / `data:begin_import(scope?, base?)` | [data.md](data.md#完整快照增量与分页)       |
-| `data:task_batch(authorization, operations, base?)`                        | [授权更新](tasks.md#授权更新)               |
 | `data:create_state(root, display?)`                                        | [State](#stateview-与共享)                  |
 | `data:create_provider(scope)`                                              | [写入范围](data.md#写入范围)                |
-| `data:request_children(nodes, retry?)`                                     | [读取调度](action.md#children-读取调度)     |
 | `data:source()`、`source:*`                                                | [出站读取](data.md#snapshot-与出站读取)     |
 | `source:query_result(scope)`                                               | [query.md](query.md#结果替换与分页)         |
 
@@ -220,8 +219,8 @@ Lua 包装方法如下；native 方法签名见 [yoz/ux.lua](../../../../lua/__t
 | `state:set_expanded(nodes, value, recursive)`                                                   | [expansion](expansion.md)                                                              |
 | `state:select_node` / `deselect_node` / `toggle_node` / `clear_selection` / `inspect_selection` | [selection](selection.md#标记与交互)                                                   |
 | `state:lock_selection(deadline_ms?, selection_revision?)`                                       | [tasks](tasks.md#锁)                                                                   |
-| `task:prepare_sources(retry?)` / `task:unselect(cleanup, successful)`                           | [准备](tasks.md#源项准备)、[清理](tasks.md#成功项清理)                                 |
-| `task:authorize_update(cleanup, changes)` / `task:unlock()`                                     | [授权](tasks.md#授权更新)、[解锁](tasks.md#生命周期)                                   |
+| `task:prepare_sources(retry?)`                                                                  | [准备](tasks.md#源项准备)                                                              |
+| `task:unlock()`                                                                                 | [解锁](tasks.md#生命周期)                                                              |
 | `state:status()` / `state:display()` / `state:snapshot()`                                       | [State](#stateview-与共享)                                                             |
 | `state:navigation_sequence()` / `state:note_navigation()`                                       | [导航意图](action.md#导航意图)                                                         |
 | `state._native:applicable(frame, minimum?)`                                                     | [Revision](#revision-与过期输入)                                                       |

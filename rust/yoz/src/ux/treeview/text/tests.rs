@@ -1017,142 +1017,136 @@ fn t_ancestry_text_leaf_edit_keeps_wide_directory_shared() {
 
 #[test]
 fn t_ancestry_incremental_text_matches_rebuild_across_display_changes() {
-    for sort in [Sort::Source, Sort::Name, Sort::Score] {
-        for branches_first in [false, true] {
-            for pattern in ["", "文", "lib"] {
-                let (mut engine, state, _) = ancestry_fixture();
-                let root = engine.source.id("root").unwrap();
-                let src = engine.source.id("src").unwrap();
-                let lib = engine.source.id("lib").unwrap();
-                let leaf = engine.source.id("a").unwrap();
-                let display = DisplayOptions {
-                    mode: Mode::List,
-                    list_text: ListText::Ancestry,
-                    sort,
-                    branches_first,
-                    pattern: pattern.into(),
-                    show_hidden: false,
-                    ..DisplayOptions::default()
-                };
-                let mut retained = vec![engine.snapshot(state).unwrap()];
-                for step in 0..13 {
-                    let command = match step {
-                        0 => Some(Command::SetDisplay(display.clone())),
-                        1..=4 => {
-                            let (node, patch) = match step {
-                                1 => (
-                                    src,
-                                    NodePatch {
-                                        label: Some("renamed".into()),
-                                        ..NodePatch::default()
-                                    },
-                                ),
-                                2 => (
-                                    src,
-                                    NodePatch {
-                                        hidden: Some(true),
-                                        ..NodePatch::default()
-                                    },
-                                ),
-                                3 => (
-                                    src,
-                                    NodePatch {
-                                        hidden: Some(false),
-                                        ..NodePatch::default()
-                                    },
-                                ),
-                                _ => (
-                                    leaf,
-                                    NodePatch {
-                                        label: Some("文-new".into()),
-                                        ..NodePatch::default()
-                                    },
-                                ),
-                            };
-                            apply(
-                                &mut engine,
-                                vec![Operation::Update {
-                                    node: node.into(),
-                                    patch,
-                                }],
-                            );
-                            None
-                        }
-                        5 => {
-                            apply(
-                                &mut engine,
-                                vec![Operation::Reparent {
-                                    node: lib.into(),
-                                    parent: Some(root.into()),
-                                    position: Position::First,
-                                }],
-                            );
-                            None
-                        }
-                        6 => Some(Command::SetRoot(Root::Forest(vec![root, lib].into()))),
-                        7 => Some(Command::SetDisplay(DisplayOptions {
-                            list_text: ListText::Label,
-                            ..display.clone()
-                        })),
-                        8 => Some(Command::SetDisplay(display.clone())),
-                        9 => Some(Command::SetDisplay(DisplayOptions {
-                            mode: Mode::Tree,
-                            compress: true,
-                            ..display.clone()
-                        })),
-                        10 => Some(Command::SetDisplay(display.clone())),
-                        11 => Some(Command::SetRoot(Root::ChildrenOf(lib))),
-                        _ => Some(Command::SetRoot(Root::ChildrenOf(root))),
+    for pattern in ["", "文", "lib"] {
+        let (mut engine, state, _) = ancestry_fixture();
+        let root = engine.source.id("root").unwrap();
+        let src = engine.source.id("src").unwrap();
+        let lib = engine.source.id("lib").unwrap();
+        let leaf = engine.source.id("a").unwrap();
+        let display = DisplayOptions {
+            mode: Mode::List,
+            list_text: ListText::Ancestry,
+            pattern: pattern.into(),
+            show_hidden: false,
+            ..DisplayOptions::default()
+        };
+        let mut retained = vec![engine.snapshot(state).unwrap()];
+        for step in 0..13 {
+            let command = match step {
+                0 => Some(Command::SetDisplay(display.clone())),
+                1..=4 => {
+                    let (node, patch) = match step {
+                        1 => (
+                            src,
+                            NodePatch {
+                                label: Some("renamed".into()),
+                                ..NodePatch::default()
+                            },
+                        ),
+                        2 => (
+                            src,
+                            NodePatch {
+                                hidden: Some(true),
+                                ..NodePatch::default()
+                            },
+                        ),
+                        3 => (
+                            src,
+                            NodePatch {
+                                hidden: Some(false),
+                                ..NodePatch::default()
+                            },
+                        ),
+                        _ => (
+                            leaf,
+                            NodePatch {
+                                label: Some("文-new".into()),
+                                ..NodePatch::default()
+                            },
+                        ),
                     };
-                    if let Some(command) = command {
-                        engine
-                            .dispatch(
-                                state,
-                                command,
-                                Context {
-                                    expected_state: Some(engine.states[&state].state.revision),
-                                    ..Context::default()
-                                },
-                            )
-                            .unwrap();
-                    }
-                    let current = project(&mut engine, state);
-                    let mut input = engine.states[&state].state.clone();
-                    let full = Arc::new(
-                        Snapshot::build(
-                            engine.source.clone(),
-                            &mut input,
-                            None,
-                            false,
-                            Arc::new([]),
-                            engine.commit,
-                        )
-                        .unwrap(),
+                    apply(
+                        &mut engine,
+                        vec![Operation::Update {
+                            node: node.into(),
+                            patch,
+                        }],
                     );
-                    assert_eq!(
-                        lines(current.clone()),
-                        lines(full),
-                        "sort={sort:?}, branches={branches_first}, pattern={pattern}, step={step}"
-                    );
-                    for old in &retained {
-                        let context = RenderContext::default();
-                        let plan = RenderPlan::new(
-                            Some(old.clone()),
-                            current.clone(),
-                            Some(&context),
-                            context.clone(),
-                            false,
-                        )
-                        .unwrap();
-                        assert_eq!(
-                            apply_plan(lines(old.clone()), &plan),
-                            lines(current.clone()),
-                            "render step={step}"
-                        );
-                    }
-                    retained.push(current);
+                    None
                 }
+                5 => {
+                    apply(
+                        &mut engine,
+                        vec![Operation::Reparent {
+                            node: lib.into(),
+                            parent: Some(root.into()),
+                            position: Position::First,
+                        }],
+                    );
+                    None
+                }
+                6 => Some(Command::SetRoot(Root::Forest(vec![root, lib].into()))),
+                7 => Some(Command::SetDisplay(DisplayOptions {
+                    list_text: ListText::Label,
+                    ..display.clone()
+                })),
+                8 => Some(Command::SetDisplay(display.clone())),
+                9 => Some(Command::SetDisplay(DisplayOptions {
+                    mode: Mode::Tree,
+                    compress: true,
+                    ..display.clone()
+                })),
+                10 => Some(Command::SetDisplay(display.clone())),
+                11 => Some(Command::SetRoot(Root::ChildrenOf(lib))),
+                _ => Some(Command::SetRoot(Root::ChildrenOf(root))),
+            };
+            if let Some(command) = command {
+                engine
+                    .dispatch(
+                        state,
+                        command,
+                        Context {
+                            expected_state: Some(engine.states[&state].state.revision),
+                            ..Context::default()
+                        },
+                    )
+                    .unwrap();
             }
+            let current = project(&mut engine, state);
+            let mut input = engine.states[&state].state.clone();
+            let full = Arc::new(
+                Snapshot::build(
+                    engine.source.clone(),
+                    &mut input,
+                    None,
+                    false,
+                    Arc::new([]),
+                    engine.commit,
+                )
+                .unwrap(),
+            );
+            assert_eq!(
+                lines(current.clone()),
+                lines(full),
+                "pattern={pattern}, step={step}"
+            );
+            for old in &retained {
+                let context = RenderContext::default();
+                let plan = RenderPlan::new(
+                    Some(old.clone()),
+                    current.clone(),
+                    Some(&context),
+                    context.clone(),
+                    false,
+                )
+                .unwrap();
+                assert_eq!(
+                    apply_plan(lines(old.clone()), &plan),
+                    lines(current.clone()),
+                    "render step={step}"
+                );
+            }
+            retained.push(current);
         }
     }
 }

@@ -29,8 +29,7 @@ Lua producer 的 presentation 变化须通过 records/metadata revision 提交�
 | 变化                                               | 需要处理的范围                                                       |
 | -------------------------------------------------- | -------------------------------------------------------------------- |
 | 单项正文或 metadata                                | 对应行及真实依赖它的排序、过滤、聚合、压缩链                         |
-| Label（有 pattern/filter 或 `sort=name`）          | 成员或顺序，按 layout 变化处理                                       |
-| Score（`sort=score`）                              | 可定位的排序集合及移动区间；全局排名依赖改变时可扩大为整个结果集     |
+| Label（有 pattern/filter）                         | 成员，按 layout 变化处理                                             |
 | `hidden`（`show_hidden=false` 且非 selected-only） | 成员，按 layout 变化处理                                             |
 | `foldable`（Tree 且 `compress=true`）              | 相关压缩链，按 layout 变化处理                                       |
 | Selection，selected-only 与 compress 均关闭        | 更新不可变标记/summary；可见行装饰按需读取，不枚举全部已选后代       |

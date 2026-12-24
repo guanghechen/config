@@ -17,7 +17,7 @@
 ```text
 set_expanded(A, true)  -> Applied { ViewChanged }；随后的投影使读取调度产生 NeedChildren(A)
 set_expanded(A, false) -> Applied { ViewChanged }
-children_page(A)       -> 校验 token 后只提交数据，A 保持折叠
+children 页(A)         -> 校验 token 后只提交数据，A 保持折叠
 ```
 
 折叠不等待读取结束。任务等待 IO 时不占住队列，允许的浏览命令继续处理；被选区锁禁止的命令按规则拒绝，
@@ -97,14 +97,14 @@ Native 在发布 Frame、effects、Ticket 完成或 deadline 结果后发送可�
 
 Owner 按 NodeId 去重读取需求，使用读取队列与有界并发：
 
-- 需求来源为显式 `data:request_children()`、有 view 的 State 当前 Frame 所需的 children、仍可观察的刷新请求，
+- 需求来源为 native reader 的显式请求、有 view 的 State 当前 Frame 所需的 children、仍可观察的刷新请求，
   以及有效任务的 `needed_children`。重复需求复用已排队或在途的读取，多个 views/tasks 不重复发起。
 - 读取在出队时检查节点存活、仍可展开、仍有需求且尚未满足；Error 槽位只在显式重试后再次读取，重复投影不自动重试。
   Query 拥有的槽位不进入普通读取，见 [query.md](query.md)。
 - 祖先有显式刷新请求时，后代读取等待祖先对齐后再占用读取名额。
 - 分页是拉取式的：owner 提交一页后才请求下一页，Query 分页同样如此。
   普通读取只在该槽位仍有需求时请求下一页；否则读取结束，槽位保持 Partial。
-  Lua provider 的后续页在本 data 有 view 正在准备发布时延后启动，首页不受影响。
+  Lua query handler 的后续页在本 data 有 view 正在准备发布时延后启动，首页不受影响。
 - 折叠、切 root 或 detach 不使当前 epoch 失效；已发出的读取允许完成并提交有效数据。显式重试、外部结构更新及
   节点失效按 [Children 请求](module.md#children-请求) 校验，旧结果不能覆盖新事实。
 - 读取成功或失败按协议结束 loading，保留已接受数据及真实完整性；任务所需读取失败的处理见
@@ -168,7 +168,7 @@ ResultTree 的覆盖值见 [准备与原子提交](../../feat/results.md#准备�
 | 私有分块导入                                    | 每份 data 2 个                              | 暂存合计不超过 2 × `batch_bytes`                                          |
 | `upload:append()`                               | 512 条 / 1 MiB                              | 每个 chunk 的记录数与 Lua 输入计量；整份导入仍受批次上限                  |
 | Lua 单次输入                                    | 64 MiB / 1,000,000 项                       | 解码字节与字段项；嵌套不超过 32 层                                        |
-| Lua 数组输入                                    | 200,000 项                                  | NodeId 数组、`task:authorize_update()` 的变化数等                         |
+| Lua 数组输入                                    | 200,000 项                                  | NodeId 数组等                                                             |
 | `source:ids()`                                  | 1,000,000 个 key                            | 与默认 `nodes` 一致；一次转为 native NodeIds 句柄                         |
 | 标记 generation                                 | 2^31 − 1                                    | 超出前拒绝写入                                                            |
 | `frame:rows()`                                  | 512 行 / 1 MiB / 8192 matches / 8192 guides | 单次 viewport 读取                                                        |

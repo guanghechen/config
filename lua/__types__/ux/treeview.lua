@@ -4,12 +4,12 @@
 ---@field public kind                   "Rejected"
 ---@field public error                  yoz.ux.treeview.IError
 
+---A page request to a provider's query handler.
 ---@class ux.treeview.IRequest
 ---@field public work                   string
----@field public token                  yoz.ux.treeview.ReadToken|yoz.ux.treeview.QueryToken
+---@field public token                  yoz.ux.treeview.QueryToken
 ---@field public sequence               yoz.ux.treeview.Revision
 ---@field public source                 yoz.ux.treeview.Source
----@field public node                   ?yoz.ux.treeview.NodeId
 ---@field public pattern                ?string
 ---@field public options                ?table<string, any>
 ---@field public is_cancelled           fun(): boolean
@@ -20,7 +20,6 @@
 
 ---@class ux.treeview.IDataOptions
 ---@field public limits                 ?yoz.ux.treeview.ILimits
----@field public read_children          ?fun(request: ux.treeview.IRequest): ux.treeview.IPage|stl.c.Future
 ---@field public on_effect              ?fun(effect: yoz.ux.treeview.IEffect): nil
 ---The preparing argument excludes waiting for a source publication deadline.
 ---@field public after_poll             ?fun(preparing: boolean): boolean|nil Runs after effects, views and reads; true requests another tick, false waits for notifications, nil suspends the owner.

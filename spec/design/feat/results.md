@@ -49,7 +49,7 @@ LSP symbols 不被解释为磁盘全量目录。接入步骤见 [Treeview 接入
 | `default_closed`  | 在本次导入中新出现时设为折叠的 keys                           |
 
 - 未设 `all_rows` 且为 List、分组平铺或 `only_matched` 时设置 filter；缺省 `orders` 时使用 root 下的全部 leaf。
-  ResultTree 固定 `sort = "source"`、`show_hidden = false`，排名通过 filter 顺序表达，字段语义见
+  ResultTree 固定 `show_hidden = false`，行序为 source 顺序，排名通过 filter 顺序表达，字段语义见
   [Display 选项](../ux/treeview/projection.md#display-选项)。相同 display 配置不重复构造 filter 或提交 SetDisplay。
 - 尚未开始处理的请求合并为最新一次，不另加 debounce；输入 debounce 由 consumer 负责。
   Publication 等待已排队的 selection；native 发布被后续请求取代时等待最新 Frame 就绪，不把 `Superseded` 当作已完成的结果更新。
@@ -78,7 +78,7 @@ LSP symbols 不被解释为磁盘全量目录。接入步骤见 [Treeview 接入
 
 ### Presentation 与显示文本
 
-Producer 的 `present(key, data, entry)` 返回 record 的 `label`、`score`、`icon`、`highlight`、`right_text`、
+Producer 的 `present(key, data, entry)` 返回 record 的 `label`、`icon`、`highlight`、`right_text`、
 `fields` 与 `completeness`；`key`、`parent`、`can_expand`、`foldable` 与 `hidden` 由 ResultTree 按 producer topology、
 entry 与隐藏集合覆盖。`fields` 中以下键由 ResultTree 的 viewport 装饰解释，其余键是业务 metadata：
 

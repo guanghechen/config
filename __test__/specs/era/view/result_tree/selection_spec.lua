@@ -47,8 +47,15 @@ t:test("bulk selection reads preserve visible order without per-row Lua queries"
     error("bulk actions must not query every producer entry")
   end)
   t.assert_true(tree:has_selected())
-  t.assert_same({ "two", "one" }, tree:selected_keys(true), "visible order")
-  t.assert_same({ 1, 3 }, tree:collect_selected_rows(), "visible row numbers")
+  local selected = tree:selected_keys(true)
+  t.assert_same({ "two", "one" }, selected, "visible order")
+  t.assert_same(
+    { 1, 3 },
+    vim.tbl_map(function(key)
+      return tree:retrieve_lnum(key)
+    end, selected),
+    "visible row numbers"
+  )
   t.assert_same({ one = true, two = true }, tree:collect_selected(), "all selected identities")
   support.applied(tree:publish({ mode = "list", rootuuid = "root", orders = { "three" } }))
   t.assert_false(tree:has_selected(), "filtered selection does not become an open target")

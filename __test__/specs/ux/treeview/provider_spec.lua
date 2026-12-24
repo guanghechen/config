@@ -5,19 +5,13 @@ bootstrap.with_native(t)
 local treeview = require("ux.treeview")
 local support = require("__test__.specs.ux.treeview._support.treeview")
 
-t:test("List loads a hidden unknown root and activation preserves Tree expansion", function()
-  local calls, activated = 0, nil
-  local data = treeview.new_data({
-    read_children = function()
-      calls = calls + 1
-      return {
-        records = { { key = "branch", label = "branch", can_expand = true, completeness = "complete" } },
-        done = true,
-      }
-    end,
-  })
-  support.applied(data:batch({ { kind = "insert", key = "root", label = "root", can_expand = true } }))
-  t.assert_eq("unknown", data:source():node(data:source():id("root")).completeness)
+t:test("List activation preserves Tree expansion", function()
+  local activated
+  local data = treeview.new_data()
+  support.applied(data:import({
+    { key = "root", label = "root", can_expand = true },
+    { key = "branch", parent = "root", label = "branch", can_expand = true },
+  }))
   local state = t.await(data:create_state({ kind = "children_of", node = data:source():id("root") }, { mode = "list" }))
   local view = support.attach(t, state, {
     keymaps = false,
@@ -28,45 +22,45 @@ t:test("List loads a hidden unknown root and activation preserves Tree expansion
   t.wait_until(function()
     return view:frame() and view:status().frame.row_count == 1
   end, 5000)
-  t.assert_eq(1, calls)
   view:activate()
   t.assert_eq(data:source():id("branch"), activated)
   t.assert_false(state:snapshot():rows(1, 1).expanded[1])
 end)
 
-t:test("PrepareSources Pending finishes once and a task alone can request children", function()
-  local Future = require("stl.c.future")
-  local read, resolve = Future.new_with_resolver()
-  local calls = 0
-  local data = treeview.new_data({
-    read_children = function()
-      calls = calls + 1
-      return read
-    end,
-  })
-  support.applied(data:batch({ { kind = "insert", key = "root", label = "root", can_expand = true } }))
+t:test("PrepareSources Ready keeps its source and a repeated call returns it", function()
+  local data = treeview.new_data()
+  support.applied(data:import({
+    { key = "root", label = "root", can_expand = true },
+    { key = "child", parent = "root", label = "child" },
+  }))
   local root = data:source():id("root")
   local state = t.await(data:create_state({ kind = "children_of", node = root }))
   support.applied(state:select_node({ root }, false))
   local task = t.await(state:lock_selection(5000))
-  local pending = task:prepare_sources()
-  t.assert_eq("Pending", t.await(pending).kind)
-  t.wait_until(function()
-    return calls == 1
-  end, 5000)
-  resolve({ records = { { key = "child", label = "child" } }, done = true })
-  t.wait_until(function()
-    return data:source():node(root).completeness == "complete"
-  end, 5000)
   local ready = t.await(task:prepare_sources())
   t.assert_eq("Ready", ready.kind, vim.inspect(ready))
   t.assert_eq(0, ready.subtree_roots:len())
   t.assert_eq(1, ready.self_only_nodes:len())
-  t.assert_eq("Pending", pending:get_result().kind)
   support.applied(data:batch({ { kind = "update", id = root, label = "new label" } }))
   t.assert_eq("root", ready.source:node(root).label)
   t.assert_eq("root", t.await(task:prepare_sources()).source:node(root).label)
   support.applied(task:unlock())
+end)
+
+t:test("without a children reader, the read a task needs fails and releases the task", function()
+  local data = treeview.new_data()
+  support.applied(data:batch({ { kind = "insert", key = "root", label = "root", can_expand = true } }))
+  local root = data:source():id("root")
+  t.assert_eq("unknown", data:source():node(root).completeness)
+  local state = t.await(data:create_state({ kind = "children_of", node = root }))
+  support.applied(state:select_node({ root }, false))
+  local task = t.await(state:lock_selection(5000))
+  t.wait_until(function()
+    return not state:status().locked
+  end, 5000)
+  t.assert_eq("error", data:source():node(root).load_state)
+  t.assert_eq("ProviderError", data:source():node(root).error.code)
+  t.assert_eq("Rejected", t.await(task:prepare_sources()).kind)
 end)
 
 t:test("query generations coalesce pending work and retain only the new result set", function()
@@ -126,7 +120,7 @@ t:test("private chunks retain ownership and publish only on commit", function()
   t.assert_eq(revision, data:source():revision())
 end)
 
-t:test("provider failures preserve classification for children and queries", function()
+t:test("query provider failures preserve their classification", function()
   local cases = {
     {
       value = { error = { code = "NotFound", message = "resource absent" } },
@@ -160,53 +154,19 @@ t:test("provider failures preserve classification for children and queries", fun
       end
       return case.value
     end
-    local data = treeview.new_data({ read_children = handler })
-    support.applied(data:batch({ { kind = "insert", key = "root", label = "root", can_expand = true } }))
-    local root = data:source():id("root")
-    support.applied(data:request_children({ root }))
-    t.wait_until(function()
-      return data:source():node(root).load_state == "error"
-    end, 5000)
-    local failure = data:source():node(root).error
-    t.assert_eq(case.code, failure.code)
-    if case.message then
-      t.assert_eq(case.message, failure.message)
-    end
-    local query_data = treeview.new_data()
-    local provider = t.await(query_data:create_provider({ kind = "forest" }))
+    local data = treeview.new_data()
+    local provider = t.await(data:create_provider({ kind = "forest" }))
     local query = t.await(provider:create_query(handler))
     support.applied(query:start({ pattern = "test" }))
     t.wait_until(function()
       return query:info().error ~= nil
     end, 5000)
-    failure = query:info().error
+    local failure = query:info().error
     t.assert_eq(case.code, failure.code)
     if case.message then
       t.assert_eq(case.message, failure.message)
     end
   end
-end)
-
-t:test("malformed provider errors still end their reserved read and release a preparing task", function()
-  local Future = require("stl.c.future")
-  local read, fail = Future.new_with_resolver()
-  local data = treeview.new_data({
-    read_children = function()
-      return read
-    end,
-  })
-  support.applied(data:batch({ { kind = "insert", key = "root", label = "root", can_expand = true } }))
-  local root = data:source():id("root")
-  local state = t.await(data:create_state({ kind = "children_of", node = root }))
-  support.applied(state:select_node({ root }, false))
-  local task = t.await(state:lock_selection(5000))
-  t.assert_eq("Pending", t.await(task:prepare_sources()).kind)
-  fail({ error = { code = "ENOENT", message = "provider error" } })
-  t.wait_until(function()
-    return not state:status().locked
-  end, 5000)
-  t.assert_eq("error", data:source():node(root).load_state)
-  t.assert_eq("InvalidUpdate", data:source():node(root).error.code)
 end)
 
 t:test("List ancestry text remains specific to each root", function()

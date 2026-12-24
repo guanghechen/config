@@ -2,7 +2,7 @@ use super::data::{ChangeKind, Source};
 use super::engine::Invalidation;
 use super::model::*;
 use super::projection::{
-    Inherited, MatchedChildren, Row, Snapshot, compression_child, selection_kind, sorted,
+    Inherited, MatchedChildren, Row, Snapshot, compression_child, selection_kind,
 };
 use super::state::State;
 use super::storage::IndexedSequence;
@@ -148,49 +148,14 @@ fn compare_paths(
     ranks: &mut Ranks,
 ) -> std::cmp::Ordering {
     use std::cmp::Ordering;
-    let compare_key = |a: NodeId, b: NodeId| {
-        if state.display.sort == Sort::Source && !state.display.branches_first {
-            if state.display.mode == Mode::List
-                && let Some(filter) = &state.display.filter
-            {
-                return filter
-                    .get(&a)
-                    .copied()
-                    .unwrap_or(usize::MAX)
-                    .cmp(&filter.get(&b).copied().unwrap_or(usize::MAX));
-            }
-            return Ordering::Equal;
-        }
-        let left = &source.node(a).expect("ordered node").data;
-        let right = &source.node(b).expect("ordered node").data;
-        (state.display.branches_first && !left.can_expand)
-            .cmp(&(state.display.branches_first && !right.can_expand))
-            .then_with(|| match state.display.sort {
-                Sort::Source if state.display.mode == Mode::List => state
-                    .display
-                    .filter
-                    .as_ref()
-                    .map_or(Ordering::Equal, |filter| {
-                        filter
-                            .get(&a)
-                            .copied()
-                            .unwrap_or(usize::MAX)
-                            .cmp(&filter.get(&b).copied().unwrap_or(usize::MAX))
-                    }),
-                Sort::Source => Ordering::Equal,
-                Sort::Name => left
-                    .label
-                    .to_ascii_lowercase()
-                    .cmp(&right.label.to_ascii_lowercase())
-                    .then_with(|| a.cmp(&b)),
-                Sort::Score => right.score.total_cmp(&left.score).then_with(|| a.cmp(&b)),
-            })
-    };
-    if state.display.mode == Mode::List {
-        let order = compare_key(
-            *left.last().expect("node path"),
-            *right.last().expect("node path"),
-        );
+    if state.display.mode == Mode::List
+        && let Some(filter) = &state.display.filter
+    {
+        let rank = |path: &[NodeId]| {
+            let id = path.last().expect("node path");
+            filter.get(id).copied().unwrap_or(usize::MAX)
+        };
+        let order = rank(left).cmp(&rank(right));
         if order != Ordering::Equal {
             return order;
         }
@@ -202,12 +167,6 @@ fn compare_paths(
         if let (Some(a), Some(b)) = (roots.get(&a), roots.get(&b)) {
             return a.cmp(b);
         }
-        if state.display.mode == Mode::Tree {
-            let order = compare_key(a, b);
-            if order != Ordering::Equal {
-                return order;
-            }
-        }
         let left = ranks.position(source, a);
         let right = ranks.position(source, b);
         return left.cmp(&right);
@@ -216,10 +175,7 @@ fn compare_paths(
 }
 
 fn sorted_list(state: &State) -> bool {
-    state.display.mode == Mode::List
-        && (state.display.sort != Sort::Source
-            || state.display.branches_first
-            || state.display.filter.is_some())
+    state.display.mode == Mode::List && state.display.filter.is_some()
 }
 
 /* Surviving rows keep their projection order. Rank search skips filtered
@@ -234,9 +190,7 @@ fn boundary_at(
     ranks: &mut Ranks,
 ) -> Result<usize> {
     let direct_rank = if path.len() == 1
-        && state.display.sort == Sort::Source
         && state.display.filter.is_none()
-        && !state.display.branches_first
         && matches!(state.root, Root::ChildrenOf(root) if source.node(path[0]).is_some_and(|node| node.parent == Some(root)))
     {
         Some(ranks.position(source, path[0]))
@@ -678,11 +632,6 @@ fn subtree(
                     children.push(child);
                 }
             }
-            children
-        };
-        let children = if tree {
-            sorted(source, children, &state.display)
-        } else {
             children
         };
         if tree {

@@ -186,58 +186,6 @@ pub(crate) fn compression_child(
     (node.child_count() == 1).then(|| node.child_at(0).expect("single source child"))
 }
 
-pub(crate) fn sorted(source: &Source, ids: Vec<NodeId>, options: &DisplayOptions) -> Vec<NodeId> {
-    sorted_by(source, ids, options, |id| *id)
-}
-
-/// Orders `items` as [`sorted`] orders their ids, so callers keep what they found with each id.
-fn sorted_by<T>(
-    source: &Source,
-    mut items: Vec<T>,
-    options: &DisplayOptions,
-    id: impl Fn(&T) -> NodeId,
-) -> Vec<T> {
-    // A filtered List follows the filter's ranks; each id's rank is looked up once, not per comparison.
-    let rank = |id: NodeId| {
-        options
-            .filter
-            .as_ref()
-            .filter(|_| options.mode == Mode::List && options.sort == Sort::Source)
-            .map_or(usize::MAX, |filter| {
-                filter.get(&id).copied().unwrap_or(usize::MAX)
-            })
-    };
-    if options.sort == Sort::Source && !options.branches_first {
-        if options.mode == Mode::List && options.filter.is_some() {
-            items.sort_by_cached_key(|item| rank(id(item)));
-        }
-        return items;
-    }
-    let mut keys: Vec<_> = items
-        .into_iter()
-        .map(|item| {
-            let id = id(&item);
-            let node = source.node(id).expect("validated source child");
-            (
-                id,
-                options.branches_first && !node.data.can_expand,
-                (options.sort == Sort::Name).then(|| node.data.label.to_ascii_lowercase()),
-                node.data.score,
-                rank(id),
-                item,
-            )
-        })
-        .collect();
-    keys.sort_by(|a, b| {
-        a.1.cmp(&b.1).then_with(|| match options.sort {
-            Sort::Source => a.4.cmp(&b.4),
-            Sort::Name => a.2.cmp(&b.2).then_with(|| a.0.cmp(&b.0)),
-            Sort::Score => b.3.total_cmp(&a.3).then_with(|| a.0.cmp(&b.0)),
-        })
-    });
-    keys.into_iter().map(|key| key.5).collect()
-}
-
 fn hidden(source: &Source, state: &State, id: NodeId) -> bool {
     !state.display.show_hidden
         && !state.display.selected_only
@@ -425,10 +373,10 @@ fn flat_rows(
             });
         }
     }
-    let mut display = state.display.clone();
-    display.mode = Mode::List;
-    // The walk already found each node; ordered Lists use those rather than looking them up again.
-    let candidates = sorted_by(source, candidates, &display, |node| node.id);
+    // A filtered List follows the filter's ranks; each id's rank is looked up once, not per comparison.
+    if let Some(filter) = &state.display.filter {
+        candidates.sort_by_cached_key(|node| filter.get(&node.id).copied().unwrap_or(usize::MAX));
+    }
     let visible: NodeSet = candidates.iter().map(|node| node.id).collect();
     let mut ancestors = NodeMap::<Option<NodeId>>::default();
     let mut text = (state.display.list_text == ListText::Ancestry)
@@ -698,12 +646,9 @@ impl Snapshot {
                     visited += scanned;
                     last_root = rows.last().map(|row| row.id);
                 } else {
-                    let top = match state.root {
-                        Root::Forest(_) => roots.clone(),
-                        Root::ChildrenOf(_) => sorted(&source, roots.clone(), &state.display),
-                    };
-                    let top: Vec<_> = top
-                        .into_iter()
+                    let top: Vec<_> = roots
+                        .iter()
+                        .copied()
                         .filter(|id| state.display.list_from_depth == Some(0) || allowed(id))
                         .collect();
                     let mut groups = vec![Group {
@@ -835,16 +780,12 @@ impl Snapshot {
                             if node.completeness != Completeness::Complete {
                                 needed.push(id);
                             }
-                            let children = sorted(
-                                &source,
-                                node.children()
-                                    .filter(|id| {
-                                        state.display.list_from_depth == Some(depth + 1)
-                                            || allowed(id)
-                                    })
-                                    .collect(),
-                                &state.display,
-                            );
+                            let children: Vec<_> = node
+                                .children()
+                                .filter(|id| {
+                                    state.display.list_from_depth == Some(depth + 1) || allowed(id)
+                                })
+                                .collect();
                             if !children.is_empty() {
                                 groups.push(Group {
                                     ids: children,

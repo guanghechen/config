@@ -162,10 +162,6 @@ function Data:source() end
 ---@param batch                         yoz.ux.treeview.IBatch
 ---@return yoz.ux.treeview.Ticket
 function Data:batch(batch) end
----@param batch                         yoz.ux.treeview.IBatch
----@param authorization                 string
----@return yoz.ux.treeview.Ticket
-function Data:task_batch(batch, authorization) end
 ---@param input                         yoz.ux.treeview.IImport
 ---@return yoz.ux.treeview.Ticket
 function Data:import(input) end
@@ -176,19 +172,9 @@ function Data:create_state(root, display) end
 ---@param scope                         yoz.ux.treeview.IDataScope
 ---@return yoz.ux.treeview.Ticket
 function Data:create_provider(scope) end
----@param nodes                         yoz.ux.treeview.NodeId[]
----@param retry                         ?boolean
----@return yoz.ux.treeview.Ticket
-function Data:request_children(nodes, retry) end
 ---@return yoz.ux.treeview.IEffect[]
 ---@return boolean pending_deadlines
 function Data:events() end
----@param token                         yoz.ux.treeview.ReadToken
----@param sequence                      yoz.ux.treeview.Revision
----@param records                       yoz.ux.treeview.Records
----@param done                          boolean
----@return yoz.ux.treeview.Ticket
-function Data:children_page(token, sequence, records, done) end
 ---@param token                         yoz.ux.treeview.ReadToken
 ---@param sequence                      yoz.ux.treeview.Revision
 ---@param error                         yoz.ux.treeview.IError|string
@@ -251,11 +237,6 @@ function State:lock_selection(revision, deadline_ms) end
 ---@param token                         string
 ---@return yoz.ux.treeview.Ticket
 function State:unlock_selection(token) end
----@param lock                          string
----@param cleanup                       string
----@param changes                       table[]
----@return yoz.ux.treeview.Ticket
-function State:authorize_update(lock, cleanup, changes) end
 ---@return yoz.ux.treeview.View
 function State:attach() end
 

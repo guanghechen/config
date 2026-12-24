@@ -118,7 +118,6 @@ pub(crate) fn operation_bytes(operation: &Operation) -> Result<usize> {
             right_text: patch.right_text.clone().flatten(),
             fields: patch.fields.clone().unwrap_or_else(empty_fields),
             payload: patch.payload.clone().flatten(),
-            score: patch.score.unwrap_or_default(),
             ..NodeData::default()
         }
         .validate()?
@@ -191,7 +190,6 @@ pub(crate) fn check_scope(
                 && patch.can_expand.is_none()
                 && patch.foldable.is_none()
                 && patch.hidden.is_none()
-                && patch.score.is_none()
                 && patch.icon.is_none()
                 && patch.highlight.is_none()
                 && patch.right_text.is_none()
@@ -502,7 +500,6 @@ pub(crate) fn plan_import(
                         can_expand: Some(record.data.can_expand),
                         foldable: Some(record.data.foldable),
                         hidden: Some(record.data.hidden),
-                        score: Some(record.data.score),
                         icon: Some(record.data.icon.clone()),
                         highlight: Some(record.data.highlight.clone()),
                         right_text: Some(record.data.right_text.clone()),

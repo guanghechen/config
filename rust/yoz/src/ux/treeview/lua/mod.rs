@@ -351,20 +351,6 @@ impl LuaUserData for LuaData {
         methods.add_method("batch", |_, this, value: LuaValue| {
             Ok(ticket(&this.0, input::batch(value).map(Action::Batch)))
         });
-        methods.add_method(
-            "task_batch",
-            |_, this, (value, token): (LuaValue, LuaValue)| {
-                Ok(ticket(
-                    &this.0,
-                    (|| {
-                        Ok(Action::TaskBatch(
-                            input::batch(value)?,
-                            TaskUpdateToken(input::token(token, 'u')?),
-                        ))
-                    })(),
-                ))
-            },
-        );
         methods.add_method("import", |_, this, value: LuaValue| {
             Ok(ticket(
                 &this.0,
@@ -398,24 +384,6 @@ impl LuaUserData for LuaData {
                 input::scope(scope).map(Action::CreateProvider),
             ))
         });
-        methods.add_method(
-            "request_children",
-            |_, this, (ids, retry): (LuaValue, LuaValue)| {
-                Ok(ticket(
-                    &this.0,
-                    (|| {
-                        Ok(Action::RequestChildren(
-                            input::ids(ids)?.to_vec(),
-                            if matches!(retry, LuaValue::Nil) {
-                                false
-                            } else {
-                                input::boolean(retry)?
-                            },
-                        ))
-                    })(),
-                ))
-            },
-        );
         methods.add_method("events", |lua, this, ()| {
             let (values, pending_deadlines) = this.0.poll_events();
             let output = lua.create_table_with_capacity(values.len(), 0)?;
@@ -424,25 +392,6 @@ impl LuaUserData for LuaData {
             }
             Ok((output, pending_deadlines))
         });
-        methods.add_method(
-            "children_page",
-            |_, this, (read, sequence, rows, done): (LuaValue, LuaValue, LuaValue, LuaValue)| {
-                let action = (|| {
-                    let LuaValue::UserData(read) = read else {
-                        return Err(Error::invalid("expected a children token"));
-                    };
-                    let read = read.borrow::<LuaRead>().map_err(input::invalid)?.0;
-                    let sequence = input::token(sequence, 'r')?;
-                    Ok(match (input::records(rows), input::boolean(done)) {
-                        (Ok(rows), Ok(done)) => Action::ChildrenPage(read, sequence, rows, done),
-                        (Err(error), _) | (_, Err(error)) => {
-                            Action::ChildrenFailed(read, sequence, error)
-                        }
-                    })
-                })();
-                Ok(ticket(&this.0, action))
-            },
-        );
         methods.add_method(
             "children_failed",
             |_, this, (read, sequence, error): (LuaAnyUserData, LuaValue, LuaValue)| {
@@ -629,42 +578,6 @@ impl LuaUserData for LuaState {
                 input::token(token, 'l').map(|token| Action::Unlock(this.0.id(), LockToken(token))),
             ))
         });
-        methods.add_method(
-            "authorize_update",
-            |_, this, (lock, cleanup, changes): (LuaValue, LuaValue, LuaValue)| {
-                Ok(state_ticket(
-                    &this.0,
-                    (|| {
-                        let changes = input::table(changes)?;
-                        if changes.raw_len() > 200_000 {
-                            return Err(Error::limit("task change capacity exceeded"));
-                        }
-                        let mut items = Vec::new();
-                        for index in 1..=changes.raw_len() {
-                            let item: LuaTable = changes.raw_get(index).map_err(input::invalid)?;
-                            let node = input::node(input::get(&item, "node")?)?;
-                            items.push(match input::string(input::get(&item, "kind")?)?.as_ref() {
-                                "remove" => ExpectedChange::Remove { node },
-                                "reparent" => ExpectedChange::Reparent {
-                                    node,
-                                    parent: match input::get(&item, "parent")? {
-                                        LuaValue::Nil => None,
-                                        value => Some(input::node(value)?),
-                                    },
-                                },
-                                _ => return Err(Error::invalid("unknown expected task change")),
-                            });
-                        }
-                        Ok(Action::Authorize(
-                            this.0.id(),
-                            LockToken(input::token(lock, 'l')?),
-                            CleanupToken(input::token(cleanup, 'c')?),
-                            items.into(),
-                        ))
-                    })(),
-                ))
-            },
-        );
         methods.add_method("attach", |_, this, ()| {
             this.0
                 .attach()

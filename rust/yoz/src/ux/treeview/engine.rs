@@ -442,8 +442,7 @@ impl Engine {
                         !frame.unchanged_match(&state.display, &old.data.label, &new.data.label)
                     })
             });
-        (patch.label.is_some() && (filter_changed || state.display.sort == Sort::Name))
-            || (patch.score.is_some() && state.display.sort == Sort::Score)
+        (patch.label.is_some() && filter_changed)
             || (patch.hidden.is_some()
                 && !state.display.show_hidden
                 && !state.display.selected_only)

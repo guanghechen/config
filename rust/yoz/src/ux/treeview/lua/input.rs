@@ -312,7 +312,6 @@ fn data(table: &LuaTable, decoder: &mut Decoder) -> Result<NodeData> {
         can_expand: option_bool(table, "can_expand")?.unwrap_or(false),
         foldable: option_bool(table, "foldable")?.unwrap_or(false),
         hidden: option_bool(table, "hidden")?.unwrap_or(false),
-        score: get::<Option<f64>>(table, "score")?.unwrap_or(0.0),
         icon: optional_text(get(table, "icon")?)?.flatten(),
         highlight: optional_text(get(table, "highlight")?)?.flatten(),
         right_text: optional_text(get(table, "right_text")?)?.flatten(),
@@ -343,7 +342,6 @@ pub(super) fn records_bounded(value: LuaValue, byte_limit: usize) -> Result<Vec<
             "can_expand",
             "foldable",
             "hidden",
-            "scores",
             "icons",
             "highlights",
             "right_texts",
@@ -412,22 +410,15 @@ pub(super) fn records_bounded(value: LuaValue, byte_limit: usize) -> Result<Vec<
                     value => boolean(value),
                 }
             };
-            let score = match value(5)? {
-                LuaValue::Nil => 0.0,
-                LuaValue::Number(value) => value,
-                LuaValue::Integer(value) => value as f64,
-                _ => return Err(Error::invalid("scores must be numbers")),
-            };
             let data = NodeData {
                 label,
                 can_expand: optional_bool(2)?,
                 foldable: optional_bool(3)?,
                 hidden: optional_bool(4)?,
-                score,
-                icon: optional_text(value(6)?)?.flatten(),
-                highlight: optional_text(value(7)?)?.flatten(),
-                right_text: optional_text(value(8)?)?.flatten(),
-                fields: decoder.fields(value(9)?)?,
+                icon: optional_text(value(5)?)?.flatten(),
+                highlight: optional_text(value(6)?)?.flatten(),
+                right_text: optional_text(value(7)?)?.flatten(),
+                fields: decoder.fields(value(8)?)?,
                 payload: None,
             };
             data.validate()?;
@@ -435,7 +426,7 @@ pub(super) fn records_bounded(value: LuaValue, byte_limit: usize) -> Result<Vec<
                 key: names[at - 1].clone(),
                 parent,
                 data,
-                completeness: completeness(value(10)?)?,
+                completeness: completeness(value(9)?)?,
             });
         }
         return Ok(records);
@@ -464,7 +455,6 @@ fn patch(table: &LuaTable, decoder: &mut Decoder) -> Result<NodePatch> {
         can_expand: option_bool(table, "can_expand")?,
         foldable: option_bool(table, "foldable")?,
         hidden: option_bool(table, "hidden")?,
-        score: get(table, "score")?,
         icon: optional_text(get(table, "icon")?)?,
         highlight: optional_text(get(table, "highlight")?)?,
         right_text: optional_text(get(table, "right_text")?)?,
@@ -596,18 +586,8 @@ pub(crate) fn display(value: LuaValue) -> Result<DisplayOptions> {
         "list" => Mode::List,
         _ => return Err(Error::invalid("unknown display mode")),
     };
-    let sort = match get::<Option<String>>(&value, "sort")?
-        .as_deref()
-        .unwrap_or("source")
-    {
-        "source" => Sort::Source,
-        "name" => Sort::Name,
-        "score" => Sort::Score,
-        _ => return Err(Error::invalid("unknown sort")),
-    };
     Ok(DisplayOptions {
         mode,
-        sort,
         list_depth: get::<Option<usize>>(&value, "list_depth")?,
         list_from_depth: get::<Option<usize>>(&value, "list_from_depth")?,
         context_label: get::<Option<String>>(&value, "context_label")?.map(Into::into),
@@ -641,7 +621,6 @@ pub(crate) fn display(value: LuaValue) -> Result<DisplayOptions> {
         show_hidden: option_bool(&value, "show_hidden")?.unwrap_or(true),
         selected_only: option_bool(&value, "selected_only")?.unwrap_or(false),
         compress: option_bool(&value, "compress")?.unwrap_or(false),
-        branches_first: option_bool(&value, "branches_first")?.unwrap_or(false),
     })
 }
 
@@ -754,11 +733,6 @@ pub(super) fn command(value: LuaValue) -> Result<Command> {
         "prepare_sources" => Command::PrepareSources {
             lock: LockToken(token(get(&input, "lock")?, 'l')?),
             retry: option_bool(&input, "retry")?.unwrap_or(false),
-        },
-        "unselect" => Command::Unselect {
-            lock: LockToken(token(get(&input, "lock")?, 'l')?),
-            cleanup: CleanupToken(token(get(&input, "cleanup")?, 'c')?),
-            successful: ids(get(&input, "successful")?)?,
         },
         _ => return Err(Error::invalid("unknown treeview command")),
     })

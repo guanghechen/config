@@ -36,7 +36,6 @@ pub struct NodePatch {
     pub can_expand: Option<bool>,
     pub foldable: Option<bool>,
     pub hidden: Option<bool>,
-    pub score: Option<f64>,
     pub icon: Option<Option<Arc<str>>>,
     pub highlight: Option<Option<Arc<str>>>,
     pub right_text: Option<Option<Arc<str>>>,
@@ -479,9 +478,6 @@ impl Source {
                 }
                 if let Some(value) = patch.hidden {
                     data.hidden = value;
-                }
-                if let Some(value) = patch.score {
-                    data.score = value;
                 }
                 if let Some(value) = &patch.icon {
                     data.icon = value.clone();

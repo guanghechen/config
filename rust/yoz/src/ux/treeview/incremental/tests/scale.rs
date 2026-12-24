@@ -1,5 +1,6 @@
 use crate::ux::treeview::test_support::*;
 use crate::ux::treeview::*;
+use std::sync::Arc;
 use std::time::Instant;
 
 #[test]
@@ -143,7 +144,7 @@ fn t_large_multi_root_mutations_keep_retained_frames() {
             Operation::Update {
                 node: leaf.into(),
                 patch: NodePatch {
-                    score: Some(4.0),
+                    right_text: Some(Some("4".into())),
                     ..NodePatch::default()
                 },
             },
@@ -178,12 +179,7 @@ fn t_large_multi_root_mutations_keep_retained_frames() {
 
 #[test]
 fn t_nested_page_insertions_preserve_ancestors_order_and_pinned_frames() {
-    for (mode, compress, sort) in [
-        (Mode::Tree, false, Sort::Source),
-        (Mode::Tree, true, Sort::Source),
-        (Mode::List, false, Sort::Source),
-        (Mode::List, false, Sort::Name),
-    ] {
+    for (mode, compress) in [(Mode::Tree, false), (Mode::Tree, true), (Mode::List, false)] {
         for rename_parent in [false, true] {
             let mut engine = Engine::new(Limits::default()).unwrap();
             let mut records = Vec::new();
@@ -228,7 +224,6 @@ fn t_nested_page_insertions_preserve_ancestors_order_and_pinned_frames() {
                     DisplayOptions {
                         mode,
                         compress,
-                        sort,
                         list_text: ListText::Ancestry,
                         ..DisplayOptions::default()
                     },
@@ -356,36 +351,31 @@ fn t_head_insertion_and_single_text_edit_do_not_scan_fifty_thousand_rows() {
 fn t_flat_reorder_hint_respects_the_reset_coverage_threshold() {
     for reverse in [false, true] {
         let (mut engine, state, _) = fixture(2000);
-        apply(
-            &mut engine,
-            (0..2000)
-                .map(|i| Operation::Update {
-                    node: format!("n{i}").as_str().into(),
-                    patch: NodePatch {
-                        score: Some(if reverse {
-                            i as f64
-                        } else {
-                            if i >= 1000 { 1.0 } else { 0.0 }
-                        }),
-                        ..NodePatch::default()
-                    },
-                })
-                .collect(),
-        );
+        let list = DisplayOptions {
+            mode: Mode::List,
+            ..DisplayOptions::default()
+        };
+        set_display(&mut engine, state, list.clone());
         let base = project(&mut engine, state);
-        engine
-            .dispatch(
-                state,
-                Command::SetDisplay(DisplayOptions {
-                    sort: Sort::Score,
-                    ..DisplayOptions::default()
-                }),
-                Context {
-                    expected_state: Some(base.state_revision()),
-                    ..Context::default()
-                },
-            )
-            .unwrap();
+        /* A List follows its filter ranks: reverse every row, or move the second half before the first. */
+        let order: Vec<usize> = if reverse {
+            (0..2000).rev().collect()
+        } else {
+            (1000..2000).chain(0..1000).collect()
+        };
+        let filter = order
+            .into_iter()
+            .enumerate()
+            .map(|(rank, index)| (engine.source.id(&format!("n{index}")).unwrap(), rank))
+            .collect();
+        set_display(
+            &mut engine,
+            state,
+            DisplayOptions {
+                filter: Some(Arc::new(filter)),
+                ..list
+            },
+        );
         let target = project(&mut engine, state);
         let plan = RenderPlan::new(
             Some(base.clone()),
@@ -465,20 +455,6 @@ fn t_sparse_membership_updates_do_not_scan_fifty_thousand_siblings() {
             states.push((state, selected_only, engine.snapshot(state).unwrap()));
         }
     }
-    let mut sorted_states = Vec::new();
-    for sort in [Sort::Name, Sort::Score] {
-        let id = engine
-            .create_state(
-                Root::ChildrenOf(root),
-                DisplayOptions {
-                    mode: Mode::List,
-                    sort,
-                    ..DisplayOptions::default()
-                },
-            )
-            .unwrap();
-        sorted_states.push((id, engine.snapshot(id).unwrap()));
-    }
     apply(
         &mut engine,
         vec![Operation::Update {
@@ -528,53 +504,6 @@ fn t_sparse_membership_updates_do_not_scan_fifty_thousand_siblings() {
         assert_eq!(
             pinned.source.node(head).unwrap().data.label.as_ref(),
             "noise"
-        );
-    }
-    apply(
-        &mut engine,
-        vec![
-            Operation::Update {
-                node: bucket.into(),
-                patch: NodePatch {
-                    label: Some("zzzz".into()),
-                    score: Some(-1.0),
-                    ..NodePatch::default()
-                },
-            },
-            Operation::Update {
-                node: head.into(),
-                patch: NodePatch {
-                    label: Some("aaaa".into()),
-                    score: Some(1.0),
-                    ..NodePatch::default()
-                },
-            },
-        ],
-    );
-    for (state, pinned) in sorted_states {
-        let frame = project(&mut engine, state);
-        assert_projection(&engine, state);
-        assert!(
-            frame.visited_nodes < 20,
-            "sorted List visited {}",
-            frame.visited_nodes
-        );
-        assert_eq!(frame.position(bucket), Some(50_000));
-        assert_eq!(
-            frame
-                .row(frame.position(head).unwrap())
-                .unwrap()
-                .source_ancestor,
-            Some(bucket)
-        );
-        assert!(
-            pinned
-                .rows
-                .shared_spans(&frame.rows)
-                .iter()
-                .map(|(_, _, len)| len)
-                .sum::<usize>()
-                > 49_800
         );
     }
     apply(

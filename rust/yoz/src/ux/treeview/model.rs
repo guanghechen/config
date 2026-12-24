@@ -163,7 +163,6 @@ pub struct NodeData {
     pub can_expand: bool,
     pub foldable: bool,
     pub hidden: bool,
-    pub score: f64,
     pub icon: Option<Arc<str>>,
     pub highlight: Option<Arc<str>>,
     pub right_text: Option<Arc<str>>,
@@ -179,7 +178,6 @@ impl Default for NodeData {
             can_expand: false,
             foldable: false,
             hidden: false,
-            score: 0.0,
             icon: None,
             highlight: None,
             right_text: None,
@@ -222,9 +220,6 @@ impl NodeData {
             bytes = bytes
                 .checked_add(text.len())
                 .ok_or_else(|| Error::limit("payload size overflow"))?;
-        }
-        if !self.score.is_finite() {
-            return Err(Error::invalid("sort score must be finite"));
         }
         let mut pending: Vec<_> = self.fields.values().map(|value| (value, 0usize)).collect();
         bytes = bytes
@@ -314,14 +309,6 @@ pub enum Mode {
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub enum Sort {
-    #[default]
-    Source,
-    Name,
-    Score,
-}
-
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ListText {
     #[default]
     Label,
@@ -349,8 +336,6 @@ pub struct DisplayOptions {
     pub show_hidden: bool,
     pub selected_only: bool,
     pub compress: bool,
-    pub sort: Sort,
-    pub branches_first: bool,
 }
 
 impl Default for DisplayOptions {
@@ -370,8 +355,6 @@ impl Default for DisplayOptions {
             show_hidden: true,
             selected_only: false,
             compress: false,
-            sort: Sort::Source,
-            branches_first: false,
         }
     }
 }
@@ -427,9 +410,7 @@ mod tests {
                 ErrorCode::InvalidUpdate
             );
         }
-        let mut node = NodeData::leaf("中文.lua");
+        let node = NodeData::leaf("中文.lua");
         assert_eq!(node.validate().unwrap(), "中文.lua".len());
-        node.score = f64::NAN;
-        assert!(node.validate().is_err());
     }
 }

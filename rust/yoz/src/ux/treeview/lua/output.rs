@@ -331,15 +331,6 @@ pub(super) fn display(lua: &Lua, value: &DisplayOptions) -> LuaResult<LuaTable> 
     result.set("show_hidden", value.show_hidden)?;
     result.set("selected_only", value.selected_only)?;
     result.set("compress", value.compress)?;
-    result.set("branches_first", value.branches_first)?;
-    result.set(
-        "sort",
-        match value.sort {
-            Sort::Source => "source",
-            Sort::Name => "name",
-            Sort::Score => "score",
-        },
-    )?;
     Ok(result)
 }
 
@@ -415,7 +406,6 @@ pub(super) fn detail(lua: &Lua, source: &Source, id: NodeId) -> LuaResult<Option
     result.set("can_expand", item.data.can_expand)?;
     result.set("foldable", item.data.foldable)?;
     result.set("hidden", item.data.hidden)?;
-    result.set("score", item.data.score)?;
     result.set("icon", item.data.icon.as_deref())?;
     result.set("highlight", item.data.highlight.as_deref())?;
     result.set("right_text", item.data.right_text.as_deref())?;

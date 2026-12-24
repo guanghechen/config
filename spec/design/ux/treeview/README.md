@@ -26,7 +26,7 @@ Lua 负责输入、窗口、buffer、业务 metadata 和 viewport decorations，
 | [module.md](module.md)              | 句柄、术语、命令、revision、effect 交付与 Lua API 索引             |
 | [data.md](data.md)                  | Provider key、写入范围、快照/增量/分块导入与所有权                 |
 | [action.md](action.md)              | 串行提交、Future、投影批次、读取调度、背压与默认容量               |
-| [projection.md](projection.md)      | Display roots、Tree/List、DisplayOptions、filter/sort、文本与缓存  |
+| [projection.md](projection.md)      | Display roots、Tree/List、DisplayOptions、filter/行序、文本与缓存  |
 | [render.md](render.md)              | 局部更新、RenderPlan、Lua 发布与节奏、失败恢复与 cursor 回退       |
 | [performance.md](performance.md)    | 成本边界、测量口径与验收目标                                       |
 | [query.md](query.md)                | Query 会话、generation、取消与分页                                 |

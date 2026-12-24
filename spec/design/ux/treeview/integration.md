@@ -62,7 +62,7 @@ local result = data:batch({
 提交时校验捕获的 expanded 值；`set_expanded` 表达绝对赋值。
 `state:inspect_selection()`、`state:lock_selection(deadline_ms?)` 和 task 的 `prepare_sources()` 都返回 Future。
 Ready 中的 `source` 是对应版本的不可变 source；两组 NodeIds 使用 `:len()`、`:get(i)`、`:slice(first, last)` 按需读取。
-任务结束使用 `task:unlock()`，成功项清理调用 `task:unselect(ready.cleanup, successful_ids)`。
+任务结束使用 `task:unlock()`。
 
 ## Provider 与分块输入
 
@@ -85,10 +85,10 @@ local result = upload:commit():await()
 每次 append 返回前取得该 chunk 的 Rust 所有权，只有 commit 才发布整份 snapshot；取消导入调用 `upload:dispose()`。
 普通 import 直接取得全部输入所有权；需要分片控制主线程时间的 adapter 使用 chunk 接口。
 
-普通 children 接入 `new_data({ read_children = function(request) ... end })`，返回 `{ records, done }` 或完成为该值的 Future；
-provider 按 work 保存分页 cursor。普通错误不会自动重试，使用 `data:request_children({ node_id }, true)` 显式重试。
-查询使用 `provider:create_query(handler)` 和 `query:start({ pattern, options? })`，handler 同样返回一页或 Future，
-语义见 [query.md](query.md)。分页与读取调度见 [Children 读取调度](action.md#children-读取调度)。
+查询使用 `provider:create_query(handler)` 和 `query:start({ pattern, options? })`，handler 返回 `{ records, done }`
+或完成为该值的 Future，provider 按 work 保存分页 cursor，语义见 [query.md](query.md)。分页与读取调度见
+[Children 读取调度](action.md#children-读取调度)。普通 children 只由 native reader（如 Filetree）读取；
+`new_data()` 创建的 Data 应以 complete 写入可展开节点（完整 import 的默认值），否则所需读取以 `ProviderError` 结束。
 
 ## 状态与容量
 

@@ -20,14 +20,14 @@
 - Provider 执行查询与取消，owner 的串行入口验证归属并提交；core 不解释搜索算法、LSP 方法或业务 payload。
   涉及 Neovim/Lua API 的 provider 调用由主线程 handler 执行，worker 不直接调用 Lua/Neovim。
 
-查询 generation 与 data revision、filter/sort 输入、children request epoch、标记 generation 分开使用，
+查询 generation 与 data revision、filter 输入、children request epoch、标记 generation 分开使用，
 它只决定一次查询是否仍有提交资格，不代替其他版本校验。
 
 ### Query 拥有的槽位
 
 会话范围内的 children 槽位（forest 范围为全部节点，`descendants` 为锚点子树，`children` 为锚点）由会话负责：
 
-- 不参与普通 children 读取调度；对它们调用 `data:request_children()` 返回 `InvalidUpdate`，须通过新查询刷新。
+- 不参与普通 children 读取调度；对它们的显式 children 请求返回 `InvalidUpdate`，须通过新查询刷新。
   任务的 `prepare_sources(true)` 也不重试这些槽位。
 - 有锚点的范围，未完成的页把锚点槽位置为 Partial 且 loading，成功终态置为 Complete，失败记录 error。
 - 非 `children` 范围的成功终态把范围内仍未 Complete 的可展开节点标记为 Complete。
@@ -72,7 +72,7 @@ Owner 以 `Query` effect 请求各页，页附带 sequence，按[拉取式分页
 会话同时记录当前目标查询（`generation`、`load_state`、`error`）与已提交结果所属的查询（`result_generation`、`completeness`），
 等待新结果时两者可以不同。Lua 通过同一 publication 的 Frame header `queries` 读取各会话的这些字段，
 通过 `frame:source():query_result(scope)` 读取已提交结果的会话、generation、pattern 与 completeness；
-这份归属随 Source 保留，会话释放后仍可读取。List 仍只是 [filter/sort 派生缓存](projection.md)。
+这份归属随 Source 保留，会话释放后仍可读取。List 仍只是 [filter 派生缓存](projection.md)。
 
 - 第 1 页以本轮结果整体替换会话范围内的上一轮结果，范围、generation 归属与完整性原子切换，
   不先追加再另行清除旧项；第 1 页可以为空。

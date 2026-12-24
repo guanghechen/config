@@ -18,8 +18,9 @@ Explorer 的输入与 UI 见 [Explorer Design](../../feat/explorer/README.md)，
 - Filetree 拥有资源解释、目录观测、路径查找索引、IO 缓存与调度。索引只保存节点身份或不可变数据引用，
   按同一提交版本更新；旧 source/frame 使用旧 payload，不能查最新可变缓存来解释旧节点。
 - 原生 worker 将 owned records/delta 交给 owner；Lua 不接收整份 readdir table 再送回 Rust。
-  Native 读取与 Lua provider 使用相同的 request epoch、page sequence、取消与完成 reservation。
-  同一读取只交给一个 provider driver，不让 Lua 与 native 竞争消费 NeedChildren/CancelChildren。
+  Children 读取只由 native reader 驱动，使用 Treeview 的 request epoch、page sequence、取消与完成 reservation。
+  未被 native reader 消费的 NeedChildren 由 Lua Data 以 ProviderError 结束，见
+  [Effects 与交付](../treeview/module.md#effects-与交付)；不让 Lua 与 native 竞争消费 NeedChildren/CancelChildren。
 - Owner 只处理有界提交与派生计算；目录 IO、文件操作、身份查询和格式化放在 Rust worker。
   Worker 不调用 Lua/Neovim；等待 IO 或用户确认时释放 owner 的执行权。
 - Treeview state 持有 root、expansion、selection 和逻辑 cursor。Explorer 拥有 mode、任务用途和 UI 确认。

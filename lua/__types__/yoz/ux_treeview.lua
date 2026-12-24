@@ -37,7 +37,6 @@
 ---@field public mode                   ?"tree"|"list"
 ---@field public pattern                ?string
 ---@field public filter                 ?yoz.ux.treeview.NodeId[]|yoz.ux.treeview.NodeIds Ordered result membership. Tree retains connecting ancestors.
----@field public sort                   ?"source"|"name"|"score"
 ---@field public list_text              ?"label"|"ancestry"
 ---@field public list_depth             ?integer Maximum depth below display roots; zero lists direct children only.
 ---@field public list_from_depth        ?integer Tree groups above this depth retain expansion; lower scopes are flat Lists. Requires compress=false.
@@ -49,14 +48,12 @@
 ---@field public show_hidden            ?boolean
 ---@field public selected_only          ?boolean
 ---@field public compress               ?boolean
----@field public branches_first         ?boolean
 
 ---@class yoz.ux.treeview.INodeData
 ---@field public label                  string
 ---@field public can_expand             ?boolean
 ---@field public foldable               ?boolean
 ---@field public hidden                 ?boolean
----@field public score                  ?number
 ---@field public icon                   string|false|nil
 ---@field public highlight              string|false|nil
 ---@field public right_text             string|false|nil
@@ -76,7 +73,6 @@
 ---@field public can_expand             ?boolean[]
 ---@field public foldable               ?boolean[]
 ---@field public hidden                 ?boolean[]
----@field public scores                 ?number[]
 ---@field public icons                  ?(string|false)[]
 ---@field public highlights             ?(string|false)[]
 ---@field public right_texts            ?(string|false)[]
@@ -98,7 +94,6 @@
 ---@field public can_expand             ?boolean
 ---@field public foldable               ?boolean
 ---@field public hidden                 ?boolean
----@field public score                  ?number
 ---@field public icon                   string|false|nil
 ---@field public highlight              string|false|nil
 ---@field public right_text             string|false|nil
@@ -125,7 +120,7 @@
 
 ---Selection and expansion require recursive to be an actual boolean.
 ---@class yoz.ux.treeview.ICommand
----@field public kind                   yoz.ux.treeview.SelectionAction|"set_root"|"set_display"|"set_expanded"|"toggle_expanded"|"set_cursor"|"navigate"|"clear_selection"|"inspect_selection"|"prepare_sources"|"unselect"
+---@field public kind                   yoz.ux.treeview.SelectionAction|"set_root"|"set_display"|"set_expanded"|"toggle_expanded"|"set_cursor"|"navigate"|"clear_selection"|"inspect_selection"|"prepare_sources"
 ---@field public nodes                  ?yoz.ux.treeview.NodeId[]
 ---@field public range                  ?yoz.ux.treeview.IRange
 ---@field public recursive              ?boolean
@@ -138,8 +133,6 @@
 ---@field public direction              ?yoz.ux.treeview.Direction
 ---@field public lock                   ?string
 ---@field public retry                  ?boolean Retry failed ordinary children slots during source preparation.
----@field public cleanup                ?string
----@field public successful             ?yoz.ux.treeview.NodeId[]
 
 ---@class yoz.ux.treeview.ILimits
 ---@field public memory_bytes           ?integer

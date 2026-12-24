@@ -9,7 +9,6 @@ local RECORD_DEFAULTS = {
   can_expand = false,
   foldable = false,
   hidden = false,
-  scores = 0,
   icons = false,
   highlights = false,
   right_texts = false,
@@ -601,20 +600,6 @@ function M:selected_keys(visible_only, frame)
   return selected
 end
 
----@return integer[]
-function M:collect_selected_rows()
-  local read, ids = self:_selected(true)
-  local rows = {}
-  if read and ids then
-    for first = 1, ids:len(), 1024 do
-      for _, id in ipairs(ids:slice(first, math.min(first + 1023, ids:len()))) do
-        rows[#rows + 1] = read.frame:position(id)
-      end
-    end
-  end
-  return rows
-end
-
 ---@param key                           string
 ---@param value                         boolean
 ---@param recursive                     ?boolean
@@ -1148,10 +1133,7 @@ function M:_import(snapshot)
     end
     local operations = {}
     for _, record in ipairs(snapshot.updates) do
-      local score, fields = record.score, record.fields
-      if score == nil then
-        score = 0
-      end
+      local fields = record.fields
       if fields == nil then
         fields = {}
       end
@@ -1162,7 +1144,6 @@ function M:_import(snapshot)
         can_expand = record.can_expand or false,
         foldable = record.foldable or false,
         hidden = record.hidden or false,
-        score = score,
         icon = record.icon or false,
         highlight = record.highlight or false,
         right_text = record.right_text or false,
@@ -1272,7 +1253,6 @@ function M:_display(request)
     compress = request.foldempty and request.list_from_depth == nil,
     show_hidden = false,
     selected_only = request.only_selected,
-    sort = "source",
     list_text = request.list_text or "label",
     list_from_depth = request.list_from_depth,
   }

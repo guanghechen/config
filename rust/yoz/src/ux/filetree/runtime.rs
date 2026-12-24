@@ -197,8 +197,6 @@ impl Filetree {
                 } else {
                     ListText::Ancestry
                 },
-                sort: Sort::Source,
-                branches_first: false,
                 ..display
             },
         ))

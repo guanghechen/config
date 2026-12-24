@@ -19,7 +19,6 @@ local function columns()
     can_expand = {},
     foldable = {},
     hidden = {},
-    scores = {},
     icons = {},
     highlights = {},
     right_texts = {},
@@ -235,9 +234,6 @@ function M:step()
         records.labels[at] = record.label or false
         records.can_expand[at], records.foldable[at], records.hidden[at] =
           record.can_expand or nil, record.foldable or nil, record.hidden or nil
-        if record.score ~= nil and record.score ~= 0 then
-          records.scores[at] = record.score
-        end
         records.icons[at], records.highlights[at], records.right_texts[at] =
           record.icon or nil, record.highlight or nil, record.right_text or nil
         records.fields[at] = record.fields or nil
@@ -253,7 +249,6 @@ function M:step()
         and not record.can_expand
         and not record.foldable
         and not record.hidden
-        and (record.score == nil or record.score == 0)
         and record.icon == nil
         and record.highlight == nil
         and record.right_text == nil
@@ -265,8 +260,7 @@ function M:step()
         local values = self._signature
         values[1], values[2], values[3], values[4] =
           record.label or vim.NIL, record.can_expand or false, record.foldable or false, record.hidden or false
-        values[5], values[6], values[7], values[8], values[9], values[10] =
-          record.score == nil and vim.NIL or record.score,
+        values[5], values[6], values[7], values[8], values[9] =
           record.icon == nil and vim.NIL or record.icon,
           record.highlight == nil and vim.NIL or record.highlight,
           record.right_text == nil and vim.NIL or record.right_text,

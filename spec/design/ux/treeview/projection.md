@@ -1,4 +1,4 @@
-# Treeview 展示范围、filter、sort 与派生缓存
+# Treeview 展示范围、filter、行序与派生缓存
 
 ## Ground truth 与所有权
 
@@ -6,14 +6,14 @@ DataHandle 对应的 source tree 是节点数据、identity 和父子关系的�
 这里的 tree 指 provider 提供的有序 forest，不限定为 filesystem tree，也不等同于 Tree 展示模式。
 Selection、expansion 等交互状态仍由 StateHandle 持有。
 
-List 是 source tree 经 filter 与 sort 计算出的派生缓存：
+List 是 source tree 经 filter（含排名）计算出的派生缓存：
 
 ```text
 list = project(tree, display; display_context)
 ```
 
 - List 保存 NodeId 顺序、匹配位置和必要索引，引用对应版本的 source 数据；不复制一套权威业务数据。
-- Filter 或 sort 改变不通过 Remove、Reparent 或 Reorder 修改 source，也不分配新 NodeId。
+- Filter（含排名）改变不通过 Remove、Reparent 或 Reorder 修改 source，也不分配新 NodeId。
   Source 的真实变化仍由 data owner 提交节点更新批次。
 - Tree 展示同样由 source 与当前展示条件派生。两种模式不需要互相同步另一份节点集合或 parent 关系。
 - Rust 负责投影内部的匹配、排序、缓存和行映射。Consumer 可以在 Lua 准备路径分组、frecency 排名或 matcher 结果，
@@ -24,24 +24,22 @@ list = project(tree, display; display_context)
 `DisplayOptions` 由 `create_state(root, display?)` 和 SetDisplay 整体提交；SetDisplay 替换全部字段，省略的字段取默认值。
 Lua 类型见 `yoz.ux.treeview.IDisplay`。
 
-| 字段              | 默认     | 取值与约束                                                             | 影响                                    |
-| ----------------- | -------- | ---------------------------------------------------------------------- | --------------------------------------- |
-| `mode`            | `tree`   | `tree` / `list`                                                        | 布局                                    |
-| `pattern`         | `""`     | 最多 4096 bytes；空串不按文本过滤                                      | 成员、匹配 spans                        |
-| `case_sensitive`  | `false`  | boolean                                                                | 同 `pattern`                            |
-| `fuzzy`           | `false`  | boolean                                                                | 同 `pattern`                            |
-| `regex`           | `false`  | boolean，优先于 `fuzzy`；非法表达式使投影失败                          | 同 `pattern`                            |
-| `filter`          | nil      | 有序 NodeId 数组（200,000 项上限）或 native NodeIds 句柄（不受该上限） | 成员；List 且 `sort=source` 时决定顺序  |
-| `sort`            | `source` | `source` / `name` / `score`                                            | 兄弟或 List 顺序                        |
-| `branches_first`  | `false`  | boolean                                                                | 同 `sort`                               |
-| `show_hidden`     | `true`   | boolean；为 false 时排除 `hidden` 节点，selected-only 下不生效         | 成员                                    |
-| `selected_only`   | `false`  | boolean                                                                | 成员；布局依赖 selection                |
-| `compress`        | `false`  | boolean；仅 Tree 生效                                                  | 压缩链；布局依赖 expansion 与 selection |
-| `list_text`       | `label`  | `label` / `ancestry`；仅 List 与分组平铺范围生效                       | 正文                                    |
-| `list_depth`      | nil      | 非负整数；仅 List 生效                                                 | 候选范围                                |
-| `list_from_depth` | nil      | 非负整数；要求 `mode=tree`、`compress=false`，不能与 `list_depth` 同用 | 布局（分组平铺）                        |
-| `context_label`   | nil      | 要求 ChildrenOf、List、`list_text=label`；最多 4096 bytes，无控制字符  | 入口上下文行                            |
-| `branch_suffix`   | `""`     | 要求 List、`list_text=label`；最多 32 bytes，无控制字符                | 正文与匹配文本                          |
+| 字段              | 默认    | 取值与约束                                                             | 影响                                    |
+| ----------------- | ------- | ---------------------------------------------------------------------- | --------------------------------------- |
+| `mode`            | `tree`  | `tree` / `list`                                                        | 布局                                    |
+| `pattern`         | `""`    | 最多 4096 bytes；空串不按文本过滤                                      | 成员、匹配 spans                        |
+| `case_sensitive`  | `false` | boolean                                                                | 同 `pattern`                            |
+| `fuzzy`           | `false` | boolean                                                                | 同 `pattern`                            |
+| `regex`           | `false` | boolean，优先于 `fuzzy`；非法表达式使投影失败                          | 同 `pattern`                            |
+| `filter`          | nil     | 有序 NodeId 数组（200,000 项上限）或 native NodeIds 句柄（不受该上限） | 成员；List 时决定顺序                   |
+| `show_hidden`     | `true`  | boolean；为 false 时排除 `hidden` 节点，selected-only 下不生效         | 成员                                    |
+| `selected_only`   | `false` | boolean                                                                | 成员；布局依赖 selection                |
+| `compress`        | `false` | boolean；仅 Tree 生效                                                  | 压缩链；布局依赖 expansion 与 selection |
+| `list_text`       | `label` | `label` / `ancestry`；仅 List 与分组平铺范围生效                       | 正文                                    |
+| `list_depth`      | nil     | 非负整数；仅 List 生效                                                 | 候选范围                                |
+| `list_from_depth` | nil     | 非负整数；要求 `mode=tree`、`compress=false`，不能与 `list_depth` 同用 | 布局（分组平铺）                        |
+| `context_label`   | nil     | 要求 ChildrenOf、List、`list_text=label`；最多 4096 bytes，无控制字符  | 入口上下文行                            |
+| `branch_suffix`   | `""`    | 要求 List、`list_text=label`；最多 32 bytes，无控制字符                | 正文与匹配文本                          |
 
 失败时机：
 
@@ -61,12 +59,11 @@ Filter 是成员约束：nil 不限制成员，空数组表示无结果，不存
 匹配对象是节点 label，List 中可展开节点追加 `branch_suffix`；viewport spans 使用原始 UTF-8 byte offsets。
 Matcher 在 worker 构造，pattern 与三个匹配开关不变时复用。
 
-排序输入只有 `sort`、`branches_first`、`filter` 排名以及节点的 label/score，不接受上层比较规则：
+行序只来自 source 顺序与 `filter` 排名，不接受上层比较规则：
 
-- `branches_first` 先排可展开节点，再按 `sort` 比较。
-- `source` 保持 source 顺序；List 有 `filter` 时按 filter 排名，未排名项在后，同排名保持 source DFS 顺序。
-- `name` 按 label 的 ASCII 小写比较，`score` 按 score 降序；两者同值时按 NodeId 排序。
-- Tree 对每组兄弟排序；List 对全部候选整体排序。同一份完整输入重复计算得到同一结果。
+- Tree 的每组兄弟保持 source 顺序。
+- List 保持 source DFS 顺序；有 `filter` 时按 filter 排名，未排名项在后，同排名保持 source DFS 顺序。
+- 同一份完整输入重复计算得到同一结果。
 
 ## Display roots
 
@@ -144,7 +141,7 @@ Snapshot 保留对应提交的显式范围及派生顶层结构，Lua 不用最�
 
 - Tree 数据或 display 任一变化，旧缓存即不再是当前输入的有效结果；输入相同且缓存仍在时复用。
   完全回退到旧条件也必须核对全部输入，不能仅因 pattern 相同就复用其他 data revision 的结果。
-- 节点 label、score、`hidden` 与 `foldable` 属于 data 输入。它们在当前 display 下参与过滤、排序或压缩时，
+- 节点 label、`hidden` 与 `foldable` 属于 data 输入。它们在当前 display 下参与过滤、排序或压缩时，
   更新使对应结果失效（依赖范围见 [render](render.md#依赖失效与重算范围)）；不比较谓词对象地址判断有效性。
 - Display context 包含当前展示范围与模式，以及参与计算的状态。Selected-only 与 `compress` 依赖当前 selection；
   Tree 可见行还依赖 expansion。Root、相关选择或展开状态改变后不能继续使用旧可见行。
@@ -156,12 +153,12 @@ Snapshot 保留对应提交的显式范围及派生顶层结构，Lua 不用最�
 
 ## Tree 与 List
 
-Tree 保留 source 层级，在 display roots 内应用 filter、兄弟排序、展开与压缩，再生成 DFS 可见行。
+Tree 保留 source 层级与兄弟顺序，在 display roots 内应用 filter、展开与压缩，再生成 DFS 可见行。
 匹配到后代时保留展示路径所需的连接祖先；连接祖先不因此变成直接匹配项。匹配本身不写展开标记，
 不越过 display roots 或自动展开已折叠的分支。Hidden 与 selected-only 的优先级遵循
 [selection 契约](selection.md#selected-only-与-hidden)，连接线与压缩遵循 [indentline](indentline.md)。
 
-List 的候选范围默认递归覆盖 display roots，不受 Tree 折叠影响；filter 决定结果成员，sort 决定平铺顺序。
+List 的候选范围默认递归覆盖 display roots，不受 Tree 折叠影响；filter 决定结果成员，平铺顺序见上文的行序规则。
 递归候选范围不要求输出按 DFS 排列。普通文本匹配不强制加入只用于连接的祖先行；selected-only
 在没有显式 `filter` 时保留必要祖先与 pending 范围。有显式 `filter` 的 List 只保留直接命中成员。
 
@@ -181,7 +178,7 @@ Tree 分组；source parent、NodeId、selection 与 expansion 均不变。分�
 Source、root 和 display 不变时，展开／折叠只重新投影受影响的 Tree 分组并修复祖先边界，复用其他分组的行块；
 平铺范围内部的目录展开标记不改变布局。Source、成员筛选或展示范围改变时重算当前展示范围。
 
-Filter、sort 和模式切换不改变 selection 标记。递归 action 的输入祖先归并仍使用 source 关系，
+Filter 和模式切换不改变 selection 标记。递归 action 的输入祖先归并仍使用 source 关系，
 不会因平铺、排序或隐藏了部分后代而缩小为屏幕上的几行。
 
 ## List 正文
@@ -212,7 +209,7 @@ consumer 决定，Find Explorer 的用法见 [Find Explorer](../../feat/explorer
   同批的连续更新合并为一次投影，不在后台并行运行。
 - 过期结果不能成为当前有效缓存或发布为当前结果；输入变化只合并派生计算，不丢弃已接受的标记命令。
 - 失效不等于立刻清空 buffer。新结果尚未准备好时可以显示旧 Frame，但必须保留它原来的输入身份、
-  数据版本与行映射，不能将它伪装成新 filter/sort 的结果。
+  数据版本与行映射，不能将它伪装成新 filter 的结果。
 - 输入始终捕获实际显示的 Frame，由该 Frame 映射 NodeId，再校验当前节点与动作前提；
   缓存失效本身不意味着用户针对旧 Frame 的所有输入都失效。发布与持帧分别见 [render](render.md) 与 [view](view.md#visual-圈选)。
   派生缓存可以淘汰，但不得破坏仍被 View、命令或任务持有的不可变数据。
@@ -226,7 +223,7 @@ Finder 过滤与新查询的边界见 [query](query.md#与其他协议的边界)
 ## 例子
 
 Source 中 `src` 的 children 为 `[a.lua, b.lua]`，之后的 `test` 下有 `c.lua`。
-Finder 仅保留文件，按排名 `b > c > a` 提交 `filter = [b, c, a]`、`sort = "source"`、`list_text = "ancestry"` 时，List 为：
+Finder 仅保留文件，按排名 `b > c > a` 提交 `filter = [b, c, a]`、`list_text = "ancestry"` 时，List 为：
 
 ```text
 src/b.lua
@@ -234,5 +231,5 @@ test/c.lua
 src/a.lua
 ```
 
-切回 Tree 仍是 `src -> [a.lua, b.lua]`、`test -> [c.lua]` 的 source 关系；兄弟顺序按 Tree 的 sort 计算，
+切回 Tree 仍是 `src -> [a.lua, b.lua]`、`test -> [c.lua]` 的 source 关系；兄弟顺序仍是 source 顺序，
 不因此前平铺时两个 src 文件被分开而产生 Reparent。

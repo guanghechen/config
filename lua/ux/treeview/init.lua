@@ -10,7 +10,6 @@ local Upload = require("ux.treeview.upload")
 ---@field _pending_reads                table<string, table>
 ---@field _pending_deadlines            boolean
 ---@field _native                       yoz.ux.treeview.Data
----@field _read_children                ?fun(request: ux.treeview.IRequest): ux.treeview.IPage|stl.c.Future
 ---@field _on_effect                    ?fun(effect: yoz.ux.treeview.IEffect): nil
 ---@field _after_poll                   ?fun(preparing: boolean): boolean|nil
 ---@field _views                        table<ux.treeview.View, boolean>
@@ -48,17 +47,6 @@ function Data:batch(operations, base_revision)
   }))
 end
 
----@param authorization                 string
----@param operations                    yoz.ux.treeview.IOperation[]
----@param base_revision                 ?string
----@return stl.c.Future
-function Data:task_batch(authorization, operations, base_revision)
-  return async.run(self._native:task_batch({
-    operations = operations,
-    base_revision = base_revision or self._native:source():revision(),
-  }, authorization))
-end
-
 ---The native data, for native consumers.
 ---@return yoz.ux.treeview.Data
 function Data:native()
@@ -87,13 +75,6 @@ function Data:create_provider(scope)
   end)
 end
 
----@param nodes                         string[]
----@param retry                         ?boolean
----@return stl.c.Future
-function Data:request_children(nodes, retry)
-  return async.run(self._native:request_children(nodes, retry))
-end
-
 ---@param event                         table
 ---@param work                          table
 ---@param ok                            boolean
@@ -106,8 +87,7 @@ function Data:_finish_page(event, work, ok, result)
   work.finished = true
   local native_ticket
   if work.cancelled then
-    native_ticket = event.kind == "Query" and self._native:query_cancelled(event.token)
-      or self._native:children_cancelled(event.token)
+    native_ticket = self._native:query_cancelled(event.token)
   elseif not ok or type(result) ~= "table" or result.error then
     local error
     if type(result) == "table" and result.error then
@@ -117,12 +97,9 @@ function Data:_finish_page(event, work, ok, result)
     else
       error = { code = "InvalidUpdate", message = "Provider must return {records, done}" }
     end
-    native_ticket = event.kind == "Query" and self._native:query_failed(event.token, event.sequence, error)
-      or self._native:children_failed(event.token, event.sequence, error)
+    native_ticket = self._native:query_failed(event.token, event.sequence, error)
   else
-    native_ticket = event.kind == "Query"
-        and self._native:query_page(event.token, event.sequence, result.records, result.done)
-      or self._native:children_page(event.token, event.sequence, result.records, result.done)
+    native_ticket = self._native:query_page(event.token, event.sequence, result.records, result.done)
   end
   async.run(native_ticket):finally(function(ok, result)
     if ok and result.kind == "Applied" and self._on_effect then
@@ -146,12 +123,8 @@ end
 function Data:_start_page(event)
   local work = { cancelled = false, finished = false, token = event.token, sequence = event.sequence }
   self._works[event.work] = work
-  local query = event.kind == "Query" and self._queries[event.session] or nil
-  local handler = query and query._handler or self._read_children
-  if event.kind == "Query" and not query then
-    handler = nil
-  end
-  if not handler then
+  local query = self._queries[event.session]
+  if not query then
     self:_finish_page(event, work, false, "No provider is attached for this read")
     return
   end
@@ -159,7 +132,6 @@ function Data:_start_page(event)
     work = event.work,
     token = event.token,
     sequence = event.sequence,
-    node = event.node,
     pattern = event.pattern,
     options = event.options,
     source = self:source(),
@@ -167,7 +139,7 @@ function Data:_start_page(event)
       return work.cancelled
     end,
   }
-  local ok, result = pcall(handler, request)
+  local ok, result = pcall(query._handler, request)
   if ok and type(result) == "table" and type(result.finally) == "function" then
     result:finally(function(success, value)
       self:_finish_page(event, work, success, value)
@@ -182,23 +154,28 @@ function Data:_poll()
   local effects, pending_deadlines = self._native:events()
   self._pending_deadlines = pending_deadlines
   for _, event in ipairs(effects) do
-    if event.kind == "NeedChildren" or event.kind == "Query" then
+    if event.kind == "NeedChildren" then
+      -- Lua data has no children reader: the read fails at once instead of leaving its slot loading.
+      local token, sequence = event.token, event.sequence
+      ---@cast token yoz.ux.treeview.ReadToken
+      ---@cast sequence yoz.ux.treeview.Revision
+      local error = { code = "ProviderError", message = "No provider is attached for this read" }
+      async.run(self._native:children_failed(token, sequence, error))
+    elseif event.kind == "CancelChildren" then
+      local token = event.token
+      ---@cast token yoz.ux.treeview.ReadToken
+      async.run(self._native:children_cancelled(token))
+    elseif event.kind == "Query" then
       self._pending_reads[event.work] = event
-    elseif event.kind == "CancelChildren" or event.kind == "CancelQuery" then
+    elseif event.kind == "CancelQuery" then
       self._pending_reads[event.work] = nil
       local work = self._works[event.work]
       if work then
         work.cancelled = true
       else
-        if event.kind == "CancelQuery" then
-          local token = event.token
-          ---@cast token yoz.ux.treeview.QueryToken
-          async.run(self._native:query_cancelled(token))
-        else
-          local token = event.token
-          ---@cast token yoz.ux.treeview.ReadToken
-          async.run(self._native:children_cancelled(token))
-        end
+        local token = event.token
+        ---@cast token yoz.ux.treeview.QueryToken
+        async.run(self._native:query_cancelled(token))
       end
     elseif self._on_effect then
       local ok, error = pcall(self._on_effect, event)
@@ -260,7 +237,6 @@ function M.from_native(native, options)
   options = options or {}
   local data = setmetatable({
     _native = native,
-    _read_children = options.read_children,
     _on_effect = options.on_effect,
     _after_poll = options.after_poll,
     _views = setmetatable({}, { __mode = "k" }),

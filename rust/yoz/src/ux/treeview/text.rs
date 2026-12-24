@@ -1,6 +1,6 @@
 use super::data::{Node, Source};
 use super::memory::{Charge, Payload};
-use super::model::{Error, ListText, Mode, NodeId, Result, Root, Sort};
+use super::model::{Error, ListText, Mode, NodeId, Result, Root};
 use super::projection::{Row, Snapshot};
 use super::state::State;
 use super::storage::{IndexedSequence, Map};
@@ -339,9 +339,7 @@ pub(crate) fn apply(
         let mut covered = HashSet::new();
         let mut visited = HashSet::new();
         let mut scope = HashMap::new();
-        let ordered = state.display.sort == Sort::Source
-            && state.display.filter.is_none()
-            && !state.display.branches_first;
+        let ordered = state.display.filter.is_none();
         /* New leaves are initialized by projection or the missing-text pass above;
          * they have no descendants whose existing text needs invalidation. */
         let mut dirty: Vec<_> = nodes

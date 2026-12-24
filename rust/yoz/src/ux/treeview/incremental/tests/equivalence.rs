@@ -169,7 +169,7 @@ fn t_local_leaf_changes_match_full_list_selected_and_compressed_projection() {
 
 #[test]
 fn t_compressed_local_changes_match_full_projection_with_old_frames() {
-    for display in [
+    let displays = [
         DisplayOptions {
             compress: true,
             ..DisplayOptions::default()
@@ -215,43 +215,35 @@ fn t_compressed_local_changes_match_full_projection_with_old_frames() {
             ..DisplayOptions::default()
         },
         DisplayOptions {
-            sort: Sort::Name,
-            compress: true,
-            ..DisplayOptions::default()
-        },
-        DisplayOptions {
-            sort: Sort::Score,
-            compress: true,
-            selected_only: true,
-            ..DisplayOptions::default()
-        },
-        DisplayOptions {
-            branches_first: true,
-            compress: true,
-            ..DisplayOptions::default()
-        },
-        DisplayOptions {
             mode: Mode::List,
-            sort: Sort::Name,
-            pattern: "node-0002".into(),
             ..DisplayOptions::default()
         },
-        DisplayOptions {
-            mode: Mode::List,
-            sort: Sort::Score,
-            selected_only: true,
-            ..DisplayOptions::default()
-        },
-        DisplayOptions {
-            mode: Mode::List,
-            branches_first: true,
-            ..DisplayOptions::default()
-        },
-    ] {
+    ];
+    // ResultTree lists rows in filter rank order with hidden rows left out. Only such a ranked List takes the ordered
+    // insertion path of incremental projection; the other List entries keep source order.
+    let ranked_list = DisplayOptions {
+        mode: Mode::List,
+        ..DisplayOptions::default()
+    };
+    for (mut display, ranked) in displays
+        .into_iter()
+        .map(|display| (display, false))
+        .chain([(ranked_list, true)])
+    {
         let (mut engine, state, root) = fixture(64);
         let ids: Vec<_> = (0..64)
             .map(|at| engine.source.id(&format!("n{at}")).unwrap())
             .collect();
+        if ranked {
+            display.show_hidden = false;
+            display.filter = Some(Arc::new(
+                ids.iter()
+                    .rev()
+                    .enumerate()
+                    .map(|(rank, id)| (*id, rank))
+                    .collect(),
+            ));
+        }
         let mut operations: Vec<_> = ids[..24]
             .iter()
             .map(|&id| Operation::Update {
@@ -327,7 +319,6 @@ fn t_compressed_local_changes_match_full_projection_with_old_frames() {
                             node: id.into(),
                             patch: NodePatch {
                                 label: Some(if flag { "node-00020" } else { "excluded" }.into()),
-                                score: Some(((seed >> 32) % 11) as f64),
                                 ..NodePatch::default()
                             },
                         }],
@@ -429,7 +420,6 @@ fn t_ordered_result_filter_keeps_tree_connections_and_list_membership_after_muta
     );
     display.mode = Mode::List;
     display.selected_only = true;
-    display.branches_first = true;
     display.list_text = ListText::Ancestry;
     set_display(&mut engine, display.clone());
     let list = engine.snapshot(state).unwrap();

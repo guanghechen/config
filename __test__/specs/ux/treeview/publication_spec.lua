@@ -62,21 +62,22 @@ t:test("the first nonempty source frame bypasses a pending display deadline", fu
   t.assert_nil(view._source_timer)
 end)
 
-t:test("active frame preparation still applies backpressure to subsequent provider pages", function()
+t:test("active frame preparation still applies backpressure to subsequent query pages", function()
   local Future = require("stl.c.future")
   local pages, commit = 0, nil
   local pending = Future.new(function(resolve)
     commit = resolve
   end)
   local preparing = false
-  local data = treeview.new_data({
-    read_children = function()
-      pages = pages + 1
-      return { records = { { key = "page-" .. pages, label = "page-" .. pages } }, done = pages == 2 }
-    end,
-  })
-  support.applied(data:batch({ { kind = "insert", key = "root", label = "root", can_expand = true } }))
-  local state = t.await(data:create_state({ kind = "children_of", node = data:source():id("root") }))
+  local data = treeview.new_data()
+  support.applied(data:import({ { key = "root", label = "root", can_expand = true } }))
+  local root = data:source():id("root")
+  local provider = t.await(data:create_provider({ kind = "children", node = root }))
+  local query = t.await(provider:create_query(function()
+    pages = pages + 1
+    return { records = { { key = "page-" .. pages, label = "page-" .. pages } }, done = pages == 2 }
+  end))
+  local state = t.await(data:create_state({ kind = "children_of", node = root }))
   local view
   view = support.attach(t, state, {
     keymaps = false,
@@ -94,6 +95,7 @@ t:test("active frame preparation still applies backpressure to subsequent provid
     end,
   })
   view._source_after = 0
+  support.applied(query:start({ pattern = "" }))
   t.wait_until(function()
     return preparing
   end, 5000)

@@ -16,7 +16,6 @@ use std::time::{Duration, Instant};
 pub enum Action {
     Native(Box<dyn NativeAction>),
     Batch(Batch),
-    TaskBatch(Batch, TaskUpdateToken),
     Import(Import),
     CreateState(Root, DisplayOptions),
     Dispatch(u64, Command, Context),
@@ -29,7 +28,6 @@ pub enum Action {
     ProviderImport(ProviderId, Revision, Vec<Record>),
     ProviderBatch(ProviderId, Batch),
     RequestChildren(Vec<NodeId>, bool),
-    ChildrenPage(ReadToken, u64, Vec<Record>, bool),
     ChildrenFailed(ReadToken, u64, Error),
     ChildrenCancelled(ReadToken),
     CreateQuery(ProviderHandle),
@@ -84,9 +82,7 @@ impl Action {
     fn completion(&self) -> Option<u64> {
         match self {
             Self::Native(action) => action.completion(),
-            Self::ChildrenPage(token, ..)
-            | Self::ChildrenFailed(token, ..)
-            | Self::ChildrenCancelled(token) => Some(token.work),
+            Self::ChildrenFailed(token, ..) | Self::ChildrenCancelled(token) => Some(token.work),
             Self::QueryPage(token, ..)
             | Self::QueryFailed(token, ..)
             | Self::QueryCancelled(token) => Some(token.work),
@@ -123,10 +119,8 @@ impl Action {
             }),
             Self::Native(action) => action.bytes(),
             Self::Import(import) => records(&import.records),
-            Self::ProviderImport(_, _, items)
-            | Self::ChildrenPage(_, _, items, _)
-            | Self::QueryPage(_, _, items, _) => records(items),
-            Self::Batch(batch) | Self::TaskBatch(batch, _) | Self::ProviderBatch(_, batch) => batch
+            Self::ProviderImport(_, _, items) | Self::QueryPage(_, _, items, _) => records(items),
+            Self::Batch(batch) | Self::ProviderBatch(_, batch) => batch
                 .operations
                 .iter()
                 .map(|operation| {
@@ -848,7 +842,6 @@ fn execute(engine: &mut Engine, action: Action, runtime: &Weak<Runtime>) -> Resu
     let reply = match action {
         Action::Native(action) => action.apply(engine)?,
         Action::Batch(batch) => engine.apply_batch(batch)?,
-        Action::TaskBatch(batch, token) => engine.apply_task_batch(batch, token)?,
         Action::Import(import) => engine.import(import)?,
         Action::CreateState(root, display) => {
             let id = engine.create_state(root, display)?;
@@ -884,9 +877,6 @@ fn execute(engine: &mut Engine, action: Action, runtime: &Weak<Runtime>) -> Resu
         }
         Action::ProviderBatch(provider, batch) => engine.provider_batch(provider, batch)?,
         Action::RequestChildren(nodes, retry) => engine.request_children(&nodes, retry)?,
-        Action::ChildrenPage(token, sequence, records, done) => {
-            engine.children_page(token, sequence, records, done)?
-        }
         Action::ChildrenFailed(token, sequence, error) => {
             engine.children_failed(token, sequence, error)?
         }
