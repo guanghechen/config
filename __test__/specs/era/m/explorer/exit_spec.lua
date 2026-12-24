@@ -8,7 +8,7 @@ local function editor()
     [=[
     local marker = ...
     stl = { nvim = { fn = require("stl.nvim.fn") }, reporter = { warn = function() end } }
-    pending, prompts, cancellations, choice = true, 0, 0, 1
+    pending, prompts, cancellations, choice, stuck = true, 0, 0, 1, false
     vim.ui.input = function(options, done)
       assert(options.inputtype == "confirmation")
       prompts = prompts + 1
@@ -19,7 +19,7 @@ local function editor()
       poll = function() end,
       cancel_all = function()
         cancellations = cancellations + 1
-        vim.defer_fn(function() pending = false end, 100)
+        vim.defer_fn(function() pending = stuck end, 100)
       end,
     })
     vim.api.nvim_create_autocmd("VimLeavePre", { callback = function()
@@ -105,6 +105,25 @@ t:test("confirmed exit and direct scripted exit both wait for cancellation ackno
     t.assert_eq("stopped", vim.fn.readfile(marker)[1])
     t.assert_eq("1", vim.fn.readfile(marker)[2])
   end
+end)
+
+t:test("direct scripted exit stops waiting once cancellation outlasts the limit", function()
+  local ui, marker = editor()
+  -- A hung external tool never reaches its native terminal state; each reading of the clock advances it by a second.
+  ui:lua([[
+    stuck = true
+    local hrtime, offset = vim.uv.hrtime, 0
+    vim.uv.hrtime = function()
+      offset = offset + 1000000000
+      return hrtime() + offset
+    end
+  ]])
+  pcall(ui.rpc, ui, "nvim_command", "qall!")
+  t.wait_until(function()
+    return ui.exit_code ~= nil
+  end, 5000)
+  t.assert_eq("unsafe", vim.fn.readfile(marker)[1], "exited while IO was still stopping")
+  t.assert_eq("1", vim.fn.readfile(marker)[2])
 end)
 
 t:run()

@@ -354,4 +354,5 @@ Current pane 的说明完整显示，Global 另外压缩：
 - 默认 Wait 取消本次退出，任务继续，结束后不自动退出。Cancel operations and exit 等 native 终态后重放原命令，
   仍经过 Neovim 未保存 buffer 检查；10 秒未停止则放弃本次退出，继续保留任务。
 - `ExitPre`/`QuitPre` 抛错不能否决 Neovim 退出。直接脚本退出、自定义 mapping 或动态 Ex 执行可能绕过前置交互；
-  `ExitPre` 必须取消并同步等到 native 终态，不能宣称此时仍能选择 Wait。强制终止进程不在可拦截范围。
+  `ExitPre` 必须取消并同步等待 native 终态，不能宣称此时仍能选择 Wait。等待同样以 10 秒为限：已启动的外部工具
+  （如 trash）不被强杀，可能一直不结束，超时后报告并继续退出，工具留在后台自行结束。强制终止进程不在可拦截范围。

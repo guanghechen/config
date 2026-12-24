@@ -6,6 +6,9 @@ local providers = {}
 local initialized = false
 local all = { qall = true, wqall = true, xall = true, cquit = true, restart = true }
 local single = { quit = true, wq = true, xit = true, exit = true }
+-- An exit waits this long for cancelled IO to stop. A started external tool, such as trash, is never killed and can
+-- run past it: a confirmed exit is then postponed, while a direct exit, which ExitPre cannot veto, goes ahead.
+local STOP_TIMEOUT_NS = 10000000000 ---@type integer
 
 ---@param command                       string
 ---@return boolean, boolean
@@ -153,7 +156,7 @@ function M.setup(jobs)
         local function finish()
           aggregate.poll()
           if aggregate.pending() then
-            if vim.uv.hrtime() - started > 10000000000 then
+            if vim.uv.hrtime() - started > STOP_TIMEOUT_NS then
               pending_exit = false
               stl.reporter.warn({ from = __module_name__, message = "IO is still stopping; exit postponed" })
               return
@@ -217,9 +220,14 @@ function M.setup(jobs)
       if not aggregate.pending() then
         return
       end
-      -- Native/scripted quits cannot be vetoed by ExitPre. Finish cancellation before returning.
+      -- Native/scripted quits cannot be vetoed by ExitPre. Finish cancellation before returning, within the limit.
       aggregate.cancel_all()
+      local deadline = vim.uv.hrtime() + STOP_TIMEOUT_NS ---@type integer
       while aggregate.pending() do
+        if vim.uv.hrtime() > deadline then
+          stl.reporter.warn({ from = __module_name__, message = "IO is still stopping; exiting without it" })
+          return
+        end
         vim.wait(100, function()
           aggregate.poll()
           return not aggregate.pending()
