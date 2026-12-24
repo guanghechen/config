@@ -123,11 +123,6 @@ function M.dispose_normal(normal)
   return true
 end
 
----@return nil
-function M.clear_normal()
-  context.normal = nil
-end
-
 ---@param in_place                      dot.state.maximized.IInPlaceContext
 ---@return nil
 function M.set_in_place(in_place)

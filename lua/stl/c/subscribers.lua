@@ -42,11 +42,6 @@ function M.new(props)
   return self
 end
 
----@return number
-function M:count()
-  return self._subscribing_count
-end
-
 ---@return boolean
 function M:isdisposed()
   return self._disposed
@@ -166,15 +161,6 @@ function M:__arrange__()
 
     self._items = next_items
     self._subscribing_count = #next_items
-  end
-end
-
----@protected
----@return nil
-function M:__health__()
-  if self._disposed then
-    local message = string.format("[%s] already been disposed.", __module_name__) ---@type string
-    error(message)
   end
 end
 

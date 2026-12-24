@@ -58,16 +58,6 @@
 ---@field public nargs                  1|"?"
 ---@field public candidates             string[]
 
----@class dot.t.IRawWidget
----@field public name                   string
----@field public close                  fun(self: dot.t.IWidget): nil
----@field public focus                  fun(self: dot.t.IWidget): nil
----@field public hide                   fun(self: dot.t.IWidget): nil
----@field public isdisposed             fun(self: dot.t.IWidget): boolean
----@field public isfocused              fun(self: dot.t.IWidget): boolean
----@field public isvisible              fun(self: dot.t.IWidget): boolean
----@field public resize                 fun(self: dot.t.IWidget): nil
-
 ---@class dot.t.IWidget
 ---@field public name                   string
 ---@field public close                  fun(): nil

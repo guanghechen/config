@@ -89,11 +89,6 @@ function M:at(index)
   return self._elements[idx]
 end
 
----@return stl.t.T|nil
-function M:back()
-  return self._size > 0 and self._elements[self._end] or nil
-end
-
 ---@return nil
 function M:clear()
   self._size = 0
@@ -115,25 +110,6 @@ function M:collect()
     results[index] = elements[idx]
   end
   return results
-end
-
----@param filter                        stl.t.IFilter
----@return integer
-function M:count(filter)
-  local elements = self._elements ---@type stl.t.T[]
-  local capacity = self._capacity ---@type integer
-  local size = self._size ---@type integer
-
-  local count = 0 ---@type integer
-  local idx = self._start - 1 ---@type integer
-
-  for index = 1, size, 1 do
-    idx = idx == capacity and 1 or idx + 1
-    if filter(elements[idx], index) then
-      count = count + 1
-    end
-  end
-  return count
 end
 
 ---@return stl.t.T|nil
@@ -196,25 +172,6 @@ function M:enqueue_front(element)
   else
     self._end = self._end == 1 and self._capacity or self._end - 1
   end
-end
-
----@param filter                        fun(element: stl.t.T, index: integer): boolean
----@return stl.c.CircularQueue
-function M:fork(filter)
-  local clone = M.new({ capacity = self._capacity }) ---@type stl.c.CircularQueue
-
-  for element, index in self:iterator() do
-    if filter(element, index) then
-      clone:enqueue(element)
-    end
-  end
-
-  return clone
-end
-
----@return stl.t.T|nil
-function M:front()
-  return self._size > 0 and self._elements[self._start] or nil
 end
 
 ---@return fun(): stl.t.T|nil, integer|nil

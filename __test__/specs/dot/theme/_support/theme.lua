@@ -29,23 +29,18 @@ function M.render_hlgroup_map(map)
   return vim.api.nvim_get_hl(nsnr, { link = true })
 end
 
----Applies `integration` for the scheme of `context` to a new namespace and returns the highlights it holds.
+---Applies the scheme of `context`, with every integration, through `dot.context.theme.apply_theme` to a new namespace
+---and returns the highlights it holds.
 ---@param t                             __test__.support.Harness
----@param integration                   dot.e.ThemeIntegration
 ---@param context                       stl.t.theme.IContext
 ---@return table<string, vim.api.keyset.get_hl_info>
-function M.apply_integration(t, integration, context)
+function M.apply_theme(t, context)
   local theme = dot.context.theme
   local restore = t:patch_table(theme, "get_scheme", function()
     return context.scheme
   end)
   local nsnr = vim.api.nvim_create_namespace("")
-  theme.apply_integration({
-    theme = "vsc-dark-modern",
-    transparency = context.transparency,
-    integration = integration,
-    nsnr = nsnr,
-  })
+  theme.apply_theme({ theme = "vsc-dark-modern", transparency = context.transparency, nsnr = nsnr })
   restore()
   return vim.api.nvim_get_hl(nsnr, { link = true })
 end

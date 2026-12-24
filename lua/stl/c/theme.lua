@@ -23,14 +23,6 @@ function M:apply(params)
   end
 end
 
----@param hlname                        string
----@param hlgroup                       stl.t.theme.IHlgroup
----@return stl.c.Theme
-function M:register(hlname, hlgroup)
-  self.hlgroup_map[hlname] = hlgroup
-  return self
-end
-
 ---@param hlgroup_map                   table<string, stl.t.theme.IHlgroup|nil>
 ---@return stl.c.Theme
 function M:registers(hlgroup_map)

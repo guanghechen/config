@@ -78,7 +78,6 @@ end
 ---@field public query_tmux_pane_zoomed fun(callback: fun(is_zoomed: boolean|nil): nil): nil
 ---@field public should_tmux_control    fun(disable_nav_when_zoomed: boolean): boolean
 ---@field public change_pane            fun(direction: "p"|"h"|"j"|"k"|"l"|"n"): nil
----@field public get_tmux_env_value     fun(tmux_env_name: string): string|nil
 local M = {}
 
 if vim.env.TMUX ~= nil then
@@ -157,18 +156,6 @@ if vim.env.TMUX ~= nil then
     end
     tmux_command_async({ "select-pane", "-" .. tmux_directions[direction] })
   end
-
-  ---@param tmux_env_name               string
-  ---@return string|nil
-  function M.get_tmux_env_value(tmux_env_name)
-    local result = tmux_command({ "show-environment", tmux_env_name })
-    if result == "" then
-      return nil
-    end
-
-    local env_value = result:match("^[^=]+=(.-)%s*$")
-    return env_value
-  end
 else
   ---@param direction                   "p"|"n"|"h"|"j"|"k"|"l"
   ---@return boolean
@@ -201,13 +188,6 @@ else
   ---@return nil
   ---@diagnostic disable-next-line: unused-local
   function M.change_pane(direction)
-    return nil
-  end
-
-  ---@param tmux_env_name               string
-  ---@return string|nil
-  ---@diagnostic disable-next-line: unused-local
-  function M.get_tmux_env_value(tmux_env_name)
     return nil
   end
 end

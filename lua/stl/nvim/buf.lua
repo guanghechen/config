@@ -20,15 +20,6 @@ local Types = {
   PROMPT = "prompt",
 }
 
-local buftype_attrs = {
-  sourcefile = {
-    [Types.EMPTY] = true,
-    [Types.ACWRITE] = true,
-    [Types.NOFILE] = true,
-    [Types.NOWRITE] = true,
-  },
-}
-
 local filepath_to_bufnr = {} ---@type table<string, integer>
 local filepath_fallback_to_bufnr = {} ---@type table<string, integer>
 local bufnr_to_filepath = {} ---@type table<integer, string>
@@ -89,8 +80,6 @@ end
 ---@class stl.nvim.buf
 local M = {}
 
-M.Types = vim.deepcopy(Types)
-
 ---@param bufnr                         ?integer
 ---@return nil
 function M.close(bufnr)
@@ -111,91 +100,10 @@ function M.has_unsaved_changes(bufnr)
   return (buftype == "" or buftype == "acwrite") and vim.api.nvim_get_option_value("modified", { buf = bufnr })
 end
 
----@param bufnr                         ?integer
----@return boolean
-function M.is_editable(bufnr)
-  if bufnr == nil or bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
-  return vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == ""
-    and vim.api.nvim_get_option_value("modifiable", { buf = bufnr })
-    and not vim.api.nvim_get_option_value("readonly", { buf = bufnr })
-end
-
----@param bufnr                         ?integer
----@return boolean
-function M.is_sourcefile(bufnr)
-  if bufnr == nil or bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then
-    return false
-  end
-
-  local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr }) ---@type string
-  if buftype_attrs.sourcefile[buftype] ~= true then
-    return false
-  end
-
-  local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr }) ---@type string
-  if stl.filetype.is_not_sourcefile(filetype) then
-    return false
-  end
-
-  return true
-end
-
 ---@param bufnr                         integer
 ---@return boolean
 function M.is_valid(bufnr)
   return bufnr > 0 and vim.api.nvim_buf_is_valid(bufnr)
-end
-
----@return table<string, integer>
-function M.filepath2bufnr()
-  local bufnrs = vim.api.nvim_list_bufs() ---@type integer[]
-  local result = {} ---@type table<string, integer>
-
-  for _, bufnr in ipairs(bufnrs) do
-    local filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
-    local key = normalize_bufpath(filepath) ---@type string
-    if key ~= "" then
-      result[key] = bufnr
-    end
-  end
-  return result
-end
-
----@return table<string, integer>
-function M.get_loaded_bufnrs()
-  local result = {} ---@type table<string, integer>
-  for filepath, bufnr in pairs(filepath_to_bufnr) do
-    if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_buf_is_loaded(bufnr) then
-      result[filepath] = bufnr
-      local fallback = make_fallback_bufpath(filepath) ---@type string|nil
-      if fallback ~= nil and result[fallback] == nil then
-        result[fallback] = bufnr
-      end
-    end
-  end
-  return result
-end
-
----@param filepath_to_bufnr_map         table<string, integer>
----@param filepath                      string
----@return integer|nil
-function M.lookup_bufnr(filepath_to_bufnr_map, filepath)
-  local key = normalize_bufpath(filepath) ---@type string
-  if key == "" then
-    return nil
-  end
-
-  local bufnr = filepath_to_bufnr_map[key] ---@type integer|nil
-  if bufnr ~= nil then
-    return bufnr
-  end
-
-  local fallback = make_fallback_bufpath(key) ---@type string|nil
-  if fallback ~= nil then
-    return filepath_to_bufnr_map[fallback]
-  end
 end
 
 ---@param filepath                      string|nil

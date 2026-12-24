@@ -18,15 +18,6 @@ end
 local M = {}
 
 ---@param filepath                      string
----@return boolean
-function M.is_uri_like(filepath)
-  if type(filepath) ~= "string" or filepath == "" then
-    return false
-  end
-  return is_uri_like(filepath)
-end
-
----@param filepath                      string
 ---@param keep_trailing_slash           ?boolean
 ---@return string
 function M.normalize(filepath, keep_trailing_slash)

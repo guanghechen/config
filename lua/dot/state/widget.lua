@@ -191,46 +191,4 @@ function M.resume()
   return present
 end
 
----@param raw_widget                    dot.t.IRawWidget
----@return dot.t.IWidget
-function M.wrap(raw_widget)
-  local widget ---@type dot.t.IWidget
-
-  local close = raw_widget.close
-  local focus = raw_widget.focus
-  local hide = raw_widget.hide
-  local isdisposed = raw_widget.isdisposed
-  local isfocused = raw_widget.isfocused
-  local isvisible = raw_widget.isvisible
-  local resize = raw_widget.resize
-
-  ---@type dot.t.IWidget
-  widget = {
-    name = raw_widget.name,
-    close = function()
-      close(widget)
-    end,
-    focus = function()
-      focus(widget)
-      M.push(widget)
-    end,
-    hide = function()
-      hide(widget)
-    end,
-    isdisposed = function()
-      return isdisposed(widget)
-    end,
-    isfocused = function()
-      return isfocused(widget)
-    end,
-    isvisible = function()
-      return isvisible(widget)
-    end,
-    resize = function()
-      resize(widget)
-    end,
-  }
-  return widget
-end
-
 return M

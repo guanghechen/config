@@ -185,11 +185,6 @@ M.filetype = {
   Unknown = "󰈚",
 }
 
----@class stl.icon.lang
-M.lang = {
-  python = " ",
-}
-
 ---@class stl.icon.os
 M.os = {
   dos = "",
@@ -205,24 +200,6 @@ M.os = {
 }
 
 ----------------------------------------------------------------------------------------------------
-
----@class stl.icon.dap
-M.dap = {
-  Breakpoint = "",
-  BreakpointCondition = "",
-  BreakpointRejected = "",
-  Disconnect = "",
-  LogPoint = ".>",
-  Pause = "",
-  Play = "",
-  RunLast = "↻",
-  StepBack = "",
-  StepInto = "󰆹",
-  StepOut = "󰆸",
-  StepOver = "󰆷",
-  Stopped = "󰁕",
-  Terminate = "󰝤",
-}
 
 ---@class stl.icon.diagnostic
 M.diagnostic = {

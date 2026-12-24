@@ -2,12 +2,6 @@
 local M = {}
 
 ---@param tabnr                         integer
----@return boolean
-function M.is_valid(tabnr)
-  return tabnr > 0 and vim.api.nvim_tabpage_is_valid(tabnr)
-end
-
----@param tabnr                         integer
 ---@return table<integer, boolean>
 function M.list_visible_bufnrs(tabnr)
   local winnrs = vim.api.nvim_tabpage_list_wins(tabnr) ---@type integer[]

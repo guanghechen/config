@@ -56,9 +56,8 @@ local function assert_windows_case_only_rename(old_filepath, new_filepath)
   buf.on_buf_open(bufnr, old_filepath)
   buf.on_buf_open(bufnr, new_filepath)
 
-  local loaded_bufnrs = buf.get_loaded_bufnrs()
-  t.assert_eq(bufnr, buf.lookup_bufnr(loaded_bufnrs, old_filepath), "old casing")
-  t.assert_eq(bufnr, buf.lookup_bufnr(loaded_bufnrs, new_filepath), "new casing")
+  t.assert_eq(bufnr, buf.locate_bufnr(old_filepath), "old casing")
+  t.assert_eq(bufnr, buf.locate_bufnr(new_filepath), "new casing")
 end
 
 t:test("POSIX lookup keeps literal backslashes distinct from separators", function()
@@ -116,20 +115,20 @@ t:test("refreshing a renamed buffer replaces the cached filepath", function()
   local new_filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
   buf.on_buf_open(bufnr, new_filepath)
 
-  local loaded_bufnrs = buf.get_loaded_bufnrs()
-  t.assert_nil(loaded_bufnrs[old_filepath], "old loaded filepath")
-  t.assert_eq(bufnr, loaded_bufnrs[new_filepath], "new loaded filepath")
   t.assert_true(buf.locate_bufnr(old_filepath) ~= bufnr, "old filepath must not resolve to renamed buffer")
   t.assert_eq(bufnr, buf.locate_bufnr(new_filepath), "new filepath")
 end)
 
 t:test("an empty filepath clears the cached mapping", function()
-  local bufnr = create_cached_buffer(vim.fn.tempname() .. ".lua")
-  local filepath = vim.api.nvim_buf_get_name(bufnr) ---@type string
+  -- An unnamed buffer: only the cached mapping resolves the filepath to it.
+  local bufnr = create_buffer()
+  local filepath = vim.fs.normalize(vim.fn.tempname() .. ".lua", { expand_env = false })
+  buf.on_buf_open(bufnr, filepath)
+  t.assert_eq(bufnr, buf.locate_bufnr(filepath), "cached filepath")
 
   buf.on_buf_open(bufnr, "")
 
-  t.assert_nil(buf.get_loaded_bufnrs()[filepath], "loaded filepath")
+  t.assert_nil(buf.locate_bufnr(filepath), "cleared filepath")
 end)
 
 t:test("Windows case-only rename preserves case-fold identity", function()
@@ -151,9 +150,8 @@ t:test("refreshing a stale owner preserves a reused filepath", function()
   buf.on_buf_open(reused_bufnr, old_filepath)
   buf.on_buf_open(renamed_bufnr, new_filepath)
 
-  local loaded_bufnrs = buf.get_loaded_bufnrs()
-  t.assert_eq(renamed_bufnr, loaded_bufnrs[new_filepath], "renamed loaded filepath")
-  t.assert_eq(reused_bufnr, loaded_bufnrs[old_filepath], "reused loaded filepath")
+  t.assert_eq(renamed_bufnr, buf.locate_bufnr(new_filepath), "renamed filepath")
+  t.assert_eq(reused_bufnr, buf.locate_bufnr(old_filepath), "reused filepath")
 end)
 
 t:test("closing a stale owner preserves a reused filepath", function()
@@ -165,7 +163,7 @@ t:test("closing a stale owner preserves a reused filepath", function()
   buf.on_buf_open(reused_bufnr, filepath)
   buf.on_buf_close(stale_bufnr)
 
-  t.assert_eq(reused_bufnr, buf.get_loaded_bufnrs()[filepath], "reused loaded filepath")
+  t.assert_eq(reused_bufnr, buf.locate_bufnr(filepath), "reused filepath")
 end)
 
 t:test("Windows case-fold owner survives another buffer rename", function()
@@ -180,8 +178,7 @@ t:test("Windows case-fold owner survives another buffer rename", function()
   buf.on_buf_open(reused_bufnr, reused_filepath)
   buf.on_buf_open(renamed_bufnr, "C:\\Renamed.lua")
 
-  local loaded_bufnrs = buf.get_loaded_bufnrs()
-  t.assert_eq(reused_bufnr, buf.lookup_bufnr(loaded_bufnrs, old_filepath), "reused case-fold filepath")
+  t.assert_eq(reused_bufnr, buf.locate_bufnr(old_filepath), "reused case-fold filepath")
 end)
 
 ---Types `keys` in a new buffer shown in the current window, then `<F2>`, mapped in `modes` to call `read`, then `after`,

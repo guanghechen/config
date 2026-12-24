@@ -1,12 +1,6 @@
 ---@diagnostic disable-next-line: unused-local
 local __module_name__ = "dot.context.editor.theme" ---@type string
 
----@class dot.context.theme.ILoadIntegrationParams
----@field public theme                  dot.e.ThemeFullName
----@field public transparency           boolean
----@field public integration            dot.e.ThemeIntegration
----@field public nsnr                   ?integer
-
 ---@class dot.context.theme.ILoadThemeParams
 ---@field public theme                  dot.e.ThemeFullName
 ---@field public transparency           boolean
@@ -22,7 +16,6 @@ local __module_name__ = "dot.context.editor.theme" ---@type string
 ---@field public transparency           stl.c.Observable
 ---@field public username               stl.c.Observable
 ---
----@field public apply_integration      fun(params: dot.context.theme.ILoadIntegrationParams): nil
 ---@field public apply_theme            fun(params: dot.context.theme.ILoadThemeParams): stl.t.theme.IScheme|nil
 ---@field public get_scheme             fun(theme: dot.e.ThemeFullName): stl.t.theme.IScheme | nil
 ---@field public reload_theme           fun(): nil
@@ -135,30 +128,6 @@ local _defaults = M.defaults() ---@type dot.context.theme.data
 M.theme = stl.c.Observable.from_value(_defaults.theme)
 M.transparency = stl.c.Observable.from_value(_defaults.transparency)
 M.username = stl.c.Observable.from_value(_defaults.username)
-
----@param params                        dot.context.theme.ILoadIntegrationParams
----@return nil
-function M.apply_integration(params)
-  local theme = params.theme ---@type dot.e.ThemeFullName
-  local transparency = params.transparency ---@type boolean
-  local integration = params.integration ---@type dot.e.ThemeIntegration
-  local nsnr = params.nsnr or 0 ---@type integer
-
-  local scheme = M.get_scheme(theme)
-  if scheme ~= nil then
-    ---@type stl.t.theme.IContext
-    local themeContext = {
-      theme = scheme.theme,
-      variant = scheme.variant,
-      scheme = scheme,
-      transparency = transparency,
-    }
-    local hlgroup_map = gen_hlgroup_map(integration, themeContext)
-    local uxTheme = stl.c.Theme.new()
-    uxTheme:registers(hlgroup_map)
-    uxTheme:apply({ nsnr = nsnr, scheme = scheme })
-  end
-end
 
 ---@param params                        dot.context.theme.ILoadThemeParams
 ---@return stl.t.theme.IScheme|nil

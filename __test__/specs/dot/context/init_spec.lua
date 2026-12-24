@@ -49,19 +49,6 @@ t:test("watch_changes watches only an existing editor state file", function()
           return { schedule = function() end }
         end,
       },
-      Subscriber = {
-        new = function(props)
-          return props
-        end,
-      },
-      Ticker = {
-        new = function()
-          return {
-            subscribe = function() end,
-            tick = function() end,
-          }
-        end,
-      },
     },
     fn = {
       falsy = function()

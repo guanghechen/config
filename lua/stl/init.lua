@@ -16,7 +16,6 @@ local c__mods = {
   Subscriber = "stl.c.subscriber",
   Subscribers = "stl.c.subscribers",
   Theme = "stl.c.theme",
-  Ticker = "stl.c.ticker",
 }
 
 ---@class stl.c
@@ -37,7 +36,6 @@ local c__mods = {
 ---@field public Subscriber             stl.c.Subscriber
 ---@field public Subscribers            stl.c.Subscribers
 ---@field public Theme                  stl.c.Theme
----@field public Ticker                 stl.c.Ticker
 local c = setmetatable({ __mods = c__mods }, {
   __index = function(t, k)
     local m = c__mods[k] ---@type string|nil

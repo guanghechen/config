@@ -1,25 +1,5 @@
----@class stl.t.IDebugCmdParams
----@field public cmd                    string|string[]
----@field public level                  ?integer
----@field public title                  ?string
----@field public args                   ?string[]
----@field public cwd                    ?string
----@field public group                  ?boolean
----@field public notify                 ?boolean
----@field public footer                 ?string
----@field public header                 ?string
----@field public props                  ?table<string, string>
-
 ---@class stl.debug
 local M = {}
-setmetatable(M, {
-  ---@param title                       string|unknown
-  ---@param message                     ?unknown
-  ---@return nil
-  __call = function(self, title, message)
-    self.log(title, message)
-  end,
-})
 
 ---@param message                       ?unknown
 ---@return string
@@ -45,28 +25,6 @@ end
 
 ---@param title                         string|unknown
 ---@param message                       ?unknown
-function M.log(title, message)
-  local text_title, text_content = "", "" ---@type string, string
-  if type(title) == "string" then
-    text_title = title
-    text_content = format_message(message)
-  else
-    text_title = "debug"
-    text_content = format_message(title)
-  end
-
-  vim.notify(text_content, vim.log.levels.DEBUG, {
-    group = nil,
-    title = text_title,
-    message = text_content,
-    timeout = 5000,
-    anonymous = false,
-    silent = false,
-  })
-end
-
----@param title                         string|unknown
----@param message                       ?unknown
 function M.log_silent(title, message)
   local text_title, text_content = "", "" ---@type string, string
   if type(title) == "string" then
@@ -85,28 +43,6 @@ function M.log_silent(title, message)
     anonymous = false,
     silent = true,
   })
-end
-
----@param title                         string|unknown
----@param message                       ?unknown
----@param filepath                      string
-function M.log_to_file(title, message, filepath)
-  local text_title, text_content = "", "" ---@type string, string
-  if type(title) == "string" then
-    text_title = title
-    text_content = format_message(message)
-  else
-    text_title = "debug"
-    text_content = format_message(title)
-  end
-
-  local timestamp = tostring(os.date("%Y-%m-%d %H:%M:%S")) ---@type string
-  local log_line = string.format("[%s] [%s] %s\n", timestamp, text_title, text_content:gsub("\n", " "))
-  local file = io.open(filepath, "a")
-  if file then
-    file:write(log_line)
-    file:close()
-  end
 end
 
 return M

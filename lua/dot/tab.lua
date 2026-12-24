@@ -23,33 +23,6 @@ local M = {}
 
 ---@param tabnr                         integer
 ---@return nil
-function M.focus_win_fixed(tabnr)
-  local winnr_fixed = M.retrieve_winnr_fixed(tabnr) ---@type integer|nil
-  if winnr_fixed ~= nil then
-    vim.api.nvim_tabpage_set_win(tabnr, winnr_fixed)
-  end
-end
-
----@param tabnr                         integer
----@return nil
-function M.focus_win_float(tabnr)
-  local winnr_float = M.retrieve_winnr_float(tabnr) ---@type integer|nil
-  if winnr_float ~= nil then
-    vim.api.nvim_tabpage_set_win(tabnr, winnr_float)
-  end
-end
-
----@param tabnr                         integer
----@return nil
-function M.focus_win_sourcefile(tabnr)
-  local winnr_sourcefile = M.retrieve_winnr_sourcefile(tabnr) ---@type integer|nil
-  if winnr_sourcefile ~= nil then
-    vim.api.nvim_tabpage_set_win(tabnr, winnr_sourcefile)
-  end
-end
-
----@param tabnr                         integer
----@return nil
 function M.equalize(tabnr)
   if tabnr < 1 or not vim.api.nvim_tabpage_is_valid(tabnr) then
     return
@@ -137,13 +110,6 @@ end
 function M.retrieve_winnr_fixed(tabnr)
   local meta = M.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
   return meta ~= nil and meta.winnr_fixed:snapshot() or nil ---@type integer|nil
-end
-
----@param tabnr                         ?integer
----@return integer|nil
-function M.retrieve_winnr_float(tabnr)
-  local meta = M.resolve(tabnr, false) ---@type dot.tab.IMeta|nil
-  return meta ~= nil and meta.winnr_float:snapshot() or nil ---@type integer|nil
 end
 
 ---@param tabnr                         ?integer

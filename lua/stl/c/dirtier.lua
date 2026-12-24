@@ -21,11 +21,6 @@ function M.new(props)
 end
 
 ---@return boolean
-function M:is_clean()
-  return not self:snapshot() ---@type boolean
-end
-
----@return boolean
 function M:is_dirty()
   return self:snapshot() ---@type boolean
 end

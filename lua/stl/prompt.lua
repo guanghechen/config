@@ -338,18 +338,6 @@ M.templates = {
   },
 }
 
----Get a prompt template by name.
----@param name                          string
----@return stl.prompt.ITemplate|nil
-function M.get_template(name)
-  for _, t in ipairs(M.templates) do
-    if t.name == name then
-      return t
-    end
-  end
-  return nil
-end
-
 ----------------------------------------------------------------------------------------------------
 -- Variable Substitution
 ----------------------------------------------------------------------------------------------------

@@ -169,28 +169,6 @@ function M.is_repo_personal_public()
   return reponames ~= nil and vim.list_contains(reponames, reponame) or reposcope == "lazy" ---@type boolean
 end
 
----@return boolean
-function M.is_repo_playground()
-  if not IS_GIT_REPO then
-    return false
-  end
-
-  local workspace = M.workspace() ---@type string
-  local pieces = yoz.path.split(workspace, false) ---@type string[]
-  return vim.list_contains(pieces, "playground")
-end
-
----@return boolean
-function M.is_repo_thirdparty()
-  if not IS_GIT_REPO then
-    return false
-  end
-
-  local workspace = M.workspace() ---@type string
-  local pieces = yoz.path.split(workspace, false) ---@type string[]
-  return vim.list_contains(pieces, "sourcecode") or vim.list_contains(pieces, "sourcecodes")
-end
-
 ---@return string
 function M.workspace()
   return WORKSPACE ---@type string
@@ -245,18 +223,6 @@ end
 ---@return string
 function M.locate_data_filepath(filename)
   return M.join(HOME_NVIM_DATA, filename)
-end
-
----@param filename                      string
----@return string
-function M.locate_log_filepath(filename)
-  return M.locate_workspace_filepath("log/" .. filename)
-end
-
----@param filename                      string
----@return string
-function M.locate_script_filepath(filename)
-  return M.join(HOME_NVIM_CONFIG, "script/" .. filename)
 end
 
 ---@param filename                      string

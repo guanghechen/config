@@ -90,11 +90,6 @@ function M:clear()
   self._stack:clear()
 end
 
----@return stl.t.T[]
-function M:collect()
-  return self._stack:collect()
-end
-
 ---@return stl.c.history.ISerializedData
 function M:dump()
   ---@type stl.c.history.ISerializedData
@@ -137,21 +132,6 @@ function M:go(index)
   return stack:at(present), present
 end
 
----@return boolean
-function M:is_bottom()
-  return self._present <= 1
-end
-
----@return boolean
-function M:is_empty()
-  return self._stack:size() == 0
-end
-
----@return boolean
-function M:is_top()
-  return self._present == self._stack:size()
-end
-
 ---@return fun(): stl.t.T, integer
 function M:iterator()
   local stack = self._stack ---@type stl.c.CircularQueue
@@ -177,17 +157,6 @@ end
 ---@return integer
 function M:present()
   return self._stack:at(self._present), self._present
-end
-
----@return nil
-function M:print()
-  local present = self._present ---@type integer
-  local stack = self._stack:collect() ---@type stl.t.T
-  stl.reporter.info({
-    from = self.fullname,
-    subject = "print",
-    details = { present = present, stack = stack },
-  })
 end
 
 ---@param element                       stl.t.T
@@ -241,22 +210,6 @@ end
 ---@return integer
 function M:size()
   return self._stack:size()
-end
-
----@return stl.t.T|nil
----@return integer
-function M:top()
-  local stack = self._stack ---@type stl.c.CircularQueue
-  return stack:back(), stack:size()
-end
-
----@param element                       stl.t.T
----@return nil
-function M:update_top(element)
-  local stack = self._stack ---@type stl.c.CircularQueue
-  local present = stack:size()
-  self._present = present
-  stack:update(present, element)
 end
 
 return M

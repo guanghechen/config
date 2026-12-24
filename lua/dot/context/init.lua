@@ -54,7 +54,6 @@ local __mods = {
 ---@field public dump                   fun(): dot.context.data
 ---@field public load                   fun(storage: dot.context.storage): nil
 ---@field public save                   fun(storage: dot.context.storage): nil
----@field public get_storage            fun(): dot.context.storage
 ---@field public set_storage            fun(storage: dot.context.storage): nil
 ---
 ---@field public watch_changes          fun(): nil
@@ -249,11 +248,6 @@ function M.save(storage)
   end
 end
 
----@return dot.context.storage
-function M.get_storage()
-  return M._storage
-end
-
 ---@param storage                       dot.context.storage
 ---@return nil
 function M.set_storage(storage)
@@ -268,8 +262,31 @@ end
 
 ---@return nil
 function M.watch_changes()
-  local ticker_editor = stl.c.Ticker.new({ start = 0 })
-  local ticker_workspace = stl.c.Ticker.new({ start = 0 })
+  local scheduler = stl.c.Scheduler.new({
+    name = __module_name__,
+    mode = "throttle",
+    delay = 256,
+    timeout = 3000,
+    silent = stl.fn.falsy,
+    value = stl.c.Observable.from_value(true),
+    task = function()
+      if M._storage.editor then
+        local raw_data = stl.fs.read_json({ filepath = M._storage.editor, silent_on_bad_path = true }) or {}
+        local data = { theme = M.theme.normalize(raw_data.theme) }
+        local snapshot = { theme = M.theme.dump() }
+
+        if
+          data.theme.theme ~= snapshot.theme.theme
+          or data.theme.transparency ~= snapshot.theme.transparency
+          or data.theme.username ~= snapshot.theme.username
+          or not vim.deep_equal(M.behavior.normalize(raw_data.behavior), M.behavior.dump())
+        then
+          M.save({ editor = M._storage.editor })
+        end
+      end
+      return true
+    end,
+  })
 
   stl.fn.observe({ M.theme.theme }, function()
     dot.context.theme.reload_theme()
@@ -311,7 +328,7 @@ function M.watch_changes()
     M.theme.transparency,
     M.theme.username,
   }, function()
-    ticker_editor:tick()
+    scheduler:schedule()
     dot.state.status.dirtier_statusline:mark_dirty()
     dot.state.status.dirtier_tabline:mark_dirty()
     vim.schedule(function()
@@ -347,7 +364,6 @@ function M.watch_changes()
     M.lsp.python_venv_path,
   }
   stl.fn.observe(select_states, function()
-    ticker_workspace:tick()
     dot.state.status.dirtier_statusline:mark_dirty()
     dot.state.status.dirtier_tabline:mark_dirty()
   end, true)
@@ -359,40 +375,6 @@ function M.watch_changes()
   }, function()
     dot.state.status.dirtier_statusline:mark_dirty()
   end)
-
-  local scheduler = stl.c.Scheduler.new({
-    name = __module_name__,
-    mode = "throttle",
-    delay = 256,
-    timeout = 3000,
-    silent = stl.fn.falsy,
-    value = stl.c.Observable.from_value(true),
-    task = function()
-      if M._storage.editor then
-        local raw_data = stl.fs.read_json({ filepath = M._storage.editor, silent_on_bad_path = true }) or {}
-        local data = { theme = M.theme.normalize(raw_data.theme) }
-        local snapshot = { theme = M.theme.dump() }
-
-        if
-          data.theme.theme ~= snapshot.theme.theme
-          or data.theme.transparency ~= snapshot.theme.transparency
-          or data.theme.username ~= snapshot.theme.username
-          or not vim.deep_equal(M.behavior.normalize(raw_data.behavior), M.behavior.dump())
-        then
-          M.save({ editor = M._storage.editor })
-        end
-      end
-      return true
-    end,
-  })
-  ticker_editor:subscribe(
-    stl.c.Subscriber.new({
-      on_next = function()
-        scheduler:schedule()
-      end,
-    }),
-    true
-  )
 
   ---! watch the editor states file changes.
   if M._storage.editor and vim.fn.filereadable(M._storage.editor) ~= 0 then

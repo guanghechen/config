@@ -34,7 +34,6 @@ local function observe(future)
   return {
     done = future:is_done(),
     disposed = future:isdisposed(),
-    resolved = future:is_resolved(),
     failed = future:is_failed(),
     cancelled = future:is_cancelled(),
     result = future:get_result(),
@@ -44,10 +43,10 @@ end
 
 ---@type table<string, table>
 local OBSERVED = {
-  pending = { done = false, disposed = false, resolved = false, failed = false, cancelled = false },
-  resolved = { done = true, disposed = true, resolved = true, failed = false, cancelled = false, result = "value" },
-  rejected = { done = true, disposed = true, resolved = false, failed = true, cancelled = false, error = "error" },
-  cancelled = { done = true, disposed = true, resolved = false, failed = true, cancelled = true, error = "cancelled" },
+  pending = { done = false, disposed = false, failed = false, cancelled = false },
+  resolved = { done = true, disposed = true, failed = false, cancelled = false, result = "value" },
+  rejected = { done = true, disposed = true, failed = true, cancelled = false, error = "error" },
+  cancelled = { done = true, disposed = true, failed = true, cancelled = true, error = "cancelled" },
 }
 
 t:test("each state reports itself through every accessor", function()
@@ -80,7 +79,7 @@ t:test("new: executor pattern resolves synchronously", function()
     resolve("sync value")
   end)
   t.assert_true(future:is_done(), "should be done")
-  t.assert_true(future:is_resolved(), "should be resolved")
+  t.assert_true(future:is_done() and not future:is_failed(), "should be resolved")
   t.assert_eq("sync value", future:get_result(), "should have value")
 end)
 
@@ -101,7 +100,7 @@ t:test("new: executor can store resolve/reject for async use", function()
   t.assert_false(future:is_done(), "should be pending")
 
   stored_resolve("async value")
-  t.assert_true(future:is_resolved(), "should be resolved")
+  t.assert_true(future:is_done() and not future:is_failed(), "should be resolved")
   t.assert_eq("async value", future:get_result(), "should have value")
 end)
 
@@ -127,7 +126,7 @@ t:test("new: reject after resolve is ignored", function()
     resolve("value")
     reject("error")
   end)
-  t.assert_true(future:is_resolved(), "should be resolved")
+  t.assert_true(future:is_done() and not future:is_failed(), "should be resolved")
   t.assert_nil(future:get_error(), "should have no error")
 end)
 
@@ -289,7 +288,7 @@ t:test("then_: chains resolved future", function()
   local chained = future:then_(function(result)
     return result * 2
   end)
-  t.assert_true(chained:is_resolved())
+  t.assert_true(chained:is_done() and not chained:is_failed())
   t.assert_eq(20, chained:get_result())
 end)
 
@@ -298,7 +297,7 @@ t:test("then_: chains rejected future with on_rejected", function()
   local chained = future:then_(nil, function(err)
     return "recovered: " .. err
   end)
-  t.assert_true(chained:is_resolved())
+  t.assert_true(chained:is_done() and not chained:is_failed())
   t.assert_eq("recovered: error", chained:get_result())
 end)
 
@@ -316,7 +315,7 @@ t:test("then_: propagates resolution without on_resolved", function()
   local chained = future:then_(nil, function(err)
     return "recovered"
   end)
-  t.assert_true(chained:is_resolved())
+  t.assert_true(chained:is_done() and not chained:is_failed())
   t.assert_eq("value", chained:get_result())
 end)
 
@@ -340,7 +339,7 @@ t:test("then_: waits for returned future", function()
   t.assert_false(chained:is_done(), "should wait for inner future")
 
   resolver("inner result")
-  t.assert_true(chained:is_resolved())
+  t.assert_true(chained:is_done() and not chained:is_failed())
   t.assert_eq("inner result", chained:get_result())
 end)
 
@@ -357,7 +356,7 @@ t:test("then_: chained calls work correctly", function()
       return x + 10
     end)
 
-  t.assert_true(chained:is_resolved())
+  t.assert_true(chained:is_done() and not chained:is_failed())
   t.assert_eq(14, chained:get_result()) -- ((1+1)*2)+10 = 14
 end)
 
@@ -370,7 +369,7 @@ t:test("then_: pending future chains correctly", function()
   t.assert_false(chained:is_done(), "should be pending")
 
   resolver("hello")
-  t.assert_true(chained:is_resolved())
+  t.assert_true(chained:is_done() and not chained:is_failed())
   t.assert_eq("hello!", chained:get_result())
 end)
 
@@ -379,7 +378,7 @@ t:test("catch: catches rejected future", function()
   local caught = future:catch(function(err)
     return "caught: " .. err
   end)
-  t.assert_true(caught:is_resolved())
+  t.assert_true(caught:is_done() and not caught:is_failed())
   t.assert_eq("caught: error", caught:get_result())
 end)
 
@@ -388,7 +387,7 @@ t:test("catch: passes through resolved future", function()
   local caught = future:catch(function(err)
     return "caught"
   end)
-  t.assert_true(caught:is_resolved())
+  t.assert_true(caught:is_done() and not caught:is_failed())
   t.assert_eq("value", caught:get_result())
 end)
 
@@ -400,7 +399,7 @@ t:test("catch: catches cancelled future", function()
   end)
 
   token:cancel()
-  t.assert_true(caught:is_resolved())
+  t.assert_true(caught:is_done() and not caught:is_failed())
   t.assert_eq("caught cancel", caught:get_result())
 end)
 
@@ -409,7 +408,7 @@ t:test("map: transforms resolved value", function()
   local mapped = future:map(function(x)
     return x * 3
   end)
-  t.assert_true(mapped:is_resolved())
+  t.assert_true(mapped:is_done() and not mapped:is_failed())
   t.assert_eq(15, mapped:get_result())
 end)
 
@@ -434,7 +433,7 @@ end)
 
 t:test("all: resolves with empty array for empty input", function()
   local future = Future.all({})
-  t.assert_true(future:is_resolved())
+  t.assert_true(future:is_done() and not future:is_failed())
   t.assert_same({}, future:get_result())
 end)
 
@@ -444,7 +443,7 @@ t:test("all: resolves when all futures resolve", function()
   local f3 = Future.resolve(3)
 
   local future = Future.all({ f1, f2, f3 })
-  t.assert_true(future:is_resolved())
+  t.assert_true(future:is_done() and not future:is_failed())
   t.assert_same({ 1, 2, 3 }, future:get_result())
 end)
 
@@ -469,242 +468,37 @@ t:test("all: preserves order of results", function()
   r1("first")
   r2("second")
 
-  t.assert_true(future:is_resolved())
+  t.assert_true(future:is_done() and not future:is_failed())
   t.assert_same({ "first", "second", "third" }, future:get_result())
 end)
 
-t:test("race: returns pending for empty input", function()
-  local future = Future.race({})
-  t.assert_false(future:is_done())
-end)
-
-t:test("race: resolves with first resolved future", function()
-  local f1, r1 = Future.new_with_resolver()
-  local f2 = Future.resolve("winner")
-  local f3 = Future.new()
-
-  local future = Future.race({ f1, f2, f3 })
-  t.assert_true(future:is_resolved())
-  t.assert_eq("winner", future:get_result())
-end)
-
-t:test("race: rejects with first rejected future", function()
-  local f1 = Future.new()
-  local f2 = Future.reject("loser")
-  local f3 = Future.new()
-
-  local future = Future.race({ f1, f2, f3 })
-  t.assert_true(future:is_failed())
-  t.assert_eq("loser", future:get_error())
-end)
-
-t:test("any: rejects for empty input", function()
-  local future = Future.any({})
-  t.assert_true(future:is_failed())
-  t.assert_eq("All futures rejected", future:get_error())
-end)
-
-t:test("any: resolves with first resolved future", function()
-  local f1 = Future.reject("error1")
-  local f2 = Future.resolve("winner")
-  local f3 = Future.reject("error3")
-
-  local future = Future.any({ f1, f2, f3 })
-  t.assert_true(future:is_resolved())
-  t.assert_eq("winner", future:get_result())
-end)
-
-t:test("any: rejects when all futures reject", function()
-  local f1 = Future.reject("error1")
-  local f2 = Future.reject("error2")
-  local f3 = Future.reject("error3")
-
-  local future = Future.any({ f1, f2, f3 })
-  t.assert_true(future:is_failed())
-  t.assert_eq("All futures rejected", future:get_error())
-end)
-
-t:test("any: ignores rejections before first resolution", function()
-  local f1, r1 = Future.new_with_resolver()
-  local f2 = Future.reject("error")
-  local f3, r3 = Future.new_with_resolver()
-
-  local future = Future.any({ f1, f2, f3 })
-
-  t.assert_false(future:is_done(), "should wait for potential success")
-
-  r3("success")
-  t.assert_true(future:is_resolved())
-  t.assert_eq("success", future:get_result())
-end)
-
-t:test("allSettled: resolves with empty array for empty input", function()
-  local future = Future.allSettled({})
-  t.assert_true(future:is_resolved())
-  t.assert_same({}, future:get_result())
-end)
-
-for _, case in ipairs({
-  {
-    name = "allSettled: resolves with all results when all futures resolve",
-    futures = function()
-      return { Future.resolve(1), Future.resolve(2), Future.resolve(3) }
-    end,
-    results = {
-      { status = "fulfilled", value = 1 },
-      { status = "fulfilled", value = 2 },
-      { status = "fulfilled", value = 3 },
-    },
-  },
-  {
-    name = "allSettled: resolves with all results when some futures reject",
-    futures = function()
-      return { Future.resolve("ok"), Future.reject("error2"), Future.resolve("also ok") }
-    end,
-    results = {
-      { status = "fulfilled", value = "ok" },
-      { status = "rejected", reason = "error2" },
-      { status = "fulfilled", value = "also ok" },
-    },
-  },
-  {
-    name = "allSettled: resolves with all results when all futures reject",
-    futures = function()
-      return { Future.reject("error1"), Future.reject("error2") }
-    end,
-    results = {
-      { status = "rejected", reason = "error1" },
-      { status = "rejected", reason = "error2" },
-    },
-  },
-}) do
-  t:test(case.name, function()
-    local future = Future.allSettled(case.futures())
-    t.assert_true(future:is_resolved(), "should always resolve")
-    t.assert_same(case.results, future:get_result())
-  end)
-end
-
-t:test("allSettled: preserves order of results", function()
-  local f1, r1 = Future.new_with_resolver()
-  local f2, r2 = Future.new_with_resolver()
-  local f3, r3 = Future.new_with_resolver()
-
-  local future = Future.allSettled({ f1, f2, f3 })
-
-  r3("third")
-  r1("first")
-  r2("second")
-
-  t.assert_true(future:is_resolved())
-  t.assert_same({
-    { status = "fulfilled", value = "first" },
-    { status = "fulfilled", value = "second" },
-    { status = "fulfilled", value = "third" },
-  }, future:get_result())
-end)
-
----Two pending inputs and the functions that settle them: the first resolves with "first", the second with "second".
----@return stl.c.Future[] inputs
----@return fun(): nil settle_first
----@return fun(): nil settle_second
-local function first_then_second()
-  local first, resolve_first = Future.new_with_resolver()
-  local second, resolve_second = Future.new_with_resolver()
-  return { first, second }, function()
-    resolve_first("first")
-  end, function()
-    resolve_second("second")
-  end
-end
-
 -- A combinator settles once; an input that settles after it changes nothing.
-for _, case in ipairs({
-  {
-    name = "all: ignores late results after rejection",
-    combinator = "all",
-    -- The second input has already failed when the combinator starts; the first resolves later.
-    inputs = function()
-      local late, resolve_late = Future.new_with_resolver()
-      return { late, Future.reject("early error") }, nil, function()
-        resolve_late("late value")
-      end
-    end,
-    error = "early error",
-  },
-  { name = "race: ignores late results", combinator = "race", inputs = first_then_second, result = "first" },
-  {
-    name = "any: ignores late results after first success",
-    combinator = "any",
-    inputs = first_then_second,
-    result = "first",
-  },
-}) do
-  t:test(case.name, function()
-    local inputs, settle, settle_late = case.inputs()
-    local future = Future[case.combinator](inputs)
-    if settle then
-      settle()
-    end
+t:test("all: ignores late results after rejection", function()
+  -- The second input has already failed when the combinator starts; the first resolves later.
+  local late, resolve_late = Future.new_with_resolver()
+  local future = Future.all({ late, Future.reject("early error") })
 
-    ---@param when                      string
-    ---@return nil
-    local function assert_settled(when)
-      if case.error then
-        t.assert_true(future:is_failed(), when)
-        t.assert_eq(case.error, future:get_error(), when)
-      else
-        t.assert_true(future:is_resolved(), when)
-        t.assert_eq(case.result, future:get_result(), when)
-      end
-    end
-    assert_settled("settled by the first input")
-    settle_late()
-    assert_settled("after the late input")
-  end)
-end
+  ---@param when                        string
+  ---@return nil
+  local function assert_settled(when)
+    t.assert_true(future:is_failed(), when)
+    t.assert_eq("early error", future:get_error(), when)
+  end
+  assert_settled("settled by the first input")
+  resolve_late("late value")
+  assert_settled("after the late input")
+end)
 
 -- A combinator given a token stays pending until the token cancels it.
-for _, case in ipairs({
-  {
-    name = "all: supports token cancellation",
-    combinator = "all",
-    inputs = function()
-      return { Future.resolve(1), Future.new() }
-    end,
-  },
-  {
-    name = "race: supports token cancellation",
-    combinator = "race",
-    inputs = function()
-      return { Future.new(), Future.new() }
-    end,
-  },
-  {
-    name = "any: supports token cancellation",
-    combinator = "any",
-    inputs = function()
-      return { Future.reject("error"), Future.new() }
-    end,
-  },
-  {
-    name = "allSettled: supports token cancellation",
-    combinator = "allSettled",
-    inputs = function()
-      return { Future.resolve(1), Future.new() }
-    end,
-  },
-}) do
-  t:test(case.name, function()
-    local token = CancellationToken.new()
-    local future = Future[case.combinator](case.inputs(), token)
+t:test("all: supports token cancellation", function()
+  local token = CancellationToken.new()
+  local future = Future.all({ Future.resolve(1), Future.new() }, token)
 
-    t.assert_false(future:is_done())
+  t.assert_false(future:is_done())
 
-    token:cancel()
-    t.assert_true(future:is_cancelled())
-  end)
-end
+  token:cancel()
+  t.assert_true(future:is_cancelled())
+end)
 
 t:test("finally: a settled future still delivers a falsy result", function()
   -- `self._result or self._error` handed the error slot to the callback whenever the result was

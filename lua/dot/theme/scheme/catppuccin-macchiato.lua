@@ -72,7 +72,6 @@ local M = {
       subtext1      = "#B8C0E0",
       surface0      = "#363A4F",
       surface1      = "#494D64",
-      surface2      = "#5B6078",
       teal          = "#8BD5CA",
       text          = "#CAD3F5",
       yellow        = "#EED49F",

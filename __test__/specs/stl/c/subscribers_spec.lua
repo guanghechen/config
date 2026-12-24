@@ -28,7 +28,7 @@ t:test("one unsubscribe releases the callback owner without requiring another su
   subscription:unsubscribe()
   collectgarbage("collect")
   t.assert_nil(next(weak), "an inactive subscription retained its subscriber or callback owner")
-  t.assert_eq(0, subscribers:count())
+  t.assert_eq(0, subscribers._subscribing_count)
   subscribers:notify("after unsubscribe")
 end)
 
@@ -79,7 +79,7 @@ t:test("unsubscribe and subscribe inside notification preserve delivery order", 
   t.assert_same({ "first" }, delivered)
   subscribers:notify(2)
   t.assert_same({ "first", "later" }, delivered)
-  t.assert_eq(1, subscribers:count())
+  t.assert_eq(1, subscribers._subscribing_count)
 end)
 
 t:test("publisher disposal releases callbacks even while unsubscribe handles are retained", function()
@@ -89,7 +89,7 @@ t:test("publisher disposal releases callbacks even while unsubscribe handles are
   collectgarbage("collect")
   t.assert_nil(next(weak))
   subscription:unsubscribe()
-  t.assert_eq(0, subscribers:count())
+  t.assert_eq(0, subscribers._subscribing_count)
 end)
 
 t:run()

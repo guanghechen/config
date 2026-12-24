@@ -23,7 +23,6 @@ end)
 
 t:test("C# uses Neovim's cs filetype", function()
   t.assert_true(Filetype.is_cmp_enabled("cs"), "completion")
-  t.assert_true(Filetype.is_language("cs"), "language")
   t.assert_false(Filetype.is_cmp_enabled("csharp"), "nonexistent alias")
 end)
 

@@ -24,7 +24,7 @@ t:test("run_future resolves the async return value", function()
     return "done"
   end)
 
-  t.assert_true(future:is_resolved(), "future")
+  t.assert_true(future:is_done() and not future:is_failed(), "future")
   t.assert_eq("done", future:get_result(), "result")
 end)
 

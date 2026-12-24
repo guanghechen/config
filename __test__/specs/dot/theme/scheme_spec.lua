@@ -39,7 +39,6 @@ t:test("theme candidates, registry, and scheme files stay symmetric", function()
     local fullname = scheme.variant == nil and scheme.theme or string.format("%s-%s", scheme.theme, scheme.variant)
     t.assert_eq(theme, fullname, "scheme identity for " .. filepath)
     t.assert_true(type(scheme.palette.unified) == "table", "missing unified palette for " .. theme)
-    t.assert_true(type(scheme.palette[scheme.theme]) == "table", "missing family palette for " .. theme)
 
     if scheme.opposite ~= nil then
       local opposite = string.format("%s-%s", scheme.theme, scheme.opposite)

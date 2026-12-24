@@ -5,9 +5,7 @@
 local M = {}
 
 M.BUF_UNTITLED = "untitled"
-M.EDITING_INPUT_PREFIX = "@#!dot!#@"
 M.WIN_BUF_HISTORY_CAPACITY = 99
-M.WIN_HISTORY_CAPACITY = 99
 
 ----------------------------------------------------------------------------------------------------
 
@@ -55,25 +53,15 @@ local cn = vim.api.nvim_create_namespace
 ---@class dot.var.nsnr
 M.nsnr = {
   -- stylua: ignore start
-  ai_prompt_preview     = cn("ux:ai:prompt:preview"),
   attach                = cn("ux:attach"),
   cmdline               = cn("ux:cmdline"),
   diagnostic            = cn("ux:diagnostic"),
-  explorer_cursorline   = cn("ux:explorer:cursorline"),
   input_confirmation    = cn("ux:input:confirmation"),
-  matches               = cn("ux:matches"),
   notify                = cn("ux:notify"),
-  picker                = cn("ux:picker"),
-  picker_matches        = cn("ux:picker:matches"),
   picker_preview        = cn("ux:picker:preview"),
   picker_preview_visual = cn("ux:picker:preview:visual"),
-  picker_result         = cn("ux:picker:result"),
-  searcher_matches      = cn("ux:searcher:matches"),
-  searcher_preview      = cn("ux:searcher:preview"),
-  searcher_result       = cn("ux:searcher:result"),
   searcher_searched     = cn("ux:searcher:searched"),
   searcher_searched_cur = cn("ux:searcher:searched:cur"),
-  select                = cn("ux:select"),
   view_plainfile        = cn("ux:view:plainfile"),
   virtcolumn            = cn("ux:virtcolumn"),
   -- stylua: ignore end

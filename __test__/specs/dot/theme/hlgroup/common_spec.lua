@@ -11,7 +11,7 @@ t:test("common highlights use the selected mode palette and relink on mode chang
   local context = support.context_for("vsc-dark-modern")
   local modes_color_map = require("dot.theme.hlgroup.basic.vsc").gen_modes_color_map(context)
   local map = common.gen_hlgroup_map(context, modes_color_map)
-  local applied = support.apply_integration(t, "common", context)
+  local applied = support.apply_theme(t, context)
   t.assert_eq(tonumber(modes_color_map.insert:sub(2), 16), applied.ms_none_insert.fg)
   t.assert_eq(context.scheme.palette.vsc.accentPurple, map.ms_none_insert.fg)
   t.assert_eq(context.scheme.palette.vsc.accentAqua, map.mf_bg0_normal.bg)

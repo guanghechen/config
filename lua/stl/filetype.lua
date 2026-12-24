@@ -107,58 +107,6 @@ local filetypes = {
     [M.NOTEPAD] = true,
     [M.TERM] = true,
   },
-  language = {
-    -- stylua: ignore start
-    assembly         = true,
-    bash             = true,
-    conf             = true,
-    cpp              = true,
-    cs               = true,
-    css              = true,
-    dart             = true,
-    dockerfile       = true,
-    elixir           = true,
-    erlang           = true,
-    fish             = true,
-    fortran          = true,
-    fsharp           = true,
-    go               = true,
-    groovy           = true,
-    haskell          = true,
-    html             = true,
-    ini              = true,
-    java             = true,
-    javascript       = true,
-    javascriptreact  = true,
-    json             = true,
-    json5            = true,
-    jsonc            = true,
-    julia            = true,
-    kotlin           = true,
-    lua              = true,
-    makefile         = true,
-    markdown         = true,
-    nim              = true,
-    ['objective-c']  = true,
-    pascal           = true,
-    powershell       = true,
-    ps1              = true,
-    python           = true,
-    rust             = true,
-    scala            = true,
-    sh               = true,
-    shell            = true,
-    sql              = true,
-    swift            = true,
-    tmux             = true,
-    toml             = true,
-    typescript       = true,
-    typescriptreact  = true,
-    vue              = true,
-    xml              = true,
-    yaml             = true,
-    -- stylua: ignore end
-  },
   markdown = {
     [M.IMAGE_VIEWER] = true,
     [M.NOTEPAD] = true,
@@ -299,15 +247,6 @@ function M.is_cmp_enabled(filetype)
     return false
   end
   return filetypes.code[filetype] == true
-end
-
----@param filetype                      string|nil
----@return boolean
-function M.is_language(filetype)
-  if filetype == nil or #filetype < 1 then
-    return false
-  end
-  return filetypes.language[filetype] == true
 end
 
 ---@param filetype                      string|nil

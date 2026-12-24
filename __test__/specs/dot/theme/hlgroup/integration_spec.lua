@@ -9,7 +9,7 @@ t:patch_global("dot", require("dot"))
 
 t:test("symlink tints blend the active theme's link and Git colors with Git dominant", function()
   for _, name in ipairs(dot.var.themes) do
-    local groups = support.apply_integration(t, "explorer", support.context_for(name))
+    local groups = support.apply_theme(t, support.context_for(name))
     local link_color = groups.m_ex_symlink.fg
     for _, status in ipairs({
       "add",
@@ -51,19 +51,31 @@ t:test("every category falls back to unified when its theme implementation is ab
   local context = support.context_for("vsc-dark-modern")
   context.scheme = vim.deepcopy(context.scheme)
   context.scheme.theme = "missing-theme"
+  local applied = support.apply_theme(t, context)
+  local maps = {} ---@type table<string, table<string, vim.api.keyset.get_hl_info>>
   for _, category in ipairs(support.CATEGORIES) do
     local module = "dot.theme.hlgroup." .. category
-    local expected = require(module .. ".unified").gen_hlgroup_map(context)
-    local actual = support.apply_integration(t, category, context)
-    t.assert_same(support.render_hlgroup_map(expected), actual, category .. " fallback")
+    maps[category .. " fallback"] = support.render_hlgroup_map(require(module .. ".unified").gen_hlgroup_map(context))
   end
   local modes_color_map = require("dot.theme.hlgroup.basic.unified").gen_modes_color_map(context)
-  local expected = require("dot.theme.hlgroup.common").gen_hlgroup_map(context, modes_color_map)
-  t.assert_same(
-    support.render_hlgroup_map(expected),
-    support.apply_integration(t, "common", context),
-    "mode palette fallback"
-  )
+  maps["mode palette fallback"] =
+    support.render_hlgroup_map(require("dot.theme.hlgroup.common").gen_hlgroup_map(context, modes_color_map))
+  -- A later category overrides a highlight an earlier one also names, so each map is checked on the names it alone owns.
+  local owners = {} ---@type table<string, integer>
+  for _, map in pairs(maps) do
+    for name in pairs(map) do
+      owners[name] = (owners[name] or 0) + 1
+    end
+  end
+  for label, map in pairs(maps) do
+    local expected, actual = {}, {} ---@type table<string, vim.api.keyset.get_hl_info>, table<string, vim.api.keyset.get_hl_info>
+    for name, hl in pairs(map) do
+      if owners[name] == 1 then
+        expected[name], actual[name] = hl, applied[name]
+      end
+    end
+    t.assert_same(expected, actual, label)
+  end
 end)
 
 t:test("all unified implementations depend only on the unified palette and transparency", function()
@@ -82,22 +94,32 @@ t:test("theme implementations are selected from runtimepath without package.path
   local context = support.context_for("vsc-dark-modern")
   t:patch_table(package.loaded, "dot.theme.hlgroup.lsp.vsc", nil)
   t:patch_table(package, "path", "")
-  local map = support.apply_integration(t, "lsp", context)
+  local map = support.apply_theme(t, context)
   t.assert_eq(tonumber(context.scheme.palette.vsc.tokenInvalid:sub(2), 16), map["@lsp.mod.deprecated"].fg)
 end)
 
 t:test("a theme implementation replaces the entire map without implicit merging", function()
   local context = support.context_for("vsc-dark-modern")
   local expected = { ["@lsp.mod.deprecated"] = { link = "Comment" } }
+  local current = {} ---@type table<string, stl.t.theme.IHlgroup>
   t:patch_table(package.loaded, "dot.theme.hlgroup.lsp.vsc", nil)
   t:patch_table(package.preload, "dot.theme.hlgroup.lsp.vsc", function()
     return {
       gen_hlgroup_map = function()
-        return expected
+        return current
       end,
     }
   end)
-  t.assert_same(support.render_hlgroup_map(expected), support.apply_integration(t, "lsp", context))
+  -- The theme's other integrations may name a unified LSP highlight themselves; those names cannot show a merge.
+  local others = support.apply_theme(t, context)
+  current = expected
+  local applied = support.apply_theme(t, context)
+  t.assert_same(support.render_hlgroup_map(expected)["@lsp.mod.deprecated"], applied["@lsp.mod.deprecated"])
+  for name in pairs(require("dot.theme.hlgroup.lsp.unified").gen_hlgroup_map(context)) do
+    if expected[name] == nil and others[name] == nil then
+      t.assert_nil(applied[name], name .. " merged from unified")
+    end
+  end
 end)
 
 for _, scenario in ipairs({
@@ -124,7 +146,7 @@ for _, scenario in ipairs({
     context.scheme = vim.deepcopy(context.scheme)
     context.scheme.theme = "__test_failure__"
     t.assert_error(function()
-      support.apply_integration(t, "lsp", context)
+      support.apply_theme(t, context)
     end, scenario.message, scenario.name)
   end)
 end
@@ -137,13 +159,13 @@ t:test("generator failures and incomplete implementations never use unified", fu
     end,
   })
   t.assert_error(function()
-    support.apply_integration(t, "lsp", context)
+    support.apply_theme(t, context)
   end, "highlight generation failed")
 
   t:patch_table(package.loaded, "dot.theme.hlgroup.lsp.vsc", {})
   t.assert_false(
     pcall(function()
-      return support.apply_integration(t, "lsp", context)
+      return support.apply_theme(t, context)
     end),
     "missing generator"
   )

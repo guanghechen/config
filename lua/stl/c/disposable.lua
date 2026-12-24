@@ -26,15 +26,6 @@ function M.new(props)
   return self
 end
 
----@param unsubscribable                stl.c.IUnsubscribable
-function M.from_unsubscribable(unsubscribable)
-  return M.new({
-    on_dispose = function()
-      unsubscribable:unsubscribe()
-    end,
-  })
-end
-
 ---@return boolean
 function M:isdisposed()
   return self._disposed

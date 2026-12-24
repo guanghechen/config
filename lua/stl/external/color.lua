@@ -38,16 +38,6 @@ function M.int2hex(val)
   return string.format("#%02x%02x%02x", val, g, b)
 end
 
--- Convert a hex color value to RGB ratio
--- @param hex: The hex color value
--- @return r: Red (0-100)
--- @return g: Green (0-100)
--- @return b: Blue (0-100)
-function M.hex2rgb_ratio(hex)
-  local r, g, b = M.hex2rgb(hex)
-  return math.floor(r / 255 * 100), math.floor(g / 255 * 100), math.floor(b / 255 * 100)
-end
-
 -- Convert an RGB color value to hex
 -- @param r: Red (0-255)
 -- @param g: Green (0-255)
@@ -170,39 +160,6 @@ function M.hsl2hex(h, s, l)
   return M.rgb2hex(r, g, b)
 end
 
--- Change the hue of a color by a given amount
--- @param hex The hex color value
--- @param amount The amount to change the hue.
---               Negative values decrease the hue, positive values increase it.
--- @return The hex color value
-function M.change_hex_hue(hex, percent)
-  local h, s, l = M.hex2hsl(hex)
-  -- Convert percentage to a degree shift
-  local shift = (percent / 100) * 360
-  h = (h + shift) % 360
-  if h < 0 then
-    h = h + 360
-  end
-  return M.hsl2hex(h, s, l)
-end
-
--- Desaturate or saturate a color by a given percentage
--- @param hex The hex color value
--- @param percent The percentage to desaturate or saturate the color.
---                Negative values desaturate the color, positive values saturate it
--- @return The hex color value
-function M.change_hex_saturation(hex, percent)
-  local h, s, l = M.hex2hsl(hex)
-  s = s + (percent / 100)
-  if s > 1 then
-    s = 1
-  end
-  if s < 0 then
-    s = 0
-  end
-  return M.hsl2hex(h, s, l)
-end
-
 -- Lighten or darken a color by a given percentage
 -- @param hex The hex color value
 -- @param percent The percentage to lighten or darken the color.
@@ -218,52 +175,6 @@ function M.change_hex_lightness(hex, percent)
     l = 0
   end
   return M.hsl2hex(h, s, l)
-end
-
--- Compute a gradient between two colors
--- @param hex1 The first hex color value
--- @param hex2 The second hex color value
--- @param steps The number of steps to compute
--- @return A table of hex color values
-function M.compute_gradient(hex1, hex2, steps)
-  local h1, s1, l1 = M.hex2hsl(hex1)
-  local h2, s2, l2 = M.hex2hsl(hex2)
-  local h, s, l
-  local h_step = (h2 - h1) / (steps - 1)
-  local s_step = (s2 - s1) / (steps - 1)
-  local l_step = (l2 - l1) / (steps - 1)
-  local gradient = {}
-
-  for i = 0, steps - 1 do
-    h = h1 + (h_step * i)
-    s = s1 + (s_step * i)
-    l = l1 + (l_step * i)
-    gradient[i + 1] = M.hsl2hex(h, s, l)
-  end
-
-  return gradient
-end
-
--- Generate complementary colors
--- @param hex The hex color value (string)
--- @param count The number of complementary colors to generate
--- @return A table containing the complementary colors in hex format
-function M.hex2complementary(hex, count)
-  local h, s, l = M.hex2hsl(hex)
-  local complementary_colors = {}
-
-  -- Calculate the hue for the complementary color (180 degrees shift)
-  local complementary_hue = (h + 180) % 360
-
-  -- Create a gradient of colors by slightly varying the complementary hue
-  local hue_step = 360 / count
-  for i = 0, count - 1 do
-    local new_hue = (complementary_hue + (hue_step * i)) % 360
-    local complementary_hex = M.hsl2hex(new_hue, s, l)
-    table.insert(complementary_colors, complementary_hex)
-  end
-
-  return complementary_colors
 end
 
 -- Mix two colors with a given percentage.

@@ -80,7 +80,7 @@ Key capabilities:
 
 - Environment/runtime helpers (`stl.env`, `stl.shell`, `stl.tmux`)
 - Common utilities (`stl.string`, `stl.table`, `stl.fs`)
-- OS boundary layer (`stl.os.path`, `stl.os.fs`) for filepath/os_path conversion and filesystem facade
+- OS boundary layer (`stl.os.path`) for filepath/os_path conversion
 - UI/runtime primitives (`stl.icon`, `stl.fileicon`, `stl.filetype`, `stl.reporter`)
 - Async and state primitives in `stl.c.*` (`Observable`, `Future`, `Scheduler`, `History`, `CancellationToken`, etc.)
 
