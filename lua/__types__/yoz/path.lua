@@ -4,9 +4,6 @@
 ---@class yoz.path
 local M = {}
 
----@type string
-M.SEP = ""
-
 ---@param filepath                      string
 ---@return string
 function M.basename(filepath) end
@@ -30,10 +27,6 @@ function M.is_absolute(filepath) end
 ---@return boolean
 function M.is_descendant(from, to) end
 
----@param filepath                      string
----@return boolean
-function M.is_dirpath(filepath) end
-
 ---@param from                          string
 ---@param to                            string
 ---@param keep_trailing_slash           boolean
@@ -54,9 +47,6 @@ function M.relative(from, to, keep_trailing_slash, sep) end
 ---@param sep                           string
 ---@return string
 function M.resolve(from, to, keep_trailing_slash, sep) end
-
----@return string
-function M.get_cwd() end
 
 ---@param cwd                           string
 ---@return nil

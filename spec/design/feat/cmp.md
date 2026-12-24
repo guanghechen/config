@@ -222,7 +222,8 @@ buffer 词条必须是有效 UTF-8；含原始非法字节的词条被跳过，�
 `friendly-snippets` 作为数据依赖按需加载；本地和 package.json snippets 按 filetype 缓存。
 snippet 只回应其触发词的开头：Rust 排序后，query 须非空且为触发词的前缀（不区分大小写），不做 label 模糊匹配。
 因此 `{`、`.` 等触发字符之后的空 query 和普通单词（如 `aa` 之于 `bold and italic`）都不会带出 snippet。
-词典使用 `yoz.dict.search`，slash commands 保留独立 edit range。
+词典在已排序的小写词表 `stl.dict.en` 中二分定位与关键词前三个字母相同的词段：三个字母时按词序取词；更长时按其余部分
+的子串或子序列命中评分，无命中时取段内最短的词；至多 20 个。slash commands 保留独立 edit range。
 
 Cmdline 候选、Lua namespace、option/custom-command prefix、文件转义和 PATH 扫描均由 Neovim 原生补全处理。
 `:` 自动显示，`/`、`?`、`@` 由按键触发；不经过 Insert sources，也不维护 ghost text 或临时改写 PATH。

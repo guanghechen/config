@@ -3,8 +3,7 @@
     "lsp/yamlls.lua",
     "lua/era/m/image/terminal.lua",
     "lua/stl/dict/",
-    "lua/stl/fileicon.lua",
-    "rust/yoz/src/dict/en.rs"
+    "lua/stl/fileicon.lua"
   ],
   "import": [
     "~/.config/cspell/cspell.json"

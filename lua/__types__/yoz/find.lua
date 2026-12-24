@@ -6,11 +6,7 @@ local M = {}
 
 ---@class yoz.find.IFindFilesOptions
 ---@field public cwd                    string
----@field public flag_case_sensitive    boolean
 ---@field public flag_gitignore         boolean
----@field public flag_regex             boolean
----@field public search_pattern         string
----@field public search_paths           string
 ---@field public include_patterns       string Comma-separated globs a file must match one of; empty lists every file.
 ---@field public exclude_patterns       string
 

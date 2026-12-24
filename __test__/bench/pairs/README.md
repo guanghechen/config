@@ -33,7 +33,7 @@ cargo test --manifest-path rust/Cargo.toml -p yoz --release --lib pairs::perf_te
 | lua-20k        | `lua/**/*.lua`（不含 `lua/stl/dict`）前 20,000 行                                     |
 | lua-max        | 同上，至 3,000,000 字节                                                               |
 | rust-2k        | `rust/yoz/src/ux/filetree/jobs.rs`                                                    |
-| rust-20k、max  | `rust/**/*.rs`（不含词典）前 20,000 行；重复至 3,000,000 字节                         |
+| rust-20k、max  | `rust/**/*.rs` 前 20,000 行；重复至 3,000,000 字节                                    |
 | javascript-20k | `*.mjs`、`*.js` 重复至 20,000 行                                                      |
 | json-20k       | friendly-snippets 的 `snippets/**/*.json` 前 20,000 行                                |
 | markdown-20k   | `*.md` 重复至 20,000 行                                                               |

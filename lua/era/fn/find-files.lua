@@ -121,11 +121,7 @@ local function refresh(picker, rootpath)
   ---@type yoz.find.IFindFilesOptions
   local find_files_options = {
     cwd = yoz.canonical_path.to_os_path(rootpath),
-    flag_case_sensitive = false,
     flag_gitignore = enabled_gitignore,
-    flag_regex = false,
-    search_pattern = "",
-    search_paths = "",
     include_patterns = table.concat(includes, ","),
     exclude_patterns = table.concat(excludes, ","),
   }

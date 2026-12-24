@@ -27,9 +27,10 @@ t:test("to_os_path converts only canonical separators", function()
     "folder/",
     "//server/share/folder/file",
   } ---@type string[]
+  local sep = vim.fn.has("win32") == 1 and "\\" or "/" ---@type string
 
   for _, input in ipairs(cases) do
-    local expected = input:gsub("/", native.path.SEP) ---@type string
+    local expected = input:gsub("/", sep) ---@type string
     t.assert_eq(expected, native.canonical_path.to_os_path(input), input)
   end
 

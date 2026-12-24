@@ -50,7 +50,6 @@ Compiled Rust native module (`lua/yoz.so` on Unix, `lua/yoz.dll` on Windows; no 
 Submodules:
 
 - `yoz.canonical_path`: slash-only canonical path operations and filepath/os_path conversion
-- `yoz.dict`: dictionary search for English word completion
 - `yoz.completion`: immutable candidate snapshots, Unicode fuzzy/typo matching, global ranking and acceptance history
 - `yoz.find`: file finding (fd-like) on a cancellable parallel worker job
 - `yoz.fuzzy`: fzf-style matching over native corpora: extended syntax, scoring, weighted ranking and Treeview id handles

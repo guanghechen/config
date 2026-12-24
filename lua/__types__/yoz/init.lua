@@ -6,7 +6,6 @@
 ---@field public completion             yoz.completion
 ---@field public string                 yoz.string
 ---@field public fn                     yoz.fn
----@field public dict                   yoz.dict
 ---@field public path                   yoz.path
 ---@field public fs                     yoz.fs
 ---@field public fuzzy                  yoz.fuzzy

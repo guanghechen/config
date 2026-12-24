@@ -64,11 +64,11 @@ t:test("dirname matches generic slash operation", function()
 end)
 
 t:test("relative matches generic slash behavior with synchronized CWD", function()
-  local original_cwd = native.path.get_cwd() ---@type string
+  local original_cwd = native.canonical_path.get_cwd() ---@type string
   t:defer(function()
     native.path.set_cwd(original_cwd)
   end)
-  local test_cwd = native.path.SEP == "\\" and "C:\\workspace" or "/workspace" ---@type string
+  local test_cwd = vim.fn.has("win32") == 1 and "C:\\workspace" or "/workspace" ---@type string
   native.path.set_cwd(test_cwd)
 
   local cases = {

@@ -5,8 +5,6 @@ use crate::types::IFindFilesOptions;
 use crate::types::IFindFilesSucceedResult;
 use ignore::overrides::Override;
 use ignore::{DirEntry, ParallelVisitor, ParallelVisitorBuilder, WalkBuilder, WalkState};
-use regex::Regex;
-use regex::RegexBuilder;
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -17,63 +15,22 @@ pub type FindFilesJob = QueryJob<IFindFilesSucceedResult>;
 /// A walk checked before its worker starts, so that a bad pattern fails at once.
 struct Walk {
     cwd: PathBuf,
-    roots: Vec<PathBuf>,
-    matcher: Option<Regex>,
     overrides: Option<Override>,
     gitignore: bool,
 }
 
-fn normalize_root(base: &Path, entry: &str) -> PathBuf {
-    let path = Path::new(entry);
-    if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        base.join(path)
-    }
-}
-
-fn build_matcher(options: &IFindFilesOptions) -> Result<Option<Regex>, String> {
-    if options.search_pattern.trim().is_empty() {
-        return Ok(None);
-    }
-
-    let expression = if options.flag_regex {
-        options.search_pattern.clone()
-    } else {
-        regex::escape(&options.search_pattern)
-    };
-
-    RegexBuilder::new(&expression)
-        .case_insensitive(!options.flag_case_sensitive)
-        .unicode(true)
-        .build()
-        .map(Some)
-        .map_err(|error| format!("Failed to build search pattern: {}", error))
-}
-
 fn prepare(options: &IFindFilesOptions) -> Result<Walk, String> {
     let cwd = PathBuf::from(&options.cwd);
-    let matcher = build_matcher(options)?;
+    // Globs ignore case.
     let overrides = build_overrides(
         &cwd,
         &string::parse_comma_list(&options.include_patterns),
         &string::parse_comma_list(&options.exclude_patterns),
-        options.flag_case_sensitive,
+        false,
     )?;
-
-    let mut roots: Vec<PathBuf> = string::parse_comma_list(&options.search_paths)
-        .iter()
-        .filter(|entry| !entry.is_empty())
-        .map(|entry| normalize_root(&cwd, entry))
-        .collect();
-    if roots.is_empty() {
-        roots.push(cwd.clone());
-    }
 
     Ok(Walk {
         cwd,
-        roots,
-        matcher,
         overrides,
         gitignore: options.flag_gitignore,
     })
@@ -83,7 +40,6 @@ fn prepare(options: &IFindFilesOptions) -> Result<Walk, String> {
 #[derive(Clone, Copy)]
 struct Collect<'s> {
     cwd: &'s Path,
-    matcher: Option<&'s Regex>,
     cancelled: &'s AtomicBool,
     found: &'s Mutex<Vec<String>>,
 }
@@ -125,14 +81,6 @@ impl ParallelVisitor for Visitor<'_> {
         #[cfg(windows)]
         let display = display.replace('\\', "/");
 
-        if self
-            .scope
-            .matcher
-            .is_some_and(|regex| !regex.is_match(&display))
-        {
-            return WalkState::Continue;
-        }
-
         self.filepaths.push(display);
         WalkState::Continue
     }
@@ -149,11 +97,7 @@ impl Drop for Visitor<'_> {
 }
 
 fn collect(walk: Walk, cancelled: &AtomicBool) -> IFindFilesSucceedResult {
-    let mut walk_builder = WalkBuilder::new(&walk.roots[0]);
-    for additional in walk.roots.iter().skip(1) {
-        walk_builder.add(additional);
-    }
-
+    let mut walk_builder = WalkBuilder::new(&walk.cwd);
     walk_builder.hidden(false);
     walk_builder.ignore(walk.gitignore);
     walk_builder.git_ignore(walk.gitignore);
@@ -169,7 +113,6 @@ fn collect(walk: Walk, cancelled: &AtomicBool) -> IFindFilesSucceedResult {
     let found = Mutex::new(Vec::new());
     walk_builder.build_parallel().visit(&mut Collect {
         cwd: &walk.cwd,
-        matcher: walk.matcher.as_ref(),
         cancelled,
         found: &found,
     });
@@ -270,11 +213,7 @@ mod tests {
         let workspace = setup_workspace();
         let options = IFindFilesOptions {
             cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: false,
             flag_gitignore,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: ".".to_string(),
             include_patterns: String::new(),
             exclude_patterns: String::new(),
         };
@@ -287,11 +226,7 @@ mod tests {
         let (_workspace, root) = setup_nested_workspace();
         let options = IFindFilesOptions {
             cwd: root.to_string_lossy().to_string(),
-            flag_case_sensitive: false,
             flag_gitignore,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: ".".to_string(),
             include_patterns: String::new(),
             exclude_patterns: String::new(),
         };
@@ -301,109 +236,11 @@ mod tests {
     }
 
     #[test]
-    fn t_find_files_matches_literal_pattern_case_insensitive() {
-        let workspace = setup_pattern_workspace();
-        let options = IFindFilesOptions {
-            cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: false,
-            flag_gitignore: false,
-            flag_regex: false,
-            search_pattern: "testfile".to_string(),
-            search_paths: String::new(),
-            include_patterns: String::new(),
-            exclude_patterns: String::new(),
-        };
-
-        let files: HashSet<_> = find(&options)
-            .expect("expected successful search")
-            .filepaths
-            .into_iter()
-            .collect();
-
-        assert!(
-            files.contains("nested/TestFile.TXT"),
-            "literal pattern should match nested/TestFile.TXT"
-        );
-        assert!(
-            !files.contains("nested/notes.md"),
-            "literal pattern should not match non-matching files"
-        );
-    }
-
-    #[test]
-    fn t_find_files_matches_regex_pattern_case_sensitive() {
-        let workspace = setup_pattern_workspace();
-        let options = IFindFilesOptions {
-            cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: true,
-            flag_gitignore: false,
-            flag_regex: true,
-            search_pattern: r"nested/.+\.TXT$".to_string(),
-            search_paths: String::new(),
-            include_patterns: String::new(),
-            exclude_patterns: String::new(),
-        };
-
-        let files: HashSet<_> = find(&options)
-            .expect("expected successful search")
-            .filepaths
-            .into_iter()
-            .collect();
-
-        assert!(
-            files.contains("nested/TestFile.TXT"),
-            "regex pattern should match nested/TestFile.TXT"
-        );
-        assert!(
-            !files.contains("nested/notes.md"),
-            "regex pattern should not match nested/notes.md"
-        );
-    }
-
-    #[test]
-    fn t_find_files_respects_search_paths() {
-        let workspace = setup_pattern_workspace();
-        let options = IFindFilesOptions {
-            cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: true,
-            flag_gitignore: false,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: "nested".to_string(),
-            include_patterns: String::new(),
-            exclude_patterns: String::new(),
-        };
-
-        let files: HashSet<_> = find(&options)
-            .expect("expected successful search")
-            .filepaths
-            .into_iter()
-            .collect();
-
-        assert!(
-            files.contains("nested/TestFile.TXT"),
-            "nested files should be returned when search path targets nested directory"
-        );
-        assert!(
-            files.contains("nested/notes.md"),
-            "nested files should include all matching entries"
-        );
-        assert!(
-            !files.contains("root.txt"),
-            "files outside the search path should not be returned"
-        );
-    }
-
-    #[test]
     fn t_find_files_respects_exclude_patterns() {
         let workspace = setup_pattern_workspace();
         let options = IFindFilesOptions {
             cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: true,
             flag_gitignore: false,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: String::new(),
             include_patterns: String::new(),
             exclude_patterns: "*.md".to_string(),
         };
@@ -505,11 +342,7 @@ mod tests {
         let workspace = setup_pattern_workspace();
         let options = IFindFilesOptions {
             cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: true,
             flag_gitignore: false,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: String::new(),
             include_patterns: "*.md,*.rs".to_string(),
             exclude_patterns: "deep/".to_string(),
         };
@@ -539,11 +372,7 @@ mod tests {
 
         let options = IFindFilesOptions {
             cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: false,
             flag_gitignore: false,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: String::new(),
             include_patterns: String::new(),
             exclude_patterns: String::new(),
         };
@@ -560,11 +389,7 @@ mod tests {
         let workspace = setup_pattern_workspace();
         let options = IFindFilesOptions {
             cwd: workspace.path().to_string_lossy().to_string(),
-            flag_case_sensitive: false,
             flag_gitignore: false,
-            flag_regex: false,
-            search_pattern: String::new(),
-            search_paths: String::new(),
             include_patterns: "[".to_string(),
             exclude_patterns: String::new(),
         };

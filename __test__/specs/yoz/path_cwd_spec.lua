@@ -3,15 +3,19 @@ local native = require("yoz")
 
 local t = harness.new()
 
+local WINDOWS = vim.fn.has("win32") == 1 ---@type boolean
+
 ---@param input                         string
 ---@param label                         string
+---@return nil
 local function assert_synced(input, label)
   local dirpath = input .. "/" ---@type string
-  local expected_path = native.path.normalize(dirpath, true, native.path.SEP) ---@type string
   local expected_canonical = native.canonical_path.normalize(dirpath, true) ---@type string
   local expected_canonical_without_trailing = native.canonical_path.normalize(dirpath, false) ---@type string
 
-  t.assert_eq(expected_path, native.path.get_cwd(), label .. " generic CWD")
+  -- The generic CWD is what relative() and is_descendant() resolve a relative path against.
+  t.assert_eq("child", native.path.relative(input, "child", false, "/"), label .. " generic CWD")
+  t.assert_true(native.path.is_descendant(input, "child"), label .. " generic CWD descendant")
   t.assert_eq(expected_canonical, native.canonical_path.get_cwd(), label .. " canonical CWD")
   t.assert_eq(
     expected_canonical_without_trailing,
@@ -20,32 +24,25 @@ local function assert_synced(input, label)
   )
 end
 
----Restores the native CWD, which both setters replace, when the case ends.
+---Restores the native CWD, which the setter replaces, when the case ends.
 ---@return nil
 local function defer_cwd_restore()
-  local cwd = native.path.get_cwd() ---@type string
+  local cwd = native.canonical_path.get_cwd() ---@type string
   t:defer(function()
     native.path.set_cwd(cwd)
   end)
 end
 
 t:test("path setter synchronizes both CWD representations", function()
-  local input = native.path.SEP == "\\" and "C:\\workspace\\path-setter" or "/workspace/path-setter" ---@type string
+  local input = WINDOWS and "C:\\workspace\\path-setter" or "/workspace/path-setter" ---@type string
   defer_cwd_restore()
   native.path.set_cwd(input)
   assert_synced(input, "path setter")
 end)
 
-t:test("canonical setter synchronizes both CWD representations", function()
-  local input = native.path.SEP == "\\" and "C:\\workspace\\canonical-setter" or "/workspace/canonical-setter" ---@type string
-  defer_cwd_restore()
-  native.canonical_path.set_cwd(input)
-  assert_synced(input, "canonical setter")
-end)
-
 t:test("root remains root without a trailing separator", function()
   defer_cwd_restore()
-  native.path.set_cwd(native.path.SEP)
+  native.path.set_cwd(WINDOWS and "\\" or "/")
 
   t.assert_eq("/", native.canonical_path.get_cwd(), "canonical root CWD")
   t.assert_eq("/", native.canonical_path.get_cwd_without_trailing(), "canonical root CWD without trailing separator")
