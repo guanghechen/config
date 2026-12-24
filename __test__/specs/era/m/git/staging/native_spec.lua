@@ -90,11 +90,6 @@ t:test("histogram hunks, selection projection and reconstruction match the Lua o
     local hunks = diff.run_diff(original.lines, modified.lines)
     local saved = vim.deepcopy(hunks)
     local context = string.format("case %d: %q -> %q", case, old_text, new_text)
-    t.assert_same(
-      reference.apply_line_changes(original, modified, hunks),
-      staging.apply_line_changes(original, modified, hunks),
-      context
-    )
     for top = 0, #modified.lines + 1 do
       for bot = top, #modified.lines + 1 do
         local label = context .. string.format(" [%d,%d]", top, bot)
@@ -127,38 +122,6 @@ t:test("histogram hunks, selection projection and reconstruction match the Lua o
   end
 end)
 
-t:test("single-hunk APIs preserve EOF nil/false, anchors and copy ownership", function()
-  for _, texts in ipairs({ { "a\nb\nc", "A\nB\nC" }, { "a\nb\n", "b\n" }, { "", "x" }, { "a\nb\n", "A\nb\nC\n" } }) do
-    local original, modified = staging.from_text(texts[1]), staging.from_text(texts[2])
-    local hunks = diff.run_diff(original.lines, modified.lines)
-    for _, hunk in ipairs(hunks) do
-      t.assert_same({ reference.modified_range(hunk) }, { staging.modified_range(hunk) }, "modified range")
-      hunk.removed.no_nl_at_eof = false
-      t.assert_same(reference.invert(hunk), staging.invert(hunk), "explicit false inverted")
-      for top = 0, #modified.lines + 1 do
-        for bot = top, #modified.lines + 1 do
-          t.assert_same(reference.touches(hunk, top, bot), staging.touches(hunk, top, bot), "touches")
-          local expected, actual = reference.intersect(hunk, top, bot), staging.intersect(hunk, top, bot)
-          t.assert_same(expected, actual, "intersection")
-          if actual then
-            t.assert_true(
-              actual ~= hunk and actual.added ~= hunk.added and actual.removed ~= hunk.removed,
-              "fresh hunk and nodes"
-            )
-            t.assert_true(
-              actual.added.lines ~= hunk.added.lines and actual.removed.lines ~= hunk.removed.lines,
-              "fresh arrays"
-            )
-          end
-        end
-      end
-      for _, peer in ipairs(hunks) do
-        t.assert_same(reference.less(hunk, peer), staging.less(hunk, peer), "ordering")
-      end
-    end
-  end
-end)
-
 t:test("reconstruction uses captured lines, not a second parse of document.text", function()
   local original = staging.from_text("a\nb\n")
   original.lines[1] = "literal\r"
@@ -166,13 +129,13 @@ t:test("reconstruction uses captured lines, not a second parse of document.text"
   local hunks = diff.run_diff({ "a", "b", "" }, modified.lines)
   t.assert_same(
     reference.apply_line_changes(original, modified, hunks),
-    staging.apply_line_changes(original, modified, hunks),
+    staging.apply_selection(original, modified, hunks, 1, #modified.lines, "stage_partial"),
     "literal CR in buffer line"
   )
   original.text = "a\r\nb\n"
   t.assert_same(
     reference.apply_line_changes(original, modified, hunks),
-    staging.apply_line_changes(original, modified, hunks),
+    staging.apply_selection(original, modified, hunks, 1, #modified.lines, "stage_partial"),
     "mixed-EOL encoded text"
   )
 end)
@@ -182,15 +145,18 @@ t:test("malformed spans fail before returning writable text", function()
   local hunks = diff.run_diff(original.lines, modified.lines)
   hunks[1].removed.start = 3
   t.assert_error(function()
-    staging.apply_line_changes(original, modified, hunks)
+    staging.apply_selection(original, modified, hunks, 1, 1, "stage")
   end, "does not match", "out-of-document span refused with an actionable error")
   hunks[1].removed.start = -1
-  t.assert_false(pcall(staging.apply_line_changes, original, modified, hunks), "negative span refused")
+  t.assert_false(pcall(staging.apply_selection, original, modified, hunks, 1, 1, "stage"), "negative span refused")
   hunks[1].removed.start = 0
-  t.assert_false(pcall(staging.intersect, hunks[1], 1, 1), "zero nonempty span refused")
+  t.assert_false(
+    pcall(staging.apply_selection, original, modified, hunks, 1, 1, "stage_partial"),
+    "zero nonempty span refused"
+  )
   for _, value in ipairs({ 1.5, math.huge, -math.huge, 0 / 0, "1" }) do
     hunks[1].removed.start = value
-    t.assert_false(pcall(staging.apply_line_changes, original, modified, hunks), "inexact span refused")
+    t.assert_false(pcall(staging.apply_selection, original, modified, hunks, 1, 1, "stage"), "inexact span refused")
   end
   hunks[1].removed.start = 1
   hunks[1].added.lines[2] = "unexpected extra line"
@@ -230,7 +196,6 @@ t:test("large documents and selections do not exhaust mlua's reference stack", f
   local modified = staging.from_text(string.rep("b\n", 40000))
   local hunks = diff.run_diff(original.lines, modified.lines)
   t.assert_eq(1, #hunks, "one large hunk")
-  t.assert_eq(modified.text, staging.apply_line_changes(original, modified, hunks), "40k added lines")
   t.assert_eq(
     modified.text,
     staging.apply_selection(original, modified, hunks, 1, 40000, "stage_partial"),
@@ -259,7 +224,6 @@ t:test("large documents and selections do not exhaust mlua's reference stack", f
   original = staging.from_text(table.concat(old_lines, "\n") .. "\n")
   modified = staging.from_text(table.concat(new_lines, "\n") .. "\n")
   t.assert_eq(10000, #many, "more hunks than auxiliary stack slots")
-  t.assert_eq(modified.text, staging.apply_line_changes(original, modified, many), "10k changes")
   t.assert_eq(
     modified.text,
     staging.apply_selection(original, modified, many, 1, 20000, "stage_partial"),

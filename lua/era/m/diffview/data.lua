@@ -47,7 +47,7 @@ end
 ---@param stage_type                  stl.m.diffview.StageTypeEnum
 ---@return era.m.diffview.IFileEntry
 local function convert_status_entry(entry, stage_type)
-  local codes = stage_type == "staged" and entry.staged or entry.unstaged or entry.codes
+  local codes = stage_type == "staged" and entry.staged or entry.unstaged
   local prev_filepath = nil ---@type string|nil
   local old_object_name = nil ---@type string|nil
   local new_object_name = nil ---@type string|nil
@@ -693,85 +693,6 @@ function M.__fetch_log_page_shortstat__(commits, commits_map, skip, per_page, wo
     "--skip=" .. tostring(skip),
     "-n",
     tostring(per_page),
-  }
-
-  local result = stl.git.exec.exec(args, { cwd = workspace }, token):await()
-
-  check_token(token)
-
-  if result.code == 0 then
-    M.__apply_shortstat__(commits_map, result.lines)
-  end
-
-  return commits
-end
-
----Fetch git log (recent commits).
----@async
----@param opts                        { limit: integer|nil }|nil
----@param token                       ?stl.c.CancellationToken
----@return era.m.diffview.ICommit[]
-function M.fetch_log(opts, token)
-  check_token(token)
-
-  local limit = opts and opts.limit or 100
-  local workspace = dot.path.workspace()
-
-  local args = {
-    "log",
-    "--topo-order",
-    LOG_FORMAT,
-    "-n",
-    tostring(limit),
-  }
-
-  local result = stl.git.exec.exec(args, { cwd = workspace }, token):await()
-
-  check_token(token)
-
-  local commits = {} ---@type era.m.diffview.ICommit[]
-  if result.code == 0 then
-    for _, line in ipairs(result.lines) do
-      local commit = parse_log_commit(line)
-      if commit then
-        commits[#commits + 1] = commit
-      end
-    end
-  end
-
-  local graph_lines = require("era.m.diffview.commit_graph").render(commits)
-  local commits_map = {} ---@type table<string, era.m.diffview.ICommit>
-  for index, commit in ipairs(commits) do
-    commit.graph = graph_lines[index]
-    commits_map[commit.hash] = commit
-  end
-
-  -- Fetch shortstat for total insertions/deletions per commit
-  return M.__fetch_log_shortstat__(commits, commits_map, limit, workspace, token)
-end
-
----Fetch shortstat for log commits.
----@async
----@param commits                     era.m.diffview.ICommit[]
----@param commits_map                 table<string, era.m.diffview.ICommit>
----@param limit                       integer
----@param workspace                   string
----@param token                       ?stl.c.CancellationToken
----@return era.m.diffview.ICommit[]
-function M.__fetch_log_shortstat__(commits, commits_map, limit, workspace, token)
-  if #commits == 0 then
-    return commits
-  end
-
-  check_token(token)
-
-  local args = {
-    "log",
-    "--topo-order",
-    "--pretty=format:%H",
-    "--shortstat",
-    "-n",
-    tostring(limit),
   }
 
   local result = stl.git.exec.exec(args, { cwd = workspace }, token):await()

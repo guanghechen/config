@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use crate::git::encoding::{self, Unicode};
-use crate::git::staging::{self, Eol, HunkRange, Intersection, Span};
+use crate::git::staging::{self, Eol, HunkRange, Span};
 use mlua::prelude::*;
 
 use super::integer;
@@ -45,7 +45,6 @@ fn span(node: &LuaTable) -> LuaResult<Span> {
     Span::new(
         usize::try_from(integer(node.get("start")?)?).map_err(LuaError::external)?,
         usize::try_from(integer(node.get("count")?)?).map_err(LuaError::external)?,
-        node.get("no_nl_at_eof")?,
     )
     .map_err(LuaError::external)
 }
@@ -55,65 +54,6 @@ fn hunk_range(hunk: &LuaTable) -> LuaResult<HunkRange> {
         removed: span(&hunk.get::<LuaTable>("removed")?)?,
         added: span(&hunk.get::<LuaTable>("added")?)?,
     })
-}
-
-fn node_table(lua: &Lua, source: &LuaTable, span: Span, offset: usize) -> LuaResult<LuaTable> {
-    let source_lines = source.get::<LuaTable>("lines")?;
-    if offset + span.count() > source_lines.raw_len() {
-        return Err(LuaError::external("Git hunk span exceeds its lines"));
-    }
-    let lines = lua.create_table_with_capacity(span.count(), 0)?;
-    for index in 0..span.count() {
-        lines.raw_push(source_lines.raw_get::<LuaString>(offset + index + 1)?)?;
-    }
-    let result = lua.create_table_with_capacity(0, 4)?;
-    result.set("start", span.start())?;
-    result.set("count", span.count())?;
-    result.set("no_nl_at_eof", span.no_nl_at_eof())?;
-    result.set("lines", lines)?;
-    Ok(result)
-}
-
-fn hunk_table(
-    lua: &Lua,
-    range: HunkRange,
-    removed: &LuaTable,
-    removed_offset: usize,
-    added: &LuaTable,
-    added_offset: usize,
-) -> LuaResult<LuaTable> {
-    let result = lua.create_table_with_capacity(0, 5)?;
-    result.set("type", range.kind())?;
-    result.set("head", range.head())?;
-    result.set("vend", range.added.last())?;
-    result.set(
-        "removed",
-        node_table(lua, removed, range.removed, removed_offset)?,
-    )?;
-    result.set("added", node_table(lua, added, range.added, added_offset)?)?;
-    Ok(result)
-}
-
-fn intersected(lua: &Lua, source: &LuaTable, selection: Intersection) -> LuaResult<LuaTable> {
-    hunk_table(
-        lua,
-        selection.range,
-        &source.get("removed")?,
-        selection.removed_offset,
-        &source.get("added")?,
-        selection.added_offset,
-    )
-}
-
-fn inverted(lua: &Lua, source: &LuaTable, range: HunkRange) -> LuaResult<LuaTable> {
-    hunk_table(
-        lua,
-        range,
-        &source.get("added")?,
-        0,
-        &source.get("removed")?,
-        0,
-    )
 }
 
 struct Document {
@@ -226,22 +166,6 @@ fn rebuild(
     lua.create_string(text)
 }
 
-fn apply_line_changes(
-    lua: &Lua,
-    (original, modified, hunks): (LuaTable, LuaTable, LuaTable),
-) -> LuaResult<LuaString> {
-    let mut ranges = Vec::with_capacity(hunks.raw_len());
-    let mut added = PackedLines::new(0, 0);
-    for hunk in hunks.sequence_values::<LuaTable>() {
-        let hunk = hunk?;
-        let source: LuaTable = hunk.get::<LuaTable>("added")?.get("lines")?;
-        let count = source.raw_len();
-        let lines = added.append(source, 0, count)?;
-        ranges.push((hunk_range(&hunk)?, lines));
-    }
-    rebuild(lua, original, modified, ranges, added)
-}
-
 fn apply_selection(
     lua: &Lua,
     (original, modified, hunks, top, bot, mode): (
@@ -344,41 +268,6 @@ pub(super) fn module(lua: &Lua) -> LuaResult<LuaTable> {
             }
             result.set("lines", lines)?;
             Ok(result)
-        })?,
-    )?;
-    result.set(
-        "apply_line_changes",
-        lua.create_function(apply_line_changes)?,
-    )?;
-    result.set(
-        "modified_range",
-        lua.create_function(|_, hunk: LuaTable| Ok(hunk_range(&hunk)?.modified_range()))?,
-    )?;
-    result.set(
-        "touches",
-        lua.create_function(|_, (hunk, top, bot): (LuaTable, LuaValue, LuaValue)| {
-            Ok(hunk_range(&hunk)?.touches(integer(top)?, integer(bot)?))
-        })?,
-    )?;
-    result.set(
-        "intersect",
-        lua.create_function(|lua, (hunk, top, bot): (LuaTable, LuaValue, LuaValue)| {
-            hunk_range(&hunk)?
-                .intersect(integer(top)?, integer(bot)?)
-                .map(|selection| intersected(lua, &hunk, selection))
-                .transpose()
-        })?,
-    )?;
-    result.set(
-        "invert",
-        lua.create_function(|lua, hunk: LuaTable| {
-            inverted(lua, &hunk, hunk_range(&hunk)?.invert())
-        })?,
-    )?;
-    result.set(
-        "less",
-        lua.create_function(|_, (left, right): (LuaTable, LuaTable)| {
-            Ok(hunk_range(&left)?.sort_key() < hunk_range(&right)?.sort_key())
         })?,
     )?;
     Ok(result)

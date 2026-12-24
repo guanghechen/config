@@ -227,9 +227,8 @@ entry 直接创建，不预先写 intent-to-add。失败释放 FIFO；native 计
 - `reset`：输入 index → buffer，丢弃所有触及的完整 hunk，保留其余变更。
 
 无触及变更返回 `nil`；空字符串是有效的空文件结果。等长 change 可逐行裁剪，不等长 change 保留完整
-removed span，纯删除整块选择；保留 BOF 零锚点和 EOF flag 传播。坐标要求 exact integer；参与重建的 span
-越界或行数不匹配抛错，不会返回部分可写文本。原始 hunks 不被修改；正常生产路径不把中间选区重新展开成 Lua
-hunk tables。
+removed span，纯删除整块选择；保留 BOF 零锚点。坐标要求 exact integer；参与重建的 span
+越界或行数不匹配抛错，不会返回部分可写文本。原始 hunks 不被修改，中间选区也不重新展开成 Lua hunk tables。
 
 `from_text` 的 EOL majority normalization 也在 Rust，CR/CRLF 票数严格超过 LF 时选择 CRLF，平票选择 LF；
 没有换行则使用默认 LF/CRLF。`Document.lines` 保留 final empty sentinel；重建以捕获的 lines 为准，保留各行
@@ -342,8 +341,8 @@ Snapshot API：
 
 - `lookup(path, is_directory?)`：单路径状态，`codes` 为 bitmask；目录返回 code union，文件保留 staged / unstaged 顺序。
 - `equals(other)`：比较 status entries（含 object identity），忽略 numstats 和查询 timing。
-- `changed_files()` / `display()`：按需导出导航列表 / display map；untracked 属于 unstaged 导航列表。
-- `entries()` / `export()`：显式复制为 Lua tables；后者额外包含 status groups 和可选 numstats，供 Diffview 使用。
+- `changed_files()`：按需导出导航列表；untracked 属于 unstaged 导航列表。
+- `entries()` / `export()`：显式复制为 Lua tables；后者额外包含可选 numstats，供 Diffview 与 Git Files 使用。
 - `stats()`：Git process count 与 native elapsed ms，仅用于诊断。`yoz.git.empty_status()` 创建空 snapshot。
 
 代价是 worker/pipe-reader threads、native heap 和至多一个 poll interval 的常规发布延迟；`equals`、单路径

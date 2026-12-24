@@ -89,19 +89,14 @@ pub fn from_text(text: &[u8], default_eol: Eol) -> NormalizedDocument {
 pub struct Span {
     start: usize,
     count: usize,
-    no_nl_at_eof: Option<bool>,
 }
 
 impl Span {
-    pub fn new(start: usize, count: usize, no_nl_at_eof: Option<bool>) -> Result<Self, String> {
+    pub fn new(start: usize, count: usize) -> Result<Self, String> {
         if (start == 0 && count != 0) || start.checked_add(count).is_none() {
             return Err("Invalid Git hunk span".into());
         }
-        Ok(Self {
-            start,
-            count,
-            no_nl_at_eof,
-        })
+        Ok(Self { start, count })
     }
 
     pub fn start(self) -> usize {
@@ -112,10 +107,6 @@ impl Span {
         self.count
     }
 
-    pub fn no_nl_at_eof(self) -> Option<bool> {
-        self.no_nl_at_eof
-    }
-
     pub fn last(self) -> usize {
         self.start + self.count.saturating_sub(1)
     }
@@ -124,9 +115,6 @@ impl Span {
         Self {
             start: self.start + offset,
             count,
-            no_nl_at_eof: self
-                .no_nl_at_eof
-                .filter(|flag| *flag && offset + count >= self.count),
         }
     }
 }
@@ -273,23 +261,6 @@ impl HunkRange {
             self.added.count,
             self.removed.start,
             self.removed.count,
-        )
-    }
-
-    pub fn kind(self) -> &'static str {
-        if self.removed.count == 0 {
-            "add"
-        } else if self.added.count == 0 {
-            "delete"
-        } else {
-            "change"
-        }
-    }
-
-    pub fn head(self) -> String {
-        format!(
-            "@@ -{},{} +{},{} @@",
-            self.removed.start, self.removed.count, self.added.start, self.added.count
         )
     }
 }
@@ -452,8 +423,8 @@ mod tests {
 
     fn range(old_start: usize, old_count: usize, new_start: usize, new_count: usize) -> HunkRange {
         HunkRange {
-            removed: Span::new(old_start, old_count, None).unwrap(),
-            added: Span::new(new_start, new_count, None).unwrap(),
+            removed: Span::new(old_start, old_count).unwrap(),
+            added: Span::new(new_start, new_count).unwrap(),
         }
     }
 
@@ -571,21 +542,9 @@ mod tests {
     }
 
     #[test]
-    fn t_intersection_and_inversion_preserve_the_optional_eof_contract() {
-        let hunk = HunkRange {
-            removed: Span::new(1, 3, Some(true)).unwrap(),
-            added: Span::new(1, 3, Some(false)).unwrap(),
-        };
-        let first = hunk.intersect(1, 1).unwrap().range;
-        assert_eq!(first.removed.no_nl_at_eof(), None);
-        assert_eq!(first.added.no_nl_at_eof(), None);
-        assert_eq!(
-            hunk.intersect(3, 3).unwrap().range.removed.no_nl_at_eof(),
-            Some(true)
-        );
-        assert_eq!(hunk.invert().removed.no_nl_at_eof(), Some(false));
-        assert!(Span::new(0, 1, None).is_err());
-        assert!(Span::new(usize::MAX, 1, None).is_err());
+    fn t_spans_reject_a_nonempty_bof_anchor_and_overflow() {
+        assert!(Span::new(0, 1).is_err());
+        assert!(Span::new(usize::MAX, 1).is_err());
     }
 
     #[test]

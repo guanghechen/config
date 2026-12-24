@@ -51,18 +51,42 @@ local function collect(opts)
   return assert(t.await(status.collect(opts)))
 end
 
+-- The reference also derives these per-entry fields; the native export leaves them out, and lookup() serves the
+-- status a path displays.
+local REFERENCE_ONLY_FIELDS =
+  { "categories", "codes", "path", "stage", "staged_display", "summary", "unstaged_display" }
+
+---@param status_map                    table<string, table>
+---@return table<string, table>
+local function exported_fields(status_map)
+  local result = {} ---@type table<string, table>
+  for path, entry in pairs(status_map) do
+    local copy = vim.deepcopy(entry)
+    for _, field in ipairs(REFERENCE_ONLY_FIELDS) do
+      copy[field] = nil
+    end
+    result[path] = copy
+  end
+  return result
+end
+
 ---@param processes                     integer
 ---@param include_untracked             ?boolean
 ---@return era.m.git.status.ICollectResult
+---@return yoz.git.StatusSnapshot
 local function assert_snapshot_parity(processes, include_untracked)
   local snapshot = collect({ include_untracked = include_untracked })
   t.assert_eq(processes, snapshot:stats(), "default snapshot process count")
   local current = snapshot:export()
   local raw = t.await(reference.collect({ include_numstat = true, include_untracked = include_untracked }))
-  t.assert_same(raw.status_map, current.status_map, "raw and porcelain status maps differ")
-  t.assert_same(raw.status_groups, current.status_groups, "raw and porcelain status groups differ")
+  local expected_map = exported_fields(raw.status_map)
+  t.assert_same(expected_map, current.status_map, "raw and porcelain status maps differ")
   local numbered = collect({ include_numstat = true, include_untracked = include_untracked }):export()
-  t.assert_same(raw, numbered, "native and Lua numstat snapshots differ")
+  t.assert_same(
+    { status_map = expected_map, numstats = raw.numstats },
+    numbered,
+    "native and Lua numstat snapshots differ"
+  )
   local aggregated = reference.aggregate(raw.status_map)
   t:patch_global("era", {
     m = {
@@ -77,6 +101,14 @@ local function assert_snapshot_parity(processes, include_untracked)
     },
   })
   for path, entry in pairs(raw.status_map) do
+    -- An untracked directory's key keeps its trailing slash, which lookup() trims, so it is looked up as a directory.
+    t.assert_same({
+      codes = bit.bor(entry.staged_bits, entry.unstaged_bits),
+      display = entry.display,
+      stage = entry.stage,
+      staged_display = entry.staged_display,
+      summary = entry.summary,
+    }, snapshot:lookup(path, path:sub(-1) == "/"), "lookup parity " .. path)
     local paths = { path }
     if entry.codes["?"] then
       paths[#paths + 1] = path .. "/descendant"
@@ -92,7 +124,7 @@ local function assert_snapshot_parity(processes, include_untracked)
       end
     end
   end
-  return current
+  return current, snapshot
 end
 
 t:test("ordinary snapshots use one query and preserve mixed changes and deletions", function()
@@ -109,8 +141,8 @@ t:test("ordinary snapshots use one query and preserve mixed changes and deletion
   git.run(root, { "rm", "staged-delete" })
   fs.write(root .. "/untracked", { "new" })
 
-  local result = assert_snapshot_parity(1)
-  t.assert_eq("mixed", result.status_map[root .. "/mixed"].stage, "mixed change")
+  local result, snapshot = assert_snapshot_parity(1)
+  t.assert_eq("mixed", snapshot:lookup(root .. "/mixed").stage, "mixed change")
   t.assert_true(result.status_map[root .. "/deleted"].unstaged.D, "worktree deletion")
   t.assert_true(result.status_map[root .. "/staged-delete"].staged.D, "staged deletion")
 end)
@@ -144,7 +176,7 @@ t:test("snapshot and Lua exports preserve native pathname bytes", function()
   vim.fn.writefile({ "changed" }, path, "a")
 
   local result = assert_snapshot_parity(1)
-  t.assert_eq(path, result.status_map[path].path, "exported pathname bytes")
+  t.assert_eq("raw-" .. suffix .. "/file-" .. suffix, result.status_map[path].relative, "exported pathname bytes")
   t.assert_eq("M", collect():lookup(directory, true).display, "native directory lookup")
 end)
 
@@ -164,8 +196,8 @@ t:test("snapshot preserves mixed changes, renames, and deletes", function()
   fs.write(root .. "/recreated", { "new content" })
   fs.write(root .. "/space name", { "fresh" })
 
-  local result = assert_snapshot_parity(3)
-  t.assert_eq("mixed", result.status_map[root .. "/mixed"].stage, "mixed state")
+  local result, snapshot = assert_snapshot_parity(3)
+  t.assert_eq("mixed", snapshot:lookup(root .. "/mixed").stage, "mixed state")
   t.assert_eq("source", result.status_map[root .. "/renamed"].staged_prev_relative, "rename source")
   t.assert_true(result.status_map[root .. "/recreated"].staged.D, "staged deletion")
   t.assert_true(result.status_map[root .. "/recreated"].unstaged["?"], "recreated untracked file")
@@ -254,8 +286,8 @@ t:test("conflict snapshots retain raw index-stage semantics", function()
   )
   fs.write(root .. "/conflict", { "resolved but not staged" })
 
-  local result = assert_snapshot_parity(3)
-  t.assert_true(result.status_map[root .. "/conflict"].codes.U, "conflict status")
+  local _, snapshot = assert_snapshot_parity(3)
+  t.assert_eq("U", snapshot:lookup(root .. "/conflict").summary, "conflict status")
 end)
 
 t:test("gitlink snapshots retain raw diff identities and dirtiness rules", function()
@@ -298,7 +330,7 @@ t:test("exported tables cannot mutate the native snapshot", function()
   local snapshot = collect()
   local exported = snapshot:entries()
   exported[root .. "/file"].display = "wrong"
-  exported[root .. "/file"].codes["?"] = nil
+  exported[root .. "/file"].unstaged["?"] = nil
   t.assert_eq("U", snapshot:lookup(root .. "/file").display, "native status unchanged")
   t.assert_true(snapshot:equals(collect()), "query identity unaffected by exported mutations")
 end)

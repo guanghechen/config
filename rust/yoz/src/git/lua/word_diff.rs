@@ -8,7 +8,6 @@ fn span(row: &LuaTable, offset: usize) -> LuaResult<Span> {
     Span::new(
         usize::try_from(integer(row.raw_get(offset)?)?).map_err(LuaError::external)?,
         usize::try_from(integer(row.raw_get(offset + 1)?)?).map_err(LuaError::external)?,
-        None,
     )
     .map_err(LuaError::external)
 }

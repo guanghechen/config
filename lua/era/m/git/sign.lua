@@ -56,11 +56,6 @@ function Signs.__new__(staged)
   return self
 end
 
----@return integer
-function Signs:get_namespace()
-  return self._ns
-end
-
 ---@param bufnr                         integer
 ---@param start_lnum                    integer
 ---@param end_lnum                      integer|nil
@@ -121,12 +116,6 @@ end
 function Signs:on_lines(bufnr, last_orig, last_new)
   if last_orig > last_new then
     self:remove(bufnr, last_new + 1, last_orig)
-  end
-end
-
-function Signs:reset()
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    self:remove(buf)
   end
 end
 
@@ -316,20 +305,6 @@ end
 ----------------------------------------------------------------------------------------------------
 
 ---@param bufnr                         integer
----@param signs                         era.m.git.Sign[]
-function M.add(bufnr, signs)
-  signs_normal:add(bufnr, signs)
-end
-
----@param bufnr                         integer
----@param start_lnum                    integer|nil
----@param end_lnum                      integer|nil
-function M.remove(bufnr, start_lnum, end_lnum)
-  signs_normal:remove(bufnr, start_lnum, end_lnum)
-  signs_staged:remove(bufnr, start_lnum, end_lnum)
-end
-
----@param bufnr                         integer
 function M.clear(bufnr)
   signs_normal:remove(bufnr)
   signs_staged:remove(bufnr)
@@ -413,21 +388,6 @@ function M.update(bufnr, hunks, hunks_staged, opts)
   end
   signs_normal:clear_rows(bufnr, row, -1)
   signs_staged:clear_rows(bufnr, row, -1)
-end
-
-function M.reset()
-  signs_normal:reset()
-  signs_staged:reset()
-end
-
----@return integer
-function M.get_namespace()
-  return signs_normal:get_namespace()
-end
-
----@return integer
-function M.get_namespace_staged()
-  return signs_staged:get_namespace()
 end
 
 ---@param bufnr                         integer

@@ -6,9 +6,6 @@ local THROTTLE_MS = 200 ---@type integer
 ---@class era.m.git.buffer
 local M = {}
 
----@type stl.c.Ticker
-M.ticker = stl.c.Ticker.new()
-
 ---@type table<integer, era.m.git.buffer.ICache>
 local cache = {}
 
@@ -337,7 +334,6 @@ local function update_hunks(buf_cache)
           era.m.git.sign.update(bufnr, buf_cache.hunks, buf_cache.hunks_staged, {
             untracked = buf_cache.untracked,
           })
-          M.ticker:tick()
         end
 
         buf_cache.dirty = false
@@ -689,13 +685,6 @@ end
 function M.get_unstaged_hunks(bufnr)
   local buf_cache = cache[bufnr]
   return buf_cache and buf_cache.hunks
-end
-
----@param bufnr                      integer
----@return boolean
-function M.is_dirty(bufnr)
-  local buf_cache = cache[bufnr]
-  return buf_cache ~= nil and buf_cache.dirty == true
 end
 
 ---@param bufnr                      integer

@@ -53,7 +53,7 @@ t:test("concurrent unowned creates share one future", function()
 
   resolve_repo(1)
 
-  t.assert_true(first:is_resolved(), "shared future resolved")
+  t.assert_true(first:is_done() and not first:is_failed(), "shared future resolved")
   t.assert_eq("main", first:get_result().abbrev_head, "abbrev head")
 end)
 

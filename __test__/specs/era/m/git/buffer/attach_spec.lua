@@ -207,7 +207,7 @@ t:test("setup initializes visible buffers immediately", function()
 
   t.assert_true(Buffer.is_attached(11), "visible buffer attached")
   t.assert_eq(1, calls[11], "visible file info query")
-  t.assert_false(Buffer.is_dirty(11), "visible initialization in flight")
+  t.assert_false(Buffer.get_cache(11).dirty, "visible initialization in flight")
 end)
 
 for _, case in ipairs({
@@ -361,8 +361,8 @@ t:test("setup defers hidden buffers and refreshes every buffer that becomes visi
 
   t.assert_true(Buffer.is_attached(11), "first hidden buffer attached")
   t.assert_true(Buffer.is_attached(12), "second hidden buffer attached")
-  t.assert_true(Buffer.is_dirty(11), "first hidden buffer dirty")
-  t.assert_true(Buffer.is_dirty(12), "second hidden buffer dirty")
+  t.assert_true(Buffer.get_cache(11).dirty, "first hidden buffer dirty")
+  t.assert_true(Buffer.get_cache(12).dirty, "second hidden buffer dirty")
   t.assert_nil(calls[11], "first hidden query")
   t.assert_nil(calls[12], "second hidden query")
 
@@ -375,8 +375,8 @@ t:test("setup defers hidden buffers and refreshes every buffer that becomes visi
 
   t.assert_eq(1, calls[11], "first visible query")
   t.assert_eq(1, calls[12], "second visible query")
-  t.assert_false(Buffer.is_dirty(11), "first initialization in flight")
-  t.assert_false(Buffer.is_dirty(12), "second initialization in flight")
+  t.assert_false(Buffer.get_cache(11).dirty, "first initialization in flight")
+  t.assert_false(Buffer.get_cache(12).dirty, "second initialization in flight")
 
   callbacks.BufEnter({ buf = 11 })
   flush()
@@ -392,7 +392,7 @@ t:test("deferred refresh ignores buffers invalidated before becoming visible", f
   callbacks.BufWinEnter({ buf = 11 })
   flush()
 
-  t.assert_true(Buffer.is_dirty(11), "invalid buffer remains pending until detach")
+  t.assert_true(Buffer.get_cache(11).dirty, "invalid buffer remains pending until detach")
   t.assert_nil(calls[11], "invalid buffer query")
 end)
 
@@ -402,12 +402,12 @@ t:test("failed initialization remains dirty for a later visibility event", funct
   end)
 
   t.assert_eq(1, calls[11], "initial query")
-  t.assert_true(Buffer.is_dirty(11), "failed initialization dirty")
+  t.assert_true(Buffer.get_cache(11).dirty, "failed initialization dirty")
 
   callbacks.BufEnter({ buf = 11 })
   flush()
   t.assert_eq(2, calls[11], "visibility retry")
-  t.assert_true(Buffer.is_dirty(11), "failed retry dirty")
+  t.assert_true(Buffer.get_cache(11).dirty, "failed retry dirty")
 end)
 
 t:test("a file outside the index that Git ignores stays detached until the ignore cache clears", function()

@@ -25,9 +25,16 @@ t:test("full-config status, signs, ignore and blame match the Lua oracles", func
   local reference = assert(loadfile("__test__/specs/era/m/git/status/_fixtures/status_lua_reference.lua"))()
   local data = t.await(reference.collect({ include_numstat = true }))
   local entries = snapshot:entries()
-  local own = entries[vim.api.nvim_buf_get_name(vim.api.nvim_get_current_buf())]
+  local own = snapshot:lookup(vim.api.nvim_buf_get_name(vim.api.nvim_get_current_buf()))
   assert(own and own.stage, "open a changed tracked file to verify native Git signs")
-  assert(vim.deep_equal(entries, data.status_map), "full-config snapshot differs from Lua oracle")
+  -- The reference also derives fields the native entries leave out.
+  local expected_entries = vim.deepcopy(data.status_map)
+  for _, entry in pairs(expected_entries) do
+    for _, field in ipairs({ "categories", "codes", "path", "stage", "staged_display", "summary", "unstaged_display" }) do
+      entry[field] = nil
+    end
+  end
+  assert(vim.deep_equal(entries, expected_entries), "full-config snapshot differs from Lua oracle")
   local directory = dot.path.workspace()
   local expected = reference.compute_dir_status(reference.aggregate(data.status_map), directory)
   assert(snapshot:lookup(directory, true).display == expected.display, "directory status differs")

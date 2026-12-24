@@ -65,18 +65,10 @@ fn bytes(lua: &Lua, value: &Option<Vec<u8>>) -> LuaResult<Option<LuaString>> {
 
 fn codes(lua: &Lua, bits: u16) -> LuaResult<LuaTable> {
     let result = lua.create_table()?;
-    for &(code, flag, _) in CODES {
+    for &(code, flag) in CODES {
         if bits & flag != 0 {
             result.set(lua.create_string([code])?, true)?;
         }
-    }
-    Ok(result)
-}
-
-fn categories(lua: &Lua, info: &Info) -> LuaResult<LuaTable> {
-    let result = lua.create_table()?;
-    for category in info.categories() {
-        result.set(category, true)?;
     }
     Ok(result)
 }
@@ -96,27 +88,15 @@ fn info_table(lua: &Lua, info: Info) -> LuaResult<LuaTable> {
     Ok(result)
 }
 
-fn entry_table(lua: &Lua, path: &[u8], entry: &Entry) -> LuaResult<LuaTable> {
+fn entry_table(lua: &Lua, entry: &Entry) -> LuaResult<LuaTable> {
     let info = entry.info();
-    let result = lua.create_table_with_capacity(0, 18)?;
-    result.set("path", lua.create_string(path)?)?;
+    let result = lua.create_table_with_capacity(0, 12)?;
     result.set("relative", lua.create_string(&entry.relative)?)?;
-    result.set("categories", categories(lua, &info)?)?;
-    result.set("codes", codes(lua, info.codes)?)?;
     result.set("display", info.display)?;
-    result.set("stage", info.stage.map(Stage::as_str))?;
-    result.set(
-        "summary",
-        info.summary
-            .map(|code| lua.create_string([code]))
-            .transpose()?,
-    )?;
     result.set("staged", codes(lua, entry.staged)?)?;
     result.set("unstaged", codes(lua, entry.unstaged)?)?;
     result.set("staged_bits", entry.staged)?;
     result.set("unstaged_bits", entry.unstaged)?;
-    result.set("staged_display", info.staged_display)?;
-    result.set("unstaged_display", entry.unstaged_display())?;
     result.set("staged_old_object_name", bytes(lua, &entry.staged_old)?)?;
     result.set("staged_new_object_name", bytes(lua, &entry.staged_new)?)?;
     result.set("unstaged_old_object_name", bytes(lua, &entry.unstaged_old)?)?;
@@ -141,7 +121,7 @@ impl StatusSnapshot {
     fn entries(&self, lua: &Lua) -> LuaResult<LuaTable> {
         let result = lua.create_table_with_capacity(0, self.0.entries().len())?;
         for (path, entry) in self.0.entries() {
-            result.set(lua.create_string(path)?, entry_table(lua, path, entry)?)?;
+            result.set(lua.create_string(path)?, entry_table(lua, entry)?)?;
         }
         Ok(result)
     }
@@ -149,30 +129,6 @@ impl StatusSnapshot {
     fn export(&self, lua: &Lua) -> LuaResult<LuaTable> {
         let result = lua.create_table()?;
         result.set("status_map", self.entries(lua)?)?;
-        let groups = lua.create_table()?;
-        for category in [
-            "added",
-            "conflict",
-            "copied",
-            "deleted",
-            "ignored",
-            "modified",
-            "renamed",
-            "staged",
-            "type_changed",
-            "unstaged",
-            "untracked",
-        ] {
-            groups.set(category, lua.create_table()?)?;
-        }
-        for (path, entry) in self.0.entries() {
-            for category in entry.info().categories() {
-                groups
-                    .get::<LuaTable>(category)?
-                    .set(lua.create_string(path)?, true)?;
-            }
-        }
-        result.set("status_groups", groups)?;
         if let Some(stats) = self.0.numstats() {
             let table = lua.create_table()?;
             for (name, entries) in [("staged", &stats.staged), ("unstaged", &stats.unstaged)] {
@@ -217,13 +173,6 @@ impl LuaUserData for StatusSnapshot {
         );
         methods.add_method("entries", |lua, snapshot, ()| snapshot.entries(lua));
         methods.add_method("export", |lua, snapshot, ()| snapshot.export(lua));
-        methods.add_method("display", |lua, snapshot, ()| {
-            let result = lua.create_table_with_capacity(0, snapshot.0.entries().len())?;
-            for (path, entry) in snapshot.0.entries() {
-                result.set(lua.create_string(path)?, entry.info().display)?;
-            }
-            Ok(result)
-        });
         methods.add_method("changed_files", |lua, snapshot, ()| {
             let (staged, unstaged) = (lua.create_table()?, lua.create_table()?);
             for (path, entry) in snapshot.0.entries() {
@@ -308,7 +257,7 @@ pub(crate) fn module(lua: &Lua) -> LuaResult<LuaTable> {
         })?,
     )?;
     let codes = lua.create_table()?;
-    for &(code, flag, _) in CODES {
+    for &(code, flag) in CODES {
         codes.set(lua.create_string([code])?, flag)?;
     }
     result.set("codes", codes)?;

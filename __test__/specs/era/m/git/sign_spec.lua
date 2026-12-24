@@ -26,6 +26,7 @@ bootstrap.with_runtime(t, {
 })
 
 local sign = require("era.m.git.sign")
+local NSNR_SIGN = assert(vim.api.nvim_get_namespaces().dot_module_git_sign) ---@type integer
 
 -- A buffer a window shows, as signs go only on the lines windows show.
 ---@param lines                         ?string[]
@@ -39,7 +40,7 @@ end
 ---@param bufnr                      integer
 ---@return table[]
 local function marks(bufnr)
-  return vim.api.nvim_buf_get_extmarks(bufnr, sign.get_namespace(), 0, -1, { details = true })
+  return vim.api.nvim_buf_get_extmarks(bufnr, NSNR_SIGN, 0, -1, { details = true })
 end
 
 t:test("incremental update distinguishes sign types that share a highlight", function()
@@ -81,7 +82,7 @@ t:test("an unchanged update writes nothing and unknown marks are dropped", funct
   local bufnr = create_buffer()
   local signs = { { lnum = 1, type = "change" }, { lnum = 3, type = "add" } } ---@type era.m.git.Sign[]
   sign.update(bufnr, signs, nil)
-  vim.api.nvim_buf_set_extmark(bufnr, sign.get_namespace(), 1, 0, { sign_text = "?", sign_hl_group = "Error" })
+  vim.api.nvim_buf_set_extmark(bufnr, NSNR_SIGN, 1, 0, { sign_text = "?", sign_hl_group = "Error" })
 
   local writes = 0 ---@type integer
   for _, name in ipairs({ "nvim_buf_set_extmark", "nvim_buf_del_extmark", "nvim_buf_clear_namespace" }) do

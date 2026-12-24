@@ -1,16 +1,16 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 
-pub const CODES: &[(u8, u16, &str)] = &[
-    (b'U', 1, "conflict"),
-    (b'?', 2, "untracked"),
-    (b'M', 4, "modified"),
-    (b'D', 8, "deleted"),
-    (b'A', 16, "added"),
-    (b'R', 32, "renamed"),
-    (b'C', 64, "copied"),
-    (b'T', 128, "type_changed"),
-    (b'!', 256, "ignored"),
+pub const CODES: &[(u8, u16)] = &[
+    (b'U', 1),
+    (b'?', 2),
+    (b'M', 4),
+    (b'D', 8),
+    (b'A', 16),
+    (b'R', 32),
+    (b'C', 64),
+    (b'T', 128),
+    (b'!', 256),
 ];
 
 pub fn code_bit(code: u8) -> Result<u16, String> {
@@ -66,15 +66,6 @@ pub struct Info {
 }
 
 impl Info {
-    pub fn categories(&self) -> impl Iterator<Item = &'static str> + '_ {
-        CODES
-            .iter()
-            .filter(|entry| self.codes & entry.1 != 0)
-            .map(|entry| entry.2)
-            .chain(matches!(self.stage, Some(Stage::Staged | Stage::Mixed)).then_some("staged"))
-            .chain(matches!(self.stage, Some(Stage::Unstaged | Stage::Mixed)).then_some("unstaged"))
-    }
-
     fn merge(&mut self, entry: &Entry) {
         self.codes |= entry.staged | entry.unstaged;
         self.stage = match (self.stage, entry.stage()) {
@@ -127,10 +118,6 @@ impl Entry {
         result.staged_display = display(self.staged);
         result.display = result.staged_display.clone() + &display(self.unstaged);
         result
-    }
-
-    pub fn unstaged_display(&self) -> String {
-        display(self.unstaged)
     }
 }
 

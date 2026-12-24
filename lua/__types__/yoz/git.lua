@@ -18,22 +18,15 @@
 ---@field public summary                ?string
 
 ---@class yoz.git.StatusEntry
----@field public categories             table<string, boolean>
----@field public codes                  table<string, boolean>
 ---@field public display                string
----@field public path                   string
 ---@field public relative               string
----@field public stage                  ?yoz.git.Stage
 ---@field public staged                 table<string, boolean>
 ---@field public staged_bits            integer
----@field public staged_display         string
 ---@field public staged_new_object_name ?string
 ---@field public staged_old_object_name ?string
 ---@field public staged_prev_relative   ?string
----@field public summary                ?string
 ---@field public unstaged               table<string, boolean>
 ---@field public unstaged_bits          integer
----@field public unstaged_display       string
 ---@field unstaged_new_object_name      ?string
 ---@field unstaged_old_object_name      ?string
 ---@field public unstaged_prev_relative ?string
@@ -44,7 +37,6 @@
 
 ---@class yoz.git.StatusData
 ---@field public status_map             table<string, yoz.git.StatusEntry>
----@field public status_groups          table<string, table<string, boolean>>
 ---@field public numstats               ?{ staged: table<string, yoz.git.Numstat>, unstaged: table<string, yoz.git.Numstat> }
 
 ---@class yoz.git.StatusSnapshot
@@ -64,9 +56,6 @@ function Snapshot:entries() end
 
 ---@return yoz.git.StatusData
 function Snapshot:export() end
-
----@return table<string, string>
-function Snapshot:display() end
 
 ---@return string[]                     staged files
 ---@return string[]                     unstaged files, including untracked
@@ -269,38 +258,6 @@ function Staging.apply_selection(original, modified, hunks, top, bot, mode) end
 ---@param default_eol                   ?string
 ---@return yoz.git.TextDocument
 function Staging.from_text(text, default_eol) end
-
----@param original                      yoz.git.TextDocument
----@param modified                      yoz.git.TextDocument
----@param hunks                         yoz.git.Hunk[]
----@return string
-function Staging.apply_line_changes(original, modified, hunks) end
-
----@param hunk                          yoz.git.Hunk
----@return integer
----@return integer
-function Staging.modified_range(hunk) end
-
----@param hunk                          yoz.git.Hunk
----@param top                           integer
----@param bot                           integer
----@return boolean
-function Staging.touches(hunk, top, bot) end
-
----@param hunk                          yoz.git.Hunk
----@param top                           integer
----@param bot                           integer
----@return yoz.git.Hunk|nil
-function Staging.intersect(hunk, top, bot) end
-
----@param hunk                          yoz.git.Hunk
----@return yoz.git.Hunk
-function Staging.invert(hunk) end
-
----@param a                             yoz.git.Hunk
----@param b                             yoz.git.Hunk
----@return boolean
-function Staging.less(a, b) end
 
 ---@class yoz.git
 ---@field public codes                  table<string, integer>

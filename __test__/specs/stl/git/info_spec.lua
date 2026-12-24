@@ -471,7 +471,7 @@ t:test("get_repo_info: cancellation kills detached fallback and resolves nil", f
 
   token:cancel()
   t.assert_true(requests[2].proc.killed, "fallback process should be killed")
-  t.assert_true(future:is_resolved(), "cancelled future should resolve")
+  t.assert_true(future:is_done() and not future:is_failed(), "cancelled future should resolve")
   t.assert_nil(future:get_result(), "cancelled result")
 
   requests[2].callback({ code = 0, stdout = "late123\n" })

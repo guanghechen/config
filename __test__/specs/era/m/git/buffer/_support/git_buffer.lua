@@ -2,7 +2,7 @@
 local __module_name__ = "__test__.specs.era.m.git.buffer._support.git_buffer" ---@type string
 
 -- Specs of the Git modules run them over the globals they describe. The modules create and await the real `stl.c`
--- futures, and `era.m.git.buffer` creates a Ticker when it loads.
+-- futures.
 
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
@@ -20,22 +20,13 @@ function M.with_futures(t)
   })
 end
 
----Loads a fresh `era.m.git.buffer`. Until the case or suite of `t` ends, `stl.c` holds the real futures and a Ticker
----stub, and the globals in `runtime` are merged in as `bootstrap.with_runtime` merges them.
+---Loads a fresh `era.m.git.buffer`. Until the case or suite of `t` ends, `stl.c` holds the real futures, and the
+---globals in `runtime` are merged in as `bootstrap.with_runtime` merges them.
 ---@param t                             __test__.support.Harness
 ---@param runtime                       table<string, table>
 ---@return era.m.git.buffer
 function M.load(t, runtime)
   M.with_futures(t)
-  bootstrap.with_global(t, "stl", {
-    c = {
-      Ticker = {
-        new = function()
-          return { tick = function() end }
-        end,
-      },
-    },
-  })
   bootstrap.with_runtime(t, runtime)
   return assert(loadfile("lua/era/m/git/buffer.lua"))()
 end

@@ -17,7 +17,7 @@ local function documents(original, modified)
   return original_document, modified_document, hunks
 end
 
-t:test("apply_line_changes: complete selection reproduces the modified document", function()
+t:test("apply_selection: selecting every line reproduces the modified document", function()
   local cases = {
     { "a\nb\n", "a\nB\n" },
     { "b\nc\n", "a\nb\nc\n" },
@@ -32,45 +32,45 @@ t:test("apply_line_changes: complete selection reproduces the modified document"
 
   for _, case in ipairs(cases) do
     local original, modified, hunks = documents(case[1], case[2])
-    t.assert_eq(modified.text, staging.apply_line_changes(original, modified, hunks), vim.inspect(case))
+    t.assert_eq(
+      modified.text,
+      staging.apply_selection(original, modified, hunks, 0, #modified.lines + 1, "stage_partial"),
+      vim.inspect(case)
+    )
   end
 end)
 
-t:test("intersect: equal-length changes narrow line by line", function()
+t:test("stage_partial: equal-length changes narrow line by line", function()
   local original, modified, hunks = documents("a\nb\nc\n", "a\nB\nC\n")
   t.assert_eq(1, #hunks, "one hunk")
 
-  local selected = assert(staging.intersect(hunks[1], 2, 2))
-  t.assert_eq("a\nB\nc\n", staging.apply_line_changes(original, modified, { selected }), "line 2 only")
+  t.assert_eq("a\nB\nc\n", staging.apply_selection(original, modified, hunks, 2, 2, "stage_partial"), "line 2 only")
 end)
 
-t:test("intersect: unequal changes keep the complete original span", function()
+t:test("stage_partial: unequal changes keep the complete original span", function()
   local original, modified, hunks = documents("a\nb\nd\n", "a\nX\nY\nd\n")
   t.assert_eq(1, #hunks, "one hunk")
 
-  local selected = assert(staging.intersect(hunks[1], 2, 2))
-  t.assert_eq(1, selected.removed.count, "complete original side")
-  t.assert_eq("a\nX\nd\n", staging.apply_line_changes(original, modified, { selected }), "selected modified line")
+  t.assert_eq(
+    "a\nX\nd\n",
+    staging.apply_selection(original, modified, hunks, 2, 2, "stage_partial"),
+    "selected modified line"
+  )
 end)
 
-t:test("intersect: a deletion is selected whole", function()
-  local original, _, hunks = documents("a\nb\nc\nd\n", "a\nd\n")
-  local selected = assert(staging.intersect(hunks[1], 1, 1))
-  t.assert_eq(2, selected.removed.count, "whole deletion")
-  t.assert_eq(
-    "a\nd\n",
-    staging.apply_line_changes(original, staging.from_text("a\nd\n"), { selected }),
-    "whole deletion"
-  )
+t:test("stage_partial: a deletion is selected whole", function()
+  local original, modified, hunks = documents("a\nb\nc\nd\n", "a\nd\n")
+  t.assert_eq("a\nd\n", staging.apply_selection(original, modified, hunks, 1, 1, "stage_partial"), "whole deletion")
 end)
 
 t:test("reset: every touched hunk is removed from the changes reapplied to index", function()
   local index_document, buffer_document, hunks = documents("b\nd\n", "a\na\na\n")
-  local untouched = vim.tbl_filter(function(hunk)
-    return not staging.touches(hunk, 2, 2)
-  end, hunks)
 
-  t.assert_eq("b\nd\n", staging.apply_line_changes(index_document, buffer_document, untouched), "whole touched hunk")
+  t.assert_eq(
+    "b\nd\n",
+    staging.apply_selection(index_document, buffer_document, hunks, 2, 2, "reset"),
+    "whole touched hunk"
+  )
 end)
 
 t:test("documents: VS Code majority EOL normalization is preserved by encoding", function()

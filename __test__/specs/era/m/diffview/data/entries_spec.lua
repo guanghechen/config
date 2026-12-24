@@ -172,7 +172,6 @@ t:test("status conversion keeps staged deletion and same-path untracked replacem
       stage = "staged",
       staged = { D = true },
       unstaged = { ["?"] = true },
-      codes = { D = true, ["?"] = true },
     },
   })
 
@@ -195,7 +194,7 @@ t:test("status matching ignores order and diff statistics", function()
       staged_old_object_name = "head-a",
       staged_new_object_name = "index-a",
     },
-    ["b.lua"] = { relative = "b.lua", codes = { ["?"] = true }, unstaged = { ["?"] = true } },
+    ["b.lua"] = { relative = "b.lua", unstaged = { ["?"] = true } },
   }
   local entries = {
     { filepath = "b.lua", stage_type = "unstaged", status = "?", insertions = 3 },

@@ -110,13 +110,7 @@ function M.from_buffer(bufnr)
   }
 end
 
-M.apply_line_changes = native.apply_line_changes
 M.apply_selection = native.apply_selection
-M.modified_range = native.modified_range
-M.touches = native.touches
-M.intersect = native.intersect
-M.invert = native.invert
-M.less = native.less
 
 ---@param bufnr                         integer
 ---@param text                          string

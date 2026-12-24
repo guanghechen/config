@@ -12,12 +12,6 @@ local M = {}
 local buffer_hunks = {}
 
 ---@param bufnr                         integer
----@return era.m.git.Hunk[]|nil
-function M.get(bufnr)
-  return buffer_hunks[bufnr]
-end
-
----@param bufnr                         integer
 ---@param hunks                         era.m.git.Hunk[]|nil
 function M.set(bufnr, hunks)
   buffer_hunks[bufnr] = hunks
@@ -47,69 +41,6 @@ function M.find(lnum, hunks)
       return hunk, i
     end
   end
-  return nil, nil
-end
-
----@param lnum                          integer
----@param hunks                         era.m.git.Hunk[]|nil
----@param direction                     "next"|"prev"|"first"|"last"
----@param opts                          { wrap: boolean|nil }|nil
----@return era.m.git.Hunk|nil
----@return integer|nil
-function M.find_nearest(lnum, hunks, direction, opts)
-  opts = opts or {}
-  if not hunks or #hunks == 0 then
-    return nil, nil
-  end
-
-  if direction == "first" then
-    return hunks[1], 1
-  end
-
-  if direction == "last" then
-    return hunks[#hunks], #hunks
-  end
-
-  local wrap = opts.wrap ~= false
-
-  if direction == "next" then
-    for i, hunk in ipairs(hunks) do
-      local effective_start = hunk.added.start == 0 and 1 or hunk.added.start ---@type integer
-      local effective_vend = hunk.vend == 0 and 1 or hunk.vend ---@type integer
-
-      if effective_vend < lnum then
-        -- Continue to next hunk
-      elseif effective_start > lnum then
-        return hunk, i
-      else
-        if i + 1 <= #hunks then
-          return hunks[i + 1], i + 1
-        elseif wrap then
-          return hunks[1], 1
-        end
-        return nil, nil
-      end
-    end
-    if wrap and #hunks > 0 then
-      return hunks[1], 1
-    end
-    return nil, nil
-  end
-
-  if direction == "prev" then
-    for i = #hunks, 1, -1 do
-      local hunk = hunks[i]
-      local effective_vend = hunk.vend == 0 and 1 or hunk.vend ---@type integer
-      if effective_vend < lnum then
-        return hunk, i
-      end
-    end
-    if wrap and #hunks > 0 then
-      return hunks[#hunks], #hunks
-    end
-    return nil, nil
-  end
-
   return nil, nil
 end
 

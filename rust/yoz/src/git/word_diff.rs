@@ -116,8 +116,8 @@ mod tests {
 
     fn range(old_start: usize, old_count: usize, new_start: usize, new_count: usize) -> HunkRange {
         HunkRange {
-            removed: Span::new(old_start, old_count, None).unwrap(),
-            added: Span::new(new_start, new_count, None).unwrap(),
+            removed: Span::new(old_start, old_count).unwrap(),
+            added: Span::new(new_start, new_count).unwrap(),
         }
     }
 
