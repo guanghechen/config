@@ -142,13 +142,11 @@ local function request_document_symbols(bufnr, callback)
     return supports_document_symbols(c, bufnr)
   end, clients)
 
+  -- b:support_documentSymbol counts the attached clients and belongs to era.m.lsp.event: the picker only reads clients.
   if #supported == 0 then
-    vim.b[bufnr].support_documentSymbol = 0
     callback({})
     return
   end
-
-  vim.b[bufnr].support_documentSymbol = 1
 
   local pending = #supported ---@type integer
   local responses = {} ---@type { client:vim.lsp.Client, result:lsp.DocumentSymbol[]|lsp.SymbolInformation[] }[]

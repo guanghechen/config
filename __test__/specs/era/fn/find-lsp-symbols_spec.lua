@@ -137,4 +137,22 @@ t:test("confirming a symbol puts the cursor on its name from Insert or Normal mo
   t.assert_eq(0, #errors, vim.inspect(errors))
 end)
 
+t:test("requesting symbols leaves the documentSymbol client count to LSP attach and detach", function()
+  local ui = open()
+  -- Two attached clients support documentSymbol: detaching one must leave the window breadcrumbs requesting.
+  ui:lua([[
+    vim.b[current_source].support_documentSymbol = 2
+    find_symbols()
+  ]])
+  ui:wait_lua(
+    [[
+    local result = composer.preview._last_result
+    return result and result.has_range
+  ]],
+    5000,
+    "symbols received"
+  )
+  t.assert_eq(2, ui:lua([[return vim.b[current_source].support_documentSymbol]]))
+end)
+
 t:run()
