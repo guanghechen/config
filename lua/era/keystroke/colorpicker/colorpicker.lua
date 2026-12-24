@@ -7,8 +7,7 @@ local WIN_HIGHLIGHT = "FloatBorder:m_cp_border,Normal:m_cp_normal,EndOfBuffer:m_
 
 ---@class era.keystroke.colorpicker.IProps : era.keystroke.colorpicker.ui.IProps
 
----@class era.keystroke.colorpicker.ColorPicker : dot.t.IWidget
----@field public name                   string
+---@class era.keystroke.colorpicker.ColorPicker
 ---@field protected _ui                 era.keystroke.colorpicker.UI
 ---@field protected _color              era.keystroke.colorpicker.Color
 ---@field protected _range              integer[]|nil
@@ -25,7 +24,6 @@ M.__index = M
 ---@return era.keystroke.colorpicker.ColorPicker
 function M.new(props)
   local self = setmetatable({}, M)
-  self.name = "colorpicker"
   self._ui = era.keystroke.colorpicker.UI.new(props)
   self._color = era.keystroke.colorpicker.Color.new()
   self._range = nil
@@ -93,21 +91,6 @@ function M:pick()
 end
 
 ---@return nil
-function M:focus()
-  self:pick()
-end
-
----@return nil
-function M:show()
-  self:pick()
-end
-
----@return nil
-function M:hide()
-  self:close()
-end
-
----@return nil
 function M:close()
   local bufnr = self._bufnr
   local winnr = self._winnr
@@ -122,26 +105,6 @@ function M:close()
   end
 
   self._ui:on_close()
-end
-
----@return boolean
-function M:isvisible()
-  return self._winnr ~= nil and vim.api.nvim_win_is_valid(self._winnr)
-end
-
----@return boolean
-function M:isfocused()
-  return self._winnr ~= nil and vim.api.nvim_get_current_win() == self._winnr
-end
-
----@return nil
-function M:resize()
-  self._ui:update()
-end
-
----@return boolean
-function M:isdisposed()
-  return false
 end
 
 ----------------------------------------------------------------------------------------------------

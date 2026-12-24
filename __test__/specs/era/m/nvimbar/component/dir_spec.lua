@@ -85,7 +85,6 @@ local function scene()
     comp_sep = "",
     comp_sep_hlname = "Normal",
     comp_sep_hlname_active = "Normal",
-    draw_interval = 200,
     get_preset_context = function()
       return { winnr = winnr }
     end,

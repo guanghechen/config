@@ -6,6 +6,8 @@ local queue = require("era.m.nvimbar.queue")
 local hub = require("stl.c.signal_hub").new()
 local changed_signal = hub:register_signal("nvimbar.component.changed")
 local stale_signal = hub:register_signal("nvimbar.component.stale")
+-- Milliseconds between publications.
+local DRAW_INTERVAL = 16 ---@type integer
 
 ---@param from                          stl.c.signal_hub.IRole
 ---@param to                            stl.c.signal_hub.IRole
@@ -59,20 +61,17 @@ end
 ---@field public is_active              fun(context: era.m.nvimbar.INvimbarContext): boolean
 ---@field public on_fulfilled           ?fun(result: string, last_result: string|nil): nil
 ---@field public validate               ?fun(): string|nil
----@field public draw_interval          ?integer Milliseconds between publications; defaults to 16, zero only merges the current turn.
 
 ---@class era.m.nvimbar.IPlacement
 ---@field public position               dot.e.NvimbarCompPosition
 ---@field public priority               ?integer Defaults to 1.
 ---@field public component              era.m.nvimbar.IComponentSource
----@field public notify                 ?era.m.nvimbar.INotifyPolicy Replaces the raw component's notification policy.
 
 ---@class era.m.nvimbar.IPlacedComponent
 ---@field public source                 era.m.nvimbar.IComponentSource
 ---@field public runtime                era.m.nvimbar.Component
 ---@field public position               dot.e.NvimbarCompPosition
 ---@field public priority               integer
----@field public notify                 ?era.m.nvimbar.INotifyPolicy
 ---@field public role                   stl.c.signal_hub.IRole
 
 ---@class era.m.nvimbar.IScheduledPublication
@@ -96,7 +95,6 @@ end
 ---@field protected _validate           fun(): string|nil
 ---@field protected _publish_scheduled  ?era.m.nvimbar.IScheduledPublication
 ---@field protected _publish_requested  boolean
----@field protected _draw_interval      integer
 ---@field protected _last_draw          ?number
 ---@field protected _has_changed        boolean
 ---@field protected _role               stl.c.signal_hub.IRole
@@ -156,14 +154,6 @@ function M.new(props)
   local comp_sep_hlname_active = props.comp_sep_hlname_active ---@type string
   local get_max_width = props.get_max_width ---@type fun(): integer
   local value = "" ---@type string
-  local draw_interval = props.draw_interval ---@type integer|nil
-  if draw_interval == nil then
-    draw_interval = 16
-  end
-  assert(
-    type(draw_interval) == "number" and draw_interval >= 0 and draw_interval % 1 == 0,
-    "Invalid nvimbar draw interval"
-  )
 
   ---@type era.m.nvimbar.IGetNvimbarPresetContext
   local get_preset_context = props.get_preset_context
@@ -196,7 +186,6 @@ function M.new(props)
   self._validate = validate
   self._publish_scheduled = nil
   self._publish_requested = false
-  self._draw_interval = draw_interval
   self._has_changed = false
   self._props = props
   self._forks = {}
@@ -323,10 +312,6 @@ function M:place(placement)
   local orders = self._orders ---@type integer[]
   local k = #components ---@type integer
   local role ---@type stl.c.signal_hub.IRole
-  local notification = placement.notify
-  if notification ~= nil then
-    notification = vim.deepcopy(notification)
-  end
   local runtime = Component.new(raw_component, function(context)
     if not self._disposed then
       notify(role, self._role, changed_signal, context)
@@ -337,7 +322,7 @@ function M:place(placement)
     if not self._disposed then
       notify(role, self._role, stale_signal)
     end
-  end, notification)
+  end)
   role = hub:register_role(string.format("%s:component:%d", self.fullname, k + 1))
 
   ---@type era.m.nvimbar.IPlacedComponent
@@ -345,7 +330,6 @@ function M:place(placement)
     source = raw_component,
     position = position,
     priority = priority,
-    notify = notification,
     runtime = runtime,
     role = role,
   }
@@ -440,7 +424,6 @@ function M:fork(winnr, padding)
       position = component.position,
       priority = component.priority,
       component = component.source,
-      notify = component.notify,
     })
   end
   fork._close_autocmd = vim.api.nvim_create_autocmd("WinClosed", {
@@ -681,10 +664,7 @@ function M:__publish__(requested, context)
     end
   end
 
-  local remaining = self._draw_interval > 0
-      and self._last_draw
-      and self._last_draw + self._draw_interval - vim.uv.hrtime() / 1e6
-    or 0
+  local remaining = self._last_draw and self._last_draw + DRAW_INTERVAL - vim.uv.hrtime() / 1e6 or 0
   if remaining > 0 then
     queue.watch(scheduled, remaining, function()
       if self._publish_requested then

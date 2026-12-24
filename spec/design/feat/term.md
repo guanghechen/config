@@ -4,13 +4,13 @@
 
 ## 模块边界
 
-| 模块                                   | 职责                                                                    |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| `lua/era/m/term/state.lua`             | Terminal metadata、顺序与当前 UUID                                      |
-| `lua/era/m/term/action.lua`            | Profile 选择、create/rename/destroy、focus/swap，以及 yazi/lazygit 入口 |
-| `lua/era/m/term/widget.lua`            | 浮窗、mask/terminal buffers、job 启动与内容发送                         |
-| `lua/era/m/term/event.lua`             | 将 terminal 退出事件同步回 state                                        |
-| `lua/era/m/nvimbar/component/term.lua` | Terminal 列表与新增按钮                                                 |
+| 模块                                   | 职责                                                      |
+| -------------------------------------- | --------------------------------------------------------- |
+| `lua/era/m/term/state.lua`             | Terminal metadata、顺序与当前 UUID                        |
+| `lua/era/m/term/action.lua`            | create/rename/destroy、focus/swap，以及 yazi/lazygit 入口 |
+| `lua/era/m/term/widget.lua`            | 浮窗、mask/terminal buffers、job 启动与内容发送           |
+| `lua/era/m/term/event.lua`             | 将 terminal 退出事件同步回 state                          |
+| `lua/era/m/nvimbar/component/term.lua` | Terminal 列表与新增按钮                                   |
 
 State 使用 `metamap` 按 UUID 保存 name、cmd、cwd、env、jobid 等 metadata，`termlist` 保存顺序。
 CRUD、`focus`、`put`、`iterator` 与 `pick_next_term` 供 widget/action 使用；左右交换由 action 层完成。
@@ -52,7 +52,7 @@ Widget 订阅 `o_termuuid` 切换可见 buffer，通过 `dot.state.status.dirtie
 
 ## Termline
 
-`items(position)` 渲染列表，`add_button(position)` 渲染新增按钮；`M.terms` 是 `M.items` 的 alias。
+`items(position)` 渲染列表，`add_button(position)` 渲染新增按钮。
 
 - 名称最多显示 12 个字符，带 1-based index badge 与统一分隔符。
 - 空间允许时居中显示当前 terminal；溢出时显示可点击的左右箭头与隐藏数量，调用已有 focus actions。
@@ -64,5 +64,5 @@ Widget 订阅 `o_termuuid` 切换可见 buffer，通过 `dot.state.status.dirtie
 命令位于 `dot.command.definitions.term`，包括 `Ftermtoggle`、`Ftermcreate`、`Ftermrename`、
 `Ftermdestroy`、`Ftermfocus{1-9}`、`Ftermfocusleft/right` 与 `Ftermswapleft/right`。
 
-Action 层选择包含 launch command 与 type 的 profile，处理重命名输入和删除确认，删除后选择后备 terminal。
+Action 层用 `vim.o.shell` 创建 terminal，处理重命名输入和删除确认，删除后选择后备 terminal。
 状态变化时标记 `dirtier_termline`，通知统一使用 `stl.reporter`。

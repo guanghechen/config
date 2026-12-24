@@ -3,6 +3,9 @@ local __module_name__ = "era.dressing.whichkey.input" ---@type string
 
 local S = era.dressing.whichkey
 
+-- Milliseconds a pending prefix waits before the popup shows.
+local DELAY = 200 ---@type integer
+
 ---@class era.dressing.whichkey.input
 local M = {}
 
@@ -128,26 +131,14 @@ end
 
 ---Check if a single-char key is safe to use as a trigger.
 ---For normal mode: g, z, Z, [, ] are safe (they are Vim's built-in prefix keys)
----For operator-pending mode: only [, ] are safe (we don't have motions preset for g/z)
 ---@param key                            string
----@param mode                           string
 ---@return boolean
-local function is_safe_single_key(key, mode)
+local function is_safe_single_key(key)
   if #key ~= 1 then
     return true
   end
 
-  -- In operator-pending mode, g and z are NOT safe because we don't have
-  -- motions preset (like gg, ge, zj, zk) defined. This would break dgg, dgj, etc.
-  if mode == "o" then
-    -- Only [ and ] are safe in operator-pending mode
-    if key == "[" or key == "]" then
-      return true
-    end
-    return false
-  end
-
-  -- In other modes (normal, visual), g and z are safe
+  -- g and z are safe
   if key:match("^[a-z]$") and not key:match("^[gz]$") then
     return false
   end
@@ -179,10 +170,9 @@ function M.__bind__(bufnr, mode, trigger_key, tree_key, mapped)
     return
   end
 
-  -- In normal/operator-pending mode, only allow safe single-char keys as triggers
+  -- In normal mode, only allow safe single-char keys as triggers
   -- g and z are safe in normal mode (Vim's built-in prefix keys)
-  -- but NOT safe in operator-pending mode (we don't have motions preset)
-  if (mode == "n" or mode == "o") and not is_safe_single_key(tree_key, mode) then
+  if mode == "n" and not is_safe_single_key(tree_key) then
     return
   end
   -- Alone, a key such as <C-A> or <C-W> runs its own command once 'timeoutlen' passes; a trigger would wait instead.
@@ -373,12 +363,7 @@ end
 ---Reschedule popup display (called when user presses a key before popup shows)
 ---@return nil
 function M.__reschedule_popup__()
-  local delay = S.state.get_delay()
-  if delay > 0 then
-    M.__schedule_popup__(delay)
-  else
-    S.state.show_popup = true
-  end
+  M.__schedule_popup__(DELAY)
 end
 
 ---Resolve special keys (e.g., <leader> -> <Space>)
@@ -446,17 +431,8 @@ function M.__start__(bufnr, mode, key)
   S.state.mode = mode
   S.state.keys = key
   S.state.started_at = vim.uv.hrtime() / 1e6
-
-  local delay = S.state.get_delay()
-  S.state.show_popup = delay <= 0
-
-  if delay > 0 then
-    M.__schedule_popup__(delay)
-  end
-
-  if S.state.show_popup then
-    S.view.render()
-  end
+  S.state.show_popup = false
+  M.__schedule_popup__(DELAY)
 
   M.__loop__(key)
 end

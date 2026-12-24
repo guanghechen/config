@@ -11,9 +11,6 @@ bootstrap.with_runtime(t, {
       end,
     },
   },
-  stl = {
-    env = { IS_X64 = true, IS_X86 = false },
-  },
 })
 
 ---@param module_name                   string

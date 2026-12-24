@@ -5,10 +5,6 @@ local __module_name__ = "era.m.nvimbar" ---@type string
 ---@field public text                   string
 ---@field public hltext                 string
 
----@class era.m.nvimbar.INotifyPolicy
----@field public strategy               "immediate"|"debounce"|"throttle"
----@field public interval               ?integer Positive milliseconds for debounce/throttle; omitted for immediate.
-
 --- Refresh owns data acquisition; render only formats the committed snapshot.
 ---@class era.m.nvimbar.IRawComponent
 ---@field public name                   string
@@ -16,7 +12,6 @@ local __module_name__ = "era.m.nvimbar" ---@type string
 ---@field public condition              ?fun(context: era.m.nvimbar.INvimbarContext): boolean
 ---@field public will_change            ?fun(context: era.m.nvimbar.INvimbarContext, prev_context: era.m.nvimbar.INvimbarContext, snapshot: any): boolean Pure, cheap check before refresh; defaults to true.
 ---@field public timeout                ?integer
----@field public notify                 ?era.m.nvimbar.INotifyPolicy Defaults to immediate; placement replaces the whole policy.
 ---@field public refresh                fun(context: era.m.nvimbar.INvimbarContext, token: stl.c.CancellationToken): any|stl.c.Future
 ---@field public render                 ?fun(snapshot: any, context: era.m.nvimbar.INvimbarContext, remain_width: integer): string, string
 
@@ -24,7 +19,6 @@ local __module_name__ = "era.m.nvimbar" ---@type string
 local __component__mods = {
   ai = "era.m.nvimbar.component.ai",
   buf = "era.m.nvimbar.component.buf",
-  cwd = "era.m.nvimbar.component.cwd",
   devmode = "era.m.nvimbar.component.devmode",
   dir = "era.m.nvimbar.component.dir",
   explorer = "era.m.nvimbar.component.explorer",
@@ -45,7 +39,6 @@ local __component__mods = {
 ---@field public __mods                 era.m.nvimbar.component.__mods
 ---@field public ai                     era.m.nvimbar.component.ai
 ---@field public buf                    era.m.nvimbar.component.buf
----@field public cwd                    era.m.nvimbar.component.cwd
 ---@field public devmode                era.m.nvimbar.component.devmode
 ---@field public dir                    era.m.nvimbar.component.dir
 ---@field public explorer               era.m.nvimbar.component.explorer

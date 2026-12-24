@@ -30,9 +30,6 @@ local CancellationToken = require("stl.c.cancellation_token")
 ---@field protected _active             ?{ version: integer, token: stl.c.CancellationToken }
 ---@field protected _force_refresh      boolean
 ---@field protected _format_error       ?string
----@field protected _notify_policy      ?era.m.nvimbar.INotifyPolicy
----@field protected _notify_pending     ?era.m.nvimbar.INvimbarContext
----@field protected _notified_at        ?number
 local M = {}
 M.__index = M
 
@@ -63,37 +60,12 @@ local function will_change(definition, context, prev_context, snapshot)
   return changed
 end
 
----@param policy                        ?era.m.nvimbar.INotifyPolicy
----@return era.m.nvimbar.INotifyPolicy
-local function resolve_notification(policy)
-  if policy == nil then
-    return { strategy = "immediate" }
-  end
-  assert(type(policy) == "table", "Expected a nvimbar notification policy")
-  local strategy, interval = policy.strategy, policy.interval
-  assert(strategy == "immediate" or strategy == "debounce" or strategy == "throttle", "Invalid notification strategy")
-  if strategy == "immediate" then
-    assert(interval == nil, "Immediate notifications do not take an interval")
-  else
-    assert(
-      type(interval) == "number" and interval > 0 and interval % 1 == 0,
-      "Expected a positive notification interval"
-    )
-  end
-  return { strategy = strategy, interval = interval }
-end
-
 ---@param source                        era.m.nvimbar.IComponentSource
 ---@param on_change                     fun(context: era.m.nvimbar.INvimbarContext): nil
 ---@param is_current                    fun(context: era.m.nvimbar.INvimbarContext): boolean
 ---@param on_stale                      ?fun(): nil
----@param notify                        ?era.m.nvimbar.INotifyPolicy
 ---@return era.m.nvimbar.Component
-function M.new(source, on_change, is_current, on_stale, notify)
-  local policy = notify
-  if policy == nil and type(source) == "table" then
-    policy = source.notify
-  end
+function M.new(source, on_change, is_current, on_stale)
   return setmetatable({
     status = "idle",
     requested_version = 0,
@@ -105,7 +77,6 @@ function M.new(source, on_change, is_current, on_stale, notify)
     _on_stale = on_stale,
     _disposed = false,
     _force_refresh = false,
-    _notify_policy = (policy ~= nil or type(source) == "table") and resolve_notification(policy) or nil,
   }, M)
 end
 
@@ -117,11 +88,6 @@ function M:request(context, force)
     return
   end
 
-  if not same_scope(self._context, context) then
-    queue.unwatch(self)
-    self._notify_pending = nil
-    self._notified_at = nil
-  end
   local definition = self.definition
   local snapshot = self.snapshot
   if
@@ -134,7 +100,7 @@ function M:request(context, force)
   then
     local ok, changed = pcall(will_change, definition, context, snapshot.context, snapshot.data)
     if not ok then
-      local token = self:__cancel_work__()
+      local token = self:prepare_cancel()
       if token then
         token:cancel()
       end
@@ -170,43 +136,7 @@ function M:__fail__(error)
     })
   end
   self.error = message
-  self:__notify__()
-end
-
---- Notifications wake the owner; committed data remains available independently.
----@return nil
-function M:__notify__()
-  local context = assert(self._context)
-  local policy = self._notify_policy
-  if policy == nil or policy.strategy == "immediate" then
-    self._on_change(context)
-    return
-  end
-
-  local strategy = policy.strategy
-  local interval = assert(policy.interval)
-  local now = vim.uv.hrtime() / 1e6
-  local remaining = self._notified_at and math.max(0, self._notified_at + interval - now) or 0
-  if strategy == "throttle" and remaining == 0 then
-    queue.unwatch(self)
-    self._notify_pending = nil
-    self._notified_at = now
-    self._on_change(context)
-  else
-    local pending = self._notify_pending
-    self._notify_pending = context
-    if strategy == "debounce" or pending == nil then
-      queue.watch(self, strategy == "debounce" and interval or remaining, function()
-        local latest = self._notify_pending
-        if self._disposed or latest == nil then
-          return
-        end
-        self._notify_pending = nil
-        self._notified_at = vim.uv.hrtime() / 1e6
-        self._on_change(latest)
-      end)
-    end
-  end
+  self._on_change(assert(self._context))
 end
 
 ---@return nil
@@ -278,7 +208,7 @@ function M:__run__()
       self.snapshot = { version = self.requested_version, context = context, data = data }
       self.status = "ready"
       self.error = nil
-      self:__notify__()
+      self._on_change(assert(self._context))
     end
   end
 
@@ -290,7 +220,6 @@ function M:__run__()
     if definition == nil then
       definition = assert(self._factory)()
       assert(type(definition) == "table" and type(definition.refresh) == "function", "Invalid nvimbar component")
-      self._notify_policy = self._notify_policy or resolve_notification(definition.notify)
       self.definition = definition
       self._factory = nil
     end
@@ -369,15 +298,6 @@ end
 --- Commit cancellation before callers dispatch cleanup that may request new work.
 ---@return stl.c.CancellationToken|nil
 function M:prepare_cancel()
-  queue.unwatch(self)
-  self._notify_pending = nil
-  self._notified_at = nil
-  return self:__cancel_work__()
-end
-
----@protected
----@return stl.c.CancellationToken|nil
-function M:__cancel_work__()
   self.requested_version = self.requested_version + 1
   local active = self._active
   local queued = self._queued
@@ -408,7 +328,6 @@ function M:dispose()
   self._on_change = nil
   self._on_stale = nil
   self._is_current = nil
-  self._notify_policy = nil
 end
 
 return M

@@ -85,7 +85,6 @@ end)
 ---@class era.m.nvimbar.component.lint
 local M = {}
 
-M.disabled_linters = disabled_linters
 M.is_linter_enabled = is_linter_enabled
 
 ---@param position                      stl.t.NvimbarPositionEnum

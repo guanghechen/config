@@ -447,7 +447,6 @@ t:test("the debug counter advances when a late peer causes another layout", func
     get_max_width = function()
       return 100
     end,
-    draw_interval = 0,
   })
   local resolve
   bar:place({
@@ -644,7 +643,6 @@ t:test("warm refreshes batch publication without rebuilding full owner contexts"
       layouts = layouts + 1
       return 100
     end,
-    draw_interval = 0,
   })
   for index = 1, 5 do
     bar:place({
@@ -662,9 +660,11 @@ t:test("warm refreshes batch publication without rebuilding full owner contexts"
     return bar:snapshot():find("aaaaa", 1, true) ~= nil
   end, 5000)
 
-  -- Keep work inside one budget without depending on the host's execution speed.
+  -- Keep work inside one budget without depending on the host's execution speed, a second after the last draw so
+  -- that its interval has passed.
+  local frozen = vim.uv.hrtime() + 1e9 ---@type number
   t:patch_table(vim.uv, "hrtime", function()
-    return 0
+    return frozen
   end)
   mode_reads, layouts, publications = 0, 0, 0
   text = "b"

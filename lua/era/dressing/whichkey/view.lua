@@ -86,7 +86,7 @@ end
 function M.render()
   M.close()
 
-  local nodes = S.state.expand(S.state.get_available())
+  local nodes = S.state.get_available()
   if next(nodes) == nil then
     return
   end

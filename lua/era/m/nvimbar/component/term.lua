@@ -267,7 +267,4 @@ function M.add_button(position)
   return component
 end
 
--- Backwards compatibility for legacy consumers
-M.terms = M.items
-
 return M

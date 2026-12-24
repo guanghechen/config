@@ -52,12 +52,7 @@ function M.gen_hlgroup_map(context)
     bufc_hint = { fg = c.purple, bg = bg_bufc, bold = true, italic = true },
     bufc_info = { fg = c.green, bg = bg_bufc, bold = true, italic = true },
 
-    ---! cwd
-    cwd_text = { link = "mf_b_bg0" },
-    cwd_sep = { link = "ms_b_none" },
-
     ---! devmode
-    devmode_text = { fg = c.bg0, bg = c.orange, bold = true },
     devmode_render_count_text = { fg = c.bg0, bg = c.orange, bold = true },
     devmode_render_count_sep = { fg = c.orange, bg = c.none, bold = true },
 
@@ -66,8 +61,6 @@ function M.gen_hlgroup_map(context)
     dir_path_blur_text = { fg = cs.mix(c.fg3, c.blue, 80), bg = "bg_bar" },
     dir_path_focus_sep = { fg = c.fg1, bg = "bg_bar", bold = true },
     dir_path_focus_text = { fg = c.brightBlue, bg = "bg_bar", bold = true },
-    dir_path_prominent_icon = { fg = c.bg0, bg = c.pink, bold = true },
-    dir_path_prominent_text = { fg = c.bg0, bg = c.pink, bold = true },
 
     ---! file
     file_encoding_text = { fg = c.fg2, bg = "bg_bar" },
@@ -75,7 +68,6 @@ function M.gen_hlgroup_map(context)
     file_indent_text = { fg = c.fg2, bg = "bg_bar" },
     file_name_text = { fg = c.fg3, bg = "bg_bar" },
     file_name_text_active = { link = "ms_b_none" },
-    file_path_text = { fg = c.fg2, bg = "bg_bar" },
     file_readonly = { fg = c.orange, bg = "bg_bar" },
     file_size_text = { fg = c.fg2, bg = "bg_bar" },
     file_status_text = { fg = c.fg2, bg = "bg_bar" },

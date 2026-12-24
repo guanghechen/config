@@ -8,28 +8,6 @@ local M = {}
 
 ---@param position                      stl.t.NvimbarPositionEnum
 ---@return era.m.nvimbar.IRawComponent
-function M.devmode(position)
-  local hln_devmode = position .. "_devmode_text" ---@type string
-
-  ---@type era.m.nvimbar.IRawComponent
-  local component = {
-    name = "devmode:devmode",
-
-    condition = function()
-      local devmode = dot.context.flight.devmode:snapshot() ---@type boolean
-      return devmode
-    end,
-    refresh = function()
-      local text = "  devmode " ---@type string
-      local hl_text = txt(text, hln_devmode) ---@type string
-      return { text = text, hltext = hl_text }
-    end,
-  }
-  return component
-end
-
----@param position                      stl.t.NvimbarPositionEnum
----@return era.m.nvimbar.IRawComponent
 function M.render_count(position)
   local hln_text = position .. "_devmode_render_count_text" ---@type string
   local hln_sep = position .. "_devmode_render_count_sep" ---@type string

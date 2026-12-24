@@ -60,30 +60,4 @@ function M.add(mappings, opts)
   M.state.add(mappings, opts)
 end
 
----Show which-key manually
----@param opts                           ?era.dressing.whichkey.IShowOpts
----@return nil
-function M.show(opts)
-  if not M.state.ready then
-    return
-  end
-  opts = opts or {}
-  M.state.bufnr = opts.bufnr or vim.api.nvim_get_current_buf()
-  M.state.mode = opts.mode or M.util.get_mapmode()
-  M.state.keys = opts.keys or ""
-  M.view.render()
-end
-
----Hide which-key
----@return nil
-function M.hide()
-  M.input.stop()
-end
-
----Check if which-key is visible
----@return boolean
-function M.is_visible()
-  return M.state.winnr ~= nil
-end
-
 return M

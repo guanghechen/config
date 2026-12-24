@@ -3,17 +3,16 @@ local __module_name__ = "era.dressing.whichkey.state" ---@type string
 
 local S = era.dressing.whichkey
 
+-- Not in Operator-pending mode, where a trigger map ends the operator before the keys are fed back, nor in Select
+-- mode, where a typed character replaces the selection.
+local TRIGGER_MODES = { n = true, x = true } ---@type table<string, boolean>
+
 ----------------------------------------------------------------------------------------------------
 -- State
 ----------------------------------------------------------------------------------------------------
 
 ---@type era.dressing.whichkey.ISetupOpts
 local DEFAULT_OPTS = {
-  preset = "classic",
-  delay = 200,
-  -- Not in Operator-pending mode, where a trigger map ends the operator before the keys are fed back, nor in Select
-  -- mode, where a typed character replaces the selection.
-  triggers = { { "<auto>", mode = "nx" } },
   disable = {
     ft = { stl.filetype.TERM, stl.filetype.WINSEP },
   },
@@ -171,16 +170,6 @@ function M.is_suspended(bufnr, mode)
   return M.suspended[bufnr .. ":" .. mode] == true
 end
 
----Get delay for current context
----@return integer
-function M.get_delay()
-  local delay = M.opts.delay or 200
-  if type(delay) == "function" then
-    return delay({ mode = M.mode, keys = M.keys })
-  end
-  return delay
-end
-
 ----------------------------------------------------------------------------------------------------
 -- Mapping
 ----------------------------------------------------------------------------------------------------
@@ -251,38 +240,6 @@ function M.get_node(keys)
   return S.tree.find(tree_tbl, keys)
 end
 
----Process expand functions
----@param nodes                          table<string, era.dressing.whichkey.INode>
----@return table<string, era.dressing.whichkey.INode>
-function M.expand(nodes)
-  local result = {}
-  for key, node in pairs(nodes) do
-    result[key] = node
-    if node.expand then
-      local expanded = node.expand()
-      if expanded then
-        for _, mapping in ipairs(expanded) do
-          if mapping[1] then
-            local prefixed = vim.deepcopy(mapping)
-            local modes = prefixed.mode or { M.mode }
-            if type(modes) == "string" then
-              modes = S.util.parse_modes(modes)
-            end
-            prefixed[1] = (node.lhs or "") .. prefixed[1]
-            M.__add_mapping__(M.bufnr, prefixed, { mode = modes })
-          end
-        end
-        for k, n in pairs(M.get_available()) do
-          if not result[k] then
-            result[k] = n
-          end
-        end
-      end
-    end
-  end
-  return result
-end
-
 ----------------------------------------------------------------------------------------------------
 -- Config helpers
 ----------------------------------------------------------------------------------------------------
@@ -305,15 +262,7 @@ end
 ---Get enabled trigger modes
 ---@return table<string, boolean>
 function M.get_trigger_modes()
-  local modes = {}
-  for _, trigger in ipairs(M.opts.triggers or {}) do
-    if trigger[1] == "<auto>" and trigger.mode then
-      for i = 1, #trigger.mode do
-        modes[trigger.mode:sub(i, i)] = true
-      end
-    end
-  end
-  return modes
+  return TRIGGER_MODES
 end
 
 ----------------------------------------------------------------------------------------------------

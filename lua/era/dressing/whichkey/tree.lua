@@ -38,7 +38,6 @@ function M.add(tree_tbl, mapping)
         action = nil,
         nowait = nil,
         proxy = nil,
-        expand = nil,
         children = {},
       }
     end
@@ -64,7 +63,6 @@ function M.add(tree_tbl, mapping)
       node.icon = mapping.icon or node.icon
       node.nowait = mapping.nowait or node.nowait
       node.proxy = mapping.proxy or node.proxy
-      node.expand = mapping.expand or node.expand
     else
       if not node.is_group and not node.rhs and not node.action then
         node.is_group = true
@@ -131,7 +129,6 @@ function M.get_children(tree_tbl, keys, mode)
             rhs = nil, -- don't save callback, use feedkeys
             action = nil,
             proxy = nil,
-            expand = nil,
             children = {},
           }
         end

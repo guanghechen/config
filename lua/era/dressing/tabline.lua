@@ -66,8 +66,6 @@ normal_tabline = era
     end),
   })
   --
-  -- :place({ position = "right", priority = 100, component = c.lazy(function() return c.cwd.cwd(position) end) })
-  -- :place({ position = "right", priority = 100, component = c.lazy(function() return c.devmode.devmode(position) end) })
   :place({
     position = "right",
     priority = 100,
@@ -75,8 +73,6 @@ normal_tabline = era
       return c.nvim.tabs(position)
     end),
   })
---
--- :place({ position = "right", priority = 100, component = c.lazy(function() return c.cwd.cwd(position) end) })
 
 local function create_maximize_tabline()
   local content = "󰓩 MAXIMIZED" ---@type string

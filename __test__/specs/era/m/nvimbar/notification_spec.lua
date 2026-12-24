@@ -1,17 +1,15 @@
 local t = require("__test__.support.harness").new()
-local bootstrap = require("__test__.support.bootstrap")
 local nvimbar = require("__test__.specs.era.m.nvimbar._support.nvimbar")
 local Future = require("stl.c.future")
 
 nvimbar.with_runtime(t, "/test")
 
 ---@param value                         integer
----@param bufnr                         ?integer
 ---@return era.m.nvimbar.INvimbarContext
-local function context(value, bufnr)
+local function context(value)
   return {
     winnr = 10,
-    bufnr = bufnr or 20,
+    bufnr = 20,
     tabnr = 30,
     cwd = "/test",
     filename = "test.lua",
@@ -25,12 +23,10 @@ local function context(value, bufnr)
   }
 end
 
----@param policy                        ?era.m.nvimbar.INotifyPolicy
 ---@return era.m.nvimbar.IRawComponent
-local function definition(policy)
+local function definition()
   return {
     name = "test",
-    notify = policy,
     refresh = function(ctx)
       local text = tostring(ctx.changedtick)
       return { text = text, hltext = text }
@@ -40,16 +36,15 @@ end
 
 ---@param clock                         __test__.specs.era.m.nvimbar._support.nvimbar.IClock
 ---@param source                        era.m.nvimbar.IComponentSource
----@param override                      ?era.m.nvimbar.INotifyPolicy
 ---@return era.m.nvimbar.Component
 ---@return { at: number, context: era.m.nvimbar.INvimbarContext }[]
-local function component(clock, source, override)
+local function component(clock, source)
   local seen = {}
   local runtime = clock.Component.new(source, function(ctx)
     seen[#seen + 1] = { at = clock.now, context = ctx }
   end, function()
     return true
-  end, nil, override)
+  end)
   t:defer(function()
     runtime:dispose()
   end)
@@ -64,11 +59,10 @@ end
 
 ---@param clock                         __test__.specs.era.m.nvimbar._support.nvimbar.IClock
 ---@param winnr                         integer
----@param interval                      ?integer
 ---@return era.m.nvimbar.Nvimbar
 ---@return { at: number, text: string }[]
 ---@return fun(): integer
-local function bar(clock, winnr, interval)
+local function bar(clock, winnr)
   local seen, layouts = {}, 0
   local result = nvimbar.bar(t, clock.Nvimbar, winnr, {
     get_max_width = function()
@@ -78,7 +72,6 @@ local function bar(clock, winnr, interval)
     on_fulfilled = function(text)
       seen[#seen + 1] = { at = clock.now, text = text }
     end,
-    draw_interval = interval,
   })
   return result, seen, function()
     return layouts
@@ -95,191 +88,6 @@ t:test("immediate notifications follow each committed snapshot", function()
   clock:advance(2)
   t.assert_eq(2, #seen)
   t.assert_eq(2, seen[2].context.changedtick)
-end)
-
-t:test("debounce delays notification without delaying data acquisition", function()
-  local clock = nvimbar.clock(t)
-  local runtime, seen = component(clock, definition({ strategy = "debounce", interval = 10 }))
-  runtime:request(context(1))
-  clock:advance(1)
-  t.assert_eq("ready", runtime.status)
-  t.assert_eq("1", runtime:format(context(1), 20))
-  t.assert_eq(0, #seen)
-  clock:advance(5)
-  runtime:request(context(2))
-  clock:advance(6)
-  t.assert_eq("2", runtime:format(context(2), 20))
-  clock:advance(11)
-  t.assert_eq(0, #seen, "the previous deadline was replaced")
-  clock:advance(16)
-  t.assert_eq(1, #seen)
-  t.assert_eq(2, seen[1].context.changedtick)
-  clock:advance(100)
-  t.assert_eq(1, #seen, "no background notifications after the trailing edge")
-end)
-
-t:test("throttle delivers a leading edge and the latest trailing edge without postponement", function()
-  local clock = nvimbar.clock(t)
-  local runtime, seen = component(clock, definition({ strategy = "throttle", interval = 10 }))
-  runtime:request(context(1))
-  clock:advance(1)
-  t.assert_eq(1, #seen)
-  clock:advance(3)
-  runtime:request(context(2))
-  clock:advance(4)
-  clock:advance(5)
-  runtime:request(context(3))
-  clock:advance(6)
-  t.assert_eq(1, #seen)
-  clock:advance(11)
-  t.assert_eq(2, #seen)
-  t.assert_eq(3, seen[2].context.changedtick)
-  t.assert_eq(11, seen[2].at)
-  runtime:request(context(4))
-  clock:advance(12)
-  clock:advance(21)
-  t.assert_eq(3, #seen, "the final change is delivered without another request")
-  t.assert_eq(4, seen[3].context.changedtick)
-end)
-
-t:test("lazy defaults and explicit replacement policies are captured independently", function()
-  local clock = nvimbar.clock(t)
-  local constructions = 0
-  local source = function()
-    constructions = constructions + 1
-    return definition({ strategy = "debounce", interval = 20 })
-  end
-  local delayed, delayed_seen = component(clock, source)
-  local override = { strategy = "throttle", interval = 5 } ---@type era.m.nvimbar.INotifyPolicy
-  local replaced, replaced_seen = component(clock, source, override)
-  override.interval = 100
-  delayed:request(context(1))
-  replaced:request(context(1))
-  clock:advance(1)
-  clock:advance(2)
-  t.assert_eq(2, constructions)
-  t.assert_eq(0, #delayed_seen)
-  t.assert_eq(1, #replaced_seen)
-  replaced:request(context(2))
-  clock:advance(3)
-  clock:advance(7)
-  t.assert_eq(2, #replaced_seen, "placement captured its own interval")
-  clock:advance(21)
-  t.assert_eq(1, #delayed_seen)
-  t.assert_eq(2, constructions, "notification does not reconstruct providers")
-end)
-
-t:test("scope changes cancel old notifications and start a new throttle window", function()
-  local clock = nvimbar.clock(t)
-  local runtime, seen = component(clock, definition({ strategy = "throttle", interval = 10 }))
-  runtime:request(context(1, 20))
-  clock:advance(1)
-  runtime:request(context(2, 20))
-  clock:advance(2)
-  runtime:request(context(3, 21))
-  clock:advance(3)
-  t.assert_eq(2, #seen)
-  t.assert_eq(21, seen[2].context.bufnr)
-  clock:advance(11)
-  t.assert_eq(2, #seen, "the previous owner's trailing edge was cancelled")
-end)
-
-t:test("cancel and dispose suppress pending notifications", function()
-  local clock = nvimbar.clock(t)
-  local runtime, seen = component(clock, definition({ strategy = "debounce", interval = 10 }))
-  runtime:request(context(1))
-  clock:advance(1)
-  runtime:cancel()
-  clock:advance(11)
-  t.assert_eq(0, #seen)
-  runtime:request(context(2))
-  clock:advance(12)
-  runtime:dispose()
-  clock:advance(22)
-  t.assert_eq(0, #seen)
-end)
-
-t:test("will_change failures and retries retain the notification throttle window", function()
-  local clock = nvimbar.clock(t)
-  local reports = bootstrap.with_reporter(t)
-  local source = definition({ strategy = "throttle", interval = 10 })
-  source.will_change = function(ctx, prev_context)
-    if ctx.changedtick > 1 then
-      error("transient change check failure")
-    end
-    return ctx.changedtick ~= prev_context.changedtick
-  end
-  local runtime, seen = component(clock, source)
-  runtime:request(context(1))
-  clock:advance(1)
-  clock:advance(2)
-  runtime:request(context(2))
-  t.assert_eq("failed", runtime.status)
-  clock:advance(3)
-  runtime:request(context(3))
-  clock:advance(4)
-  t.assert_eq("ready", runtime.status)
-  t.assert_eq(1, #reports.error)
-  t.assert_eq(1, #seen, "errors do not create another leading edge")
-  clock:advance(11)
-  t.assert_eq(2, #seen)
-  t.assert_eq(3, seen[2].context.changedtick)
-end)
-
-t:test("pending notifications retain committed context while a newer request is running", function()
-  local clock = nvimbar.clock(t)
-  local source = definition({ strategy = "throttle", interval = 10 })
-  local refresh = source.refresh
-  local resolve
-  source.refresh = function(ctx, token)
-    if ctx.changedtick < 3 then
-      return refresh(ctx, token)
-    end
-    local future
-    future, resolve = Future.new_with_resolver({ token = token })
-    return future
-  end
-  local runtime, seen = component(clock, source)
-  runtime:request(context(1))
-  clock:advance(1)
-  runtime:request(context(2))
-  clock:advance(2)
-  runtime:request(context(3))
-  clock:advance(3)
-  t.assert_eq("running", runtime.status)
-  clock:advance(11)
-  t.assert_eq(2, seen[2].context.changedtick, "notification describes completed data")
-  resolve({ text = "3", hltext = "3" })
-  clock:advance(21)
-  t.assert_eq(3, seen[3].context.changedtick)
-end)
-
-t:test("invalid policies are rejected before a placement changes the bar", function()
-  local clock = nvimbar.clock(t)
-  local target = bar(clock, window())
-  local refreshes = 0
-  local source = definition()
-  source.refresh = function()
-    refreshes = refreshes + 1
-  end
-  ---@type any[]
-  local invalid = {
-    false,
-    {},
-    { strategy = "later" },
-    { strategy = "throttle" },
-    { strategy = "debounce", interval = 0 },
-    { strategy = "immediate", interval = 10 },
-  }
-  for _, policy in ipairs(invalid) do
-    local placement = { position = "left", component = source, notify = policy } ---@type any
-    local ok = pcall(target.place, target, placement)
-    t.assert_false(ok)
-  end
-  target:refresh()
-  clock:advance(1)
-  clock:advance(2)
-  t.assert_eq(0, refreshes, "invalid placements did not install a provider")
 end)
 
 t:test("bar publications have a fixed trailing deadline and include the latest snapshot", function()
@@ -316,19 +124,18 @@ t:test("bar publications have a fixed trailing deadline and include the latest s
   t.assert_eq(1, clock.timers)
 end)
 
-t:test("placement overrides reach forks and a component wakes only its own bar", function()
+t:test("a component wakes only the bar or fork that placed it", function()
   local clock = nvimbar.clock(t)
-  local first = bar(clock, window(), 0)
-  local second, second_seen = bar(clock, window(), 0)
+  local first = bar(clock, window())
+  local second, second_seen = bar(clock, window())
   ---@type era.m.nvimbar.IRawComponent
   local source = {
     name = "value",
-    notify = { strategy = "debounce", interval = 100 },
     refresh = function()
       return { text = "READY", hltext = "READY" }
     end,
   }
-  first:place({ position = "left", component = source, notify = { strategy = "immediate" } })
+  first:place({ position = "left", component = source })
   local fork = first:fork(window())
   local seen = {}
   t:patch_table(fork, "_on_fulfilled", function(text)
@@ -347,38 +154,9 @@ t:test("placement overrides reach forks and a component wakes only its own bar",
   t.assert_eq(0, #second_seen)
 end)
 
-t:test("a delayed notification revalidates its window owner before publication", function()
-  local clock = nvimbar.clock(t)
-  local winnr = window()
-  local target, seen = bar(clock, winnr, 0)
-  target:place({
-    position = "left",
-    component = {
-      name = "buffer",
-      notify = { strategy = "debounce", interval = 10 },
-      refresh = function(ctx)
-        local text = tostring(ctx.bufnr)
-        return { text = text, hltext = text }
-      end,
-    },
-  })
-  target:refresh()
-  clock:advance(0)
-  clock:advance(1)
-  local other = t:buffer()
-  vim.api.nvim_win_set_buf(winnr, other)
-  clock:advance(11)
-  clock:advance(12)
-  clock:advance(12)
-  clock:advance(22)
-  clock:advance(22)
-  t.assert_true(target:snapshot():find(tostring(other), 1, true), "new owner is refreshed without another dirty event")
-  t.assert_eq(target:snapshot(), seen[#seen].text)
-end)
-
 t:test("disposing a bar cancels its delayed publication", function()
   local clock = nvimbar.clock(t)
-  local target, seen = bar(clock, window(), 20)
+  local target, seen = bar(clock, window())
   target:refresh()
   clock:advance(0)
   local before = #seen
@@ -432,34 +210,32 @@ for _, throttled in ipairs({ false, true }) do
   end)
 end
 
-for _, interval in ipairs({ 16, 200 }) do
-  t:test("retry after initial cancellation publishes ready content before the " .. interval .. "ms deadline", function()
-    local clock = nvimbar.clock(t)
-    local target, seen = bar(clock, window(), interval)
-    local refreshes = 0
-    target:place({
-      position = "left",
-      component = {
-        name = "retry",
-        refresh = function()
-          refreshes = refreshes + 1
-          return { text = "READY", hltext = "READY" }
-        end,
-      },
-    })
-    target:refresh()
-    target:cancel_refresh()
-    clock:advance(0)
-    t.assert_eq(0, refreshes, "the cancelled request never runs")
-    clock:advance(1)
-    target:refresh()
-    clock:advance(2)
-    clock:advance(2)
-    t.assert_eq(1, refreshes)
-    t.assert_eq("READY%=", target:snapshot())
-    t.assert_eq(2, seen[#seen].at, "cancellation must not consume the first-result publication")
-  end)
-end
+t:test("retry after initial cancellation publishes ready content before the draw deadline", function()
+  local clock = nvimbar.clock(t)
+  local target, seen = bar(clock, window())
+  local refreshes = 0
+  target:place({
+    position = "left",
+    component = {
+      name = "retry",
+      refresh = function()
+        refreshes = refreshes + 1
+        return { text = "READY", hltext = "READY" }
+      end,
+    },
+  })
+  target:refresh()
+  target:cancel_refresh()
+  clock:advance(0)
+  t.assert_eq(0, refreshes, "the cancelled request never runs")
+  clock:advance(1)
+  target:refresh()
+  clock:advance(2)
+  clock:advance(2)
+  t.assert_eq(1, refreshes)
+  t.assert_eq("READY%=", target:snapshot())
+  t.assert_eq(2, seen[#seen].at, "cancellation must not consume the first-result publication")
+end)
 
 t:test("queued publication does not wait for an unresolved provider", function()
   local clock = nvimbar.clock(t)
@@ -489,7 +265,7 @@ end)
 
 t:test("a refresh burst publishes the latest data once", function()
   local clock = nvimbar.clock(t)
-  local target, seen = bar(clock, window(), 0)
+  local target, seen = bar(clock, window())
   local value, refreshes = "INITIAL", 0
   target:place({
     position = "left",
@@ -505,12 +281,15 @@ t:test("a refresh burst publishes the latest data once", function()
   clock:advance(1)
   clock:advance(1)
   local before = #seen
+  -- Past the draw interval, the publication runs right after the queued work. Holding the scheduled turn leaves the
+  -- publication task that the first result cancelled queued ahead of the burst.
+  clock:advance(20, true)
   for index = 1, 20 do
     value = tostring(index)
     target:refresh()
   end
-  clock:advance(2)
-  clock:advance(2)
+  clock:advance(21)
+  clock:advance(21)
   t.assert_eq("20%=", target:snapshot())
   t.assert_eq(2, refreshes, "only the latest queued request reaches the provider")
   t.assert_eq(before + 1, #seen, "discarded publication jobs do not consume additional turns")
