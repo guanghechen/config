@@ -5,6 +5,8 @@ This file defines the baseline guidance for contributors and coding agents.
 ## Principles
 
 - Personal config only: target latest Neovim; no backward compatibility work.
+- macOS, Linux, Windows and WSL are all first-class platforms: their branches keep the same contracts, tests and
+  lint coverage.
 - Prefer direct, practical implementations; avoid unnecessary abstractions and optional config layers.
 - Keep changes scoped to the task; do not perform unrelated refactors.
 
@@ -29,6 +31,8 @@ yoz -> stl -> dot -> era -> ark
 - For buffer/window options, use `nvim_set_option_value` / `nvim_get_option_value`.
 - Keep `__module_name__` in each module for structured reporting.
 - Keymaps should use `stl.t.IKeymap[]` and `stl.nvim.fn.bindkeys`.
+- Delete exports (`yoz` bindings, module functions) that no production code calls; keep one only while a benchmark under
+  `__test__/bench` depends on it.
 
 ## Tooling
 
