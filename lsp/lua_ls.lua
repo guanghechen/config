@@ -27,9 +27,6 @@ return {
         callSnippet = "Replace",
         showWord = "Disable",
       },
-      doc = {
-        privateName = { "^_" },
-      },
       diagnostics = {
         disable = { "different-requires" },
         globals = { "vim" },
