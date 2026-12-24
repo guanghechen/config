@@ -2,9 +2,6 @@
 
 --- MIT License, Copyright (c) 2023 Håkon Harnes; see licenses/img-clip.nvim.txt.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.fn.paste-image" ---@type string
-
 local BYTE_DOT = 0x2e ---@type integer '.'
 
 ---@param bufnr                         integer

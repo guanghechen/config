@@ -1,5 +1,4 @@
 ---@diagnostic disable: invisible
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.picker.composer.list" ---@type string
 
 local Source = require("era.view.result_list")

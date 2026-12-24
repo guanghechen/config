@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.cmp.metadata" ---@type string
-
 local M = {}
 
 ---@param path                          string

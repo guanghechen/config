@@ -1,8 +1,5 @@
 -- Polling fallback adapted from gitsigns.nvim (MIT); license in licenses/gitsigns.nvim.txt.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.watcher" ---@type string
-
 local DEBOUNCE_MS = 150 ---@type integer
 local INDEX_DEBOUNCE_MS = 100 ---@type integer
 local POLL_INTERVAL_MS = 200 ---@type integer

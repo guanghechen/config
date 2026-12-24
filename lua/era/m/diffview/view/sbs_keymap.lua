@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.sbs_keymap" ---@type string
-
 ---Side-by-side buffers are shared across Diffview tabs. Their binding receives a resolver owned by
 ---the higher-level view composition so this adapter retains no view or action dependency.
 ---@class era.m.diffview.view.sbs_keymap

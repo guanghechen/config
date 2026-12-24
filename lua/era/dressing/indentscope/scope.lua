@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.indentscope.scope" ---@type string
-
 ---@class era.dressing.indentscope.scope
 local M = {}
 

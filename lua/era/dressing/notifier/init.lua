@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.notifier" ---@type string
 local initialized = false ---@type boolean
 

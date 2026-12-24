@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "lsp.tsc" ---@type string
-
 local TypeScript = require("era.m.lsp.typescript")
 
 ---@param client                        vim.lsp.Client

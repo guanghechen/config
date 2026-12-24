@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.fuzzy.probes" ---@type string
-
 -- Child-side observation for the L3 benchmark. Wraps only functions present in both the baseline and
 -- the current checkout, and only observes: every wrapper returns what the original returned.
 

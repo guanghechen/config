@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.explorer.widget" ---@type string
 
 local Session = require("era.m.explorer.session")

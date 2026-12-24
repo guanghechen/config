@@ -4,8 +4,6 @@
 -- every language and slices of this checkout's sources, which __test__/specs/yoz/pairs_spec.lua compares with
 -- yoz.pairs. A query position is every column of every row, or of every tenth row of a slice; only positions where
 -- some query finds a result are written.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.yoz._fixtures.pairs.generate" ---@type string
 
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))) ---@type string
 local directory = vim.fs.dirname(source) ---@type string

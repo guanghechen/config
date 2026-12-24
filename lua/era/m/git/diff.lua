@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.diff" ---@type string
-
 local word_diff = require("yoz").git.word_diff
 
 ---@class era.m.git.diff

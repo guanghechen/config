@@ -2,9 +2,6 @@
 
 --- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.input" ---@type string
-
 ---@alias era.m.input.InputTypeEnum
 ---| "text"
 ---| "confirmation"

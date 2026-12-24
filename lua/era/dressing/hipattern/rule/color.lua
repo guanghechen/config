@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.rule.color" ---@type string
-
 local color = require("stl.external.color")
 local scan = require("era.dressing.hipattern.rule.scan")
 

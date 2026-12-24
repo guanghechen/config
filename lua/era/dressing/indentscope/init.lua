@@ -2,7 +2,6 @@
 
 --- MIT License, Copyright (c) 2021 Evgeni Chasnovski; see licenses/mini.indentscope.txt.
 
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.indentscope" ---@type string
 
 ---@alias era.dressing.indentscope.Border "both"|"top"|"bottom"|"none"

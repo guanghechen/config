@@ -2,8 +2,6 @@
 -- Requires an existing lua-language-server: the argument, else Mason's. The cases share one child Neovim that runs this
 -- checkout's completion against the real server and run in order: completion and acceptance, documentation, function
 -- snippets, signature help and the buffer-word fallback.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._manual.lua_ls" ---@type string
 
 local root = assert(vim.uv.cwd())
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path

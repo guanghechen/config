@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.ui" ---@type string
-
 -- A raw msgpack-RPC client for a child Neovim. Unlike Neovim's built-in client it exposes redraw notifications,
 -- which UI specs read as a screen.
 

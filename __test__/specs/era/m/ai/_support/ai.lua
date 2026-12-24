@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.ai._support.ai" ---@type string
-
 -- `era.m.ai.term` over doubles of the globals it reads. An agent job runs no process: it is a terminal channel opened
 -- in the buffer current when the job starts.
 

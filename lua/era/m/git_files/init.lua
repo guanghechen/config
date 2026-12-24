@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.git_files" ---@type string
 
 local Tree = require("era.view.git_files")

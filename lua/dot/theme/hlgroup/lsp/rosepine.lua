@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.lsp.rosepine" ---@type string
-
 -- Official syntax defaults: rose-pine/neovim@ff483051a47e.
 ---@class dot.theme.hlgroup.lsp.rosepine
 local M = {}

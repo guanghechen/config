@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.keystroke.cmp.source.snippets" ---@type string
 
 local Item = require("era.keystroke.cmp.item")

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.diffview._support.diffview" ---@type string
-
 local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
 local harness = require("__test__.support.harness")

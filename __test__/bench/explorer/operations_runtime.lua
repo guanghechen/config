@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.explorer.operations_runtime" ---@type string
-
 local directory, implementation, kind, entries, options = ...
 options = options or {}
 local native = implementation == "native"

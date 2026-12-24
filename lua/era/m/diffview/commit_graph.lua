@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.commit_graph" ---@type string
-
 ---@see https://github.com/jesseduffield/lazygit/tree/master/pkg/gui/presentation/graph
 ---Pure commit topology renderer adapted from lazygit's pipe-set model (MIT License, Copyright (c) 2018 Jesse
 ---Duffield; see licenses/lazygit.txt).

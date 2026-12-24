@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.git.state" ---@type string
 
 local REFRESH_THROTTLE_MS = 800 ---@type integer

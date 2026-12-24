@@ -1,8 +1,5 @@
 local Scope = require("era.dressing.indentscope.scope")
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.indentscope.action" ---@type string
-
 ---@class era.dressing.indentscope.action
 local M = {}
 

@@ -1,5 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.dot.win._fixtures.open_screen" ---@type string
 local root = vim.uv.cwd()
 local dir = assert(vim.env.OPEN_TEST_DIR)
 -- The default 'shada' treats temporary directories as removable media and keeps no marks for their files.

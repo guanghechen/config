@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.pairs._fixtures.child" ---@type string
-
 -- Runs typing cases in a child started with the ark runtime: `setup(variant, blink_root)` installs blink.pairs with
 -- this configuration's options or era.keystroke.pairs, then `run(case)` types `case.keys` into a fresh buffer of
 -- `case.filetype` and returns its lines and cursor, or the command line and its cursor for a command-line case.

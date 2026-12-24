@@ -1,6 +1,4 @@
 -- Usage, from the repository root: nvim -l __test__/bench/cmp/run.lua [output-dir|''] [baseline-dir|-] [iterations=15] [ranking|load|ui|all] [load-case-filter]
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.cmp.run" ---@type string
 
 local root = assert(vim.uv.cwd())
 vim.opt.runtimepath:prepend(root)

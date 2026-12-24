@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.fs" ---@type string
-
 local M = {}
 
 ---Writes `content` to `path`, creating its directories: a string as its bytes, lines as `writefile` writes them.

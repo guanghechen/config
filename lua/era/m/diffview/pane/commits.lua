@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.pane.commits" ---@type string
-
 local tree = require("era.m.diffview.pane.tree")
 local files = require("era.m.diffview.pane.filetree")
 local commit_format = require("era.m.diffview.commit_format")

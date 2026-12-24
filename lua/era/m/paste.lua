@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.paste" ---@type string
-
 ---@class era.m.paste
 local M = {}
 

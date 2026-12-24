@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_files" ---@type string
-
 local ResultTree = require("era.view.result_tree")
 local Paths = require("era.view.result_paths")
 local namespace = vim.api.nvim_create_namespace("era.result_files")

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.data" ---@type string
-
 ---@class era.m.diffview.data
 local M = {}
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke" ---@type string
-
 ---@class era.keystroke.__mods
 local __mods = {
   cmp = "era.keystroke.cmp",

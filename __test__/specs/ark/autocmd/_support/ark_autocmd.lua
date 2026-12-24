@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.ark.autocmd._support.ark_autocmd" ---@type string
-
 -- `lua/ark/autocmd.lua` creates its autocommands as it loads, each in a group of its own.
 
 local M = {}

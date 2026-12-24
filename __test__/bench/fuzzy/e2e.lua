@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.fuzzy.e2e" ---@type string
-
 -- Level L3: real keystrokes into a full-config picker, observed from the parent's UI.
 -- Usage: nvim -l __test__/bench/fuzzy/e2e.lua CHECKOUT CORPUS_DIR CORPUS WORKSPACE SCENARIO MODE PACE_MS SEQUENCES LIBRARY [FUZZY]
 -- SCENARIO is files (find_files over WORKSPACE, a materialized corpus tree) or list (a ListComposer over

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.explorer.path_display" ---@type string
-
 local txt = stl.nvim.fn.txt
 local filepath = require("ux.filetree.path")
 

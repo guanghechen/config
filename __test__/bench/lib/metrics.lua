@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.lib.metrics" ---@type string
-
 local M = {}
 local ffi
 if vim.uv.os_uname().sysname == "Darwin" then

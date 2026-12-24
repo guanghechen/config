@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject" ---@type string
-
 local initialized = false ---@type boolean
 
 ---@class era.keystroke.textobject.__mods

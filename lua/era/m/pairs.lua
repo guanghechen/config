@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.pairs" ---@type string
 
 ---@class era.m.pairs.IEntry

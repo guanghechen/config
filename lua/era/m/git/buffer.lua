@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.git.buffer" ---@type string
 
 local THROTTLE_MS = 200 ---@type integer

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject.source" ---@type string
-
 local M = {}
 
 ---@param lines                         string[]

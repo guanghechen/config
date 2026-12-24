@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.nvimbar.component.git" ---@type string
-
 local txt = stl.nvim.fn.txt
 local hln_hunk_nav = "m_git_hunk_indicator" ---@type string
 

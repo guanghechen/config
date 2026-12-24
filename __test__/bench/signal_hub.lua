@@ -4,8 +4,6 @@
 -- (unregister_role, unregister_signal, dispose) of 1,000 or 10,000 subscriptions over one or many roles and scopes.
 -- Batches are timed with os.clock, the process CPU time; a delivery sample is the batch average per emit. Results give
 -- the median and maximum of seven measured rounds after one warm-up round, not per-message tail latency.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.signal_hub" ---@type string
 
 package.path = "./lua/?.lua;./lua/?/init.lua;./?.lua;" .. package.path
 local SignalHub = require("stl.c.signal_hub")

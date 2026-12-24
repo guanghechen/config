@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ark.vendor.yuivim" ---@type string
-
 pcall(require, "ark.vendor.local.autocmd")
 
 dot.setup_context()

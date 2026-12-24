@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "stl.c.signal_hub" ---@type string
-
 --- Identity metadata is readonly. Routing uses the registered table identity.
 ---@class stl.c.signal_hub.IRole
 ---@field public id                     integer

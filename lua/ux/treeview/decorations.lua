@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ux.treeview.decorations" ---@type string
-
 local async = require("ux.treeview.async")
 local namespace = vim.api.nvim_create_namespace("ux.treeview")
 local views = {} ---@type table<integer, ux.treeview.View>

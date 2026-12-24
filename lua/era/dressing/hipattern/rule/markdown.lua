@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.rule.markdown" ---@type string
-
 local scan = require("era.dressing.hipattern.rule.scan")
 
 ---@type table<string, true>

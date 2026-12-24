@@ -1,7 +1,5 @@
 -- Usage, from the repository root:
 -- nvim -l __test__/bench/treeview/decorations.lua [scenario=all] [processes=5] [iterations=300] [baseline-root] [gc=natural|stopped]
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.treeview.decorations" ---@type string
 
 local root = vim.fs.dirname(
   vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))))

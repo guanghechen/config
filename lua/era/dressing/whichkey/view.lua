@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.whichkey.view" ---@type string
-
 local S = era.dressing.whichkey
 
 ----------------------------------------------------------------------------------------------------

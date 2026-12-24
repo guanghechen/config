@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.whichkey.state" ---@type string
-
 local S = era.dressing.whichkey
 
 -- Not in Operator-pending mode, where a trigger map ends the operator before the keys are fed back, nor in Select

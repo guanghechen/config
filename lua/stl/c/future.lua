@@ -1,5 +1,4 @@
 ---@diagnostic disable: invisible
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "stl.c.future" ---@type string
 
 ---@alias stl.c.future.State

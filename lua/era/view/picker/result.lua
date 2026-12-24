@@ -1,6 +1,4 @@
 ---@diagnostic disable: invisible
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.picker.result" ---@type string
 
 local Future = require("stl.c.future")
 local Keymap = require("era.view.picker.keymap")

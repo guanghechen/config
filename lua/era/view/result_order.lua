@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_order" ---@type string
-
 local M = {}
 
 ---Stable result ordering with cooperative checkpoints; the returned array may replace the input.

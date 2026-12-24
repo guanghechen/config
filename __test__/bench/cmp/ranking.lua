@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.cmp.ranking" ---@type string
-
 local Data = require("__test__.bench.cmp.data")
 local M = {}
 

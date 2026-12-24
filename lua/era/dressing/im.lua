@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.im" ---@type string
 
 ---@alias era.dressing.im.Snapshot string

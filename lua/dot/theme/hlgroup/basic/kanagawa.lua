@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.basic.kanagawa" ---@type string
-
 local unified = require("dot.theme.hlgroup.basic.unified")
 
 ---@class dot.theme.hlgroup.basic.kanagawa

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.user" ---@type string
-
 ---The workspace's Git identity, which blame compares with commit authors.
 ---@class era.m.git.user
 local M = {}

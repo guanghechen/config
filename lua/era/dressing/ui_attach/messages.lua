@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.ui_attach.messages" ---@type string
 local states = require("era.dressing.ui_attach.state")
 

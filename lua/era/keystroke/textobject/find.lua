@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject.find" ---@type string
-
 local Filetype = require("stl.filetype")
 local Pattern = require("era.keystroke.textobject.pattern")
 local Search = require("era.keystroke.textobject.search")

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.searcher.view.filetree" ---@type string
-
 local Files = require("era.view.result_files")
 local Paths = require("era.view.result_paths")
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "stl.os.path" ---@type string
-
 ---@param filepath                      string
 ---@return boolean
 local function is_uri_like(filepath)

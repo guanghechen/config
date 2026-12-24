@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.dressing._support.dressing" ---@type string
-
 -- Doubles of the runtime around `era.dressing` modules: flight switches, autocommand groups, timers, bars and
 -- ephemeral decorations; the indentscope runtime with its buffers, drawn guide rows and screen reads.
 

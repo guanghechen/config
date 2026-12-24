@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "dot.winpicker" ---@type string
 
 local winhighlight = table.concat({

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.run" ---@type string
-
 -- Both the runner and each suite start from this checkout, independent of CWD
 -- and the user's installed Neovim configuration.
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))) ---@type string

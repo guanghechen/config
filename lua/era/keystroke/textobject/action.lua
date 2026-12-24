@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.keystroke.textobject.action" ---@type string
 
 local Find = require("era.keystroke.textobject.find")

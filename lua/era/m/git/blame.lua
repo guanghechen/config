@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.git.blame" ---@type string
 
 local jobs = require("era.m.job")

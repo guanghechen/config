@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "init-debug-lsp" ---@type string
 
 ---@type string|nil

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.job" ---@type string
-
 local POLL_MS = 5 ---@type integer
 local CANCELLED = "Operation cancelled" ---@type string
 local pending = {} ---@type table<era.m.job.INative, fun(): nil>

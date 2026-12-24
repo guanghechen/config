@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._fixtures.behavior.cmdline" ---@type string
-
 -- Completion behavior cases: payload, keys and the state each step must reach. The expectations were checked
 -- against the frozen Blink 1.10.2 configuration during the migration; cases only the removed differential runner
 -- covered were recorded from Era and later reviewed against the completion design, plain Neovim for native keys and

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.image._support.image" ---@type string
-
 -- The globals the image modules read, for the inline renderer and its placements, for conversions and for the dressing
 -- hooks. Conversions run the executables a suite writes, not ImageMagick and its peers; placements load over doubles of
 -- the image, state and terminal modules.

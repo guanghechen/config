@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git.blame._fixtures.blame_history" ---@type string
-
 local git = require("__test__.support.git")
 
 local M = {}

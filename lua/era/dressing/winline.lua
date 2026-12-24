@@ -1,5 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.winline" ---@type string
 local initialized = false ---@type boolean
 
 ---@class era.dressing.winline

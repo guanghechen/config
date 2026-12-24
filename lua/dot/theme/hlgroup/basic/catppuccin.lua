@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.basic.catppuccin" ---@type string
-
 ---@class dot.theme.hlgroup.basic.catppuccin
 local M = {}
 

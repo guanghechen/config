@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era._support.picker" ---@type string
-
 -- Picker and Searcher fixtures: composers built from the controls their specs share, their result surfaces and the
 -- buffer Searcher. `tree_props` also serves child Neovim processes, which load this checkout's modules.
 

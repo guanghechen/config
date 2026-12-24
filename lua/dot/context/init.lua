@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "dot.context" ---@type string
 
 local merge = require("dot.context.merge")

@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.hipattern.buffer" ---@type string
 
 local dirty = require("era.dressing.hipattern.dirty")

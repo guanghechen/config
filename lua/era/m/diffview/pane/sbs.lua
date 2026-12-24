@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.diffview.pane.sbs" ---@type string
 
 ---Side-by-side diff pane for diffview: buffer creation and diff display. A `content.Loader` fills the buffers

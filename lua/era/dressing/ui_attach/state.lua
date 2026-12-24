@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.ui_attach.state" ---@type string
-
 ---@class era.dressing.ui_attach.ITask
 ---@field public event                  string
 ---@field public args                   any[]

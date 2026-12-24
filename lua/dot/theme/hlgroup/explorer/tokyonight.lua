@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.explorer.tokyonight" ---@type string
-
 local unified = require("dot.theme.hlgroup.explorer.unified")
 
 ---@class dot.theme.hlgroup.explorer.tokyonight

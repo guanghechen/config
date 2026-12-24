@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.process" ---@type string
-
 -- Child Neovim processes run from the checkout root; their files belong in the case's temporary directory.
 
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))) ---@type string

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_paths" ---@type string
-
 local Source = require("era.view.result_source")
 
 ---@class era.view.result_paths.IFile

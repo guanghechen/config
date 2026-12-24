@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "stl.c.cancellation_token" ---@type string
-
 local noop = function() end
 
 ---@class stl.c.cancellation_token.IProps

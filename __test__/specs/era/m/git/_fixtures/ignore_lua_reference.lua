@@ -1,5 +1,4 @@
 --- Frozen pre-native ignore implementation: differential oracle only.
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "__test__.specs.era.m.git._fixtures.ignore_lua_reference"
 local M = {}
 M.o_ignored_refreshed = stl.c.Observable.from_value({})

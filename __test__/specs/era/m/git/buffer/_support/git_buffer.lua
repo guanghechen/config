@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git.buffer._support.git_buffer" ---@type string
-
 -- Specs of the Git modules run them over the globals they describe. The modules create and await the real `stl.c`
 -- futures.
 

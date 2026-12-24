@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "stl.c.input_history" ---@type string
 
 ---A History that keeps each input once: pushing an input moves it to the top.

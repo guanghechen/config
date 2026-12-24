@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.nvimbar.component.sidebar" ---@type string
-
 local txt = stl.nvim.fn.txt
 
 ---@param filetype                      string

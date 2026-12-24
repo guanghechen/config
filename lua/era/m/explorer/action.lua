@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.explorer.action" ---@type string
 
 local async = require("stl.async")

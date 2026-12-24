@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject.pattern" ---@type string
-
 local M = {}
 
 local BRACKETS = { ["("] = ")", ["["] = "]", ["{"] = "}", ["<"] = ">" }

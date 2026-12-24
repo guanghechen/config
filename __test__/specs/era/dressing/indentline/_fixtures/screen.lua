@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "__test__.specs.era.dressing.indentline._fixtures.screen" ---@type string
 
 local root = vim.uv.cwd()

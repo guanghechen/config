@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject.treesitter" ---@type string
-
 local M = {}
 
 ---@param nodes                         TSNode[]

@@ -1,6 +1,4 @@
 -- Usage, from the repository root: nvim -l __test__/bench/treeview/guides.lua [native-library] [baseline-dir] [count=50000] [iterations=300] [height=50]
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.treeview.guides" ---@type string
 
 local root = vim.fs.dirname(
   vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))))

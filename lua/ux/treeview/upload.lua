@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ux.treeview.upload" ---@type string
-
 local async = require("ux.treeview.async")
 
 ---@class ux.treeview.Upload

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_snapshot" ---@type string
-
 ---@class era.view.ResultSnapshot
 ---@field snapshot                      table
 ---@field _immutable                    ?table Shared metadata of a sealed List producer.

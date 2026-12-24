@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.source.slash" ---@type string
-
 local Item = require("era.keystroke.cmp.item")
 local M = {}
 local commands = {

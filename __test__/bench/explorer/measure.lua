@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.explorer.measure" ---@type string
-
 local here = vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))
 local support = vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(here)))
 package.path = support .. "/?.lua;" .. package.path

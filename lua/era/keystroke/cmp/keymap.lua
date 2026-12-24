@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.keymap" ---@type string
-
 local Context = require("era.keystroke.cmp.context")
 local Cmdline = require("era.keystroke.cmp.cmdline")
 local M = {}

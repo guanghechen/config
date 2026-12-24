@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._support.behavior" ---@type string
-
 local M = {}
 
 ---@param options                       table

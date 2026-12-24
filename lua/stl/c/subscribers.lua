@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "stl.c.subscribers" ---@type string
-
 ---@class stl.c.ISubscribable
 ---@field public subscribe              fun(self: stl.c.ISubscribable, subscriber: stl.c.ISubscriber, ignoreInitial?: boolean): stl.c.IUnsubscribable
 

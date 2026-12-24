@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.staging" ---@type string
-
 local native = require("yoz").git.staging
 
 ---@class era.m.git.staging

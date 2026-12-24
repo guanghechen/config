@@ -1,5 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.explorer.runtime" ---@type string
 local root, directory, implementation, entries, branch_entries, mode, variant = ...
 variant = variant or {}
 local here = vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))

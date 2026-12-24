@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.commits.tabline" ---@type string
-
 local config = require("era.m.diffview.config")
 local commits_view = require("era.m.diffview.view.commits.view")
 

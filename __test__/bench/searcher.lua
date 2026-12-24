@@ -4,8 +4,6 @@
 -- returns the completed result), normalize (normalize_search_result), apply (__apply_search_result__ and drawing the
 -- composer's own 80x10 result window) and render (drawing the result into a scratch buffer); total is their sum. Each
 -- sample publishes through a fresh composer after a full GC; rounds alternate the scenarios after 3 warm-up rounds.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.searcher" ---@type string
 
 local root =
   vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))))

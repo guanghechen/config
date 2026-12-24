@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.explorer.icons" ---@type string
-
 local Future = require("stl.c.future")
 local fileicon = require("stl.fileicon")
 local M = {}

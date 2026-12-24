@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.policy" ---@type string
-
 local Context = require("era.keystroke.cmp.context")
 local Path = require("era.keystroke.cmp.source.path")
 local M = {}

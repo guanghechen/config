@@ -1,8 +1,5 @@
 ---@see https://github.com/stevearc/conform.nvim
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.plugin.conform" ---@type string
-
 -- stylua: ignore start
 local formatters_by_ft = {
   -- web --

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.rule" ---@type string
-
 ---@class era.dressing.hipattern.rule.IModule
 ---@field public match                  fun(line: string, filetype: string): era.dressing.hipattern.IDecoration[]
 

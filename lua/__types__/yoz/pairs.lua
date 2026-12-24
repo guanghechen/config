@@ -1,8 +1,5 @@
 ---@meta
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "yoz.pairs" ---@type string
-
 ---@alias yoz.pairs.Class "delimiter"|"string"|"block_string"|"line_comment"|"block_comment"|"inline_span"|"block_span"
 
 --- A buffer's pair tokens, kept in sync with its line edits. Rows and columns are zero-based; columns are bytes.

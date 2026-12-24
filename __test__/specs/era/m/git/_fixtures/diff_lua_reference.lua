@@ -1,6 +1,4 @@
 --- Frozen pre-native word-diff calculations; differential oracle only.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git._fixtures.diff_lua_reference" ---@type string
 
 local M = {}
 

@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "stl.git.act" ---@type string
 
 local exec = require("stl.git.exec")

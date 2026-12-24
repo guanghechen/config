@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.copy" ---@type string
 
 ---@param filepath                      string

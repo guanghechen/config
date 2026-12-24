@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git_files._support.git_files" ---@type string
-
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")

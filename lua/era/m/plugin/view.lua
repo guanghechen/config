@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.plugin.view" ---@type string
-
 local State = require("era.m.plugin.state")
 local Widget = require("era.m.plugin.widget")
 

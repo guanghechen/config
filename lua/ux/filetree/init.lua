@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ux.filetree" ---@type string
-
 local async = require("ux.treeview.async")
 local Treeview = require("ux.treeview")
 local Data = require("ux.filetree.data")

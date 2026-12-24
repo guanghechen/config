@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.commit_format" ---@type string
-
 ---Compact commit metadata formatting shared by History and standalone Commits.
 ---@class era.m.diffview.commit_format
 local M = {}

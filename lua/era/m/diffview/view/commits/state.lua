@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.commits.state" ---@type string
-
 local config = require("era.m.diffview.config")
 
 ---Commits view state management (for Git Log).

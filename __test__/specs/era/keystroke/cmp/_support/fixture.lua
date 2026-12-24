@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._support.fixture" ---@type string
-
 -- Inputs of the in-process completion specs, which run over `__test__.specs.era.keystroke.cmp._support.runtime.setup()`. The benchmark
 -- identifies its harness by the content of `runtime.lua`, so spec-only helpers live here.
 

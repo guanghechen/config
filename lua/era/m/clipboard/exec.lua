@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.clipboard.exec" ---@type string
-
 ---@class era.m.clipboard.exec
 local M = {}
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.nvimbar.component.buf" ---@type string
-
 ---@class era.m.nvimbar.component.buf.IBufItem
 ---@field public bufnr                  integer
 ---@field public meta                   dot.buf.IMeta

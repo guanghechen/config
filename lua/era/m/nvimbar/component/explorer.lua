@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.nvimbar.component.explorer" ---@type string
-
 local btn = stl.nvim.fn.btn
 local txt = stl.nvim.fn.txt
 local path_display = require("era.m.explorer.path_display")

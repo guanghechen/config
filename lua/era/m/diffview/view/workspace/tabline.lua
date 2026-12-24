@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.workspace.tabline" ---@type string
-
 local config = require("era.m.diffview.config")
 local workspace_view = require("era.m.diffview.view.workspace.view")
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._support.behavior_trace" ---@type string
-
 local UI = require("__test__.support.ui")
 local M = {}
 

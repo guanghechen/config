@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.fn._support.find-explorer" ---@type string
-
 local M = {}
 
 ---Opens the Find Explorer picker in a child on a small directory, with the picker's props, composer and result

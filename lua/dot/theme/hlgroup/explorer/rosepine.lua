@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.explorer.rosepine" ---@type string
-
 ---@class dot.theme.hlgroup.explorer.rosepine
 local M = {}
 

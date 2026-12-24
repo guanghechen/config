@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.searcher.file_search" ---@type string
 
 local POLL_INTERVAL_MS = 16 ---@type integer

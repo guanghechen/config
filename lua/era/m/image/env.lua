@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.image.env" ---@type string
-
 -- Images are drawn through kitty's Unicode placeholders, which kitty, Ghostty and yui's terminal implement. yui comes
 -- first: it may inherit kitty's or Ghostty's variables from the shell that started it, and unlike them it reads no files.
 local terminal_name = nil ---@type string|nil

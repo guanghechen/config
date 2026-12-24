@@ -65,11 +65,13 @@ local value = nil ---@type string|nil
 
 ## Module Pattern
 
-Every module should define `__module_name__`:
+Declare `__module_name__` only in a module that reads it, for example as the `from` of a reporter call or an
+augroup or namespace name:
 
 ```lua
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.example" ---@type string
+
+stl.reporter.warn({ from = __module_name__, message = "example message" })
 ```
 
 Use `stl.reporter.{debug|info|warn|error}` for structured diagnostics.

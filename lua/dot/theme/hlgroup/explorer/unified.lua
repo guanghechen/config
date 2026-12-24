@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.explorer.unified" ---@type string
-
 ---@class dot.theme.hlgroup.explorer.unified
 local M = {}
 

@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.pairs.matchparen" ---@type string
 
 --- Highlights the pair at the cursor, or the innermost pair around it.

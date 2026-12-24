@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.nvimbar._support.nvimbar" ---@type string
-
 -- Nvimbar globals, windows and bars outside the composed runtime, and a clock that drives the nvimbar queue.
 
 local bootstrap = require("__test__.support.bootstrap")

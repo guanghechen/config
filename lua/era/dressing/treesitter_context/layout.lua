@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.treesitter_context.layout" ---@type string
-
 ---The source rows `first` to `last` (0-based, inclusive) that a context node shows.
 ---@class era.dressing.treesitter_context.IRange
 ---@field public first                  integer

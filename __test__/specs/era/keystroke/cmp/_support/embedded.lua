@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._support.embedded" ---@type string
-
 local Grid = require("__test__.support.ui_grid")
 local UI = require("__test__.support.ui")
 

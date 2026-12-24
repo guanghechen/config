@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.nvimbar.component.picker" ---@type string
-
 local btn = stl.nvim.fn.btn
 local txt = stl.nvim.fn.txt
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.ui_grid" ---@type string
-
 local M = {}
 M.__index = M
 

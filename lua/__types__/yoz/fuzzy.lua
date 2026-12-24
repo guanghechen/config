@@ -1,8 +1,5 @@
 ---@meta
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "yoz.fuzzy" ---@type string
-
 ---fzf-style matching (fzf v0.74.5 algorithms and extended syntax) over a corpus kept on the native side.
 ---@class yoz.fuzzy
 local M = {}

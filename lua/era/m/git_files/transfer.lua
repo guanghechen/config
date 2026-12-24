@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git_files.transfer" ---@type string
-
 local index = require("era.m.git.index")
 
 ---Transfer exactly the displayed files. Rename sources belong to the same transfer;

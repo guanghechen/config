@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era" ---@type string
-
 ---@class era.fn.__mods
 local __fn__mods = {
   add_locations_to_ai = "era.fn.add-locations-to-ai",

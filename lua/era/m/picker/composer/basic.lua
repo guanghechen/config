@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.picker.composer.basic" ---@type string
 
 local Keymap = require("era.view.picker.keymap")

@@ -1,9 +1,6 @@
 -- The scratch-completion technique is adapted from blink.cmp (MIT).
 -- Copyright (c) 2024 Liam Dyer. See licenses/blink.cmp.txt.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.repeat" ---@type string
-
 local M = {}
 local scratch_bufnr
 

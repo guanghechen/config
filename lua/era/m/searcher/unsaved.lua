@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.searcher.unsaved" ---@type string
-
 local BOM = "\239\187\191" ---@type string
 local EOLS = { unix = "\n", dos = "\r\n", mac = "\r" } ---@type table<string, string>
 

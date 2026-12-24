@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.rule.tailwind" ---@type string
-
 local palette = require("stl.lang.tailwind").palette
 local scan = require("era.dressing.hipattern.rule.scan")
 

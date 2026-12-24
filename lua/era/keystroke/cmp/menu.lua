@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.menu" ---@type string
-
 local Item = require("era.keystroke.cmp.item")
 local Snippet = require("era.keystroke.cmp.snippet")
 

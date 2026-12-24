@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.pairs.child" ---@type string
-
 -- Child side of the pairs benchmark, loaded in a UI child after the ark bootstrap. A variant installs one pairs
 -- implementation; the measurements time it in this process and return milliseconds.
 

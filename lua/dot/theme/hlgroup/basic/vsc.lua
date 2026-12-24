@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.basic.vsc" ---@type string
-
 ---@class dot.theme.hlgroup.basic.vsc
 local M = {}
 

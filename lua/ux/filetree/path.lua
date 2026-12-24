@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ux.filetree.path" ---@type string
-
 local env = require("stl.env")
 local M = {}
 

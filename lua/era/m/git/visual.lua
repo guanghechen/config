@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.visual" ---@type string
-
 ---@class era.m.git.visual.IOwner
 ---@field autocmd_id                    integer|nil
 ---@field valid                         boolean

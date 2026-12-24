@@ -3,8 +3,6 @@
 -- Measures a pairs implementation on real code of this checkout: full parse, edits with their change tracking,
 -- forced window redraws, cursor-moved matchparen work, and typed `(` / `<BS>` from input to the next UI flush.
 -- The `stress` phase, outside the default phases, times pathological inputs instead. See README.md for the method.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.pairs.run" ---@type string
 
 local root = vim.fs.dirname(
   vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))))

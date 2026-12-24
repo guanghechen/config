@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.lsp.event" ---@type string
 
 local Methods = vim.lsp.protocol.Methods

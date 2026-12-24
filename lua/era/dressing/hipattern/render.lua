@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.hipattern.render" ---@type string
 
 local highlight = require("era.dressing.hipattern.highlight")

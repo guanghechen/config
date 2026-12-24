@@ -1,5 +1,4 @@
 ---@diagnostic disable: invisible
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.picker.composer.filetree" ---@type string
 local FRECENCY_WEIGHT = 16 ---@type integer Match points for the most frecent file; see the fuzzy quality benchmark.
 local PATHS_WAIT_MS = 10000 ---@type integer Longest a key waits for the paths being loaded to show.

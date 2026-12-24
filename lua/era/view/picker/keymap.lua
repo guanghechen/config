@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.picker.keymap" ---@type string
-
 local M = {}
 
 ---Normal-mode motions a read-only pane takes in Insert mode, unless one of its keys takes the same key.

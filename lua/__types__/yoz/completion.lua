@@ -1,8 +1,5 @@
 ---@meta
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "yoz.completion" ---@type string
-
 ---@class yoz.completion.Matcher
 local Matcher = {}
 

@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.lsp.fn" ---@type string
 
 ---@class era.m.lsp.fn

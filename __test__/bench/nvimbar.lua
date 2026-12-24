@@ -3,8 +3,6 @@
 -- results arrive together (batch) or one per 1 ms timer tick (staggered): CPU (os.clock) and wall time, layouts,
 -- publications, and the time from the last result to its publication. Each scenario reports seven measured rounds after
 -- one warm-up round.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.nvimbar" ---@type string
 
 package.path = "./lua/?.lua;./lua/?/init.lua;./?.lua;" .. package.path
 local t = require("__test__.support.harness").new()

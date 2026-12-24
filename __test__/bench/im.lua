@@ -1,7 +1,5 @@
 -- Usage, from the repository root: nvim --headless -u NONE -i NONE -n -l __test__/bench/im.lua [native-library]
 -- Measures capture + restore to the same macOS source; aborts if the source changes externally.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.im" ---@type string
 
 assert(vim.uv.os_uname().sysname == "Darwin", "This benchmark requires the macOS IM backend.")
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2)))

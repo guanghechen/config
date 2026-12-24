@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.ux.filetree._support.filetree" ---@type string
-
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
 local treeview = require("__test__.specs.ux.treeview._support.treeview")

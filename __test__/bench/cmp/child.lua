@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.cmp.child" ---@type string
-
 local UI = require("__test__.support.ui")
 
 ---@class __test__.bench.cmp.IRecorder

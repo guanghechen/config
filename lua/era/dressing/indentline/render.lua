@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.indentline.render" ---@type string
-
 local parser = require("era.dressing.indentline.parser")
 
 ---@class era.dressing.indentline.render.IWhitespaceStyle

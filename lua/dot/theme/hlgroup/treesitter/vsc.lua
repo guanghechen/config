@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.treesitter.vsc" ---@type string
-
 ---@class dot.theme.hlgroup.treesitter.vsc
 local M = {}
 

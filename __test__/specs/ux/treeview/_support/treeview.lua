@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.ux.treeview._support.treeview" ---@type string
-
 local harness = require("__test__.support.harness")
 
 ---@class __test__.specs.ux.treeview._support.treeview.IPolls

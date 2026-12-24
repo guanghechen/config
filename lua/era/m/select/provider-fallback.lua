@@ -1,5 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.select.provider_fallback" ---@type string
 local ESCAPES = { ["\0"] = "\\0", ["\r"] = "\\r", ["\n"] = "\\n" }
 
 ---@param items                         any[]

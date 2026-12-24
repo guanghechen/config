@@ -1,6 +1,5 @@
 --- Frozen pre-native blame query and parser; differential oracle only.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git.blame._fixtures.blame_lua_reference" ---@type string
+
 local CANCELLED = "blame:cancelled"
 
 ---@param output                     string

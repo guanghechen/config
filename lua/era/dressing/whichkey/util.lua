@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.whichkey.util" ---@type string
-
 ---@class era.dressing.whichkey.util
 local M = {}
 

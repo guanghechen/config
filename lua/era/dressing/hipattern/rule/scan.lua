@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.rule.scan" ---@type string
-
 ---@class era.dressing.hipattern.rule.scan.IMatch
 ---@field public full_match             string
 ---@field public match                  string

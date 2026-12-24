@@ -1,6 +1,5 @@
 --- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
 
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.image.inline" ---@type string
 local LONG_LINE_BYTES = 64 * 1024 ---@type integer Lines typed in from this size on rescan only once typing ends.
 

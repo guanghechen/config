@@ -2,7 +2,6 @@
 
 --- MIT License, Copyright (c) 2025 Liam Dyer; see licenses/blink.indent.txt.
 
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.indentline" ---@type string
 
 local filetype = require("stl.filetype")

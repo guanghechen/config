@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.pairs.ops" ---@type string
-
 -- Ported from blink.pairs v0.5.0 (`lua/blink/pairs/mappings`; MIT License, Copyright (c) 2025 Liam Dyer; see
 -- licenses/blink.pairs.txt). Each action returns the keys an expression mapping feeds. Balance checks read the buffer's
 -- `era.m.pairs` document; the command line has none, so it always pairs.

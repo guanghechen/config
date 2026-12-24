@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.textobject._support.textobject" ---@type string
-
 local bootstrap = require("__test__.support.bootstrap")
 local M = {}
 

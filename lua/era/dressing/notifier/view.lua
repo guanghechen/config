@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.dressing.notifier.view" ---@type string
 
 ---@class era.dressing.notifier.view.IConfig

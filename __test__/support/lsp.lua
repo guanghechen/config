@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.lsp" ---@type string
-
 -- Language servers that run in the test process, a recorder of the server processes LSP configs would spawn, and the
 -- projects those configs read.
 

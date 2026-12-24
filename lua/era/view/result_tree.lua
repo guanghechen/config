@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_tree" ---@type string
-
 local treeview = require("ux.treeview")
 local Future = require("stl.c.future")
 local Snapshot = require("era.view.result_snapshot")

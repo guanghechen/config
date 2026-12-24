@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "stl.async" ---@type string
 
 ---@class stl.async

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.layout" ---@type string
-
 ---Tree-based window layout utility for diffview.
 ---@class era.m.diffview.layout
 local M = {}

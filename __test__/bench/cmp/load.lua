@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.cmp.load" ---@type string
-
 local Child = require("__test__.bench.cmp.child")
 local M = {}
 

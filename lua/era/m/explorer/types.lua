@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.explorer.types" ---@type string
-
 ---@class era.m.explorer.IInputRange
 ---@field frame                         yoz.ux.treeview.Frame
 ---@field first                         integer

@@ -1,8 +1,5 @@
 --- Derived from snacks.nvim (Apache-2.0); license in licenses/snacks.nvim.txt.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.image.doc" ---@type string
-
 ---@class era.m.image.doc : era.m.image.inline.IDocument
 local M = {}
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.nvimbar.component.host" ---@type string
-
 local txt = stl.nvim.fn.txt
 
 ---@class era.m.nvimbar.component.host

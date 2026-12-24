@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.pairs" ---@type string
-
 local Ops = require("era.keystroke.pairs.ops")
 local Rule = require("era.keystroke.pairs.rule")
 

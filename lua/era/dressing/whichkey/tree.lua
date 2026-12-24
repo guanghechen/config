@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.whichkey.tree" ---@type string
-
 local S = era.dressing.whichkey
 
 ---@class era.dressing.whichkey.tree

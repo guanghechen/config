@@ -1,6 +1,4 @@
 -- Usage, from the repository root: nvim -l __test__/bench/explorer/filetree_watch.lua [iterations=20]
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.explorer.filetree_watch" ---@type string
 
 local root = vim.fs.dirname(
   vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))))

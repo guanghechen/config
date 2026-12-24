@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.pane.tree" ---@type string
-
 local Source = require("era.view.result_source")
 local ResultTree = require("era.view.result_tree")
 local owners = {} ---@type table<integer, era.view.ResultTree>

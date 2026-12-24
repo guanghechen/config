@@ -1,8 +1,5 @@
 ---@meta
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.types" ---@type string
-
 ---@class era.keystroke.cmp.IContext Editor input; native command completion owns cmdline state.
 ---@field public bufnr                  integer
 ---@field public winnr                  integer

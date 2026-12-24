@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.pairs.context" ---@type string
-
 -- Ported from blink.pairs v0.5.0 (`lua/blink/pairs/context`; MIT License, Copyright (c) 2025 Liam Dyer; see
 -- licenses/blink.pairs.txt). The command line reads as Vim script and never looks at the current buffer's syntax tree or pairs.
 

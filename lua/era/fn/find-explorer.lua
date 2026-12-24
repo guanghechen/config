@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.fn.find_explorer" ---@type string
 
 local Directory = require("era.view.directory")

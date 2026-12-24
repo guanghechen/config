@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.explorer" ---@type string
-
 ---@class era.m.explorer.__mods
 local __mods = {
   Action = "era.m.explorer.action",

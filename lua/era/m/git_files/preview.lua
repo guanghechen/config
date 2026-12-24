@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git_files.preview" ---@type string
-
 local Surface = require("era.view.picker.preview")
 local Diff = require("era.m.git_files.diff")
 local namespace = vim.api.nvim_create_namespace("era.git_files.diff")

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._fixtures.rank_lua_reference" ---@type string
-
 local Context = require("era.keystroke.cmp.context")
 local M = {}
 

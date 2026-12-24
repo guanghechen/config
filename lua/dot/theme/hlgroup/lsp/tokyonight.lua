@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.lsp.tokyonight" ---@type string
-
 ---@class dot.theme.hlgroup.lsp.tokyonight
 local M = {}
 

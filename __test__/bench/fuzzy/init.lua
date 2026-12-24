@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.fuzzy.init" ---@type string
-
 -- Runs through --cmd before the measured checkout's init.lua. Loads the measured native library and
 -- keeps workspace state, frecency and history inside the run's own directories.
 local root = assert(vim.g.fuzzy_bench_root)

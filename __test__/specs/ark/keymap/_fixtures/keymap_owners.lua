@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.ark.keymap._fixtures.keymap_owners" ---@type string
-
 -- Runs in a child Neovim that starts the full configuration: `install` from --cmd, before the configuration loads,
 -- and `run` from -c. It records every mapping made while the configuration starts, loads its lazy parts, enters Insert
 -- and Command-line mode once, then writes which sources mapped the same key and which mapped keys start longer ones.

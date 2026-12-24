@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.index" ---@type string
-
 ---@class era.m.git.index.ITask
 ---@field public reject                  fun(err: string): nil
 ---@field public resolve                 fun(result: any): nil

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ark.vendor.neovide.option" ---@type string
-
 require("ark.vendor.neovim.option")
 
 -- Cursor

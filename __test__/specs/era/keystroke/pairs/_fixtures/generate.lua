@@ -4,8 +4,6 @@
 -- configuration's options, in a child with only Neovim's bundled treesitter parsers, as
 -- __test__/specs/era/keystroke/pairs/typing_spec.lua runs era.keystroke.pairs. Command-line cases type into an
 -- empty buffer: blink.pairs checks the balance of the current buffer's first line there.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.pairs._fixtures.generate" ---@type string
 
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))) ---@type string
 local directory = vim.fs.dirname(source) ---@type string

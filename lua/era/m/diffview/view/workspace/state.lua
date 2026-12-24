@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.workspace.state" ---@type string
-
 ---Workspace view state management.
 ---@class era.m.diffview.view.workspace.state
 local M = {}

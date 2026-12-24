@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.highlight" ---@type string
-
 ---@class era.dressing.hipattern.highlight
 local M = {}
 

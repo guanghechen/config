@@ -29,7 +29,7 @@ yoz -> stl -> dot -> era -> ark
 - Naming: use `bufnr`/`winnr`/`tabnr`; arrays use `bufnrs`/`winnrs`/`tabnrs`.
 - Prefer `vim.api` over `vim.fn`.
 - For buffer/window options, use `nvim_set_option_value` / `nvim_get_option_value`.
-- Keep `__module_name__` in each module for structured reporting.
+- Declare `__module_name__` only in a module that reads it, e.g. as a reporter `from` or an augroup or namespace name.
 - Keymaps should use `stl.t.IKeymap[]` and `stl.nvim.fn.bindkeys`.
 - Delete exports (`yoz` bindings, module functions) that no production code calls; keep one only while a benchmark under
   `__test__/bench` depends on it.

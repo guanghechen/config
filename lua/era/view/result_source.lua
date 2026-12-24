@@ -1,5 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_source" ---@type string
 local EMPTY_CHILDREN = {}
 
 ---Producer records for a result set. UI state and row topology belong to ux.treeview.

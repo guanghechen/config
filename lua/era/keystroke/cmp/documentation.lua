@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.keystroke.cmp.documentation" ---@type string
 
 local Edit = require("era.keystroke.cmp.edit")

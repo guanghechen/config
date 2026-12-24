@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ux.treeview.view" ---@type string
-
 local Future = require("stl.c.future")
 local async = require("ux.treeview.async")
 local surface = require("ux.treeview.surface")

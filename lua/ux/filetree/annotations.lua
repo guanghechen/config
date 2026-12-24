@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "ux.filetree.annotations" ---@type string
-
 local async = require("ux.treeview.async")
 local Future = require("stl.c.future")
 local icon = require("stl.icon")

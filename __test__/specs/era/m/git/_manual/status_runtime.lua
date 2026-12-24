@@ -8,8 +8,6 @@
 -- Requires the installed plugins and native library. Compares the native Git status, signs, ignore cache and buffer
 -- blame with the Lua oracles, and checks the default Explorer's native ignore decoration; context saving is disabled,
 -- and the process exits without writing source buffers.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git._manual.status_runtime" ---@type string
 
 local t = require("__test__.support.harness").new()
 

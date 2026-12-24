@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.explorer.session" ---@type string
 
 local async = require("stl.async")

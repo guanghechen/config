@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.ui_attach.cmdline" ---@type string
-
 local states = require("era.dressing.ui_attach.state")
 
 local nsnrs = dot.var.nsnr ---@type dot.var.nsnr

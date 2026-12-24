@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.pane.changes" ---@type string
-
 local tree = require("era.m.diffview.pane.tree")
 local files = require("era.m.diffview.pane.filetree")
 local config = require("era.m.diffview.config")

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.ai.sender" ---@type string
-
 local S = era.m.ai
 local capture = require("era.m.ai.capture")
 

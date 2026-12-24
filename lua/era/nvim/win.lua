@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.nvim.win" ---@type string
 
 ---@class era.nvim.win

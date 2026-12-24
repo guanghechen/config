@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.term.widget" ---@type string
 
 require("era.m.term.types")

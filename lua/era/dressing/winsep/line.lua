@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.winsep.line" ---@type string
-
 ---@class era.dressing.winsep.line.highlights
 local config = {
   zindex = dot.var.zindex.WINSEP,

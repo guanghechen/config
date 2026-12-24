@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.keystroke.surrounds.buffer" ---@type string
 
 local NSNR_HIGHLIGHT = vim.api.nvim_create_namespace(__module_name__ .. ":highlight") ---@type integer

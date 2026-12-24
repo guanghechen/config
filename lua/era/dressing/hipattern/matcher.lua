@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.matcher" ---@type string
-
 ---@class era.dressing.hipattern.IDecoration
 ---@field public kind                   "highlight"|"inline_color"
 ---@field public coll                   integer

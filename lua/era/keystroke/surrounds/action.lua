@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.surrounds.action" ---@type string
-
 local Buffer = require("era.keystroke.surrounds.buffer")
 local Definition = require("era.keystroke.surrounds.definition")
 local Search = require("era.keystroke.surrounds.search")

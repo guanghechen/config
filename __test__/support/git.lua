@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.git" ---@type string
-
 -- Git runs with a fixed identity and without the user's commit signing or hooks, so fixtures neither depend on
 -- nor touch the user's setup. Line-ending and fsmonitor settings are repository config, so a case may change them.
 local ISOLATION = {

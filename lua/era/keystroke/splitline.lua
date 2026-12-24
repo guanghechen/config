@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.splitline" ---@type string
-
 local SPLITLINE_PATTERN = "^%-%-%-+.-%-%-%-+$" ---@type string
 local SPLITLINE_TOTAL_LEN = 100 ---@type integer
 

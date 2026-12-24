@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.ai.capture" ---@type string
-
 ---@class era.m.ai.capture
 local M = {}
 

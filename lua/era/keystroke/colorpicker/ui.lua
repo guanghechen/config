@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.colorpicker.ui" ---@type string
-
 local S = era.keystroke.colorpicker
 
 local POINT_CHAR = "󰫢"

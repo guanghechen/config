@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.explorer.view" ---@type string
-
 local namespace = vim.api.nvim_create_namespace("era.explorer")
 local views = {} ---@type table<integer, table>
 local Future = require("stl.c.future")

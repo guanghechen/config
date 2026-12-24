@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.keystroke.cmp.signature" ---@type string
 
 local namespace = vim.api.nvim_create_namespace(__module_name__)

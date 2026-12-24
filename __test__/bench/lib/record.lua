@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.lib.record" ---@type string
-
 -- Writes a benchmark run to __test__/bench/results/<bench>/<UTC>-<pid>.json (git-ignored): the environment it ran
 -- in, the conditions the benchmark states and its results. Results report durations in milliseconds and memory in
 -- bytes, and summarize distributions with `stats.summary`.

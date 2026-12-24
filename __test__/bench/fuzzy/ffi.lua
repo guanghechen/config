@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.fuzzy.ffi" ---@type string
-
 -- Level L2: one typed query at a time through the Lua/native boundary, without the picker UI.
 -- Usage: nvim -l __test__/bench/fuzzy/ffi.lua CHECKOUT CORPUS_DIR CORPUS [ITERATIONS] [LIBRARY] [SEQUENCE_STRIDE]
 -- Prints one JSON line per pipeline. The old pipeline repeats the list composer's per-keystroke work

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.source.buffer" ---@type string
-
 local Context = require("era.keystroke.cmp.context")
 local Item = require("era.keystroke.cmp.item")
 ---@class era.keystroke.cmp.source.buffer.ICache

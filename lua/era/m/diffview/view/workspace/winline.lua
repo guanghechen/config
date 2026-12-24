@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.workspace.winline" ---@type string
-
 ---Workspace sidebar winlines.
 ---@class era.m.diffview.view.workspace.winline
 local M = {}

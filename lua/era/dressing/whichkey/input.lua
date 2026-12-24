@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.whichkey.input" ---@type string
-
 local S = era.dressing.whichkey
 
 -- Milliseconds a pending prefix waits before the popup shows.

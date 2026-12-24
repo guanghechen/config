@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.dressing._fixtures.scenario" ---@type string
-
 -- The terminal side of `__test__.support.process.scenario`: screen reads and the result it waits for.
 
 local M = {}

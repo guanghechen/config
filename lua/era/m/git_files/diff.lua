@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git_files.diff" ---@type string
-
 local Diff = require("era.m.git.diff")
 
 ---@alias era.m.git_files.diff.Kind "context"|"add"|"delete"|"hunk"|"info"

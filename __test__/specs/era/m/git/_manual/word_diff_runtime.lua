@@ -7,8 +7,6 @@
 -- Requires the installed plugins and native library. Opens the hunk popup with the Lua oracle's word diff and with the
 -- native one, and compares their lines and highlight extmarks; context saving is disabled, and the process exits
 -- without writing source buffers.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git._manual.word_diff_runtime" ---@type string
 
 local t = require("__test__.support.harness").new()
 

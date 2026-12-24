@@ -1,5 +1,4 @@
 ---@diagnostic disable: invisible
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.searcher.composer.filetree" ---@type string
 
 local SEARCH_INDICATOR_DELAY_NS = 120 * 1e6 ---@type integer

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.workspace.keymap" ---@type string
-
 local git_visual = require("era.m.git.visual")
 local pane_tree = require("era.m.diffview.pane.tree")
 

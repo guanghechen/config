@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.surrounds.types" ---@type string
-
 ---@class era.keystroke.surrounds.IPosition
 ---@field public line                   integer                       1-based line
 ---@field public col                    integer                       1-based byte column

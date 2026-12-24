@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.explorer.buffers" ---@type string
-
 local async = require("stl.async")
 local Future = require("stl.c.future")
 local paths = require("ux.filetree.path")

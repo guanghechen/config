@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.dirty" ---@type string
-
 ---@class era.dressing.hipattern.dirty.IRange
 ---@field public from                   integer
 ---@field public to                     integer

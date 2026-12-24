@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.context.merge" ---@type string
-
 ---Digests of a context state by module name, then field name.
 ---@alias dot.context.merge.Fingerprints table<string, table<string, string>>
 

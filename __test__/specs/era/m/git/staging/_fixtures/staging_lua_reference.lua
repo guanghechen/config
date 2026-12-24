@@ -1,6 +1,4 @@
 --- Frozen staging calculations before the Rust migration; differential oracle only.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git.staging._fixtures.staging_lua_reference" ---@type string
 
 local M = {}
 

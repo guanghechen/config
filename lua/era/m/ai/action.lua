@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.ai.action" ---@type string
 
 local S = era.m.ai

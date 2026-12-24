@@ -1,6 +1,4 @@
 ---@see https://www.reddit.com/r/neovim/comments/1fzn1zt/custom_fold_text_function_with_treesitter_syntax/
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.foldtext" ---@type string
 
 ---@class era.dressing.foldtext
 local M = {}

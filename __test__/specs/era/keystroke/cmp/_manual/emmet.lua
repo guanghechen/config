@@ -2,8 +2,6 @@
 -- Requires an existing emmet-language-server: the argument, else Mason's. Each case types an Emmet abbreviation into
 -- an HTML buffer of a child Neovim that runs this checkout's completion against the real server, and checks the
 -- accepted expansion.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.keystroke.cmp._manual.emmet" ---@type string
 
 local root = assert(vim.uv.cwd())
 local executable = arg[1] or vim.fn.stdpath("data") .. "/mason/bin/emmet-language-server"

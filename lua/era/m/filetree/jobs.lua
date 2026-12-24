@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.filetree.jobs" ---@type string
 
 local Future = require("stl.c.future")

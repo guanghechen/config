@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.brackets" ---@type string
-
 local Edit = require("era.keystroke.cmp.edit")
 local M = {}
 local BLOCKED_KIND = { typescriptreact = true, javascriptreact = true, vue = true }

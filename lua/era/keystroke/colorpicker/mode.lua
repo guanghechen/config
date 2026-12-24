@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.colorpicker.mode" ---@type string
-
 local S = era.keystroke.colorpicker
 
 ---@param r                             integer

@@ -2,9 +2,6 @@
 
 --- MIT License, Copyright (c) 2021 Evgeni Chasnovski; see licenses/mini.hipatterns.txt.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern" ---@type string
-
 local filetype = require("stl.filetype")
 
 ---@class era.dressing.hipattern

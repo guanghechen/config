@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.common" ---@type string
-
 ---@class dot.theme.hlgroup.common.modes_map
 local modes_map = {
   ["n"] = { "normal", "NORMAL" },

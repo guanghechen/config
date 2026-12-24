@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.hipattern.rule.keyword" ---@type string
-
 ---@class era.dressing.hipattern.rule.keyword.ISpec
 ---@field public hlgroup                string
 ---@field public words                  string[]

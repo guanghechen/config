@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing.indentline.parser" ---@type string
-
 ---@class era.dressing.indentline.parser.IResult
 ---@field public levels                 table<integer, integer>
 ---@field public blank_rows             table<integer, true>

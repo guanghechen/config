@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject.swap" ---@type string
-
 local Source = require("era.keystroke.textobject.source")
 
 local M = {}

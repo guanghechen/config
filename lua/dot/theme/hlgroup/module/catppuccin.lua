@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "dot.theme.hlgroup.module.catppuccin" ---@type string
-
 local unified = require("dot.theme.hlgroup.module.unified")
 
 ---@class dot.theme.hlgroup.module.catppuccin

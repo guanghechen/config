@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "stl.git.browse" ---@type string
 
 local S = stl.git

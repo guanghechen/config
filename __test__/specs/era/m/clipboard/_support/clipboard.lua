@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.clipboard._support.clipboard" ---@type string
-
 -- The clipboard backends reach the system clipboard through the processes `vim.system` starts.
 
 local M = {}

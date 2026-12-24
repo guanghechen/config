@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.surrounds.definition" ---@type string
-
 local CANCEL_INPUT = "__era_surrounds_cancel__" ---@type string
 
 ---@class era.keystroke.surrounds.definition

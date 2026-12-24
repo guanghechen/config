@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.diffview.content" ---@type string
 
 local staging = require("era.m.git.staging")

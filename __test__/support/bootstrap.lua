@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.bootstrap" ---@type string
-
 ---@class __test__.support.bootstrap.ISchedule
 ---@field callbacks                     fun()[] Queued callbacks, oldest first.
 ---@field drain                         fun(): nil Runs the queue in order, including callbacks queued meanwhile.

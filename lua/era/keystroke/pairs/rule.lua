@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.pairs.rule" ---@type string
-
 -- Ported from blink.pairs v0.5.0 (`lua/blink/pairs/rule.lua` and the default `mappings.pairs`; MIT License,
 -- Copyright (c) 2025 Liam Dyer; see licenses/blink.pairs.txt). Rules of equal priority keep their definition order.
 

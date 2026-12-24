@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.dressing" ---@type string
-
 ---@class era.dressing.__mods
 local mods = {
   commentstring = "era.dressing.commentstring",

@@ -1,6 +1,4 @@
 --- Frozen pre-migration reference for differential tests. Never loaded by production code.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.era.m.git.status._fixtures.status_lua_reference" ---@type string
 
 local DEFAULT_GIT_STATUS_HL = "m_ft_git_other"
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.lsp.typescript" ---@type string
-
 local Fn = require("era.m.lsp.fn")
 
 ---@class era.m.lsp.typescript.IProject

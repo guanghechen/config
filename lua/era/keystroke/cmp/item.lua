@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.item" ---@type string
-
 local M = {}
 local offsets =
   { lsp = 180, path = 200, path_at = 210, snippets = 160, buffer = 100, dict = 95, slash = 220, cmdline = 0 }

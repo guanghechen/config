@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.git.hunk_nav" ---@type string
-
 local git_diff = require("era.m.git.diff")
 local git_staging = require("era.m.git.staging")
 

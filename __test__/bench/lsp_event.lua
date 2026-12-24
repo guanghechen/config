@@ -4,8 +4,6 @@
 -- (workspace/didChangeWatchedFiles). The client is a double that only tracks its methods, so the time is Event's own
 -- work. Each of 20 samples times 100 register/unregister pairs after 100 warm-up pairs of each method; the Lua heap
 -- retained across the samples is compared after a full GC on both sides.
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.lsp_event" ---@type string
 
 local root =
   vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))))))

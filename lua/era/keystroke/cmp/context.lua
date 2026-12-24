@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.cmp.context" ---@type string
-
 local M = {}
 local keyword = vim.regex([[\k\%(\k\|-\)*$]])
 local keyword_suffix = vim.regex([[^\%(\k\|-\)*]])

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.fuzzy.cpu" ---@type string
-
 -- Benchmark processes ask macOS for performance cores and measure the core they got: on hosts with
 -- performance and efficiency cores a default-QoS process can run two to three times slower.
 

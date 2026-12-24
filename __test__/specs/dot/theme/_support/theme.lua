@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.specs.dot.theme._support.theme" ---@type string
-
 -- Highlight maps of the theme pipeline, read back from namespaces of their own. Suites declare the real `yoz`, `stl`
 -- and `dot` globals the pipeline reads.
 

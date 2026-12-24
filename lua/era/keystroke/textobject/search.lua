@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.textobject.search" ---@type string
-
 local M = {}
 
 ---@param span                          era.keystroke.textobject.ISpan

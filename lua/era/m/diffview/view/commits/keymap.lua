@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.view.commits.keymap" ---@type string
-
 local pane_commits = require("era.m.diffview.pane.commits")
 local pane_filetree = require("era.m.diffview.pane.filetree")
 local pane_tree = require("era.m.diffview.pane.tree")

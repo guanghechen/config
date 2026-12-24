@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.lib.stats" ---@type string
-
 -- Statistics shared by the Lua benchmarks; they match script/benchmark/stats.mjs and leave their input unchanged.
 -- Plain LuaJIT runs some benchmarks, so this module does not use `vim`.
 local M = {}

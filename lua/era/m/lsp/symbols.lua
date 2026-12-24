@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.lsp.symbols" ---@type string
 
 -- Coordinates textDocument/documentSymbol requests per buffer for the window breadcrumbs.

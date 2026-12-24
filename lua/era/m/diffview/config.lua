@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.m.diffview.config" ---@type string
-
 local filetype = require("stl.filetype")
 
 ---@class era.m.diffview.config

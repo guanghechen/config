@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.bench.explorer.startup_runtime" ---@type string
-
 local active
 local M = {}
 

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.result_list" ---@type string
-
 local LEAF = { nodetype = "leaf" }
 local ROOT = { nodetype = "container" }
 local EMPTY = {}

@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "__test__.support.harness" ---@type string
-
 local fs = require("__test__.support.fs")
 
 ---@class __test__.support.harness.ICase

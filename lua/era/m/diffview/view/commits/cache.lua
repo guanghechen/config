@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.diffview.view.commits.cache" ---@type string
 
 local LIMIT = 20000

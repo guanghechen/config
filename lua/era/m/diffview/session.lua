@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: unused-local
 local __module_name__ = "era.m.diffview.session" ---@type string
 
 local CommitsState = require("era.m.diffview.view.commits.state").State

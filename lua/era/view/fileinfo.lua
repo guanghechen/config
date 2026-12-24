@@ -1,6 +1,3 @@
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.view.fileinfo" ---@type string
-
 ---@class era.view.fileinfo.IProps
 ---@field public filepath               string
 ---@field public kind                   string

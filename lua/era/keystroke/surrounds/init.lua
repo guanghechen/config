@@ -1,8 +1,5 @@
 -- Behavior reference: mini.surround commit 8d5d0c5aa92449368ac251e85451d79d8f69d296.
 
----@diagnostic disable-next-line: unused-local
-local __module_name__ = "era.keystroke.surrounds" ---@type string
-
 local Action = require("era.keystroke.surrounds.action")
 local Keymap = require("era.keystroke.surrounds.keymap")
 
