@@ -40,10 +40,32 @@ function M.get_image_as_base64()
   return encoded
 end
 
+---PowerShell runs on Windows and reads a WSL path only in its Windows form. `wslpath` converts existing paths, and the
+---image is yet to be written, so its directory, which the caller creates first, is converted.
+---@param filepath                      string
+---@return string|nil
+local function to_windows_path(filepath)
+  local dirpath, filename = filepath:match("^(.*)/([^/]+)$")
+  if dirpath == nil then
+    return nil
+  end
+  local result = exec.run(__module_name__, "to_windows_path", { "wslpath", "-w", dirpath == "" and "/" or dirpath })
+  if result == nil then
+    return nil
+  end
+  -- A drive root converts with its separator, such as `C:\`.
+  local windows_dirpath = (result.stdout or ""):gsub("[\r\n]+$", ""):gsub("\\$", "")
+  return windows_dirpath ~= "" and windows_dirpath .. "\\" .. filename or nil
+end
+
 ---@param filepath                      string
 ---@return  boolean
 function M.paste_image_from_clipboard(filepath)
-  local escaped_filepath = filepath:gsub("'", "''")
+  local windows_filepath = to_windows_path(filepath)
+  if windows_filepath == nil then
+    return false
+  end
+  local escaped_filepath = windows_filepath:gsub("'", "''")
   local cmd = powershell_command(
     string.format(
       "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetImage().Save('%s')",

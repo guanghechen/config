@@ -66,6 +66,35 @@ t:test("wsl: passes the PowerShell script as one argv entry", function()
   t.assert_true(cmd[4]:find("ToBase64String", 1, true) ~= nil, "PowerShell script")
 end)
 
+t:test("wsl: saves the image under the Windows form of the WSL path", function()
+  for _, case in ipairs({
+    {
+      filepath = "/home/me/O'Brien/image.png",
+      dirpath = "/home/me/O'Brien",
+      converted = "\\\\wsl.localhost\\Ubuntu\\home\\me\\O'Brien\n",
+      saved = [[\\wsl.localhost\Ubuntu\home\me\O''Brien\image.png]],
+    },
+    { filepath = "/mnt/c/image.png", dirpath = "/mnt/c", converted = "C:\\\r\n", saved = [[C:\image.png]] },
+  }) do
+    local commands = {} ---@type string[][]
+    t:patch_table(vim, "system", function(cmd)
+      commands[#commands + 1] = cmd
+      return {
+        wait = function()
+          local stdout = cmd[1] == "wslpath" and case.converted or ""
+          return { code = 0, signal = 0, stdout = stdout, stderr = "" }
+        end,
+      }
+    end)
+
+    t.assert_true(wsl.paste_image_from_clipboard(case.filepath), case.filepath)
+
+    t.assert_same({ "wslpath", "-w", case.dirpath }, commands[1], "converted directory")
+    t.assert_eq("pwsh.exe", commands[2][1], "executable")
+    t.assert_true(commands[2][4]:find(".Save('" .. case.saved .. "')", 1, true) ~= nil, commands[2][4])
+  end
+end)
+
 t:test("nix: base64 encoding preserves binary bytes", function()
   local raw = "a\0b\r\nc"
   support.capture_commands(t, raw)
