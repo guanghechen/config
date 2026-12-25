@@ -121,36 +121,40 @@ function M.repository(t)
   return root
 end
 
----Records the Git commands run through `stl.git.exec.exec_async` for the rest of the case. A command still runs
----unless `respond` answers it with an exit code and stderr.
+---Records the Git commands run through `stl.git.exec.exec` for the rest of the case. A command still runs unless
+---`respond` answers it with an exit code and stderr.
 ---@param t                             __test__.support.Harness
 ---@param respond                       ?fun(args: string[]): integer|nil, string|nil
----@return { args: string[], opts: { cwd: string|nil, stdin: string|nil } }[] calls
+---@return { args: string[], opts: stl.git.exec.IExecOpts }[] calls
 function M.record_git(t, respond)
-  local calls = {} ---@type { args: string[], opts: { cwd: string|nil, stdin: string|nil } }[]
-  local exec_async = stl.git.exec.exec_async
-  t:patch_table(stl.git.exec, "exec_async", function(args, opts, callback)
-    calls[#calls + 1] = { args = args, opts = opts }
+  local calls = {} ---@type { args: string[], opts: stl.git.exec.IExecOpts }[]
+  local exec = stl.git.exec.exec
+  t:patch_table(stl.git.exec, "exec", function(args, opts, token)
+    calls[#calls + 1] = { args = args, opts = opts or {} }
     local code, stderr = nil, nil ---@type integer|nil, string|nil
     if respond then
       code, stderr = respond(args)
     end
-    if code == nil then return exec_async(args, opts, callback) end
-    vim.schedule(function()
-      callback({}, code, stderr or "")
+    if code == nil then return exec(args, opts, token) end
+    return stl.c.Future.new(function(resolve)
+      vim.schedule(function()
+        resolve({ lines = {}, code = code, signal = 0, stderr = stderr or "" })
+      end)
     end)
   end)
   return calls
 end
 
----The index commands among `calls`: transfers, discards, and the HEAD probe that picks how to unstage.
----@generic T: { args: string[] }
+---The index commands among `calls`: transfers, discards, and the HEAD probe that picks how to unstage. Commands on
+---an index of their own, such as the untracked line counts', do not touch the repository's.
+---@generic T: { args: string[], opts: stl.git.exec.IExecOpts }
 ---@param calls                         T[]
 ---@return T[]
 function M.index_calls(calls)
   local writes = { add = true, checkout = true, reset = true, restore = true, rm = true }
   return vim.tbl_filter(function(call)
     local args = call.args
+    if call.opts.env then return false end
     return writes[args[1]] == true or (args[1] == "rev-parse" and args[#args] == "HEAD^{commit}")
   end, calls)
 end

@@ -62,6 +62,7 @@ function M.locate_gitroot(dirpath)
 
   local ok_gitroot, output_gitroot = pcall(vim.fn.system, { "git", "-C", dirpath, "rev-parse", "--show-toplevel" }) ---@type boolean, string
   local trimmed_output = vim.trim(output_gitroot or "")
+  -- 128 + signal for a process a signal killed, so the check below also refuses a toplevel cut short.
   local shell_error = vim.v.shell_error ---@type integer
 
   if ok_gitroot and shell_error == 0 and trimmed_output ~= "" and yoz.path.is_exist_directory(trimmed_output) then

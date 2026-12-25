@@ -1,3 +1,4 @@
+local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
 local Future = require("stl.c.future")
 local CancellationToken = require("stl.c.cancellation_token")
@@ -176,6 +177,9 @@ t:test("exec settles when a running command is cancelled", function()
   t:patch_table(vim, "system", function(_, _, value)
     callback = value
     return {
+      is_closing = function()
+        return false
+      end,
       kill = function(_, signal)
         killed = signal == 9
       end,
@@ -196,6 +200,141 @@ t:test("exec settles when a running command is cancelled", function()
 
   assert(callback)({ code = 0, stdout = "late output", stderr = "" })
   t.assert_eq(-1, assert(future:get_result()).code, "late process completion ignored")
+end)
+
+t:test("cancelling a run whose process has exited but not yet settled signals nothing", function()
+  local schedule = bootstrap.with_schedule(t)
+  local on_exit = nil ---@type fun(result: vim.SystemCompleted)|nil
+  local closing, kills = false, 0 ---@type boolean, integer
+  t:patch_table(vim, "system", function(_, _, callback)
+    on_exit = callback
+    return {
+      is_closing = function()
+        return closing
+      end,
+      kill = function()
+        kills = kills + 1
+      end,
+    }
+  end)
+  local token = CancellationToken.new()
+  local future = exec.exec({ "status" }, { cwd = "/repo" }, token)
+
+  -- The process exits: vim.system closes its handle, and the run settles once the main loop gets to it.
+  closing = true
+  assert(on_exit)({ code = 0, signal = 0, stdout = "", stderr = "" })
+  t.assert_false(future:is_done(), "pending until the main loop runs")
+  token:cancel()
+
+  t.assert_eq(0, kills, "processes signalled after their exit")
+  t.assert_same(
+    { lines = {}, code = -1, signal = 0, stderr = "Operation cancelled" },
+    future:get_result(),
+    "the cancellation settles the run"
+  )
+  schedule.drain()
+  t.assert_eq(-1, assert(future:get_result()).code, "the exit settles nothing after the cancellation")
+end)
+
+t:test("a completed run leaves no callback on its token, so cancelling it later kills nothing", function()
+  local callbacks, kills = {}, 0 ---@type fun(result: table)[], integer
+  t:patch_table(vim, "system", function(_, _, callback)
+    callbacks[#callbacks + 1] = callback
+    return {
+      -- A process whose pid the system may have handed on: only a callback left on the token could signal it.
+      is_closing = function()
+        return false
+      end,
+      kill = function()
+        kills = kills + 1
+      end,
+    }
+  end)
+  local token = CancellationToken.new()
+
+  local later = exec.exec({ "status" }, { cwd = "/repo" }, token)
+  assert(callbacks[1])({ code = 0, stdout = "", stderr = "" })
+  t.assert_eq(0, assert(later:get_result()).code, "completed later")
+  complete_system(function() end)
+  for _ = 1, 3 do
+    t.assert_eq(0, assert(exec.exec({ "status" }, { cwd = "/repo" }, token):get_result()).code, "completed at once")
+  end
+
+  ---@diagnostic disable-next-line: invisible
+  t.assert_eq(0, #token._callbacks, "callbacks left on the token")
+  token:cancel()
+  t.assert_eq(0, kills, "processes signalled after their runs completed")
+end)
+
+t:test("a token cancelled before the run settles it without starting Git", function()
+  local spawns = 0
+  t:patch_table(vim, "system", function()
+    spawns = spawns + 1
+    return {}
+  end)
+  local token = CancellationToken.new()
+  token:cancel()
+
+  local result = assert(exec.exec({ "status" }, { cwd = "/repo" }, token):get_result(), "cancel result")
+  t.assert_eq(0, spawns, "Git processes")
+  t.assert_eq(-1, result.code, "cancel exit code")
+  t.assert_eq("Operation cancelled", result.stderr, "cancel reason")
+end)
+
+t:test("Git that cannot start fails the run with the reason, for exec and exec_async alike", function()
+  t:patch_table(vim, "system", function()
+    -- As vim.system raises it: at level 1, after the position of the line that raised it.
+    error("ENOENT: no such file or directory (cmd): 'git'")
+  end)
+  local token = CancellationToken.new()
+
+  local result = assert(exec.exec({ "status" }, { cwd = "/repo" }, token):get_result(), "exec result")
+  t.assert_eq(-1, result.code, "exec exit code")
+  t.assert_eq("ENOENT: no such file or directory (cmd): 'git'", result.stderr, "exec reason")
+  t.assert_eq(0, #result.lines, "exec stdout")
+  ---@diagnostic disable-next-line: invisible
+  t.assert_eq(0, #token._callbacks, "callbacks left on the token")
+
+  local async_lines, async_code, async_stderr = nil, nil, nil ---@type string[]|nil, integer|nil, string|nil
+  exec.exec_async({ "checkout", "--", "f.txt" }, { cwd = "/repo" }, function(lines, code, stderr)
+    async_lines, async_code, async_stderr = lines, code, stderr
+  end)
+  t.assert_same({}, async_lines, "exec_async stdout")
+  t.assert_eq(-1, async_code, "exec_async exit code")
+  t.assert_eq("ENOENT: no such file or directory (cmd): 'git'", async_stderr, "exec_async reason")
+end)
+
+t:test("a command line that cannot be built rejects the run, starting no Git and leaving no token callback", function()
+  local spawns = 0
+  t:patch_table(vim, "system", function()
+    spawns = spawns + 1
+    return {}
+  end)
+  t:patch_table(yoz.canonical_path, "to_os_path", function()
+    error("invalid working directory", 0)
+  end)
+  local token = CancellationToken.new()
+
+  local future = exec.exec({ "status" }, { cwd = "/repo" }, token)
+  t.assert_true(future:is_failed(), "rejected")
+  t.assert_eq("invalid working directory", future:get_error(), "the error")
+  t.assert_eq(0, spawns, "Git processes")
+  ---@diagnostic disable-next-line: invisible
+  t.assert_eq(0, #token._callbacks, "callbacks left on the token")
+end)
+
+t:test("exec_async hands a rejected run to its callback as a failure with the reason", function()
+  t:patch_table(exec, "exec", function()
+    return Future.reject("injected failure")
+  end)
+
+  local lines, code, stderr = nil, nil, nil ---@type string[]|nil, integer|nil, string|nil
+  exec.exec_async({ "status" }, { cwd = "/repo" }, function(...)
+    lines, code, stderr = ...
+  end)
+  t.assert_same({}, lines, "stdout")
+  t.assert_eq(-1, code, "exit code")
+  t.assert_eq("injected failure", stderr, "reason")
 end)
 
 t:test("a process killed by a signal fails with the shell's code instead of exit code 0", function()

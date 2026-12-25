@@ -168,12 +168,12 @@ t:test("late preview output cannot replace a newer target or write after closing
   end, 5000)
   t.assert_eq(1, killed)
   requests[2].options.stdout(nil, "@@ -0,0 +1 @@\n+newer\n")
-  requests[2].callback({ code = 0, stderr = "" })
+  requests[2].callback({ code = 0, signal = 0, stderr = "" })
   t.wait_until(function()
     return contains(widget.preview, "newer")
   end, 5000)
   requests[1].options.stdout(nil, "@@ -0,0 +1 @@\n+older\n")
-  requests[1].callback({ code = 0, stderr = "" })
+  requests[1].callback({ code = 0, signal = 0, stderr = "" })
   vim.wait(20, function()
     return false
   end, 1)
@@ -187,7 +187,7 @@ t:test("late preview output cannot replace a newer target or write after closing
   widget:dispose()
   t.assert_nil(dot.G[callback], "disposing the preview releases its statuscolumn callback")
   requests[3].options.stdout(nil, "@@ -0,0 +1 @@\n+closed\n")
-  requests[3].callback({ code = 0, stderr = "" })
+  requests[3].callback({ code = 0, signal = 0, stderr = "" })
   vim.wait(180, function()
     return false
   end, 5)
@@ -195,6 +195,45 @@ t:test("late preview output cannot replace a newer target or write after closing
   t.assert_false(contains(widget.preview, "closed"))
   t.assert_eq(2, killed)
 end)
+
+for _, case in ipairs({
+  {
+    name = "a diff whose Git a signal killed shows as unavailable rather than cut short",
+    -- vim.system reports exit code 0 for a process a signal killed.
+    result = { code = 0, signal = 9, stderr = "" },
+    text = "Diff unavailable (signal 9)",
+  },
+  {
+    name = "a diff that runs past its time limit shows that it timed out rather than its partial output",
+    -- vim.system stops a process past its timeout with SIGTERM and reports exit code 124.
+    result = { code = 124, signal = 15, stderr = "" },
+    text = "Diff unavailable: timed out",
+  },
+}) do
+  t:test(case.name, function()
+    local state = fixture()
+    local widget, requests = state.widget, {}
+    local system = vim.system
+    t:patch_table(vim, "system", function(command, options, callback)
+      if not is_preview(command) then return system(command, options, callback) end
+      requests[#requests + 1] = { options = options, callback = callback }
+      return { kill = function() end }
+    end)
+    support.cursor(widget, "unstaged", "dir/mixed.lua")
+    widget:toggle_preview()
+    t.wait_until(function()
+      return #requests == 1
+    end, 5000)
+    -- What Git wrote before it stopped can end with a whole hunk, which reads as a complete diff.
+    requests[1].options.stdout(nil, "@@ -1 +1,2 @@\n one\n+partial\n")
+    requests[1].callback(case.result)
+    t.wait_until(function()
+      local row = widget.preview._rows[1]
+      return row ~= nil and row.kind == "info" and vim.startswith(row.text, "Diff unavailable")
+    end, 5000, "unavailable diff")
+    t.assert_same({ { kind = "info", text = case.text } }, widget.preview._rows, "the preview rows")
+  end)
+end
 
 t:test("laying out while the preview is maximized keeps its frame and restores the joined border", function()
   local state = fixture()

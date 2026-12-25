@@ -248,6 +248,15 @@ function M.__rm_recursive__(dir)
   return true
 end
 
+---Whether Git ran to a successful end: a process killed by a signal reports exit code 0 as well, its output and work
+---cut short. The helpers below run Git in plugin clones themselves rather than through `stl.git.exec`: their arguments
+---hold no pathspecs, and its literal pathspecs would reach the hooks of the clones.
+---@param result                        vim.SystemCompleted
+---@return boolean
+local function succeeded(result)
+  return result.code == 0 and result.signal == 0
+end
+
 ---@param path                          string
 ---@param from_commit                   string
 ---@param to_commit                     string
@@ -280,7 +289,7 @@ function M.__fetch_commits__(path, from_commit, to_commit, token)
       end
       vim.schedule(function()
         local commits = {} ---@type era.m.plugin.ICommitInfo[]
-        if result.code == 0 and result.stdout then
+        if succeeded(result) and result.stdout then
           local output = vim.trim(result.stdout) ---@type string
           if output ~= "" then
             for _, line in ipairs(vim.split(output, "\n")) do
@@ -413,7 +422,7 @@ function M.__git_fetch__(path, branch, token)
         return
       end
       vim.schedule(function()
-        if result.code == 0 then
+        if succeeded(result) then
           resolve({ ok = true, err = nil })
         else
           resolve({ ok = false, err = result.stderr or "Fetch failed" })
@@ -442,7 +451,7 @@ function M.__git_checkout__(path, target, token)
         return
       end
       vim.schedule(function()
-        if result.code == 0 then
+        if succeeded(result) then
           resolve({ ok = true, err = nil })
         else
           resolve({ ok = false, err = result.stderr or "Checkout failed" })
@@ -473,10 +482,11 @@ function M.__git_is_dirty__(path, token)
           return
         end
         vim.schedule(function()
+          local ok = succeeded(result) ---@type boolean
           resolve({
-            ok = result.code == 0,
-            dirty = result.code == 0 and (result.stdout or "") ~= "",
-            err = result.code == 0 and nil or (result.stderr or "Status failed"),
+            ok = ok,
+            dirty = ok and (result.stdout or "") ~= "",
+            err = not ok and (result.stderr or "Status failed") or nil,
           })
         end)
       end

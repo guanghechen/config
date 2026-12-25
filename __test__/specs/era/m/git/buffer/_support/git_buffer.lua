@@ -8,11 +8,13 @@ local harness = require("__test__.support.harness")
 
 local M = {}
 
----Exposes the real Future and CancellationToken in `stl.c` until the case or suite of `t` ends.
+---Exposes the real Future and CancellationToken in `stl.c`, and `stl.async` that runs and awaits them, until the case
+---or suite of `t` ends.
 ---@param t                             __test__.support.Harness
 ---@return nil
 function M.with_futures(t)
   bootstrap.with_global(t, "stl", {
+    async = require("stl.async"),
     c = { CancellationToken = require("stl.c.cancellation_token"), Future = require("stl.c.future") },
   })
 end
@@ -67,7 +69,7 @@ end
 function M.index_writes(t)
   local buffer = M.load(t, {
     stl = {
-      git = { act = require("stl.git.act"), info = require("stl.git.info") },
+      git = { act = require("stl.git.act"), exec = require("stl.git.exec"), info = require("stl.git.info") },
       reporter = { warn = function() end },
     },
     yoz = {

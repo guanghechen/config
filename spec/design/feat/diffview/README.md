@@ -190,7 +190,8 @@ Workspace tabline 的 status flags 显示新 Diffview 的默认 fold policy 与 
   捕获后的资源被替换时报告失败，保留替换项；再次操作必须来自新的显式输入。
 - Workspace 在资源捕获完成前关闭时不启动 Job；已接受的 Job 继续完成，关闭后的 state 不再刷新 UI。
   有实际成功的 IO 就请求刷新，取消不回滚已完成删除；同步/收尾错误单独报告，不把已完成删除描述为未执行。
-- Tracked 文件的 discard、stage 与 unstage 由 Git 领域和 repository index FIFO 执行。
+- Stage 与 unstage 经 [整个文件的 transfer](../git.md#整个文件的-transfer)，tracked 文件的 discard 经 repository
+  index FIFO 执行；三者的 Git 失败以同一条 warn 报告，格式见该节。
 
 ## History / Commits 分页
 

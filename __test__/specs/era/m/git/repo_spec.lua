@@ -1,5 +1,4 @@
 local bootstrap = require("__test__.support.bootstrap")
-local CancellationToken = require("stl.c.cancellation_token")
 local Future = require("stl.c.future")
 local harness = require("__test__.support.harness")
 
@@ -8,7 +7,6 @@ local t = harness.new()
 ---@class era.m.git.repo.test.IRequest
 ---@field resolve                      fun(result: table|nil): nil
 ---@field future                       stl.c.Future
----@field token                        stl.c.CancellationToken|nil
 
 local requests = {} ---@type era.m.git.repo.test.IRequest[]
 
@@ -17,9 +15,9 @@ bootstrap.with_global(t, "stl", {
   c = { Future = Future },
   git = {
     info = {
-      get_repo_info = function(_, token)
+      get_repo_info = function()
         local future, resolve = Future.new_with_resolver()
-        requests[#requests + 1] = { resolve = resolve, future = future, token = token }
+        requests[#requests + 1] = { resolve = resolve, future = future }
         return future
       end,
     },
@@ -42,7 +40,7 @@ local function resolve_repo(index)
   })
 end
 
-t:test("concurrent unowned creates share one future", function()
+t:test("concurrent creates of one toplevel share one future", function()
   reset()
 
   local first = Repo.create("/repo")
@@ -91,19 +89,6 @@ for _, case in ipairs({
     requests[2].resolve(nil)
   end)
 end
-
-t:test("token-owned creates remain isolated", function()
-  reset()
-
-  local token = CancellationToken.new()
-  local first = Repo.create("/repo", token)
-  local second = Repo.create("/repo", token)
-
-  t.assert_true(first ~= second, "independent futures")
-  t.assert_eq(2, #requests, "independent repo queries")
-  requests[1].resolve(nil)
-  requests[2].resolve(nil)
-end)
 
 t:test("get_relpath delegates to the Git path boundary", function()
   local received = nil ---@type { from: string, to: string }|nil

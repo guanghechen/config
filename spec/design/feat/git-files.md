@@ -111,9 +111,8 @@ Status: Design。入口代码位于 `lua/era/m/git_files/`，树视图为 `era.v
   已改变时不执行。尚有排队的选择时先等待其发布。
 - 操作目标来自输入 Frame：Visual 范围的全部行；否则为可见标记；都没有时为当前行。目录展开成该 pane 中符合
   已发布路径过滤的 changed files，包含折叠后代，去重后执行。排队中的过滤结果不能扩大旧 Frame 的操作范围。
-- 所有写入经过 `era.m.git.index` 队列，捕获原 workspace，使用 `--literal-pathspecs` 与 NUL 分隔的 stdin pathspec；
-  rename 同时处理新旧路径，copy 不操作 source。Stage 使用 `git add`；unstage 在有 HEAD 时使用 `git reset HEAD`，
-  unborn repository 使用 `git rm --cached -f`，仅移除 index 条目。
+- 写入经 `era.m.git.index.transfer` 作用于捕获的 workspace，Git 命令、pathspec 与失败提示见
+  [整个文件的 transfer](git.md#整个文件的-transfer)；rename 同时处理新旧路径，copy 不操作 source。
 - 完成后刷新两边，保留存活节点的导航状态；来源 pane 清空且仍聚焦时转到另一边。成功写入后同时刷新 Git index 状态。
 - 已提交到 index 队列的操作继续作用于捕获的仓库，关闭窗口不取消写入。
 
@@ -128,6 +127,9 @@ Status: Design。入口代码位于 `lua/era/m/git_files/`，树视图为 `era.v
 - 只有 preview 可见且光标目标稳定后才查询 Git，比较对应侧：Staged 使用 `--cached`，untracked 以 `--no-index`
   对比空文件并接受 exit code 1，rename 同时传入旧路径。禁用 external diff 与 textconv，单次查询限时 10 s，
   保留最多 256 KiB / 4000 行并标记截断。
+- Git 失败或被信号终止时不显示已读到的部分 diff，只显示一行 `Diff unavailable: <stderr>`；stderr 为空时，超过限时
+  显示 `Diff unavailable: timed out`，被其他信号终止显示 `Diff unavailable (signal N)`，其余显示
+  `Diff unavailable (exit N)`。
 - 切换文件或侧、刷新、hide 与 dispose 取消旧查询；迟到结果必须通过 token、workspace 和可见性检查，不能覆盖新目标。
 
 ## 关闭

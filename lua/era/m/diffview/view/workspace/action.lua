@@ -16,10 +16,6 @@ local M = {}
 -- Type definitions
 ----------------------------------------------------------------------------------------------------
 
----@class era.m.diffview.view.workspace.IIndexExecResult
----@field public code                   integer
----@field public stderr                 string
-
 ---What workspace actions and views act on; the workspace session implements it.
 ---@class era.m.diffview.view.workspace.IContext
 ---@field public layout                  era.m.diffview.view.workspace.ILayout
@@ -60,34 +56,6 @@ end
 local function get_action_entry(ctx)
   if workspace_view.is_changes_buffer(ctx.layout, vim.api.nvim_get_current_buf()) then return get_entry_at_cursor() end
   return ctx.state:get_current_entry()
-end
-
----@param operation                     string
----@param filepath                      string
----@param code                          integer
----@param stderr                        string
----@return nil
-local function report_git_failure(operation, filepath, code, stderr)
-  local reason = vim.trim(stderr)
-  local message = string.format("Failed to %s `%s` (exit %d)", operation, filepath, code)
-  message = reason == "" and (message .. ".") or (message .. ": " .. reason)
-
-  stl.reporter.error({
-    from = __module_name__,
-    subject = operation,
-    message = message,
-  })
-end
-
----@param args                          string[]
----@param opts                          { cwd: string, stdin?: string }
----@return stl.c.Future
-local function run_index_command(args, opts)
-  return era.m.git.index.run(opts.cwd, function(resolve)
-    stl.git.exec.exec_async(args, opts, function(_, code, stderr)
-      resolve({ code = code, stderr = stderr })
-    end)
-  end)
 end
 
 ---@param entry                          era.m.diffview.IFileEntry
@@ -408,27 +376,16 @@ local function get_transfer_target(ctx, source_stage_type)
   }
 end
 
----Build exact NUL-delimited pathspec input without placing repository paths in argv.
+---The paths a transfer of `target` moves: each entry, after the source of a rename.
 ---@param target                         era.m.diffview.view.workspace.ITransferTarget
----@return string
-local function build_transfer_pathspec_input(target)
+---@return string[]
+local function transfer_paths(target)
   local paths = {} ---@type string[]
-  local seen = {} ---@type table<string, boolean>
-
-  ---@param filepath                    string|nil
-  local function append(filepath)
-    if filepath and not seen[filepath] then
-      seen[filepath] = true
-      paths[#paths + 1] = filepath
-    end
-  end
-
   for _, entry in ipairs(target.entries) do
-    if entry.status == "R" then append(entry.prev_filepath) end
-    append(entry.filepath)
+    if entry.status == "R" and entry.prev_filepath then paths[#paths + 1] = entry.prev_filepath end
+    paths[#paths + 1] = entry.filepath
   end
-
-  return table.concat(paths, "\0") .. "\0"
+  return paths
 end
 
 ---Capture the next visible item in the source work queue before Git moves the target.
@@ -528,102 +485,36 @@ local function refresh_after_transfer(ctx, transfer)
   end)
 end
 
+---Moves the file or directory the active workspace pane targets out of `source`.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@param source                        stl.m.diffview.StageTypeEnum
+---@param operation                     "stage"|"unstage"
+---@return nil
+local function transfer_target(ctx, source, operation)
+  local target = get_transfer_target(ctx, source)
+  if not target then return end
+  local transfer = capture_transfer(ctx, target, source == "staged" and "unstaged" or "staged")
+  era.m.git.index.transfer(dot.path.workspace(), source, transfer_paths(target)):finally(function(_, result)
+    if result.code ~= 0 then
+      era.m.git.index.report_failure(operation, { target.filepath }, result)
+      return
+    end
+    refresh_after_transfer(ctx, transfer)
+  end)
+end
+
 ---Stage the file or directory targeted by the active workspace pane
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 ---@return nil
 function M.stage(ctx)
-  local target = get_transfer_target(ctx, "unstaged")
-  if not target then return end
-
-  ---@type string[]
-  local args = {
-    "add",
-    "--pathspec-from-file=-",
-    "--pathspec-file-nul",
-  }
-  local pathspec_input = build_transfer_pathspec_input(target)
-  local transfer = capture_transfer(ctx, target, "staged")
-
-  run_index_command(args, { cwd = dot.path.workspace(), stdin = pathspec_input }):finally(function(resolved, result)
-    if not resolved or type(result) ~= "table" then
-      report_git_failure("stage", target.filepath, -1, tostring(result))
-      return
-    end
-    if result.code ~= 0 then
-      report_git_failure("stage", target.filepath, result.code, result.stderr)
-      return
-    end
-
-    refresh_after_transfer(ctx, transfer)
-  end)
+  transfer_target(ctx, "unstaged", "stage")
 end
 
 ---Unstage the file or directory targeted by the active workspace pane
 ---@param ctx                            era.m.diffview.view.workspace.IContext
 ---@return nil
 function M.unstage(ctx)
-  local target = get_transfer_target(ctx, "staged")
-  if not target then return end
-  local transfer = capture_transfer(ctx, target, "unstaged")
-
-  local workspace = dot.path.workspace()
-  ---@param code                          integer
-  ---@param stderr                        string
-  ---@return nil
-  local function on_unstage(code, stderr)
-    if code ~= 0 then
-      report_git_failure("unstage", target.filepath, code, stderr)
-      return
-    end
-
-    refresh_after_transfer(ctx, transfer)
-  end
-
-  era.m.git.index
-    .run(workspace, function(resolve)
-      stl.git.exec.exec_async(
-        { "rev-parse", "--verify", "--quiet", "HEAD^{commit}" },
-        { cwd = workspace },
-        function(_, code, stderr)
-          local function finish(_, result_code, result_stderr)
-            resolve({ code = result_code, stderr = result_stderr })
-          end
-
-          if code == 1 then
-            ---@type string[]
-            local args = {
-              "rm",
-              "--cached",
-              "-f",
-              "--pathspec-from-file=-",
-              "--pathspec-file-nul",
-            }
-            stl.git.exec.exec_async(args, { cwd = workspace, stdin = build_transfer_pathspec_input(target) }, finish)
-            return
-          end
-          if code ~= 0 then
-            resolve({ code = code, stderr = stderr })
-            return
-          end
-
-          ---@type string[]
-          local args = {
-            "reset",
-            "HEAD",
-            "--pathspec-from-file=-",
-            "--pathspec-file-nul",
-          }
-          stl.git.exec.exec_async(args, { cwd = workspace, stdin = build_transfer_pathspec_input(target) }, finish)
-        end
-      )
-    end)
-    :finally(function(resolved, result)
-      if not resolved or type(result) ~= "table" then
-        report_git_failure("unstage", target.filepath, -1, tostring(result))
-        return
-      end
-      on_unstage(result.code, result.stderr)
-    end)
+  transfer_target(ctx, "staged", "unstage")
 end
 
 ---@param ctx                            era.m.diffview.view.workspace.IContext
@@ -767,21 +658,24 @@ function M.reset(ctx, entry, kind)
     return future
   end
 
-  -- Tracked files: git checkout
-  run_index_command({ "checkout", "--", entry.filepath }, { cwd = dot.path.workspace() }):finally(
-    function(resolved, result)
-      if not resolved or type(result) ~= "table" then
-        report_git_failure("discard", entry.filepath, -1, tostring(result))
-        return
+  -- Tracked files: git checkout, reported as a failed stage or unstage is.
+  local filepath, workspace = entry.filepath, dot.path.workspace()
+  era.m.git.index
+    .run(workspace, function(resolve, reject)
+      stl.git.exec.exec({ "checkout", "--", filepath }, { cwd = workspace }):then_(resolve, reject)
+    end)
+    :finally(function(resolved, result)
+      -- Only a Lua error rejects the run; it fails the discard as Git does, by the first line of the error.
+      if not resolved then
+        result = { lines = {}, code = -1, signal = 0, stderr = tostring(result):match("^[^\n]*") }
       end
       if result.code ~= 0 then
-        report_git_failure("discard", entry.filepath, result.code, result.stderr)
+        era.m.git.index.report_failure("discard", { filepath }, result)
         return
       end
 
       ctx.state:request_refresh()
-    end
-  )
+    end)
 end
 
 ---Asks before discarding the file at cursor, as VS Code does: a tracked file loses its changes, and an untracked file

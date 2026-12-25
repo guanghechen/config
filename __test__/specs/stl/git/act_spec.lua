@@ -1,7 +1,5 @@
 local bootstrap = require("__test__.support.bootstrap")
 local Future = require("stl.c.future")
-local fs = require("__test__.support.fs")
-local git = require("__test__.support.git")
 local harness = require("__test__.support.harness")
 
 local t = harness.new()
@@ -28,7 +26,7 @@ end)
 
 local act = require("stl.git.act")
 
-t:test("actions convert filesystem arguments and pass paths as literal pathspecs", function()
+t:test("actions convert filesystem arguments and keep repository paths canonical", function()
   local commands = {} ---@type string[][]
   t:patch_table(vim, "system", function(command, _, callback)
     commands[#commands + 1] = command
@@ -38,52 +36,28 @@ t:test("actions convert filesystem arguments and pass paths as literal pathspecs
 
   act.clone("https://example.test/repo.git", "C:/repos/example", nil)
   act.hash_object("C:/repo", "lua/era/m/git/status.lua", "content")
-  act.stage_file("C:/repo", "lua/era/m/git/status.lua")
   act.update_index("C:/repo", "100644", "abc123", "lua/era/m/git/status.lua")
-  act.stage_file("//server/share/repo", "lua/era/m/git/status.lua")
+  act.hash_object("//server/share/repo", "lua/era/m/git/status.lua", "content")
 
-  t.assert_eq(5, #commands, "Git commands")
-  for index, command in ipairs(commands) do
-    if index == 1 then
-      t.assert_eq([[C:\repos\example]], command[#command], "clone destination")
-    elseif index == 5 then
-      t.assert_eq([[\\server\share\repo]], command[3], "UNC Git cwd")
-    else
-      t.assert_eq([[C:\repo]], command[3], "Git cwd " .. index)
-    end
-  end
+  t.assert_eq(4, #commands, "Git commands")
+  t.assert_eq([[C:\repos\example]], commands[1][#commands[1]], "clone destination")
+  t.assert_eq([[C:\repo]], commands[2][3], "Git cwd")
+  t.assert_eq([[\\server\share\repo]], commands[4][3], "UNC Git cwd")
   t.assert_eq("lua/era/m/git/status.lua", commands[2][8], "hash-object path")
-  t.assert_eq("lua/era/m/git/status.lua", commands[3][#commands[3]], "add pathspec")
-  t.assert_eq("100644,abc123,lua/era/m/git/status.lua", commands[4][#commands[4]], "cacheinfo path")
-  -- Without it `a[1].txt` also matches `a1.txt`, so add would stage that file too.
-  for _, index in ipairs({ 3, 5 }) do
-    t.assert_eq("--literal-pathspecs", commands[index][4], "literal pathspecs " .. index)
-  end
+  t.assert_eq("100644,abc123,lua/era/m/git/status.lua", commands[3][#commands[3]], "cacheinfo path")
 end)
 
-t:test("a bracketed path stages only itself, not the files its pattern matches", function()
-  t:patch_table(yoz.canonical_path, "to_os_path", function(filepath)
-    return filepath
-  end)
-  local root = git.repo(t)
-  fs.write(root .. "/a[1].txt", { "x" })
-  fs.write(root .. "/a1.txt", { "y" })
-  git.commit(root, "base")
-  fs.write(root .. "/a[1].txt", { "x2" })
-  fs.write(root .. "/a1.txt", { "y2" })
-
-  t.assert_true(t.await(act.stage_file(root, "a[1].txt")), "staged")
-  t.assert_eq("a[1].txt\n", git.run(root, { "diff", "--cached", "--name-only" }), "only the path itself is staged")
-end)
-
-t:test("hash and index writes killed by a signal fail and are reported", function()
+t:test("a clone and index writes killed by a signal fail, and the writes are reported", function()
   local reports = bootstrap.with_reporter(t)
-  -- A process killed by a signal exits with code 0 and no output.
+  -- A process killed by a signal exits with code 0, here after it printed part of its output.
   t:patch_table(vim, "system", function(_, _, callback)
-    callback({ code = 0, signal = 9, stdout = "", stderr = "" })
+    callback({ code = 0, signal = 9, stdout = "partial", stderr = "" })
     return { kill = function() end }
   end)
 
+  local clone = t.await(act.clone("https://example.test/repo.git", "/repos/example", nil))
+  t.assert_false(clone.ok, "clone not done")
+  t.assert_eq("", clone.stdout, "no partial output")
   t.assert_nil(t.await(act.hash_object("/repo", "f.txt", "content")), "no object name")
   t.assert_false(t.await(act.update_index("/repo", "100644", "abc123", "f.txt")), "index not updated")
   t.assert_same({ "Failed to hash object", "Failed to update index" }, bootstrap.messages(reports.warn))

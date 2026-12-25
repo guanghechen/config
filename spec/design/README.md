@@ -40,7 +40,7 @@ feature。多文档主题使用独立子目录与 `README.md`，例如 [Treeview
 - [树键位](feat/tree-keys.md)：树 pane 与结果区的前进、后退与递归展开折叠键，以及输入框别名与例外。
 - [Searcher 请求控制](feat/searcher.md)：请求新鲜度、polling 与清理、match limit 展示与发布性能边界。
 - [原生搜索反馈](feat/search-feedback.md)：`/`、`?`、`n`、`N` 的 winline 状态。
-- [Git](feat/git.md)：status、watcher、hunk、staging、blame 与 ignore cache。
+- [Git](feat/git.md)：status、watcher、hunk、staging、blame、ignore cache 与 Lua Git 进程。
 - [Git Files](feat/git-files.md)：未提交文件的 Staged / Unstaged 双树、stage 与 diff preview。
 - [Diffview](feat/diffview/README.md)：workspace 与 commits 的状态和交互；另见[布局](feat/diffview/layout.md)与[快捷键](feat/diffview/keybinding.md)。
 

@@ -1,5 +1,5 @@
 ---@class era.m.git.repo: era.m.git.Repo
----@field public create                fun(toplevel: string, token: stl.c.CancellationToken|nil): stl.c.Future Resolves with ?era.m.git.Repo
+---@field public create                 fun(toplevel: string): stl.c.Future Resolves with ?era.m.git.Repo
 local M = {}
 M.__index = M
 
@@ -23,17 +23,13 @@ local function resolve_commondir(gitdir)
 end
 
 ---@param toplevel                   string
----@param token                      ?stl.c.CancellationToken
 ---@return stl.c.Future              Resolves with ?era.m.git.Repo
-function M.create(toplevel, token)
-  -- Token-owned requests must keep independent cancellation boundaries.
-  if token == nil and create_inflight[toplevel] then return create_inflight[toplevel] end
+function M.create(toplevel)
+  if create_inflight[toplevel] then return create_inflight[toplevel] end
 
   -- A failure rejects the future, which then leaves the inflight slot for the next request to retry.
   local future = stl.async.run_future(function()
-    if token and token:is_cancelled() then return nil end
-
-    local result = stl.git.info.get_repo_info(toplevel, token):await()
+    local result = stl.git.info.get_repo_info(toplevel):await()
     if not result then return nil end
 
     local self = setmetatable({}, M)
@@ -45,12 +41,10 @@ function M.create(toplevel, token)
     return self
   end)
 
-  if token == nil then
-    create_inflight[toplevel] = future
-    future:finally(function()
-      if create_inflight[toplevel] == future then create_inflight[toplevel] = nil end
-    end)
-  end
+  create_inflight[toplevel] = future
+  future:finally(function()
+    if create_inflight[toplevel] == future then create_inflight[toplevel] = nil end
+  end)
 
   return future
 end

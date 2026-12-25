@@ -243,7 +243,8 @@ function M.stage_buffer()
   return stl.c.Future.new(function(resolve)
     era.m.git.buffer.stage_buffer(bufnr):finally(function(resolved, ok)
       if resolved and ok then
-        era.m.git.buffer.refresh(bufnr):finally(function()
+        -- Reads the index the stage wrote, so the signs follow it without waiting for the watcher.
+        era.m.git.buffer.refresh(bufnr, true):finally(function()
           resolve(true)
         end)
       else

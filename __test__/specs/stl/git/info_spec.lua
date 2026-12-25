@@ -10,6 +10,7 @@ local git = require("__test__.support.git")
 
 bootstrap.with_runtime(t, {
   stl = {
+    async = require("stl.async"),
     c = { Future = Future },
     env = { PATH_SEP = "/" },
   },
@@ -30,13 +31,14 @@ bootstrap.with_runtime(t, {
 local info = require("stl.git.info")
 
 ---@class stl.git.info.test.IProcess
----@field public killed                boolean
----@field public kill                  fun(self: stl.git.info.test.IProcess): nil
+---@field public killed                 boolean
+---@field public is_closing             fun(self: stl.git.info.test.IProcess): boolean
+---@field public kill                   fun(self: stl.git.info.test.IProcess): nil
 
 ---@class stl.git.info.test.IRequest
----@field public argv                  string[]
----@field public callback              fun(obj: table): nil
----@field public proc                  stl.git.info.test.IProcess
+---@field public argv                   string[]
+---@field public callback               fun(obj: table): nil
+---@field public proc                   stl.git.info.test.IProcess
 
 ---@return stl.git.info.test.IRequest[]
 local function mock_system()
@@ -44,6 +46,9 @@ local function mock_system()
   t:patch_table(vim, "system", function(argv, _, callback)
     ---@diagnostic disable-next-line: missing-fields
     local proc = { killed = false } ---@type stl.git.info.test.IProcess
+    function proc:is_closing()
+      return false
+    end
     function proc:kill()
       self.killed = true
     end
@@ -457,24 +462,55 @@ t:test("get_repo_info: returns nil when discovery fails", function()
   t.assert_nil(t.await(future), "repo info")
 end)
 
-t:test("get_repo_info: cancellation kills detached fallback and resolves nil", function()
+-- vim.system reports exit code 0 for a process a signal killed, with what it printed before it died.
+t:test("queries whose Git a signal killed fail instead of passing what it printed", function()
   local requests = mock_system()
-  local token = CancellationToken.new()
-  local future = info.get_repo_info("/work", token)
 
-  requests[1].callback({ code = 0, stdout = "/repo\n/repo/.git\nHEAD\n" })
+  local blob = info.get_show_blob("/work", "HEAD:f.txt")
+  requests[1].callback({ code = 0, signal = 9, stdout = "partial blob", stderr = "" })
   t.wait_until(function()
     return #requests == 2
-  end, 5000, "short HEAD process should start")
+  end, 5000, "the path should be inspected")
+  requests[2].callback({ code = 0, stdout = "100644 blob abc123\tf.txt\n" })
+  local blob_result = t.await(blob)
+  t.assert_false(blob_result.ok, "truncated blob not read")
+  t.assert_nil(blob_result.bytes, "no truncated bytes")
+  t.assert_false(blob_result.missing, "the path exists")
+  t.assert_eq("Failed to read Git object HEAD:f.txt (exit 137)", blob_result.err, "blob error")
 
-  token:cancel()
-  t.assert_true(requests[2].proc.killed, "fallback process should be killed")
-  t.assert_true(future:is_done() and not future:is_failed(), "cancelled future should resolve")
-  t.assert_nil(future:get_result(), "cancelled result")
+  local name = info.get_object_name("/work", "HEAD:f.txt")
+  requests[3].callback({ code = 0, signal = 9, stdout = "abc", stderr = "" })
+  local name_result = t.await(name)
+  t.assert_false(name_result.ok, "partial object name not resolved")
+  t.assert_false(name_result.missing, "object name failure is not absence")
 
-  requests[2].callback({ code = 0, stdout = "late123\n" })
-  vim.wait(10)
-  t.assert_nil(future:get_result(), "late result should be ignored")
+  local head = info.get_abbrev_head("/work")
+  requests[4].callback({ code = 0, signal = 9, stdout = "main\n", stderr = "" })
+  t.assert_same({ abbrev_head = "", detached = false }, t.await(head), "abbrev head")
+
+  local repo = info.get_repo_info("/work")
+  requests[5].callback({ code = 0, signal = 9, stdout = "/repo\n/repo/.git\nmain\n", stderr = "" })
+  t.assert_nil(t.await(repo), "repo info")
+end)
+
+t:test("an index or HEAD path query whose Git a signal killed fails rather than finding the path missing", function()
+  local requests = mock_system()
+
+  local file = info.get_file_info("/work", "f.txt")
+  requests[1].callback({ code = 0, signal = 9, stdout = "", stderr = "" })
+  local file_result = t.await(file)
+  t.assert_false(file_result.ok, "no index entry read")
+  t.assert_false(file_result.missing, "index failure is not absence")
+
+  local mode = info.get_head_file_mode("/work", "f.txt")
+  requests[2].callback({ code = 0, signal = 9, stdout = "", stderr = "" })
+  t.wait_until(function()
+    return #requests == 3
+  end, 5000, "HEAD verification should start")
+  requests[3].callback({ code = 0, stdout = "abc123\n" })
+  local mode_result = t.await(mode)
+  t.assert_false(mode_result.ok, "no HEAD mode read")
+  t.assert_false(mode_result.missing, "HEAD failure is not absence")
 end)
 
 t:run()

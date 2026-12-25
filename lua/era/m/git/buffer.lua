@@ -909,7 +909,7 @@ local function write_index_document(toplevel, relpath, document, mode_bits, add)
           return
         end
         stl.git.act
-          .update_index(toplevel, mode_bits, hash, relpath, nil, add)
+          .update_index(toplevel, mode_bits, hash, relpath, add)
           :finally(protected_callback(fail, function(updated, updated_ok)
             if updated and updated_ok then
               finish({ ok = true, err = nil })
@@ -983,23 +983,17 @@ function M.reset_hunk(bufnr, range)
   return true, nil
 end
 
----@param bufnr                      integer
----@return stl.c.Future              Resolves with boolean (success)
+---Stages the file of `bufnr` as the worktree holds it, through the transfer Git Files and Diffview stage with.
+---@param bufnr                         integer
+---@return stl.c.Future                 Resolves with boolean (success)
 function M.stage_buffer(bufnr)
   local buf_cache = cache[bufnr]
   if not buf_cache then return stl.c.Future.resolve(false) end
 
-  local toplevel = buf_cache.repo.toplevel ---@type string
   local relpath = buf_cache.relpath ---@type string
-  return with_index_write(toplevel, function(finish)
-    stl.git.act.stage_file(toplevel, relpath):finally(function(resolved, ok)
-      local success = resolved and ok == true ---@type boolean
-      local err = nil ---@type string|nil
-      if not success then err = tostring(ok or "Failed to stage file") end
-      finish({ ok = success, err = err })
-    end)
-  end):map(function(result)
-    return result.ok
+  return era.m.git.index.transfer(buf_cache.repo.toplevel, "unstaged", { relpath }):map(function(result)
+    if result.code ~= 0 then era.m.git.index.report_failure("stage", { relpath }, result) end
+    return result.code == 0
   end)
 end
 

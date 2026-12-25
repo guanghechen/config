@@ -182,6 +182,18 @@ function M:update(root, entry, force)
   self.surface:mark_content_dirty()
 end
 
+---The line a failed diff shows: Git's reason, or how the process ended when Git printed none.
+---@param result                        vim.SystemCompleted
+---@return string
+local function unavailable(result)
+  local reason = vim.trim(result.stderr or "") ---@type string
+  if reason ~= "" then return "Diff unavailable: " .. vim.fn.strtrans(reason) end
+  -- vim.system stops a process past its timeout with a signal and reports exit code 124 for it.
+  if result.code == 124 and result.signal ~= 0 then return "Diff unavailable: timed out" end
+  if result.signal ~= 0 then return string.format("Diff unavailable (signal %d)", result.signal) end
+  return string.format("Diff unavailable (exit %d)", result.code)
+end
+
 ---The surface debounces draw; Git only starts for a visible, settled cursor target.
 ---@return nil
 function M:_start()
@@ -229,9 +241,9 @@ function M:_start()
         return
       end
       self._token = nil
-      if result.code ~= 0 and not (untracked and result.code == 1) then
-        self._rows =
-          { { kind = "info", text = "Diff unavailable: " .. vim.fn.strtrans(result.stderr or "Git failed") } }
+      -- A process killed by a signal exits with code 0, its diff cut short.
+      if result.signal ~= 0 or (result.code ~= 0 and not (untracked and result.code == 1)) then
+        self._rows = { { kind = "info", text = unavailable(result) } }
       else
         if truncated then output = output:match("^(.*)\n") or "" end
         local lines = vim.split(output, "\n", { plain = true })

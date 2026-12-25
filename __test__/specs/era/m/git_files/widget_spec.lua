@@ -113,6 +113,43 @@ for _, case in ipairs({
   end)
 end
 
+t:test("a transfer Git refuses keeps the marks and the index state and is reported once", function()
+  local state = fixture()
+  local widget, pane = state.widget, state.widget.panes.unstaged
+  local index_refreshes = 0
+  t:patch_table(era.m.git.state, "refresh_index", function()
+    index_refreshes = index_refreshes + 1
+    return stl.c.Future.resolve()
+  end)
+  local keys = {} ---@type string[]
+  for _, path in ipairs({ "dir/mixed.lua", "dir/second.lua" }) do
+    keys[#keys + 1] = Paths.key(state.root .. "/" .. path)
+    pane.tree:toggle_select(keys[#keys], true)
+  end
+  t.await(pane.tree:ready())
+  widget:focus("unstaged")
+  local index = git.run(state.root, { "ls-files", "--stage", "-z" })
+  fs.write(state.root .. "/.git/index.lock", "")
+
+  t.await(assert(widget:transfer("unstaged")))
+  support.ready(widget)
+  -- A further report would arrive within this window.
+  vim.wait(200, function()
+    return false
+  end, 5)
+
+  t.assert_eq(1, #state.warnings, vim.inspect(state.warnings))
+  local message = state.warnings[1].message ---@type string
+  local prefix = "Failed to stage `dir/mixed.lua` and 1 more: fatal: Unable to create '" ---@type string
+  t.assert_true(vim.startswith(message, prefix), message)
+  t.assert_eq(0, index_refreshes, "Git index state refreshes")
+  local marked = pane.tree:selected_keys(false)
+  table.sort(keys)
+  table.sort(marked)
+  t.assert_same(keys, marked, "marks")
+  t.assert_eq(index, git.run(state.root, { "ls-files", "--stage", "-z" }), "the index")
+end)
+
 t:test("oi shows the details of the file at the cursor and reports a file absent from the worktree", function()
   local state = fixture()
   local widget = state.widget

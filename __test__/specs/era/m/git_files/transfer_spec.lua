@@ -1,5 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
+local bootstrap = require("__test__.support.bootstrap")
 local support = require("__test__.specs.era.m.git_files._support.git_files")
 local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
@@ -67,28 +68,37 @@ t:test("an unborn repository can stage and unstage without removing worktree fil
   t.assert_true(vim.uv.fs_stat(root .. "/new.lua") ~= nil)
 end)
 
-t:test("a failed index command leaves the serialization queue usable", function()
+t:test("a failed index command is reported once and leaves the serialization queue usable", function()
+  local reports = bootstrap.with_reporter(t)
   local root = support.repo(t)
-  local ok = t.settle(transfer(root, "unstaged", { entry("missing.lua") }))
-  t.assert_false(ok)
+  t.assert_false(t.await(transfer(root, "unstaged", { entry("missing.lua") })), "nothing moved")
+  t.assert_same(
+    { "Failed to stage `missing.lua`: fatal: pathspec 'missing.lua' did not match any files" },
+    bootstrap.messages(reports.warn),
+    "Git's reason, without a Lua position or traceback"
+  )
   fs.write(root .. "/outside.lua", { "base", "changed" })
-  t.await(transfer(root, "unstaged", { entry("outside.lua") }))
+  t.assert_true(t.await(transfer(root, "unstaged", { entry("outside.lua") })), "moved")
   t.assert_eq("outside.lua\n", git.run(root, { "diff", "--cached", "--name-only" }))
 end)
 
-t:test("duplicate targets produce one pathspec while writes wait for the existing index queue", function()
+t:test("a write waits for the index queue it finds busy", function()
   local root = support.repo(t)
   local release
   local holding = era.m.git.index.run(root, function(resolve)
     release = resolve
   end)
   fs.write(root .. "/outside.lua", { "base", "changed" })
-  local pending = transfer(root, "unstaged", { entry("outside.lua"), entry("outside.lua") })
-  t.assert_false(pending:is_done())
-  t.assert_eq("", git.run(root, { "diff", "--cached", "--name-only" }))
+  local pending = transfer(root, "unstaged", { entry("outside.lua") })
+  -- A write that did not wait would finish within this window.
+  vim.wait(200, function()
+    return false
+  end, 5)
+  t.assert_false(pending:is_done(), "pending while the queue is busy")
+  t.assert_eq("", git.run(root, { "diff", "--cached", "--name-only" }), "the index while the queue is busy")
   release(true)
   t.await(holding)
-  t.await(pending)
+  t.assert_true(t.await(pending), "moved")
   t.assert_eq("outside.lua\n", git.run(root, { "diff", "--cached", "--name-only" }))
 end)
 

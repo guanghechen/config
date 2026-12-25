@@ -49,4 +49,23 @@ t:test("locate_gitroot takes the toplevel Git reports when no .git lies above th
   t.assert_eq(fs.realpath(worktree), Env.locate_gitroot(worktree))
 end)
 
+t:test("locate_gitroot refuses the toplevel of a Git that a signal killed", function()
+  if vim.fn.has("win32") == 1 then t.skip("a shell script stands in for Git") end
+  local root = t:tempdir()
+  local worktree, bin = vim.fs.joinpath(root, "worktree"), vim.fs.joinpath(root, "bin")
+  vim.fn.mkdir(worktree, "p")
+  vim.fn.mkdir(bin, "p")
+  -- It prints an existing toplevel before it dies, as a Git cut short by a signal may have.
+  local fake = vim.fs.joinpath(bin, "git")
+  vim.fn.writefile({ "#!/bin/sh", "printf '%s\\n' '" .. worktree .. "'", "kill -9 $$" }, fake)
+  t.assert_true(vim.uv.fs_chmod(fake, tonumber("755", 8)), "executable stand-in")
+  local path = vim.env.PATH
+  vim.env.PATH = bin .. ":" .. path
+  t:defer(function()
+    vim.env.PATH = path
+  end)
+
+  t.assert_nil(Env.locate_gitroot(worktree))
+end)
+
 t:run()

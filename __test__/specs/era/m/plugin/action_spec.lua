@@ -101,6 +101,22 @@ t:test("build releases state after an unexpected rejection", function()
   t.assert_eq(2, progress_count, "progress notifications")
 end)
 
+t:test("Git helpers whose Git a signal killed fail instead of passing what it printed", function()
+  -- vim.system reports exit code 0 for a process a signal killed, after the output it wrote before it died.
+  t:patch_table(vim, "system", function(command, _, callback)
+    local partial = vim.tbl_contains(command, "log") and "abc1234 partial (1 day ago)\n" or ""
+    callback({ code = 0, signal = 9, stdout = partial, stderr = "" })
+    return {}
+  end)
+
+  local dirty = t.await(Action.__git_is_dirty__("/plugin"))
+  t.assert_false(dirty.ok, "status of a worktree it may not have finished reading")
+  t.assert_false(dirty.dirty, "no dirtiness either")
+  t.assert_false(t.await(Action.__git_fetch__("/plugin", "main")).ok, "fetch")
+  t.assert_false(t.await(Action.__git_checkout__("/plugin", string.rep("a", 40))).ok, "checkout")
+  t.assert_same({}, t.await(Action.__fetch_commits__("/plugin", "abc", "def")), "commits of a log cut short")
+end)
+
 t:test("clean reports inline task progress and retains its result", function()
   reset_action()
   t:patch_table(State, "collect_orphan_plugins", function()

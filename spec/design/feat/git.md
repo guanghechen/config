@@ -11,14 +11,14 @@
   Git 身份，供 blame 判断作者。
 - Buffer 与 hunk：`buffer` 计算并缓存各 buffer 的 hunks；`sign` 渲染 signs；`hunk` 提供查询、stage / unstage / reset
   与 hunk preview；`hunk_nav` 管理 hunk navigation；Visual stage 成功且选区未变时，`visual` 退出 Visual mode。
-- Index 写入：`index` 串行化同一仓库的 index mutation；`staging` 负责 buffer capture、native staging 与 legacy iconv。
+- Index 写入：`index` 串行化同一仓库的 index mutation，并提供整个文件的 transfer 与其失败报告；`staging` 负责 buffer
+  capture、native staging 与 legacy iconv。
 - 查询与展示：`status` 发起 native status 查询并提供 UI highlight；`ignore` 适配 native ignore cache；`blame` 管理
   blame 查询、buffer ownership 与 extmarks；`diff` 封装 Neovim histogram diff 与 native word-diff；`numstat` 为
   Git Files 与 Diffview 提供 untracked 行数统计。
 
-Git 命令执行、repo info 与在浏览器打开 remote URL 由 `stl.git` 提供，不属于 `era.m.git`。Lua 侧的 Git 命令行统一由
-`stl.git.exec.command` 生成，自行管理进程的调用方也用它；路径一律按字面 pathspec 处理（`--literal-pathspecs`），
-`a[1].txt` 不会作为通配再匹配 `a1.txt`。
+Git 命令执行、repo info 与在浏览器打开 remote URL 由 `stl.git` 提供，不属于 `era.m.git`；Lua 侧如何运行 Git 见
+[Lua Git 进程](#lua-git-进程)。
 
 Status / ignore / blame、staging 与 word-diff 纯计算位于 `yoz` crate 内的 `rust/yoz/src/git/`，不单独创建 Git crate。
 Status / ignore / blame 查询在 native worker 中执行并发布 immutable snapshot；staging 与 word-diff 在调用线程同步计算。
@@ -26,6 +26,39 @@ Status / ignore / blame job 的 polling、取消与退出清理由 `era.m.job` �
 `rust/yoz/src/job.rs` 的 worker job。
 核心模块不依赖 Lua 或 Neovim；`rust/yoz/src/git/lua/` 负责 `yoz.git` binding，worker 不持有 Lua values。
 Histogram diff、legacy iconv 与 index 写入由 Lua 调用。
+
+### Lua Git 进程
+
+Lua 侧的 Git 命令行由 `stl.git.exec.command` 生成，路径一律按字面 pathspec 处理（`--literal-pathspecs`），`a[1].txt`
+不会作为通配再匹配 `a1.txt`。命令经 `stl.git.exec.exec` 运行：`stl.git.info` 的查询、`stl.git.act` 的写入、
+`era.m.git.index` 的 transfer，以及 Diffview、`numstat` 与 `user` 的命令都用它；`exec_async` 是它的回调形式，
+`exec_sync` 供 browse 这类用户触发的查询阻塞等待。信号、启动失败与取消只在这里处理：
+
+- 被信号杀死的进程按 `128 + signal` 失败，不论之前输出了什么。Stdout 只在成功时保留，`keep_output` 另保留非零退出
+  （不含信号）的 stdout。
+- Git 无法启动（`vim.system` 抛错）时，`exec` 以 `code = -1` 失败，`stderr` 为去掉 Lua 位置前缀的原因；Future 不
+  reject，`exec_async` 的回调同样拿到完整的结果。`exec_sync` 不处理这种情况，`vim.system` 的错误照常抛给调用方。
+- 只有 Lua 错误让 `exec` 的 Future reject，例如命令行无法生成；命令行在订阅 token 之前生成，reject 时 token 上
+  不留回调。`exec_async` 把 reject 交给回调为 `({}, -1, <错误>)`。
+- 传入 token 时，取消让尚未 settle 的运行立即以 `code = -1`、`stderr = "Operation cancelled"` settle，并以 SIGKILL
+  结束仍在运行的进程；token 已取消时不启动 Git。运行 settle 时注销 token 上的回调，长期存在的 token 不累积回调，
+  之后的取消也不会向已退出进程的 pid 发信号。
+- 没有超时。写仓库 index 的命令不传 token：SIGKILL 会留下 `index.lock`。`numstat` 是例外：它在临时目录中的另一份
+  index 上运行 `git add -N` 并传入 token，取消留下的锁随临时目录删除。
+- `stl.git.info` 带 token 的查询把取消映射为 `{ ok = false, missing = false, err = "Operation cancelled" }`；Git 的
+  失败同样不会被当成路径或对象不存在。
+
+以下调用点有意不经 `exec`，各自把被信号杀死的进程当作失败：
+
+- Git Files preview：流式读取 stdout，保留至多 256 KiB 并限时 10 s（见 [Git Files](git-files.md#diff-preview)）；
+  `exec` 只在进程结束后交付完整输出，也没有超时。
+- 插件管理的 Git helper（`era.m.plugin.action` 的 log、fetch、checkout 与 status）：在插件 clone 中以 `cwd` 运行，
+  参数只有 revision、refspec 与选项，没有 pathspec；`--literal-pathspecs` 对它们没有作用，还会以
+  `GIT_LITERAL_PATHSPECS=1` 传给 clone 中的 hook。
+- `stl.env.locate_gitroot`：启动时由 `ark.bootstrap` 与 `dot.path` 的加载同步调用，不能等待 Future；`vim.fn.system`
+  的 `v:shell_error` 对被信号杀死的进程本就是 `128 + signal`。
+
+Status、ignore 与 blame 由 native worker 运行 Git，见 [Native 契约](#native-契约)。
 
 ## 状态管理
 
@@ -139,6 +172,7 @@ Sign 通过 `nvim_set_decoration_provider` 渲染，范围规则见[设计边界
 Stage 与 unstage 异步写入 index 并返回 Future，reset 直接改写 buffer。
 Hunk stage、unstage、reset 未生效时，由 `hunk` 以 warn 提示一次原因，例如光标处没有 hunk、绘制后 index 已变化；
 写 index 的 Git 命令自身失败时由 `stl.git.act` 带 stderr 提示，结果的 `err` 为空，调用方不再重复提示。
+整个文件的 stage（`ghS`）见[整个文件的 transfer](#整个文件的-transfer)。
 Hunk preview 以浮窗显示光标所在的 unstaged hunk（没有时取 staged hunk）及 word-level 高亮，再次调用关闭；
 从浮窗 stage 或 reset 只额外提示成功。
 
@@ -250,6 +284,29 @@ Unicode encoding/BOM 由 Rust 标准库实现，按 Neovim 文件写入语义使
 
 Binding 使用 packed bytes 和 offsets，live Lua references 不随行数或 hunk 数增长；modified-side 仅读取重建
 所需的行数/EOF metadata，新增行来自 hunks。
+
+### 整个文件的 transfer
+
+`era.m.git.index.transfer(toplevel, scope, paths)` 在 repository FIFO 内用一条 Git 命令移动整个文件：`unstaged`
+以 `git add` 暂存 worktree 中的内容；`staged` 先探测 `HEAD^{commit}`，有 HEAD 时 `git reset HEAD`，unborn
+repository（exit 1）时 `git rm --cached -f`，只移除 index 条目，其余探测失败即为结果。Paths 去重后以 NUL 分隔的
+字面 pathspec 经 stdin 传入，不进入 argv。Future 以决定结果的那次运行的结果 resolve，不 reject：transfer 自身的 Lua
+错误也以 `code = -1`、`signal = 0` resolve，`stderr` 只保留错误的第一行，不带 traceback。Transfer 不刷新也不报告。
+它自己排进 FIFO，FIFO 中运行的任务不能等待它，否则二者互相等待。
+
+调用方决定传哪些路径与之后刷新什么：
+
+- Git Files 的 `gs` / `gu`：传入的路径与之后的刷新见 [Git Files](git-files.md#stage-与-unstage)。
+- Diffview 的 `gs` / `gu`：目标文件，或 Changes 中目录下的条目，rename source 在前；成功后只刷新 Diffview 自己的
+  state，全局 state 与 buffer 随 watcher 的 index 事件更新，不调用 `refresh_index()`。
+- `ghS`：只传 buffer 的路径，暂存磁盘上的内容，未保存的修改不进入 index。intent-to-add 的 rename 因此只暂存新路径，
+  source 留在 index；Git Files 与 Diffview 同时移动两端。成功后以 `refresh(bufnr, true)` 重新读取 index，signs 不等
+  watcher 就跟上新的 index。
+
+三者的 Git 失败都由 `era.m.git.index.report_failure` 以同一条 warn 提示，Diffview 对 tracked 文件的 discard
+（`git checkout`）同样经它报告，操作为 `discard`：subject 为操作，正文为 ``Failed to <操作> `<路径>`: <stderr>``；
+多个路径时只写出第一个，后接 `and N more`；stderr 为空时以 `(exit N)` 或 `(signal N)` 代替 `: <stderr>`。正文不带
+traceback：Git 无法启动时的原因已去掉 Lua 位置前缀，Lua 错误只保留第一行。
 
 ## Diff 算法
 

@@ -138,8 +138,8 @@ t:test("directory transfers skip the native subtree when choosing the next file"
   t:patch_table(era.m.git.index, "run", function(_, callback)
     return stl.c.Future.new(callback)
   end)
-  t:patch_table(stl.git.exec, "exec_async", function(_, _, callback)
-    callback({}, 0, "")
+  t:patch_table(stl.git.exec, "exec", function()
+    return stl.c.Future.resolve({ lines = {}, code = 0, signal = 0, stderr = "" })
   end)
   local reads, item = 0, tree.item
   t:patch_table(tree, "item", function(...)

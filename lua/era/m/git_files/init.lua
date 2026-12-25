@@ -825,8 +825,10 @@ function M:_transfer_entries(pane, keys, entries)
     self._writing = false
     if not ok then report(result, scope == "staged" and "unstage" or "stage") end
     if self._disposed then return end
+    -- A Git failure resolves false, reported where it happened.
+    local moved = ok and result == true ---@type boolean
     if
-      ok
+      moved
       and self._root == root
       and not pane.tree:selection_pending()
       and pane.tree:frame():header().selection_revision == selection
@@ -836,7 +838,7 @@ function M:_transfer_entries(pane, keys, entries)
       end
     end
     if self:isvisible() and self._root == root and root == dot.path.workspace() then self:refresh(false, scope) end
-    if ok and root == dot.path.workspace() then
+    if moved and root == dot.path.workspace() then
       era.m.git.state.refresh_index():catch(function(error)
         report(error)
       end)
