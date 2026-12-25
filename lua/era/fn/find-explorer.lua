@@ -18,7 +18,7 @@ local operation = false
 ---@param message                       any
 ---@return nil
 local function report(message)
-  stl.reporter.error({ from = __module_name__, message = tostring(message) })
+  stl.reporter.error({ from = __module_name__, message = Jobs.message(message) })
 end
 
 ---@return yoz.ux.treeview.IDisplay
@@ -94,22 +94,6 @@ local function prompt(options, callback)
   end
 end
 
----@param input                         ?string
----@return string|nil
-local function entry_name(input)
-  if input == nil then return nil end
-  input = vim.trim(input)
-  if input == "" or input == "." or input == ".." then
-    report("Invalid name")
-    return nil
-  end
-  if input:find("/", 1, true) or input:find("\\", 1, true) or input:find("%c") then
-    report("Invalid name: path separator or control character is not allowed")
-    return nil
-  end
-  return input
-end
-
 ---Shows the outcome of a file operation started on the directory `observed_root`: focuses `target` while the cursor
 ---stays where it was, and refreshes the listing.
 ---@param target                        ?string
@@ -125,34 +109,33 @@ local function show_outcome(target, observed_root, position)
   end
 end
 
----@param plan                          ux.filetree.IOperationPlan|yoz.ux.filetree.ICreatePlan
+---Runs the file operation `start` begins, one at a time, and shows its outcome.
+---@param kind                          "create"|"delete"|"move"
+---@param start                         fun(): stl.c.Future Starts the Job and resolves with its result.
 ---@param target                        ?string
 ---@param observed_root                 yoz.ux.filetree.Resource
 ---@param position                      {row: integer, sequence: integer}
 ---@return nil
-local function run(plan, target, observed_root, position)
+local function run(kind, start, target, observed_root, position)
   if picker:isdisposed() then return end
   if operation then
     report("A file operation is already running")
     return
   end
   operation = true
-  Jobs.run(surface.data, plan):finally(function(ok, result)
+  start():finally(function(ok, result)
     operation = false
     if not ok then
       report(result)
       return
     end
-    local item = result.items[1]
+    local item = result.items[#result.items]
     if not result.success then
       if not result.status.cancelled then report(result.error or "Target already exists or operation was skipped") end
       return
     end
     if item.sync_error then report(item.sync_error.message) end
-    stl.reporter.info({
-      from = __module_name__,
-      message = (plan.kind or "create") .. ": " .. (target or item.source or "done"),
-    })
+    Jobs.report_success(kind, target or item.source or item.source_label)
     show_outcome(target, observed_root, position)
   end)
 end
@@ -169,18 +152,18 @@ local function create_entry()
       or surface.data:inspect(selected:source(), selected:source():node(selected:node()).parent)
   end
   prompt({ prompt = "Create: " }, function(input)
-    if input == nil then return end
+    -- An empty answer cancels; a blank one is an invalid name.
+    if input == nil or input == "" then return end
     input = vim.trim(input)
     local is_directory = input:sub(-1) == "/"
-    local name = entry_name(is_directory and input:sub(1, -2) or input)
-    if name then
-      run(
-        { target = destination, path = name, directory = is_directory },
-        paths.resolve(destination:path(), name),
-        displayed,
-        position
-      )
+    local name, invalid = Jobs.name(is_directory and input:sub(1, -2) or input)
+    if not name then
+      report(invalid)
+      return
     end
+    run("create", function()
+      return Jobs.run(surface.data, { target = destination, path = name, directory = is_directory })
+    end, paths.resolve(destination:path(), name), displayed, position)
   end)
 end
 
@@ -194,10 +177,16 @@ local function delete_entry()
     return
   end
   local position = { row = picker.result.lnum_current:snapshot(), sequence = surface.state:navigation_sequence() }
-  prompt({ prompt = "Delete '" .. selected:info().label .. "'? ", inputtype = "confirmation" }, function(answer)
+  local info = selected:info()
+  -- Deletion is permanent here whatever explorer.trash says, and the confirmation says so. As in the Explorer, only a
+  -- real directory is marked, not a link to one.
+  local label = string.format("%q", info.label .. (info.kind == "directory" and "/" or ""))
+  prompt({ prompt = "Permanently delete " .. label .. "?", inputtype = "confirmation" }, function(answer)
     answer = answer and vim.trim(answer):lower()
     if answer == "y" or answer == "yes" then
-      run({ kind = "delete", source = selected:source(), nodes = { selected:node() } }, nil, displayed, position)
+      run("delete", function()
+        return Jobs.run(surface.data, { kind = "delete", source = selected:source(), nodes = { selected:node() } })
+      end, nil, displayed, position)
     end
   end)
 end
@@ -238,21 +227,22 @@ local function rename_entry()
     report("Cannot rename parent entry ../")
     return
   end
-  local source = selected:source()
   local position = { row = picker.result.lnum_current:snapshot(), sequence = surface.state:navigation_sequence() }
-  local destination = surface.data:inspect(source, source:node(selected:node()).parent)
-  local filename = paths.basename(selected:path())
+  local path = selected:path()
+  local filename = paths.basename(path)
   prompt({ prompt = "Rename to: ", default = filename }, function(input)
-    local name = entry_name(input)
-    if name and name ~= filename then
-      run({
-        kind = "move",
-        source = source,
-        nodes = { selected:node() },
-        target = destination,
-        name = name,
-        prepare_move = true,
-      }, paths.resolve(destination:path(), name), displayed, position)
+    -- An empty answer cancels, and the offered name renames nothing as it is, even one the check would trim or refuse.
+    if input == nil or input == "" or input == filename then return end
+    local name, invalid = Jobs.name(input)
+    if not name then
+      report(invalid)
+      return
+    end
+    if name ~= filename then
+      -- Without an overwrite confirmation, an existing name is refused.
+      run("move", function()
+        return Jobs.rename(surface.data, selected, name)
+      end, paths.resolve(paths.dirname(path), name), displayed, position)
     end
   end)
 end
@@ -292,7 +282,7 @@ end
 ---@return nil
 local function show_info()
   local selected = current()
-  if selected then Jobs.show_info(selected:path()):catch(report) end
+  if selected then Jobs.show_info(selected, surface.data):catch(report) end
 end
 
 ---@param bufnr                         integer

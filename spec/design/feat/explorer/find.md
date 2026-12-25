@@ -55,7 +55,7 @@ Finder/result 使用同一组动作键；`a`、`l`、`h` 只在 result window �
 ### `a`：创建
 
 `Create: ` prompt 只接受 `name` 或 `name/`：前者创建文件，后者创建目录。
-`name` 不得为空、为 `.`/`..`，或包含 `/`、`\` 与控制字符；其他格式拒绝并报错。
+`name` 按[单项前端](README.md#单项前端)的名称规则校验，不合规时报错。
 
 父目录由当前项决定：
 
@@ -67,14 +67,16 @@ Finder/result 使用同一组动作键；`a`、`l`、`h` 只在 result window �
 
 ### `od`：删除
 
-使用 `inputtype = "confirmation"` 的输入框，仅接受大小写不敏感的 `y` / `yes` 确认。
-没有当前项时 no-op；`../` 不可删除。文件直接删除，目录递归删除。
+使用 `inputtype = "confirmation"` 的输入框，提示 `Permanently delete "<name>"?`，名称的 `/` 标识同
+[Explorer 的删除确认](README.md#新建移动与删除)，仅接受大小写不敏感的 `y` / `yes` 确认。
+没有当前项时 no-op；`../` 不可删除。
+与 Explorer 不同，删除始终永久执行，不读取 `dot.context.explorer.trash`：文件直接删除，目录递归删除。
 成功后刷新，并尽量停留在原行号附近。
 
 ### `c`：复制到路径
 
-与 [Explorer](README.md) 无选区时的复制到路径一致：`Copy to: ` prompt 默认填入 source 旁的 `-copy` 路径，
-以相对 cwd 的形式显示；输入同样相对 cwd 解析，可复制到任意目录，缺少的父目录随复制创建。
+与 [Explorer](README.md#新建移动与删除) 无选区时的复制到路径一致：`Copy to: ` prompt 默认填入 source 旁的 `-copy` 路径，
+以相对 cwd 的形式显示；输入的解析、补父目录与覆盖确认均遵循该规则。
 
 | Source    | 默认名称       |
 | --------- | -------------- |
@@ -82,14 +84,12 @@ Finder/result 使用同一组动作键；`a`、`l`、`h` 只在 result window �
 | `LICENSE` | `LICENSE-copy` |
 | `foo/`    | `foo-copy`     |
 
-没有当前项时 no-op；不允许复制 `../`。目标已存在时询问是否覆盖，仅接受大小写不敏感的 `y` / `yes`。
-成功后刷新；副本位于当前目录时定位到它。
+没有当前项时 no-op；不允许复制 `../`。成功后刷新；副本位于当前目录时定位到它。
 
 ### `or`：同目录重命名
 
-`Rename to: ` prompt 默认填入当前名称。
-没有当前项时 no-op；不允许重命名 `../`。只接受非空名称，不允许 `.`/`..`、`/`、`\` 或控制字符。
-目标始终位于 source 的父目录；已存在则拒绝。成功后刷新，并尝试定位新名称项。
+`Rename to: ` prompt 的默认值与名称规则见[单项前端](README.md#单项前端)。没有当前项时 no-op；不允许重命名 `../`。
+目标始终位于 source 的父目录；与 Explorer 不同，目标已存在时直接拒绝，不询问覆盖。成功后刷新，并尝试定位新名称项。
 
 ### `oc`：路径复制菜单
 
@@ -98,7 +98,7 @@ Finder/result 使用同一组动作键；`a`、`l`、`h` 只在 result window �
 
 ### `oi`、`K`：文件详情
 
-与 [Explorer](README.md) 的 `oi` 一致，打开当前项的文件详情（权限、大小、时间等）；`../` 显示父目录的详情。
+同 [Explorer 的 File Info](README.md#订阅与业务入口)，打开当前项的文件详情（权限、大小、时间等）；`../` 显示父目录的详情。
 
 ### `oa`：添加到 AI
 
@@ -112,8 +112,8 @@ identity 校验与收尾遵循 [Filetree 文件 Job](../../ux/filetree/jobs.md)�
 
 成功后由 native publication 更新已加载目录；当前仍处于原目录时刷新，并尝试定位新项。
 删除定位到原行号附近，避免上下文根行抢占 cursor fallback；期间存在更新的用户导航时保留该导航。
-部分失败不能按首个成功 item 宣称整个动作成功。
-失败通过 `stl.reporter.error` 报告，不切换目录；未完成 Jobs 在退出时的取消和收尾遵循共用的[退出协议](README.md#退出协议)。
+部分失败不能按首个成功 item 宣称整个动作成功。成功与失败的报告见[单项前端](README.md#单项前端)，失败以
+`stl.reporter.error` 报告，不切换目录；未完成 Jobs 在退出时的取消和收尾遵循共用的[退出协议](README.md#退出协议)。
 
 ## 决策与成本
 

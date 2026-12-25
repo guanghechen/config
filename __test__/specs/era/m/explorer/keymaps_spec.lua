@@ -144,6 +144,27 @@ t:test("a rejected mark is reported once and late replies do not reopen a dispos
   t.assert_eq(before + 1, #fixture.messages)
 end)
 
+t:test("a refused rename reports its reason without a Lua traceback", function()
+  local path = t:tempdir()
+  fixture.write(path .. "/a")
+  local widget = fixture.widget(path)
+  fixture.cursor(widget, path .. "/a")
+  t:patch_table(vim.ui, "input", function(_, done)
+    done("sub/x")
+  end)
+  local before = #fixture.messages
+  press(widget, "r")
+  t.wait_until(function()
+    return #fixture.messages > before
+  end, 10000)
+  fixture.idle(widget)
+  t.assert_same(
+    { "InvalidUpdate: name must be one basename for a single source" },
+    vim.list_slice(fixture.messages, before + 1)
+  )
+  t.assert_true(vim.uv.fs_stat(path .. "/a") ~= nil)
+end)
+
 t:test("explicit mark keys and Tab preserve a selected item when leaving copy or cut", function()
   local path = t:tempdir()
   fixture.write(path .. "/a")

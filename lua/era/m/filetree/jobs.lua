@@ -5,6 +5,7 @@ local Filetree = require("ux.filetree")
 local paths = require("ux.filetree.path")
 local buffers = require("era.m.filetree.buffers")
 local active = {}
+local info_sequence = 0 ---@type integer
 local M = {}
 
 ---@param value                         any
@@ -16,10 +17,50 @@ local function checked(value)
   return value
 end
 
+---The text of `error` for a user: the message of a native error, without the Lua traceback that a failed coroutine or
+---native call appends or the source position that `error` prepends.
+---@param error                         any
+---@return string
+function M.message(error)
+  local text = type(error) == "table" and tostring(error.message or vim.inspect(error)) or tostring(error)
+  text = text:match("^(.-)\nstack traceback:") or text
+  return (text:gsub("^[^\n]-%.lua:%d+: ", "", 1))
+end
+
 ---@param error                         any
 ---@return nil
 local function report(error)
-  stl.reporter.error({ from = __module_name__, message = tostring(error) })
+  stl.reporter.error({ from = __module_name__, message = M.message(error) })
+end
+
+---Runs `fn` as `stl.async.run_future` does, failing with the message of its error as a user reads it.
+---@param fn                            async fun(): any
+---@return stl.c.Future
+local function run_future(fn)
+  return stl.async.run_future(fn):catch(function(failure)
+    error(M.message(failure), 0)
+  end)
+end
+
+---Checks a name typed to create or rename one entry: trimmed, it is neither empty nor `.` or `..`, and has no path
+---separator or control character.
+---@param input                         string
+---@return string|nil                   The trimmed name, nil when it is invalid.
+---@return string|nil                   Why the name is invalid.
+function M.name(input)
+  local name = vim.trim(input)
+  if name == "" or name == "." or name == ".." then return nil, "Invalid name" end
+  if name:find("[/\\%c]") then return nil, "Invalid name: path separator or control character is not allowed" end
+  return name
+end
+
+---Reports a completed file operation with the path it produced, relative to the cwd that path inputs resolve against.
+---@param operation                     string The operation of the Job, such as "create", "copy", "move" or "delete".
+---@param path                          string Canonical path.
+---@return nil
+function M.report_success(operation, path)
+  local cwd = paths.from_os(dot.path.cwd())
+  stl.reporter.info({ from = __module_name__, message = operation .. ": " .. paths.relative(cwd, path) })
 end
 
 ---@param path                          string
@@ -32,34 +73,54 @@ function M.capture(path)
   end)
 end
 
----Shows the details of the file or directory at `path` in the Explorer's file info view, unless the window it was
----asked from has lost the focus by the time they are read.
----@param path                          string Canonical path.
+---Shows the details of `target` in the file info view, as the Explorer's File Info does: nothing shows once the window
+---the request was made from is left, even when the focus comes back, or once a newer request is made from any view.
+---@param target                        string|yoz.ux.filetree.Resource The canonical path of the entry, or its Resource.
+---@param data                          ?ux.filetree.Data The data of a Resource target.
 ---@return stl.c.Future
-function M.show_info(path)
+function M.show_info(target, data)
   local winnr = vim.api.nvim_get_current_win() ---@type integer
-  return stl.async.run_future(function()
-    local captured = M.capture(path):await()
-    local details = checked(captured.data:details(captured.resource):await())
-    if vim.api.nvim_get_current_win() ~= winnr then return end
+  info_sequence = info_sequence + 1
+  local sequence, revoked = info_sequence, false
+  local watch = vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
+    buf = vim.api.nvim_get_current_buf(),
+    once = true,
+    callback = function()
+      revoked = true
+    end,
+  })
+  return run_future(function()
+    local ok, value = pcall(function()
+      local resource = target
+      if type(target) == "string" then
+        local captured = M.capture(target):await()
+        data, resource = captured.data, captured.resource
+      end
+      ---@cast resource yoz.ux.filetree.Resource
+      return { resource = resource, details = checked(assert(data):details(resource):await()) }
+    end)
+    pcall(vim.api.nvim_del_autocmd, watch)
+    if revoked or sequence ~= info_sequence or vim.api.nvim_get_current_win() ~= winnr then return end
+    if not ok then error(value, 0) end
     -- A picker result window keeps Insert mode when focused from its finder; the view takes its keys in Normal mode.
     if vim.api.nvim_get_mode().mode == "i" then vim.cmd("stopinsert") end
+    local resource = value.resource
     require("era.view.fileinfo")
-      .new({ filepath = captured.resource:path(), kind = captured.resource:info().kind, details = details })
+      .new({ filepath = resource:path(), kind = resource:info().kind, details = value.details })
       :open()
   end)
 end
 
+---Drives the started `job` of `data` to its end: answers its confirmations, synchronizes the editor for each result in
+---bounded batches, and resolves once every result is delivered.
 ---@param data                          ux.filetree.Data
----@param plan                          ux.filetree.IOperationPlan|yoz.ux.filetree.ICreatePlan
+---@param job                           yoz.ux.filetree.Job
+---@param operation                     string
 ---@param overwrite                     ?fun(confirmation: table): stl.c.Future
 ---@return stl.c.Future
-function M.run(data, plan, overwrite)
+local function drive(data, job, operation, overwrite)
   local future, resolve = Future.new_with_resolver()
-  -- Only IOperationPlan carries kind.
-  local job = plan.kind and data:start_operation(plan --[[@as ux.filetree.IOperationPlan]])
-    or data:start_create(plan --[[@as yoz.ux.filetree.ICreatePlan]])
-  local work = { job = job, data = data, results = {}, operation = plan.kind or "create", report = report }
+  local work = { job = job, data = data, results = {}, operation = operation, report = report }
   active[job] = work
   ---@param status                      yoz.ux.filetree.IJobStatus
   ---@return nil
@@ -114,6 +175,20 @@ function M.run(data, plan, overwrite)
 end
 
 ---@param data                          ux.filetree.Data
+---@param plan                          ux.filetree.IOperationPlan|yoz.ux.filetree.ICreatePlan
+---@param overwrite                     ?fun(confirmation: table): stl.c.Future
+---@return stl.c.Future
+function M.run(data, plan, overwrite)
+  -- Only IOperationPlan carries kind. A plan native code refuses fails the Future, not its caller.
+  local ok, job = pcall(function()
+    return plan.kind and data:start_operation(plan --[[@as ux.filetree.IOperationPlan]])
+      or data:start_create(plan --[[@as yoz.ux.filetree.ICreatePlan]])
+  end)
+  if not ok then return Future.reject(M.message(job)) end
+  return drive(data, job, plan.kind or "create", overwrite)
+end
+
+---@param data                          ux.filetree.Data
 ---@param target                        yoz.ux.filetree.Resource
 ---@param path                          string Relative to target; another filesystem root stays absolute.
 ---@param directory                     boolean
@@ -152,48 +227,69 @@ function M.create(data, target, path, directory)
   return resolve(paths.dirname(path))
 end
 
+---Resolves the directory `path` that `source` is copied or moved into. Its missing components are created first, once
+---their nearest existing ancestor passes the native transfer check; `start` starts that creation, as a Job of `data` by
+---default. Nil when `cancelled` turns true or the creation is cancelled.
+---@async
+---@param data                          ux.filetree.Data
+---@param path                          string
+---@param source                        yoz.ux.filetree.Resource
+---@param start                         ?fun(plan: yoz.ux.filetree.ICreatePlan): yoz.ux.filetree.Job
+---@param cancelled                     ?fun(): boolean
+---@return yoz.ux.filetree.Resource|nil
+function M.target_directory(data, path, source, start, cancelled)
+  cancelled = cancelled or function()
+    return false
+  end
+  local ancestor, missing = path, {}
+  while not cancelled() do
+    local value = data:resolve(ancestor):await()
+    if type(value) == "userdata" then
+      if not value:info().directory then error("Target parent is not a directory: " .. ancestor, 0) end
+      if #missing == 0 then return value end
+      checked(data:check_transfer_target(source, value):await())
+      if cancelled() then return nil end
+      local names = {}
+      for index = #missing, 1, -1 do
+        names[#names + 1] = missing[index]
+      end
+      local plan = { target = value, path = table.concat(names, "/"), directory = true }
+      local result = drive(data, start and start(plan) or data:start_create(plan), "create"):await()
+      if result.error then error(result.error, 0) end
+      if cancelled() or result.status.cancelled then return nil end
+      return checked(data:resolve(path):await())
+    end
+    local parent = paths.dirname(ancestor)
+    if parent == ancestor or value.error.code ~= "NotFound" then error(value.error.message, 0) end
+    missing[#missing + 1], ancestor = paths.basename(ancestor), parent
+  end
+  return nil
+end
+
 ---@param data                          ux.filetree.Data
 ---@param source                        yoz.ux.filetree.Resource
----@param path                          string
+---@param path                          string Absolute; a terminal `.` or `..` stands for the directory it resolves to.
 ---@param overwrite                     ?fun(confirmation: table): stl.c.Future
 ---@param kind                          "copy"|"move"
 ---@return stl.c.Future
 local function transfer(data, source, path, overwrite, kind)
-  local parent = paths.dirname(path)
-  local missing = {}
-  ---@param directory                   string
-  ---@return stl.c.Future
-  local function target(directory)
-    return data:resolve(directory):then_(function(value)
-      if type(value) == "userdata" then
-        if #missing == 0 then return value end
-        return data:check_transfer_target(source, value):map(checked):then_(function()
-          local names = {}
-          for index = #missing, 1, -1 do
-            names[#names + 1] = missing[index]
-          end
-          return M.run(data, { target = value, path = table.concat(names, "/"), directory = true })
-            :then_(function(result)
-              if not result.success then error(result.error or "Target directory creation failed", 0) end
-              return data:resolve(parent):map(checked)
-            end)
-        end)
-      end
-      local ancestor = paths.dirname(directory)
-      if value.error.code ~= "NotFound" or ancestor == directory then return checked(value) end
-      missing[#missing + 1] = paths.basename(directory)
-      return target(ancestor)
-    end)
-  end
-  return target(parent):then_(function(destination)
+  return run_future(function()
+    local name = paths.basename(path)
+    if name == "." or name == ".." then
+      -- Terminal directory components resolve before the name is derived or any parent is created.
+      path = checked(data:resolve(path):await()):path()
+      name = paths.basename(path)
+    end
+    local target = M.target_directory(data, paths.dirname(path), source)
+    if not target then return { status = { cancelled = true }, items = {}, success = false } end
     return M.run(data, {
       kind = kind,
       source = source:source(),
       nodes = { source:node() },
-      target = destination,
-      name = paths.basename(path),
+      target = target,
+      name = name,
       prepare_move = kind == "move",
-    }, overwrite)
+    }, overwrite):await()
   end)
 end
 
@@ -213,6 +309,26 @@ end
 ---@return stl.c.Future
 function M.move(data, source, path, overwrite)
   return transfer(data, source, path, overwrite, "move")
+end
+
+---Renames `resource` to `name` within its parent directory, as the Explorer's rename does.
+---@param data                          ux.filetree.Data
+---@param resource                      yoz.ux.filetree.Resource
+---@param name                          string One basename.
+---@param overwrite                     ?fun(confirmation: table): stl.c.Future
+---@return stl.c.Future
+function M.rename(data, resource, name, overwrite)
+  local source = resource:source()
+  local parent = source:node(resource:node()).parent
+  if not parent then return Future.reject("Rename source has no parent directory") end
+  return M.run(data, {
+    kind = "move",
+    source = source,
+    nodes = { resource:node() },
+    target = data:inspect(source, parent),
+    name = name,
+    prepare_move = true,
+  }, overwrite)
 end
 
 ---Asks whether a transfer replaces an existing target, as the Explorer does.
@@ -239,7 +355,7 @@ end
 ---@param winnr                         ?integer The window whose cursor the prompt opens at.
 ---@return stl.c.Future                 The canonical path of the copy, or nil when nothing was copied.
 function M.copy_to_path(path, winnr)
-  return stl.async.run_future(function()
+  return run_future(function()
     local captured = M.capture(path):await()
     local directory = captured.resource:info().directory
     local name = paths.basename(path)
@@ -271,7 +387,7 @@ function M.copy_to_path(path, winnr)
     local item = result.items[#result.items]
     if item.sync_error then stl.reporter.warn({ from = __module_name__, message = item.sync_error.message }) end
     destination = item.target or destination
-    stl.reporter.info({ from = __module_name__, message = "copy: " .. paths.relative(cwd, destination) })
+    M.report_success("copy", destination)
     return destination
   end)
 end

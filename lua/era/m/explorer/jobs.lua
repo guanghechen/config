@@ -5,6 +5,7 @@ local Future = require("stl.c.future")
 local native_async = require("ux.treeview.async")
 local Task = require("ux.treeview.task")
 local buffers = require("era.m.filetree.buffers")
+local Jobs = require("era.m.filetree.jobs")
 local Git = require("era.m.git.state")
 local filepath = require("ux.filetree.path")
 local active = {} ---@type table<era.m.explorer.Session, boolean>
@@ -148,45 +149,6 @@ local function confirm_delete(preparation, message)
   local answer = input(preparation, { prompt = message, inputtype = "confirmation" })
   answer = answer and vim.trim(answer):lower()
   return answer == "y" or answer == "yes"
-end
-
----@async
----@param session                       era.m.explorer.Session
----@param preparation                   era.m.explorer.IPreparation
----@param path                          string
----@param source                        yoz.ux.filetree.Resource
----@return yoz.ux.filetree.Resource|nil
-local function target_directory(session, preparation, path, source)
-  local ancestor, missing = path, {}
-  while not preparation.cancelled do
-    local value = session.data:resolve(ancestor):await()
-    if type(value) == "userdata" then
-      if not value:info().directory then error("Target parent is not a directory: " .. ancestor, 0) end
-      if #missing == 0 then return value end
-      session.await(session.data:check_transfer_target(source, value))
-      if preparation.cancelled then return nil end
-      local names = {}
-      for index = #missing, 1, -1 do
-        names[#names + 1] = missing[index]
-      end
-      local job = session.native:start_create({ target = value, path = table.concat(names, "/"), directory = true })
-      preparation.job = job
-      local status = async.await(function(done)
-        session.data:track_job(job, function(status)
-          if status.terminal then done(status) end
-        end)
-      end)
-      preparation.job = nil
-      if status.results > 0 then Git.refresh() end
-      if status.error then error(status.error.message, 0) end
-      if preparation.cancelled or status.cancelled then return nil end
-      return session.await(session.data:resolve(path))
-    end
-    local parent = filepath.dirname(ancestor)
-    if parent == ancestor or value.error.code ~= "NotFound" then error(value.error.message, 0) end
-    missing[#missing + 1], ancestor = filepath.basename(ancestor), parent
-  end
-  return nil
 end
 
 ---@param session                       era.m.explorer.Session
@@ -441,7 +403,13 @@ function M.start(session, view, request)
           name = filepath.basename(path)
         end
         -- Native target preparation checks physical ancestry, including symlinks and parent components.
-        local parent = target_directory(session, preparation, filepath.dirname(path), resource)
+        local parent = Jobs.target_directory(session.data, filepath.dirname(path), resource, function(plan)
+          preparation.job = session.native:start_create(plan)
+          return preparation.job
+        end, function()
+          return preparation.cancelled
+        end)
+        preparation.job = nil
         if not parent then return end
         destination = parent
       elseif kind == "copy_to_directory" or kind == "move_to_directory" then

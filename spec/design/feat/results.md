@@ -183,15 +183,19 @@ Git Files 的双树、刷新与 stage / unstage 见 [Git Files](git-files.md)。
 - 文件结果的 producer 按 directory 优先、basename 排序；List 的显式 filter 排名独立于此顺序。
 - 业务 action 从已发布 snapshot 读取目标；replace 后的剩余 offsets 写回 producer，再发布新 snapshot。
 - 文件 Picker 的 create/delete/rename/move 使用 [Filetree Jobs](../ux/filetree/jobs.md)：prompt 前从显示 Frame 捕获真实资源，
-  IO 与 identity 校验由 Rust 执行，rename/move 使用共用的 [buffer/LSP 同步](explorer/README.md#rename-与-bufferlsp-同步)。
+  IO 与 identity 校验由 Rust 执行，rename/move 使用共用的 [buffer/LSP 同步](explorer/README.md#rename-与-bufferlsp-同步)；
+  名称校验、覆盖确认与完成报告遵循 [Explorer 单项前端](explorer/README.md#单项前端)。
   成功后只重映射已有结果，保留 location identity 与 metadata，不扫描目录补入其他文件。等待已排队的 selection 后再迁移标记；
-  同步结果须仍持有原 producer record，旧 Frame 的操作不向替换后的集合补项。Create 在捕获的目标目录内补齐相对路径；
-  `../` 使用同一 snapshot 的祖先 Resource。跨卷绝对路径由用户输入明确新目标后解析。
-- 文件 Picker 的 `c` 把光标项复制到路径，与 [Explorer](explorer/README.md) 无选区时的复制到路径一致：
-  `Copy to: ` prompt 默认填入相对 cwd 的 `-copy` 路径，可复制到任意目录，目标已存在时确认覆盖。副本位于 root 内时
-  按 source 的已有结果补入，不扫描目录。Searcher 与 Tree Picker 的结果不承载文件操作，`c` 为空操作，不切换展开。
-- 文件 Picker 在 result window 用 `a` 新建，与 Explorer 一致；finder 中 `a` 仍用于编辑 query，不新建。
-- 文件 Picker 与 Searcher 的 `oi`、`K` 显示光标项的文件详情，与 Explorer 一致。
+  同步结果须仍持有原 producer record，旧 Frame 的操作不向替换后的集合补项。
+- 文件 Picker 在 result window 用 `a` 新建；finder 中 `a` 仍用于编辑 query，不新建。预填光标项所在目录的前缀、只提交前缀
+  不创建，同 [Explorer 的 `a`](explorer/README.md#新建移动与删除)。输入按捕获的显示 root 解释并补齐缺少的目录；`../` 使用
+  同一 snapshot 的祖先 Resource，跨卷绝对路径由用户输入明确新目标后解析。
+- `or` 同 [Explorer 的 `r`](explorer/README.md#新建移动与删除)，只接受一个名称并保持父目录；`om` 同其 Move to path，
+  跨目录移动只经 `om`。`c` 把光标项复制到路径，同 Explorer 无选区时的 [`c`](explorer/README.md#标记与用途)。
+  副本位于 root 内时按 source 的已有结果补入，不扫描目录。
+  Searcher 与 Tree Picker 的结果不承载文件操作，`c` 为空操作，不切换展开。
+- 与 Explorer 不同，`od` 始终永久删除，不读取 `dot.context.explorer.trash`，确认文案明确说明永久删除。
+- 文件 Picker 与 Searcher 的 `oi`、`K` 显示光标项的文件详情，同 [Explorer 的 File Info](explorer/README.md#订阅与业务入口)。
 - Picker 与 Searcher 的每个窗口都用 `g?` 显示快捷键帮助，规则同 [Explorer](explorer/README.md#默认键位)。
 
 ## 生命周期

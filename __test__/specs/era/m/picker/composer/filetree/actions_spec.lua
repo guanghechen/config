@@ -72,7 +72,8 @@ t:test("mutation actions pass captured resources and canonical paths to native J
   local composer = picker.filetree_composer(t, "canonical-mutations")
   local Jobs = require("era.m.filetree.jobs")
   local Future = require("stl.c.future")
-  local rootpath = "C:/workspace/project"
+  local parentpath = stl.env.IS_WIN and "C:/workspace" or "/workspace"
+  local rootpath = parentpath .. "/project"
   local current_uuid, current_data = create_file(rootpath, "directory")
   local rootdata = current_data
   composer._filetree:insert_directory_absolute(rootpath)
@@ -87,7 +88,11 @@ t:test("mutation actions pass captured resources and canonical paths to native J
   end)
   t:patch_table(composer._scheduler_match, "schedule", function() end)
   t:patch_table(composer, "__refresh_file_indexes__", function() end)
-  local captured_path, created_path, moved_path, removed_uuid, inserted_path
+  local reports = bootstrap.with_reporter(t)
+  local captured_path, created_path, renamed, moved_path, removed_uuid, inserted_path
+  -- The stubs run in the action's coroutine, where a failed assertion would only be reported; they record the Job each
+  -- action asks for, and the case asserts it once the action is done.
+  local job ---@type table|nil
   local captured_source, captured_resource = {}, {}
   captured_resource.info = function()
     return { directory = current_data.filetype == "directory" }
@@ -108,25 +113,23 @@ t:test("mutation actions pass captured resources and canonical paths to native J
     return Future.resolve({ status = {}, success = true, items = { { status = "success", target = target } } })
   end
   t:patch_table(Jobs, "create", function(_, resource, path)
-    t.assert_true(resource == captured_resource, "creation retains the captured target")
+    job = { kind = "create", resource = resource }
     created_path = path
     return result(path)
   end)
   t:patch_table(Jobs, "run", function(_, plan)
-    t.assert_eq("delete", plan.kind)
-    t.assert_true(plan.source == captured_source)
-    t.assert_eq("captured-node", plan.nodes[1])
+    job = { kind = "run", plan = plan }
+    return result()
+  end)
+  t:patch_table(Jobs, "rename", function(_, resource, name, overwrite)
+    job = { kind = "rename", resource = resource, overwrite = overwrite }
+    renamed = name
     return result()
   end)
   t:patch_table(Jobs, "move", function(_, resource, path, overwrite)
-    t.assert_true(resource == captured_resource)
+    job = { kind = "move", resource = resource, overwrite = overwrite }
     moved_path = path
-    local decision = overwrite({ target_label = path })
-    t.assert_true(decision:get_result())
     return result(path)
-  end)
-  t:patch_table(vim.ui, "select", function(_, _, callback)
-    callback("Yes")
   end)
   t:patch_table(composer._treeview, "insert_filepath", function(_, path)
     inserted_path = path
@@ -139,11 +142,15 @@ t:test("mutation actions pass captured resources and canonical paths to native J
   composer.__update_tree_after_rename__ = function(_, from, to)
     update = { from, to }
   end
+  local default ---@type string|nil
+  ---Runs the action `desc` with `input` for its prompt until it is done, which reports no error.
   ---@param desc                        string
   ---@param input                       string
   ---@return nil
   local function submit(desc, input)
-    local restore = t:patch_table(vim.ui, "input", function(_, callback)
+    job = nil
+    local restore = t:patch_table(vim.ui, "input", function(options, callback)
+      default = options.default
       callback(input)
     end)
     picker.action(composer, desc)()
@@ -151,37 +158,64 @@ t:test("mutation actions pass captured resources and canonical paths to native J
       return not composer._file_operation_busy
     end, 5000)
     restore()
+    t.assert_same({}, bootstrap.messages(reports.error), desc .. " " .. input)
   end
-  submit("filetree: create node", [[nested\new.lua]])
+  ---The Job the latest action asked for, which is `kind` and acts on the captured resource.
+  ---@param kind                        "create"|"rename"|"move"
+  ---@return table
+  local function asked(kind)
+    t.assert_eq(kind, job and job.kind, "the Job of the action")
+    local value = assert(job)
+    t.assert_true(value.resource == captured_resource, "the Job retains the captured resource")
+    return value
+  end
+  -- Each platform types its own separator. Create splits at a backslash on Unix too, where the Explorer keeps it as a
+  -- filename byte; the case leaves that difference unpinned.
+  submit("filetree: create node", stl.env.IS_WIN and [[nested\new.lua]] or "nested/new.lua")
+  asked("create")
   t.assert_eq(rootpath, captured_path)
   t.assert_eq("nested/new.lua", created_path)
   t.assert_eq(rootpath .. "/" .. created_path, inserted_path)
   submit("filetree: create node", "../sibling/new.lua")
+  asked("create")
   t.assert_eq("../sibling/new.lua", created_path)
-  t.assert_eq("C:/workspace/sibling/new.lua", inserted_path)
-  submit("filetree: create node", [[D:\archive\new.lua]])
-  t.assert_eq("D:/archive/new.lua", created_path, "another volume stays an explicit absolute target")
-  t.assert_eq(created_path, inserted_path)
+  t.assert_eq(parentpath .. "/sibling/new.lua", inserted_path)
+  if stl.env.IS_WIN then
+    submit("filetree: create node", [[D:\archive\new.lua]])
+    asked("create")
+    t.assert_eq("D:/archive/new.lua", created_path, "another volume stays an explicit absolute target")
+    t.assert_eq(created_path, inserted_path)
+  end
   local source = rootpath .. "/src/main.lua"
   current_uuid, current_data = create_file(source, "file")
   composer._filetree:insert_file_absolute(source)
   submit("filetree: remove node", "yes")
+  t.assert_eq("run", job and job.kind, "the Job of the action")
+  local plan = assert(job).plan
+  t.assert_eq("delete", plan.kind)
+  t.assert_true(plan.source == captured_source, "the deletion retains the captured source")
+  t.assert_eq("captured-node", plan.nodes[1])
   t.assert_eq(source, captured_path)
   t.assert_eq(current_uuid, removed_uuid)
   submit("filetree: rename node", "renamed.lua")
-  t.assert_eq(rootpath .. "/src/renamed.lua", moved_path)
-  t.assert_eq(source, update[1])
-  t.assert_eq(moved_path, update[2])
-  submit("filetree: move node", [[D:\archive\moved.lua]])
-  t.assert_eq("D:/archive/moved.lua", moved_path)
+  t.assert_true(asked("rename").overwrite == Jobs.confirm_overwrite, "an overwrite is confirmed as the Explorer does")
+  t.assert_eq("main.lua", default)
+  t.assert_eq("renamed.lua", renamed)
+  t.assert_same({ source, rootpath .. "/src/renamed.lua" }, update)
+  local elsewhere = stl.env.IS_WIN and "D:/archive/moved.lua" or "/archive/moved.lua"
+  submit("filetree: move node", stl.env.IS_WIN and [[D:\archive\moved.lua]] or elsewhere)
+  t.assert_true(asked("move").overwrite == Jobs.confirm_overwrite, "an overwrite is confirmed as the Explorer does")
+  t.assert_eq(elsewhere, moved_path)
   t.assert_eq(moved_path, update[2])
   current_uuid, current_data = create_file(rootpath .. "/nested/old", "directory")
   composer._filetree:insert_directory_absolute(current_data.filepath)
-  moved_path = nil
-  submit("filetree: rename node", "old/")
-  t.assert_nil(moved_path, "accepting a nested directory's default name must not move it to the result root")
-  submit("filetree: rename node", "new/")
-  t.assert_eq(rootpath .. "/nested/new", moved_path, "a trailing slash is a directory marker, not a parent path")
+  submit("filetree: rename node", "old")
+  t.assert_eq("old", default, "a directory offers its plain name")
+  t.assert_nil(job, "accepting the default starts no Job")
+  submit("filetree: rename node", "new")
+  asked("rename")
+  t.assert_eq("new", renamed)
+  t.assert_eq(rootpath .. "/nested/new", update[2], "a directory renames within its parent")
 end)
 
 t:test("c copies the cursor item to a path and adds the copy inside the root with the source's rows", function()
@@ -511,7 +545,7 @@ t:test("confirmation and create keep the displayed root after an unpublished cro
     return not composer._file_operation_busy
   end, 5000)
   t.assert_eq(root, captured)
-  t.assert_eq("dir/a.lua", default)
+  t.assert_eq("dir/", default, "the directory of the cursor item, relative to the displayed root")
 end)
 
 t:test("attach and file-location toggle interpret the displayed nodes after producer replacement", function()

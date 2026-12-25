@@ -1,7 +1,8 @@
 # Explorer 设计
 
 Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器同步与退出行为；其中编辑器同步与退出协议由 `era.m.filetree`
-实现，适用于所有 Filetree Job 前端（Explorer、文件 Picker、Find Explorer 与 Diffview）。
+实现，适用于所有 Filetree Job 前端（Explorer、文件 Picker、Find Explorer 与 Diffview），[单项前端](#单项前端)的共用规则与
+[File Info](#订阅与业务入口) 也由它实现。
 文件操作由 [Filetree 文件 Job](../../ux/filetree/jobs.md) 定义，交互状态与发布由 [Treeview](../../ux/treeview/README.md) 定义。
 
 ## 所有权与模块边界
@@ -150,10 +151,15 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   前缀含换行而无法放入单行输入时，预填留空、标题显示目录 label，输入继续相对捕获的目标目录解释。
   创建完成使用 Job 已发布的 NodeId 定位，保留创建时的逻辑 occurrence，不按同一路径重新绑定资源。
 - `r` 接受一个源项及单一 basename，保持父目录；无选区时用光标项。Space menu 的 Copy/Move to path 只接受一个源项，
-  输入为完整目标路径，相对输入以 cwd 解析，允许补父目录；多项使用 Copy/Move to directory，逐项映射为原 basename。
+  输入为完整目标路径，相对输入以启动时的 cwd 快照（`dot.path.cwd()`）解析，`:cd` 等运行期变化不改变基准；
+  末尾的 `.` / `..` 先解析为实际目录再取目标名，解析失败时不补建任何目录。允许补父目录：自目标的父路径向上查找已有祖先，
+  只越过 `NotFound`，其他解析错误直接报告其原因，不补建目录。目标的直接父路径是已有的非目录时报
+  `Target parent is not a directory: <path>`；非目录在更上层（目标位于文件之下两层或更深）时，解析其下一层即失败，
+  报 native resolve 的原因，如 `resolve parent directory: not a directory …`。多项使用 Copy/Move to directory，
+  逐项映射为原 basename。
   Rename 默认值按平台从 native raw path 提取，保留原始 basename，遵循 [Filetree 的路径契约](../../ux/filetree/README.md#资源记录与路径)。
 - Normal `d` 使用选区，无选区时用光标项，先确认。`dot.context.explorer.trash=true` 时明确送[回收站](../../ux/filetree/jobs.md#新建回收站与移动准备)，否则明确永久删除；
-  确认显示固定源项的总数与前五个名称，目录以 `/` 标识，超出部分显示剩余数量，默认 Cancel。
+  确认显示固定源项的总数与前五个名称，目录以 `/` 标识（指向目录的符号链接不标识），超出部分显示剩余数量，默认 Cancel。
   使用 `vim.ui.input` 的 confirmation 模式，在当前光标附近按 `y` 确认，`n` / `<Esc>` / 空 `<CR>` 取消。
   单项短名称使用一行输入；多项或长名称在同一浮窗中显示可换行的说明，按内容确定高度，最多八行。
   默认确认不使用 picker、搜索框或匹配开关。
@@ -190,7 +196,21 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   汇总计数仍覆盖完整 Job，下一次 Job 启动时重置最近结果与明细，不延长终态 native Job 或 Source 的生命周期。
   IO 成功后的 editor 同步失败记为[编辑器同步](#rename-与-bufferlsp-同步)定义的 `editor_error`，与 native `status`、
   `sync_error` 分开记录；不将已完成的 IO 改报失败。完成摘要与 Last results 单列 editor 同步未完成的 item 数，
-  计数覆盖被省略的明细。
+  计数覆盖被省略的明细。错误报告只含原因，不附 Lua traceback 或源码位置。
+
+### 单项前端
+
+文件 Picker 与 Find Explorer 只对光标项执行单项操作，经 `era.m.filetree.jobs` 提交 Filetree Job。名称、路径、覆盖确认与
+补父目录遵循[新建、移动与删除](#新建移动与删除)，补父目录与 Explorer 共用同一实现；各自与 Explorer 的差异见
+[文件 Picker](../results.md#文件操作) 与 [Find Explorer](find.md#动作与按键)。
+
+- 名称输入（rename，以及 Find Explorer 的 create）：空输入视为取消。Rename 预填原名称，目录不带 `/`；校验之前先与原名称
+  比较，完全相同的输入不执行，即使原名称含首尾空白或控制字符。其余输入去掉首尾空白后须非空、不是 `.` / `..`，且不含
+  `/`、`\` 或控制字符，否则报 `Invalid name…` 且不启动 Job（只含空白的输入报 `Invalid name`）；通过后按去掉首尾空白的
+  名称执行，与原名称相同时同样不执行。这是单项前端额外的名称限制：Explorer 的 `r` 只由 native 要求单一 basename，在 Unix
+  上仍接受 `\` 与控制字符，也不去首尾空白。
+- 覆盖已有目标前使用与 Explorer 相同的 confirmation 输入，同时显示源和目标，不使用 picker。
+- 完成后以 info 报告 `<operation>: <相对 cwd 快照的路径>`，rename 记为 `move`；失败只报告原因，不附 Lua traceback 或源码位置。
 
 ## 文件窗口与 LSP
 
@@ -292,6 +312,8 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   Native details 保留资源 identity 校验；完成后在只读浮窗中显示路径、类型、易读大小、时间与权限。
   长路径转义控制字符并在屏幕范围内换行；`q` / `<Esc>` 关闭浮窗。
   原 view 关闭、首次失焦或新的 File Info 请求取代本次请求时，不显示迟到结果；失焦后返回原 view 也不恢复旧请求。
+  该规则由 `era.m.filetree.jobs` 实现，文件 Picker、Searcher、Git Files、Diffview 与 Find Explorer 的 File Info 共用；
+  请求序号全局共享，任一前端的新请求都取代此前未完成的请求。失败只报告原因，不附 Lua traceback。
 
 ## 默认键位
 

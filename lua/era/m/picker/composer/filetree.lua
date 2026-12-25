@@ -1701,6 +1701,7 @@ function M:__file_operation__(kind)
   local isdir = filedata.filetype == "directory"
   local Jobs = require("era.m.filetree.jobs")
   local Future = require("stl.c.future")
+  local paths = require("ux.filetree.path")
   self._file_operation_busy = true
   local future = stl.async.run_future(function()
     local captured = Jobs.capture(kind == "create" and rootdata.filepath or sourcepath):await()
@@ -1712,16 +1713,17 @@ function M:__file_operation__(kind)
     local filename = yoz.canonical_path.basename(sourcepath)
     local options
     if kind == "create" then
-      local relative = yoz.canonical_path.relative(rootdata.filepath, sourcepath, false)
-      options = { prompt = " New file / directory ", default = relative .. (isdir and "/" or "") }
+      -- The directory of the cursor item prefixes the new path, as in the Explorer.
+      local directory = isdir and sourcepath or yoz.canonical_path.dirname(sourcepath, false)
+      local prefix = yoz.canonical_path.relative(rootdata.filepath, directory, false)
+      options = { prompt = " New file / directory ", default = prefix == "." and "" or prefix .. "/" }
     elseif kind == "delete" then
-      local label = yoz.canonical_path.relative(rootdata.filepath, sourcepath, false)
-      options = { inputtype = "confirmation", prompt = "Delete '" .. label .. (isdir and "/" or "") .. "'?" }
+      local label = yoz.canonical_path.relative(rootdata.filepath, sourcepath, false) .. (isdir and "/" or "")
+      options = { inputtype = "confirmation", prompt = string.format("Permanently delete %q?", label) }
+    elseif kind == "rename" then
+      options = { prompt = string.format(' Rename "%s" to: ', filename), default = filename }
     else
-      options = {
-        prompt = string.format(' %s "%s" to: ', kind == "rename" and "Rename" or "Move", filename),
-        default = (kind == "rename" and filename or sourcepath) .. (isdir and "/" or ""),
-      }
+      options = { prompt = string.format(' Move "%s" to: ', filename), default = sourcepath }
     end
     local input = Future.new(function(resolve)
       vim.api.nvim_win_call(winnr, function()
@@ -1731,6 +1733,8 @@ function M:__file_operation__(kind)
     if not input or input == "" or self._disposed then return end
     local result, destination
     if kind == "create" then
+      -- The directory prefix alone names nothing to create.
+      if input == options.default then return end
       local canonical = yoz.canonical_path.resolve(rootdata.filepath, input, true)
       isdir = yoz.canonical_path.is_dirpath(canonical)
       destination = yoz.canonical_path.from_os_path(canonical, false)
@@ -1739,32 +1743,25 @@ function M:__file_operation__(kind)
     elseif kind == "delete" then
       local answer = vim.trim(input):lower()
       if answer ~= "y" and answer ~= "yes" then return end
+      destination = sourcepath
       result = Jobs.run(captured.data, { kind = "delete", source = resource:source(), nodes = { resource:node() } })
         :await()
+    elseif kind == "rename" then
+      -- The offered name renames nothing as it is, even one the check would trim or refuse.
+      if input == filename then return end
+      local name, invalid = Jobs.name(input)
+      if not name then error(invalid, 0) end
+      if name == filename then return end
+      destination = yoz.canonical_path.join(yoz.canonical_path.dirname(sourcepath, false), name, false)
+      result = Jobs.rename(captured.data, resource, name, Jobs.confirm_overwrite):await()
     else
-      if kind == "rename" then
-        local name = yoz.canonical_path.from_os_path(input, false)
-        destination = name:find("/", 1, true) and yoz.canonical_path.resolve(rootdata.filepath, input, true)
-          or yoz.canonical_path.join(yoz.canonical_path.dirname(sourcepath, false), input, true)
-      else
-        destination = yoz.canonical_path.from_os_path(input, true)
-      end
-      if isdir ~= yoz.canonical_path.is_dirpath(destination) then
-        error("Source and destination must have the same file type; directory paths end with /", 0)
-      end
-      destination = yoz.canonical_path.from_os_path(destination, false)
+      -- A relative path resolves against the cwd, as the Explorer's move to path does.
+      destination = paths.trim(paths.resolve(paths.from_os(dot.path.cwd()), paths.from_os(input)))
       if destination == sourcepath then return end
-      result = Jobs.move(captured.data, resource, destination, function(confirmation)
-        return Future.new(function(resolve)
-          vim.ui.select({ "No", "Yes" }, {
-            prompt = string.format('File "%s" already exists. Overwrite?', confirmation.target_label),
-          }, function(choice)
-            resolve(choice == "Yes")
-          end)
-        end)
-      end):await()
+      result = Jobs.move(captured.data, resource, destination, Jobs.confirm_overwrite):await()
     end
-    local item = result.items[1]
+    -- A directory keeps its root result last.
+    local item = result.items[#result.items]
     if result.error then error(result.error, 0) end
     if not result.success then
       if kind == "create" and not result.status.cancelled then
@@ -1773,6 +1770,8 @@ function M:__file_operation__(kind)
       return
     end
     if item.sync_error then stl.reporter.warn({ from = self.fullname, message = item.sync_error.message }) end
+    if kind ~= "create" and kind ~= "delete" then destination = item.target or destination end
+    Jobs.report_success((kind == "rename" or kind == "move") and "move" or kind, destination)
     -- An old Frame may own the IO target without owning a record in the current producer.
     if self._disposed or not record or self._filetree.records[fileuuid] ~= record then return end
     if self._treeview:selection_pending() then
@@ -1794,12 +1793,12 @@ function M:__file_operation__(kind)
       self:__refresh_file_indexes__()
       self._scheduler_match:schedule()
     else
-      self:__update_tree_after_rename__(sourcepath, item.target or destination)
+      self:__update_tree_after_rename__(sourcepath, destination)
     end
   end)
   future:finally(function(ok, error)
     self._file_operation_busy = false
-    if not ok then stl.reporter.error({ from = __module_name__, subject = kind, message = tostring(error) }) end
+    if not ok then stl.reporter.error({ from = __module_name__, subject = kind, message = Jobs.message(error) }) end
   end)
 end
 
@@ -1815,9 +1814,10 @@ function M:__copy_node__()
     stl.reporter.warn({ from = self.fullname, message = "A file operation is already running" })
     return
   end
+  local Jobs = require("era.m.filetree.jobs")
   self._file_operation_busy = true
   local future = stl.async.run_future(function()
-    local copied = require("era.m.filetree.jobs").copy_to_path(filedata.filepath, self.result:get_winnr()):await()
+    local copied = Jobs.copy_to_path(filedata.filepath, self.result:get_winnr()):await()
     if not copied or self._disposed then return end
     local destination = yoz.canonical_path.from_os_path(copied, false)
     if destination ~= rootdata.filepath and not yoz.canonical_path.is_descendant(rootdata.filepath, destination) then
@@ -1847,7 +1847,7 @@ function M:__copy_node__()
   end)
   future:finally(function(ok, error)
     self._file_operation_busy = false
-    if not ok then stl.reporter.error({ from = __module_name__, subject = "copy", message = tostring(error) }) end
+    if not ok then stl.reporter.error({ from = __module_name__, subject = "copy", message = Jobs.message(error) }) end
   end)
 end
 

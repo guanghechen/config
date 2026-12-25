@@ -51,7 +51,7 @@ end
 ---@param error                         any
 ---@return nil
 function M.report(error)
-  stl.reporter.warn({ from = __module_name__, message = type(error) == "table" and error.message or tostring(error) })
+  stl.reporter.warn({ from = __module_name__, message = require("era.m.filetree.jobs").message(error) })
 end
 
 ---@param root                          string

@@ -6,7 +6,6 @@ local filepath = require("ux.filetree.path")
 
 ---@class era.m.explorer.Action
 ---@field _widget                       era.m.explorer.Widget
----@field _info_sequence                integer
 ---@field _navigation                   ?{ view: ux.filetree.View, generation: integer|nil, tail: stl.c.Future|nil }
 local M = {}
 M.__index = M
@@ -14,7 +13,7 @@ M.__index = M
 ---@param widget                        era.m.explorer.Widget
 ---@return era.m.explorer.Action
 function M.new(widget)
-  return setmetatable({ _widget = widget, _info_sequence = 0 }, M)
+  return setmetatable({ _widget = widget }, M)
 end
 
 ---@async
@@ -368,44 +367,9 @@ function M:auxiliary(kind)
   local session, view = self._widget:context()
   if kind == "info" then
     local resource = session:cursor(view)
-    self._info_sequence = self._info_sequence + 1
-    local sequence = self._info_sequence
-    local focus_revoked = false
-    local focus_watch
-    ---@return nil
-    local function clear_focus_watch()
-      if focus_watch then
-        vim.api.nvim_del_autocmd(focus_watch)
-        focus_watch = nil
-      end
-    end
-    if resource then
-      focus_watch = vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
-        buf = view.bufnr,
-        callback = function()
-          focus_revoked = true
-          clear_focus_watch()
-        end,
-      })
-    end
-    return async.run_future(function()
-      if not resource then return { kind = "NoChange" } end
-      local ok, details = pcall(function()
-        return Session.await(session.data:details(resource))
-      end)
-      clear_focus_watch()
-      if
-        sequence ~= self._info_sequence
-        or focus_revoked
-        or session._disposed
-        or not view:_valid()
-        or vim.api.nvim_get_current_win() ~= view.winnr
-      then
-        return { kind = "NoChange" }
-      end
-      if not ok then error(details, 0) end
-      local info = resource:info()
-      require("era.view.fileinfo").new({ filepath = resource:path(), kind = info.kind, details = details }):open()
+    local shown = resource and require("era.m.filetree.jobs").show_info(resource, session.data)
+      or stl.c.Future.resolve()
+    return shown:map(function()
       return { kind = "NoChange" }
     end)
   end

@@ -156,6 +156,30 @@ t:test("copy and move to a complete path create parents and keep rename within t
   t.assert_true(vim.uv.fs_stat(path .. "/moved/final") ~= nil)
 end)
 
+t:test("the parents of a path transfer are created by the Job its preparation holds", function()
+  local path = t:tempdir()
+  write(path .. "/a")
+  local widget = fixture.widget(path)
+  local session = widget:context()
+  local track_job = session.data.track_job
+  local creation ---@type {job: yoz.ux.filetree.Job, held: yoz.ux.filetree.Job|nil}|nil
+  -- The first Job the transfer tracks creates its parents.
+  t:patch_table(session.data, "track_job", function(self, job, on_update)
+    if not creation then
+      local preparation = session._preparation
+      creation = { job = job, held = preparation and preparation.job }
+    end
+    return track_job(self, job, on_update)
+  end)
+  fixture.cursor(widget, path .. "/a")
+  await(widget:action():operate({ kind = "copy_to_path", path = path .. "/new/copy" }))
+  fixture.idle(widget)
+  t.assert_true(vim.uv.fs_stat(path .. "/new/copy") ~= nil)
+  local value = assert(creation, "no Job created the parents")
+  -- Space cancels the Job the preparation holds, which only the Explorer's start, through its own native, sets.
+  t.assert_true(value.held == value.job, "the preparation holds the creation of the parents")
+end)
+
 t:test("a non-missing resolve error cannot authorize creating parents through its message", function()
   local path = t:tempdir()
   write(path .. "/a")
@@ -175,6 +199,18 @@ t:test("a non-missing resolve error cannot authorize creating parents through it
   local ok = t.settle(widget:action():operate({ kind = "copy_to_path", path = path .. "/blocked/copied" }))
   t.assert_false(ok)
   t.assert_nil(vim.uv.fs_stat(path .. "/blocked"))
+  fixture.idle(widget)
+end)
+
+t:test("copy to a path under a file reports that its parent is not a directory", function()
+  local path = t:tempdir()
+  write(path .. "/a")
+  write(path .. "/b")
+  local widget = fixture.widget(path)
+  fixture.cursor(widget, path .. "/b")
+  local ok, err = t.settle(widget:action():operate({ kind = "copy_to_path", path = path .. "/a/copy" }))
+  t.assert_false(ok)
+  t.assert_eq("Target parent is not a directory: " .. path .. "/a", err:match("^[^\n]*"))
   fixture.idle(widget)
 end)
 
