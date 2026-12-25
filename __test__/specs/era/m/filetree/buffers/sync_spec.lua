@@ -1,7 +1,7 @@
 local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
-local buffers = require("era.m.explorer.buffers")
+local buffers = require("era.m.filetree.buffers")
 
 for _, case in ipairs({
   {
@@ -389,6 +389,61 @@ t:test("a late buffer collision preserves contents and rejects writes to the obs
   t.assert_eq(nil, vim.b[from].filetree_move_target)
   t.assert_eq(nil, vim.uv.fs_stat(source))
   t.assert_eq("test", vim.fn.readfile(target)[1])
+end)
+
+t:test("an unexpected notification failure preserves earlier buffer failures in one bounded outcome", function()
+  local path = t:tempdir()
+  local source, target = path .. "/source", path .. "/target"
+  fixture.write(source)
+  local bufnr = fixture.load_buffer(source, { "unsaved edits" })
+  assert(vim.uv.fs_rename(source, target))
+  t:patch_table(era.m.lsp.event, "rename_buf", function()
+    error("injected buffer rename failure", 0)
+  end)
+  t:patch_table(vim.lsp, "get_clients", function()
+    return {
+      {
+        supports_method = function()
+          return true
+        end,
+        notify = function()
+          error({ message = "injected notification failure", detail = function() end }, 0)
+        end,
+      },
+    }
+  end)
+  local reports = {}
+  local item = { status = "success", source = source, target = target }
+  local issue = buffers.sync({
+    operation = "move",
+    report = function(message)
+      reports[#reports + 1] = message
+    end,
+  }, item)
+  t.assert_eq("success", item.status)
+  t.assert_eq(2, issue.failures)
+  t.assert_eq(2, #reports)
+  t.assert_true(issue.message:find("injected buffer rename failure", 1, true) ~= nil)
+  t.assert_eq("injected notification failure", reports[2])
+  t.assert_eq("string", type(issue.message))
+  t.assert_eq("number", type(issue.failures))
+  t.assert_eq("unsaved edits", vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)[1])
+  t.assert_eq(target, vim.b[bufnr].filetree_move_target)
+  t.assert_nil(vim.uv.fs_stat(source))
+  t.assert_eq("test", vim.fn.readfile(target)[1])
+end)
+
+t:test("an unrepresentable moved path produces an editor outcome without changing IO status", function()
+  t:patch_table(stl.env, "IS_WIN", true)
+  for _, item in ipairs({
+    { status = "success", source = "//?/device/source", target = "//?/device/target" },
+    { status = "success", source_label = "unrepresentable source", target_label = "unrepresentable target" },
+  }) do
+    local issue = buffers.sync({ operation = "move", report = function() end }, item)
+    t.assert_eq("success", item.status)
+    t.assert_eq(1, issue.failures)
+    t.assert_true(issue.message:find("cannot be represented by Neovim", 1, true) ~= nil)
+  end
 end)
 
 t:run()

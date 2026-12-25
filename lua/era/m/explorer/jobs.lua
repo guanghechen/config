@@ -4,7 +4,7 @@ local async = require("stl.async")
 local Future = require("stl.c.future")
 local native_async = require("ux.treeview.async")
 local Task = require("ux.treeview.task")
-local buffers = require("era.m.explorer.buffers")
+local buffers = require("era.m.filetree.buffers")
 local Git = require("era.m.git.state")
 local filepath = require("ux.filetree.path")
 local active = {} ---@type table<era.m.explorer.Session, boolean>
@@ -244,7 +244,7 @@ local function update(session, job, status)
   local last = math.min(status.results, session._result_offset + 128)
   if last > session._result_offset then
     for _, item in ipairs(job:results(session._result_offset + 1, last)) do
-      ---@cast item era.m.explorer.IItemResult
+      ---@cast item era.m.filetree.IItemResult
       item.editor_error = buffers.sync(session, item)
       if item.editor_error then session._counts.editor_failed = session._counts.editor_failed + 1 end
       session._counts[item.status] = session._counts[item.status] + 1
@@ -525,6 +525,6 @@ function M.cancel_all()
   end
 end
 
-require("era.m.explorer.exit").setup(M)
+require("era.m.filetree.exit").setup(M)
 
 return M

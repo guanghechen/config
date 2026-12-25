@@ -22,7 +22,7 @@ local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 package.loadlib = loadlib
 local await = fixture.await
-local buffers = require("era.m.explorer.buffers")
+local buffers = require("era.m.filetree.buffers")
 local Metrics = require("__test__.bench.lib.metrics")
 local Record = require("__test__.bench.lib.record")
 local record

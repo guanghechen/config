@@ -183,8 +183,8 @@ Git Files 的双树、刷新与 stage / unstage 见 [Git Files](git-files.md)。
 - 文件结果的 producer 按 directory 优先、basename 排序；List 的显式 filter 排名独立于此顺序。
 - 业务 action 从已发布 snapshot 读取目标；replace 后的剩余 offsets 写回 producer，再发布新 snapshot。
 - 文件 Picker 的 create/delete/rename/move 使用 [Filetree Jobs](../ux/filetree/jobs.md)：prompt 前从显示 Frame 捕获真实资源，
-  IO 与 identity 校验由 Rust 执行，rename/move 复用 Explorer 的 buffer/LSP 同步。成功后只重映射已有结果，
-  保留 location identity 与 metadata，不扫描目录补入其他文件。等待已排队的 selection 后再迁移标记；
+  IO 与 identity 校验由 Rust 执行，rename/move 使用共用的 [buffer/LSP 同步](explorer/README.md#rename-与-bufferlsp-同步)。
+  成功后只重映射已有结果，保留 location identity 与 metadata，不扫描目录补入其他文件。等待已排队的 selection 后再迁移标记；
   同步结果须仍持有原 producer record，旧 Frame 的操作不向替换后的集合补项。Create 在捕获的目标目录内补齐相对路径；
   `../` 使用同一 snapshot 的祖先 Resource。跨卷绝对路径由用户输入明确新目标后解析。
 - 文件 Picker 的 `c` 把光标项复制到路径，与 [Explorer](explorer/README.md) 无选区时的复制到路径一致：

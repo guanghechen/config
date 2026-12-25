@@ -1,4 +1,4 @@
-local __module_name__ = "era.m.explorer.exit" ---@type string
+local __module_name__ = "era.m.filetree.exit" ---@type string
 
 local M = {}
 local providers = {}
@@ -162,7 +162,7 @@ function M.setup(jobs)
       end
     )
   end
-  local group = vim.api.nvim_create_augroup("ExplorerExit", { clear = true })
+  local group = vim.api.nvim_create_augroup("FiletreeExit", { clear = true })
   vim.api.nvim_create_autocmd("CmdlineLeave", {
     group = group,
     callback = function(event)
@@ -183,7 +183,7 @@ function M.setup(jobs)
       keymaps[#keymaps + 1] = {
         modes = { "n" },
         key = key,
-        desc = "Quit after Explorer tasks stop",
+        desc = "Quit after file operations stop",
         callback = function()
           if aggregate.pending() and exits(command) then
             request(command)

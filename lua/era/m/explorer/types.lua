@@ -9,14 +9,7 @@
 
 ---@alias era.m.explorer.JobKind "create"|"copy"|"move"|"paste"|"delete"|"rename"|"copy_to_path"|"move_to_path"|"copy_to_directory"|"move_to_directory"
 ---@alias era.m.explorer.OperationKind "create"|"copy"|"move"|"delete"|"trash"
----@alias era.m.explorer.OnJobComplete fun(status: yoz.ux.filetree.IJobStatus, results: era.m.explorer.IItemResult[]): nil
-
----@class era.m.explorer.IEditorSyncError
----@field message                       string First diagnostic, at most 4 KiB; additional failures are counted.
----@field failures                      integer
-
----@class era.m.explorer.IItemResult: yoz.ux.filetree.IItemResult
----@field editor_error                  ?era.m.explorer.IEditorSyncError
+---@alias era.m.explorer.OnJobComplete fun(status: yoz.ux.filetree.IJobStatus, results: era.m.filetree.IItemResult[]): nil
 
 ---@class era.m.explorer.IJobRequestBase
 ---@field on_complete                   ?era.m.explorer.OnJobComplete

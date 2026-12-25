@@ -14,7 +14,7 @@ local function editor()
       prompts = prompts + 1
       done(choice == 2 and "y" or "")
     end
-    require("era.m.explorer.exit").setup({
+    require("era.m.filetree.exit").setup({
       pending = function() return pending end,
       poll = function() end,
       cancel_all = function()

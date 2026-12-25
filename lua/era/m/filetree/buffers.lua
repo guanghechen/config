@@ -4,6 +4,13 @@ local paths = require("ux.filetree.path")
 local DIAGNOSTIC_BYTES = 4096
 local M = {}
 
+---@class era.m.filetree.IEditorSyncError
+---@field message                       string First diagnostic, at most 4 KiB; additional failures are counted.
+---@field failures                      integer
+
+---@class era.m.filetree.IItemResult: yoz.ux.filetree.IItemResult
+---@field editor_error                  ?era.m.filetree.IEditorSyncError
+
 ---@param path                          ?string
 ---@return string|nil
 local function filepath(path)
@@ -246,10 +253,10 @@ end
 
 ---@param session                       {operation: string, report: fun(error: any): nil}
 ---@param item                          yoz.ux.filetree.IItemResult
----@return era.m.explorer.IEditorSyncError|nil
+---@return era.m.filetree.IEditorSyncError|nil
 function M.sync(session, item)
   if item.status ~= "success" or session.operation ~= "move" then return nil end
-  local issue ---@type era.m.explorer.IEditorSyncError|nil
+  local issue ---@type era.m.filetree.IEditorSyncError|nil
   ---@param message                     any
   ---@return nil
   local function report(message)
@@ -276,7 +283,7 @@ function M.sync(session, item)
 end
 
 vim.api.nvim_create_autocmd({ "BufWritePre", "FileWritePre" }, {
-  group = vim.api.nvim_create_augroup("ExplorerMoveBuffers", { clear = true }),
+  group = vim.api.nvim_create_augroup("FiletreeMoveBuffers", { clear = true }),
   callback = function(event)
     local target = vim.b[event.buf].filetree_move_target
     if not target then return end

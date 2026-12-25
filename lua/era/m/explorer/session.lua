@@ -14,8 +14,8 @@ local filepath = require("ux.filetree.path")
 ---@field preparing                     boolean
 ---@field job                           ?yoz.ux.filetree.Job
 ---@field operation                     ?era.m.explorer.OperationKind
----@field results                       era.m.explorer.IItemResult[]
----@field issues                        era.m.explorer.IItemResult[]
+---@field results                       era.m.filetree.IItemResult[]
+---@field issues                        era.m.filetree.IItemResult[]
 ---@field issues_omitted                integer
 ---@field _issue_bytes                  integer
 ---@field progress                      ?yoz.ux.filetree.IJobStatus

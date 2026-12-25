@@ -3,7 +3,7 @@ local __module_name__ = "era.m.filetree.jobs" ---@type string
 local Future = require("stl.c.future")
 local Filetree = require("ux.filetree")
 local paths = require("ux.filetree.path")
-local buffers = require("era.m.explorer.buffers")
+local buffers = require("era.m.filetree.buffers")
 local active = {}
 local M = {}
 
@@ -83,7 +83,7 @@ function M.run(data, plan, overwrite)
     local last = math.min(status.results, #work.results + 128)
     if last > #work.results then
       for _, item in ipairs(job:results(#work.results + 1, last)) do
-        ---@cast item era.m.explorer.IItemResult
+        ---@cast item era.m.filetree.IItemResult
         item.editor_error = buffers.sync(work, item)
         work.results[#work.results + 1] = item
       end
@@ -295,6 +295,6 @@ function M.poll()
   end
 end
 
-require("era.m.explorer.exit").setup(M)
+require("era.m.filetree.exit").setup(M)
 
 return M

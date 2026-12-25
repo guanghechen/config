@@ -108,12 +108,12 @@ Finder/result 使用同一组动作键；`a`、`l`、`h` 只在 result window �
 
 动作全部经 `era.m.filetree.jobs` 提交 Rust Filetree Jobs，prompt 前从显示 Frame 捕获资源，
 identity 校验与收尾遵循 [Filetree 文件 Job](../../ux/filetree/jobs.md)。create 与 rename 不 overwrite，
-复制到路径按 Explorer 的规则先确认；rename 使用与 Explorer 相同的 editor buffer / LSP 同步。
+复制到路径按 Explorer 的规则先确认；rename 使用共用的 [editor buffer / LSP 同步](README.md#rename-与-bufferlsp-同步)。
 
 成功后由 native publication 更新已加载目录；当前仍处于原目录时刷新，并尝试定位新项。
 删除定位到原行号附近，避免上下文根行抢占 cursor fallback；期间存在更新的用户导航时保留该导航。
 部分失败不能按首个成功 item 宣称整个动作成功。
-失败通过 `stl.reporter.error` 报告，不切换目录；未完成 Jobs 与 Explorer 共用退出时的取消和收尾。
+失败通过 `stl.reporter.error` 报告，不切换目录；未完成 Jobs 在退出时的取消和收尾遵循共用的[退出协议](README.md#退出协议)。
 
 ## 决策与成本
 

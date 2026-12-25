@@ -1,6 +1,7 @@
 # Explorer 设计
 
-Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器同步与退出行为。
+Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器同步与退出行为；其中编辑器同步与退出协议由 `era.m.filetree`
+实现，适用于所有 Filetree Job 前端（Explorer、文件 Picker、Find Explorer 与 Diffview）。
 文件操作由 [Filetree 文件 Job](../../ux/filetree/jobs.md) 定义，交互状态与发布由 [Treeview](../../ux/treeview/README.md) 定义。
 
 ## 所有权与模块边界
@@ -187,9 +188,9 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
 - 最近结果保留最后 128 项；failed、skipped、含同步错误或 editor_error 的结果另存为独立明细，后续成功不会淘汰它们。
   独立明细最多 512 项、1 MiB 字段与记录预算（含诊断文本），先到者为准；超出部分计入 omitted 并在 Last results 中明确显示。
   汇总计数仍覆盖完整 Job，下一次 Job 启动时重置最近结果与明细，不延长终态 native Job 或 Source 的生命周期。
-  IO 成功后的 editor 同步失败使用 Explorer 自己的 `editor_error {message, failures}`，与 native `status`、`sync_error`
-  分开记录；不将已完成的 IO 改报失败。每个结果只保留首条 editor 诊断（最多 4 KiB）及已报告失败次数。
-  完成摘要与 Last results 单列 editor 同步未完成的 item 数，计数覆盖被省略的明细。
+  IO 成功后的 editor 同步失败记为[编辑器同步](#rename-与-bufferlsp-同步)定义的 `editor_error`，与 native `status`、
+  `sync_error` 分开记录；不将已完成的 IO 改报失败。完成摘要与 Last results 单列 editor 同步未完成的 item 数，
+  计数覆盖被省略的明细。
 
 ## 文件窗口与 LSP
 
@@ -203,6 +204,8 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   支持水平 split、垂直 split、新 tab；移动光标不隐式预览或打开。
 
 ### Rename 与 buffer/LSP 同步
+
+本节适用于所有 Filetree Job 前端，由 `era.m.filetree.buffers` 实现。
 
 - 每次 Move/rename 使用 Filetree 移动准备握手：覆盖确认通过后，在首次 `workspace/willRenameFiles` 请求前检查目标 buffer，应用返回的 workspace edits；
   进入 IO 前始终检查当前目标 buffer。准备阶段的 buffer 检查只读，不删除占位 buffer 或触发其删除 callbacks；
@@ -223,7 +226,8 @@ Status: Design。本文定义 Explorer 的输入、用途、窗口、编辑器�
   LSP 准备结束后再次检查冲突。IO 后才出现的冲突保留双方内容，记录 `b:filetree_move_target` 并报告待处理路径；
   在 buffer 名称恢复一致之前阻止向旧路径写入，不自动保存、覆盖用户 buffer 或改写 undo history。
   Buffer 匹配/改名失败、不可表示的路径、post-IO editor 异常及 LSP 拒收 rename 通知均记录为 editor 同步问题；
-  后续异常不抹掉此前 buffer 失败的诊断与计数，也不重放已成功的文件操作。
+  后续异常不抹掉此前 buffer 失败的诊断与计数，也不重放已成功的文件操作。每个结果记为
+  `editor_error {message, failures}`：只保留首条 editor 诊断（最多 4 KiB）及已报告的失败次数。
   用户显式将该 buffer 改为其他路径后解除保存保护，允许另存其未保存内容。
   只改变旧路径的大小写或 Unicode spelling 不解除保护；向独立路径写出副本时保留旧路径保护。
   无法表示为 Neovim filepath 的结果仍可显示/清理，跳过依赖该 filepath 的编辑器动作。
@@ -348,6 +352,8 @@ Current pane 的说明完整显示，Global 另外压缩：
 `?` 保留为全局反向搜索。
 
 ## 退出协议
+
+本节适用于所有 Filetree Job 前端未完成的文件操作（Explorer 含 Job 启动前的准备阶段），由 `era.m.filetree.exit` 实现。
 
 - 用户输入的退出命令及可判定的命令链在 `CmdlineLeave` 执行前拦截；仅关闭整个进程时询问，关闭一个 pane 不触发。
   默认 ZZ/ZQ 只在没有已有 mapping 时接入。

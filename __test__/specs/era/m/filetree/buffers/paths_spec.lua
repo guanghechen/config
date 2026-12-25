@@ -3,7 +3,7 @@ local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
 local fs = require("__test__.support.fs")
-local buffers = require("era.m.explorer.buffers")
+local buffers = require("era.m.filetree.buffers")
 
 ---@return string
 local function directory()
@@ -425,7 +425,7 @@ t:test("path-query failure after IO preserves and protects the unresolved buffer
   local bufnr = edited_buffer(source, "source edits")
   assert(vim.uv.fs_rename(source, target))
   local compare = yoz.fs.path_suffix
-  -- The Explorer compares entry paths, which Windows spells in their verbatim form.
+  -- Buffer synchronization compares entry paths, which Windows spells in their verbatim form.
   local entry = assert(yoz.fs.entry_path(require("ux.filetree.path").to_os(source)))
   t:patch_table(yoz.fs, "path_suffix", function(base, name)
     if base == entry and name == entry then return nil, "injected filename-rule lookup failure" end
