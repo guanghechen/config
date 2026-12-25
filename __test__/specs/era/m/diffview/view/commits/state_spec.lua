@@ -5,7 +5,7 @@ local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local CommitsState = require("era.m.diffview.view.commits.state").State
 
 t:test("commits content requests use latest-writer ownership and invalidate on dispose", function()
-  local state = CommitsState.new(101, true)
+  local state = CommitsState.new(101)
 
   local first = state:begin_content_request()
   local second = state:begin_content_request()
@@ -18,7 +18,7 @@ t:test("commits content requests use latest-writer ownership and invalidate on d
 end)
 
 t:test("commits pagination separates requested and applied pages", function()
-  local state = CommitsState.new(101, true)
+  local state = CommitsState.new(101)
   t:defer(function()
     state:dispose()
   end)
@@ -35,7 +35,7 @@ t:test("commits pagination separates requested and applied pages", function()
 end)
 
 t:test("expanded commits keep directory collapse state independent", function()
-  local state = CommitsState.new(101, true)
+  local state = CommitsState.new(101)
   t:defer(function()
     state:dispose()
   end)

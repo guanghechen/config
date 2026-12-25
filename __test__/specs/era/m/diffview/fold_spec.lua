@@ -2,7 +2,7 @@ require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local pane_sbs = require("era.m.diffview.pane.sbs")
 
-t:test("fold actions separate the current view from the global default", function()
+t:test("fold actions set the policy of the tab apart from the global default", function()
   local default = dot.context.diffview.flag_fold_unchanges
   local initial = default:snapshot() ---@type boolean
   t:defer(function()
@@ -24,11 +24,9 @@ t:test("fold actions separate the current view from the global default", functio
     local action = require("era.m.diffview.view." .. kind .. ".action")
     local ctx = {
       layout = { sbs_left_winnr = 11, sbs_right_winnr = 12 },
-      state = {
-        set_fold_unchanged = function(_, value)
-          current = value
-        end,
-      },
+      set_fold_unchanged = function(_, value)
+        current = value
+      end,
     }
 
     action.open_all_folds(ctx)

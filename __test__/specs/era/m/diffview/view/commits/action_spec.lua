@@ -197,6 +197,22 @@ t:test("goto file opens a literal path in the existing tab", function()
   t.assert_eq(vim.uri.from_fname(filepath), vim.uri.from_buf(bufnr), "literal filepath")
 end)
 
+t:test("goto file in a new tab opens a literal path in a normal tab of its own", function()
+  local relative = "folder#78/100% done.txt"
+  local root = diffview.committed(t, { [relative] = { "literal" } })
+  diffview.normal_tab(t)
+  local session = diffview.open_log(t, { layout = 4 })
+  session.state:set_current_entry({ filepath = relative, status = "A" })
+
+  local tabnr, added, bufnr = diffview.open_file(t, function()
+    action.goto_file_tab(session)
+  end)
+  t.assert_true(added, "neither the Diffview tab nor an earlier normal tab")
+  t.assert_eq(stl.e.TabTypeEnum.NORMAL, vim.t[tabnr].tabtype, "a normal tab")
+  local filepath = assert(vim.uv.fs_realpath(root .. "/" .. relative)) ---@type string
+  t.assert_eq(vim.uri.from_fname(filepath), vim.uri.from_buf(bufnr), "literal filepath")
+end)
+
 t:test("reveal expands and focuses the active file, then hides Commits", function()
   diffview.repository(t)
   local session = diffview.open_log(t, { layout = 3 })

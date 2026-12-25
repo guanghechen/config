@@ -55,13 +55,8 @@ end
 ---@return string
 local function get_cb_viewtype()
   return get_or_create_callback("workspace_viewtype", function()
-    local current = dot.context.diffview.flag_panel_viewtype:snapshot() ---@type stl.m.diffview.PanelViewTypeEnum
-    local next_viewtype = current == "tree" and "list" or "tree" ---@type stl.m.diffview.PanelViewTypeEnum
-    dot.context.diffview.flag_panel_viewtype:next(next_viewtype)
-
-    -- Re-render changes pane
     local session = session_of()
-    if session then workspace_view.render_changes(session) end
+    if session then require("era.m.diffview.view.workspace.action").toggle_viewtype(session) end
   end)
 end
 
@@ -69,12 +64,8 @@ end
 ---@return string
 local function get_cb_foldempty()
   return get_or_create_callback("workspace_foldempty", function()
-    local current = dot.context.diffview.flag_foldempty:snapshot() ---@type boolean
-    dot.context.diffview.flag_foldempty:next(not current)
-
-    -- Re-render changes pane
     local session = session_of()
-    if session then workspace_view.render_changes(session) end
+    if session then require("era.m.diffview.view.workspace.action").toggle_foldempty(session) end
   end)
 end
 

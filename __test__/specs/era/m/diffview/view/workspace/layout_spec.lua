@@ -259,7 +259,7 @@ t:test("render shares metadata widths without changing balanced pane heights", f
     { filepath = "a.lua", stage_type = "staged", status = "M" },
     { filepath = "b.lua", stage_type = "unstaged", status = "M" },
   }
-  local state = WorkspaceState.new(lyt.tabnr or vim.api.nvim_get_current_tabpage(), true)
+  local state = WorkspaceState.new(lyt.tabnr or vim.api.nvim_get_current_tabpage())
   t:defer(function()
     state:dispose()
   end)
@@ -350,7 +350,7 @@ t:test("workspace History preserves its single spacer through native publication
   t:defer(function()
     view.destroy(layout)
   end)
-  local state = require("era.m.diffview.view.commits.state").State.new(layout.tabnr, false)
+  local state = require("era.m.diffview.view.commits.state").State.new(layout.tabnr)
   t:defer(function()
     state:dispose()
   end)

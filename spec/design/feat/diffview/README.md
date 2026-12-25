@@ -156,17 +156,18 @@ Workspace 与 standalone commits 的布局及尺寸规则见[布局设计](layou
 
 每个 domain 独立维护自己的状态，存储在 `view/*/state.lua` 中。使用 `stl.c.Observable` 实现响应式更新。
 workspace tab 同时组合一个 workspace state 与一个无 path_filter 的 commits state；二者只通过 workspace
-持有的 layout 和 preview ownership 协作，不相互写入 domain state。
+持有的 layout、preview ownership 与 tab 的 fold policy 协作，不相互写入 domain state。
 workspace view 拥有组合 layout 与 panel buffers；无论通过 close action 还是直接关闭 tab，都必须释放这些资源。
 
 ### Diff fold 状态
 
-`dot.context.diffview.flag_fold_unchanges` 是持久的 global default。创建 workspace 或 commits view 时，
-其值被复制到对应 `State.fold_unchanged`，之后由该 view 独立持有当前 fold policy。
+`dot.context.diffview.flag_fold_unchanges` 是持久的 global default。打开 Diffview tab 时，其值被复制为该 tab 的
+fold policy，由 session 持有。一个 tab 只有这一份 policy：workspace 的 Changes、History 与 SBS 共用它，不按 pane
+或 preview 所属分开。
 
-- 切换 global default 时立即同步当前 view。
-- 展开或折叠当前 view 的 left/right diff panes 不修改 global default。
-- 当前 view 内切换文件或 layout 时保留 per-view policy；关闭后重新打开则再次使用 global default。
+- 在任一 pane 或 SBS 切换 global default 时，同时设置该 tab 的 policy，并立即应用到当前 preview。
+- 在任一 pane 或 SBS 展开或折叠 left/right diff panes 只修改该 tab 的 policy，不修改 global default。
+- 从任一 pane 选择文件或切换 layout 时都按该 tab 的 policy 折叠；关闭后重新打开则再次使用 global default。
 
 对应键位见[通用约定](keybinding.md#通用约定)。
 
@@ -245,7 +246,8 @@ window 关闭时（`WinClosed`，包括整个 tab 被关闭），恢复这些选
 ## 设计取舍
 
 - Pane 负责内容与数据，View 负责窗口布局、pane 组装和交互；SBS 可跨 view 复用，pane 渲染可独立测试。
-- Workspace 与 commits 分别持有 domain state，减少状态分发与相互干扰；workspace 通过 layout/preview ownership 组合二者。
+- Workspace 与 commits 分别持有 domain state，减少状态分发与相互干扰；二者只通过 workspace 持有的 layout、preview
+  ownership 与 tab 的 fold policy 协作。
 - Changes 专门处理 staged/unstaged 状态与 stage/unstage 动作；commits filetree 处理 commit 文件选择，二者不共用业务 pane。
 - Staged、Unstaged、History 各有 window/buffer，统一作为 sidebar 控制，并共享 SBS preview。
 - Diffview 只展示变更文件，不复用完整 filesystem Explorer 的数据与文件操作模型。

@@ -46,13 +46,13 @@ t:test("workspace preview generation makes the latest request the sole writer", 
       preview_generation = 0,
     },
     state = {
-      get_fold_unchanged = function()
-        return fold_unchanged
-      end,
       is_disposed = function()
         return disposed
       end,
     },
+    get_fold_unchanged = function()
+      return fold_unchanged
+    end,
   })
 
   view.open_entry(ctx, { filepath = "a.lua", stage_type = "staged", status = "M" }, nil, {

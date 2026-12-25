@@ -953,7 +953,7 @@ function M.open_entry(ctx, entry, token, opts)
     is_current = is_current,
     preserve_view = opts and opts.preserve_view,
     get_fold_unchanged = function()
-      return ctx.state:get_fold_unchanged()
+      return ctx:get_fold_unchanged()
     end,
   })
 
@@ -983,7 +983,7 @@ function M.clear_sbs(ctx)
           and vim.api.nvim_win_is_valid(lyt.sbs_right_winnr)
       end,
       get_fold_unchanged = function()
-        return ctx.state:get_fold_unchanged()
+        return ctx:get_fold_unchanged()
       end,
     })
   end

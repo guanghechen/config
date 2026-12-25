@@ -256,6 +256,54 @@ end
 -- Side-by-side view opening
 ----------------------------------------------------------------------------------------------------
 
+---One side of a preview: the Git object to load and the buffer it fills.
+---@class era.m.diffview.pane.sbs.ISide
+---@field public object                 string
+---@field public bufnr                  integer
+---@field public object_name            ?string The object a status snapshot captured; loading skips resolving it.
+
+---Loads both sides at once and settles when both have: whether both loaded and the request is still current, and
+---whether either rewrote its buffer. An error in one side is raised once the other has settled too.
+---@async
+---@param loader                        era.m.diffview.content.Loader
+---@param left                          era.m.diffview.pane.sbs.ISide
+---@param right                         era.m.diffview.pane.sbs.ISide
+---@param opts                          era.m.diffview.content.ILoadOpts
+---@return boolean current
+---@return boolean content_changed
+local function load_pair(loader, left, right, opts)
+  ---@param side                        era.m.diffview.pane.sbs.ISide
+  ---@return stl.c.Future
+  local function start_load(side)
+    return stl.c.Future.new(function(resolve)
+      stl.async.run(function()
+        local ok, result = xpcall(function()
+          local loaded, content_changed = loader:load(side.object, side.bufnr, {
+            token = opts.token,
+            is_current = opts.is_current,
+            before_write = opts.before_write,
+            object_name = side.object_name,
+          })
+          return { loaded = loaded, content_changed = content_changed }
+        end, debug.traceback)
+        if ok then
+          resolve(result)
+        else
+          resolve({ loaded = false, content_changed = false, err = result })
+        end
+      end)
+    end)
+  end
+
+  local results = stl.c.Future.all({ start_load(left), start_load(right) }):await()
+  local left_result = results[1] ---@type { loaded: boolean, content_changed: boolean, err: string|nil }
+  local right_result = results[2] ---@type { loaded: boolean, content_changed: boolean, err: string|nil }
+  if left_result.err then error(left_result.err, 0) end
+  if right_result.err then error(right_result.err, 0) end
+  return left_result.loaded and right_result.loaded and is_request_current(opts.token, opts.is_current),
+    left_result.content_changed or right_result.content_changed
+end
+
 ---@class era.m.diffview.pane.sbs.IOpenDiffOpts
 ---@field public left_winnr             integer
 ---@field public right_winnr            integer
@@ -328,43 +376,14 @@ function M.open_diff_entry(opts)
     right_bufnr,
     right_object_name
   )
-    ---@param object                    string
-    ---@param bufnr                     integer
-    ---@param object_name               string|nil
-    ---@return stl.c.Future
-    local function start_load(object, bufnr, object_name)
-      return stl.c.Future.new(function(resolve)
-        stl.async.run(function()
-          local ok, result = xpcall(function()
-            local loaded, content_changed = loader:load(object, bufnr, {
-              token = token,
-              is_current = is_current,
-              before_write = capture_views,
-              object_name = object_name,
-            })
-            return { loaded = loaded, content_changed = content_changed }
-          end, debug.traceback)
-          if ok then
-            resolve(result)
-          else
-            resolve({ loaded = false, content_changed = false, err = result })
-          end
-        end)
-      end)
-    end
-
-    local results = stl.c.Future
-      .all({
-        start_load(left_object, left_bufnr, left_object_name),
-        start_load(right_object, right_bufnr, right_object_name),
-      })
-      :await()
-    local left = results[1] ---@type { loaded: boolean, content_changed: boolean, err: string|nil }
-    local right = results[2] ---@type { loaded: boolean, content_changed: boolean, err: string|nil }
-    if left.err then error(left.err, 0) end
-    if right.err then error(right.err, 0) end
-    if left.content_changed or right.content_changed then apply_opts.refresh_diff = true end
-    return left.loaded and right.loaded and is_request_current(token, is_current)
+    local current, content_changed = load_pair(
+      loader,
+      { object = left_object, bufnr = left_bufnr, object_name = left_object_name },
+      { object = right_object, bufnr = right_bufnr, object_name = right_object_name },
+      { token = token, is_current = is_current, before_write = capture_views }
+    )
+    if content_changed then apply_opts.refresh_diff = true end
+    return current
   end
 
   ---@param left_bufnr                  integer
@@ -564,8 +583,16 @@ function M.open_commit_entry(opts)
     left_bufnr = M.create_sbs_buffer(left_name)
     right_bufnr = M.create_sbs_buffer(right_name)
 
-    if not load(util.commit_object(parent_hash, parent_filepath), left_bufnr) then return end
-    if not load(util.commit_object(hash, filepath), right_bufnr) then return end
+    if
+      not load_pair(
+        opts.loader,
+        { object = util.commit_object(parent_hash, parent_filepath), bufnr = left_bufnr },
+        { object = util.commit_object(hash, filepath), bufnr = right_bufnr },
+        load_opts
+      )
+    then
+      return
+    end
 
     M.__apply_buffers__(left_winnr, right_winnr, left_bufnr, right_bufnr, apply_opts)
   end

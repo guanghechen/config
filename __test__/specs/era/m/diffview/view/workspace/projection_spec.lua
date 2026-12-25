@@ -186,7 +186,7 @@ t:test("Changes actions update expansion without rebuilding either pane's record
   end)
   local bufnr = changes.create_buffer("staged")
   local winnr = diffview.panel_window(t, bufnr)
-  local state = require("era.m.diffview.view.workspace.state").State.new(vim.api.nvim_get_current_tabpage(), false)
+  local state = require("era.m.diffview.view.workspace.state").State.new(vim.api.nvim_get_current_tabpage())
   t:defer(function()
     state:dispose()
   end)

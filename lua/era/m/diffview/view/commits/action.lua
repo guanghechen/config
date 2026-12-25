@@ -91,7 +91,8 @@ end
 ----------------------------------------------------------------------------------------------------
 
 ---Set commit at cursor as active commit (displayed in sbs)
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.set_active_commit(ctx)
   local item = get_item_at_cursor()
   if not item or not item.commit then return end
@@ -102,6 +103,7 @@ function M.set_active_commit(ctx)
   ctx.state:set_current_commit(actual_commit)
   update_lnum_present(ctx, actual_commit.hash)
   dot.state.status.dirtier_tabline:mark_dirty()
+  M.render_filetree(ctx)
 
   -- If cursor is on a file entry, also select that file and show diff
   if item.type == "file" and item.entry then
@@ -109,15 +111,6 @@ function M.set_active_commit(ctx)
     stl.async.run(function()
       commits_view.open_entry(ctx, actual_commit, item.entry)
     end)
-  elseif ctx.layout.layout_type == 5 then
-    -- Layout 5: load files if needed and render filetree
-    if not actual_commit.files then
-      stl.async.run(function()
-        M.__load_commit_files_and_render_filetree__(ctx, actual_commit)
-      end)
-    else
-      commits_view.render_filetree(ctx)
-    end
   else
     commits_view.clear_sbs(ctx)
   end
@@ -338,7 +331,8 @@ end
 ----------------------------------------------------------------------------------------------------
 
 ---Find and jump to a commit across all pages.
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.search_commit(ctx)
   vim.ui.input({ prompt = "Commit hash or message: " }, function(input)
     if input == nil then return end
@@ -390,7 +384,7 @@ function M.search_commit(ctx)
       ctx.state:set_current_commit(commit)
       ctx.state:set_current_entry(nil)
       local rendered = commits_view.render_commits(ctx)
-      commits_view.render_filetree(ctx)
+      M.render_filetree(ctx)
       commits_view.clear_sbs(ctx)
       -- The match may be on another page: its row and tree node exist only once the page is published.
       if rendered then
@@ -440,7 +434,8 @@ function M.prev_page(ctx)
 end
 
 ---Navigate to next commit diff (from any window)
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.goto_next_commit(ctx)
   local commits = ctx.state:get_commits()
   local current = ctx.state:get_current_commit()
@@ -470,10 +465,12 @@ function M.goto_next_commit(ctx)
 
   -- Clear the diff view (user needs to select file)
   commits_view.clear_sbs(ctx)
+  M.render_filetree(ctx)
 end
 
 ---Navigate to previous commit diff (from any window)
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.goto_prev_commit(ctx)
   local commits = ctx.state:get_commits()
   local current = ctx.state:get_current_commit()
@@ -503,6 +500,7 @@ function M.goto_prev_commit(ctx)
 
   -- Clear the diff view (user needs to select file)
   commits_view.clear_sbs(ctx)
+  M.render_filetree(ctx)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -697,11 +695,12 @@ function M.toggle_commits(ctx)
 end
 
 ---Toggle filetree panel visibility
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.toggle_filetree(ctx)
   ctx.layout = commits_view.toggle_filetree(ctx)
   if ctx.layout.filetree_winnr and vim.api.nvim_win_is_valid(ctx.layout.filetree_winnr) then
-    commits_view.render_filetree(ctx)
+    M.render_filetree(ctx)
     vim.api.nvim_set_current_win(ctx.layout.filetree_winnr)
   end
 end
@@ -710,22 +709,26 @@ end
 -- Diff fold actions
 ----------------------------------------------------------------------------------------------------
 
----@param ctx                            era.m.diffview.view.commits.IContext
----@param fold_unchanged                 boolean
+---Sets the fold policy of the tab and applies it to the preview.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@param fold_unchanged                boolean
+---@return nil
 local function set_fold_unchanged(ctx, fold_unchanged)
-  ctx.state:set_fold_unchanged(fold_unchanged)
+  ctx:set_fold_unchanged(fold_unchanged)
   local lyt = ctx.layout
   pane_sbs.apply_fold_unchanged_pair(lyt.sbs_left_winnr, lyt.sbs_right_winnr, fold_unchanged)
 end
 
----Open all diff folds in the current view.
----@param ctx                            era.m.diffview.view.commits.IContext
+---Open all diff folds in the tab.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.open_all_folds(ctx)
   set_fold_unchanged(ctx, false)
 end
 
----Close all diff folds in the current view.
----@param ctx                            era.m.diffview.view.commits.IContext
+---Close all diff folds in the tab.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.close_all_folds(ctx)
   set_fold_unchanged(ctx, true)
 end
@@ -734,25 +737,23 @@ end
 -- Flag toggles
 ----------------------------------------------------------------------------------------------------
 
----Toggle viewtype (tree/list) for commits pane
----@param ctx                            era.m.diffview.view.commits.IContext
+---Toggle viewtype (tree/list) in every pane of the tab
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.toggle_viewtype(ctx)
-  local current = dot.context.diffview.flag_panel_viewtype:snapshot() ---@type stl.m.diffview.PanelViewTypeEnum
-  local next_viewtype = current == "tree" and "list" or "tree" ---@type stl.m.diffview.PanelViewTypeEnum
-  dot.context.diffview.flag_panel_viewtype:next(next_viewtype)
-  commits_view.render_commits(ctx)
+  util.toggle_panel_flag(ctx, "viewtype")
 end
 
----Toggle compact directory paths
----@param ctx                            era.m.diffview.view.commits.IContext
+---Toggle compact directory paths in every pane of the tab
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.toggle_foldempty(ctx)
-  local current = dot.context.diffview.flag_foldempty:snapshot() ---@type boolean
-  dot.context.diffview.flag_foldempty:next(not current)
-  commits_view.render_commits(ctx)
+  util.toggle_panel_flag(ctx, "foldempty")
 end
 
----Toggle the persisted default diff fold policy and apply it to this view.
----@param ctx                            era.m.diffview.view.commits.IContext
+---Toggle the persisted default diff fold policy and apply it to the tab.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.toggle_default_folds(ctx)
   local current = dot.context.diffview.flag_fold_unchanges:snapshot() ---@type boolean
   local fold_unchanged = not current
@@ -762,8 +763,9 @@ function M.toggle_default_folds(ctx)
 end
 
 ---Switch to specific layout directly
----@param ctx                            era.m.diffview.view.commits.IContext
----@param layout_type                    integer                         1-5
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@param layout_type                   integer 1-5
+---@return nil
 function M.switch_to_layout(ctx, layout_type)
   if layout_type < 1 or layout_type > 5 then return end
 
@@ -782,7 +784,7 @@ function M.switch_to_layout(ctx, layout_type)
   -- Re-render and focus
   commits_view.render_commits(ctx)
 
-  -- For layout 5 (commits_filetree), load files if needed and render filetree
+  -- Layout 5 (commits_filetree) lists the files of the current commit
   if new_lyt.filetree_bufnr then
     local current_commit = ctx.state:get_current_commit()
 
@@ -809,14 +811,7 @@ function M.switch_to_layout(ctx, layout_type)
       end
     end
 
-    if current_commit and not current_commit.files then
-      -- Load files asynchronously then render filetree
-      stl.async.run(function()
-        M.__load_commit_files_and_render_filetree__(ctx, current_commit)
-      end)
-    else
-      commits_view.render_filetree(ctx)
-    end
+    M.render_filetree(ctx)
   end
 
   if new_lyt.commits_winnr and vim.api.nvim_win_is_valid(new_lyt.commits_winnr) then
@@ -828,7 +823,8 @@ function M.switch_to_layout(ctx, layout_type)
 end
 
 ---Cycle layout (1 -> 2 -> 3 -> 4 -> 5 -> 1)
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.cycle_layout(ctx)
   local current_layout_type = ctx.layout.layout_type or 1 ---@type integer
   local next_layout_type = (current_layout_type % 5) + 1 ---@type integer
@@ -846,7 +842,7 @@ function M.cycle_layout(ctx)
   -- Re-render and focus
   commits_view.render_commits(ctx)
 
-  -- For layout 5 (commits_filetree), load files if needed and render filetree
+  -- Layout 5 (commits_filetree) lists the files of the current commit
   if new_lyt.filetree_bufnr then
     local current_commit = ctx.state:get_current_commit()
 
@@ -874,14 +870,7 @@ function M.cycle_layout(ctx)
       end
     end
 
-    if current_commit and not current_commit.files then
-      -- Load files asynchronously then render filetree
-      stl.async.run(function()
-        M.__load_commit_files_and_render_filetree__(ctx, current_commit)
-      end)
-    else
-      commits_view.render_filetree(ctx)
-    end
+    M.render_filetree(ctx)
   end
 
   if new_lyt.commits_winnr and vim.api.nvim_win_is_valid(new_lyt.commits_winnr) then
@@ -893,7 +882,8 @@ function M.cycle_layout(ctx)
 end
 
 ---Previous layout (5 -> 4 -> 3 -> 2 -> 1 -> 5)
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.prev_layout(ctx)
   local current_layout_type = ctx.layout.layout_type or 1 ---@type integer
   local prev_layout_type = ((current_layout_type - 2) % 5) + 1 ---@type integer
@@ -911,7 +901,7 @@ function M.prev_layout(ctx)
   -- Re-render and focus
   commits_view.render_commits(ctx)
 
-  -- For layout 5 (commits_filetree), load files if needed and render filetree
+  -- Layout 5 (commits_filetree) lists the files of the current commit
   if new_lyt.filetree_bufnr then
     local current_commit = ctx.state:get_current_commit()
 
@@ -939,14 +929,7 @@ function M.prev_layout(ctx)
       end
     end
 
-    if current_commit and not current_commit.files then
-      -- Load files asynchronously then render filetree
-      stl.async.run(function()
-        M.__load_commit_files_and_render_filetree__(ctx, current_commit)
-      end)
-    else
-      commits_view.render_filetree(ctx)
-    end
+    M.render_filetree(ctx)
   end
 
   if new_lyt.commits_winnr and vim.api.nvim_win_is_valid(new_lyt.commits_winnr) then
@@ -961,68 +944,35 @@ end
 -- File operations
 ----------------------------------------------------------------------------------------------------
 
----Open file in previous/existing tab (keeps diffview open)
----@param ctx                            era.m.diffview.view.commits.IContext
-function M.goto_file(ctx)
+---Opens the working-tree file of the current entry as `util.open_file` does, or reports that it is gone.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@param new_tab                       boolean
+---@param subject                       string
+---@return nil
+local function open_current_file(ctx, new_tab, subject)
   local entry = ctx.state:get_current_entry()
   if not entry then return end
 
   local filepath = dot.path.join(dot.path.workspace(), entry.filepath)
   if not vim.uv.fs_stat(filepath) then
-    stl.reporter.warn({
-      from = __module_name__,
-      subject = "goto_file",
-      message = "File does not exist: " .. entry.filepath,
-    })
+    stl.reporter.warn({ from = __module_name__, subject = subject, message = "File does not exist: " .. entry.filepath })
     return
   end
+  util.open_file(filepath, new_tab)
+end
 
-  -- Find a non-diffview tab to open the file in
-  local target_tabnr = nil ---@type integer|nil
-  local current_tabnr = vim.api.nvim_get_current_tabpage()
-
-  for _, tabnr in ipairs(vim.api.nvim_list_tabpages()) do
-    if tabnr ~= current_tabnr then
-      local tabtype = vim.t[tabnr].tabtype
-      if not tabtype or tabtype == stl.e.TabTypeEnum.NORMAL then
-        target_tabnr = tabnr
-        break
-      end
-    end
-  end
-
-  if target_tabnr then
-    -- Switch to existing tab and open file
-    vim.api.nvim_set_current_tabpage(target_tabnr)
-    vim.cmd.edit({ filepath, magic = { file = false } })
-  else
-    -- No suitable tab exists, create new tab
-    vim.cmd.tabnew({ filepath, magic = { file = false } })
-    local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-    vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
-  end
+---Open file in previous/existing tab (keeps diffview open)
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
+function M.goto_file(ctx)
+  open_current_file(ctx, false, "goto_file")
 end
 
 ---Open file in new tab (keeps diffview open)
----@param ctx                            era.m.diffview.view.commits.IContext
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
 function M.goto_file_tab(ctx)
-  local entry = ctx.state:get_current_entry()
-  if not entry then return end
-
-  local filepath = dot.path.join(dot.path.workspace(), entry.filepath)
-  if not vim.uv.fs_stat(filepath) then
-    stl.reporter.warn({
-      from = __module_name__,
-      subject = "goto_file_tab",
-      message = "File does not exist: " .. entry.filepath,
-    })
-    return
-  end
-
-  -- Create new tab with file
-  vim.cmd.tabnew({ filepath, magic = { file = false } })
-  local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-  vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
+  open_current_file(ctx, true, "goto_file_tab")
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -1075,6 +1025,23 @@ function M.apply_page(ctx, page, commits, generation, token, total)
   -- Update tabline
   dot.state.status.dirtier_tabline:mark_dirty()
   return true
+end
+
+---Lists the files of the current commit in the Filetree pane, if the layout has one. Files not loaded yet load in the
+---background and the pane lists none until they do; they show only if their commit is still current by then.
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@return nil
+function M.render_filetree(ctx)
+  commits_view.render_filetree(ctx)
+  local state, bufnr = ctx.state, ctx.layout.filetree_bufnr
+  local commit = state:get_current_commit()
+  if not commit or commit.files or not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return end
+  stl.async.run(function()
+    local files = data.fetch_commit_files(commit.hash)
+    stl.async.scheduler()
+    commit.files = commit.files or files
+    if not state:is_disposed() and state:get_current_commit() == commit then commits_view.render_filetree(ctx) end
+  end)
 end
 
 ---Close the diffview
@@ -1131,30 +1098,6 @@ function M.__expand_commit__(ctx, commit, token, recursive)
   end, commit.hash)
 end
 
----Load commit files and render filetree (for layout 5)
----@async
----@param ctx                           era.m.diffview.view.commits.IContext
----@param commit                        era.m.diffview.ICommit
----@param token                         ?stl.c.CancellationToken
----@return nil
-function M.__load_commit_files_and_render_filetree__(ctx, commit, token)
-  local actual_commit = find_commit_in_state(ctx, commit.hash)
-  if not actual_commit then return end
-
-  if actual_commit.files then
-    stl.async.scheduler()
-    commits_view.render_filetree(ctx)
-    return
-  end
-
-  local files = data.fetch_commit_files(actual_commit.hash, token)
-  if token and token:is_cancelled() then return end
-
-  stl.async.scheduler()
-  actual_commit.files = files
-  commits_view.render_filetree(ctx)
-end
-
 ---Open target file diff directly (for file history mode)
 ---@param ctx                           era.m.diffview.view.commits.IContext
 ---@param commit                        era.m.diffview.ICommit
@@ -1202,8 +1145,9 @@ function M.__open_target_file_diff__(ctx, commit, path_filter)
 end
 
 ---Select commit and render filetree (for layout 5)
----@param ctx                            era.m.diffview.view.commits.IContext
----@param commit                         era.m.diffview.ICommit
+---@param ctx                           era.m.diffview.view.commits.IContext
+---@param commit                        era.m.diffview.ICommit
+---@return nil
 function M.__select_commit_for_filetree__(ctx, commit)
   local actual_commit = find_commit_in_state(ctx, commit.hash)
   if not actual_commit then return end
@@ -1211,14 +1155,7 @@ function M.__select_commit_for_filetree__(ctx, commit)
   ctx.state:set_current_commit(actual_commit)
   update_lnum_present(ctx, actual_commit.hash)
   dot.state.status.dirtier_tabline:mark_dirty()
-
-  if not actual_commit.files then
-    stl.async.run(function()
-      M.__load_commit_files_and_render_filetree__(ctx, actual_commit)
-    end)
-  else
-    commits_view.render_filetree(ctx)
-  end
+  M.render_filetree(ctx)
 end
 
 ---Loads page `page` of the log for request `generation`.

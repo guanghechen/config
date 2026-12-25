@@ -21,11 +21,15 @@
 - `<C-a>r`：刷新当前 view；aliases 为 `<D-r>`、`<M-r>`。
 - `<C-j>` / `<C-k>`：选择下一个 / 上一个 domain item。
 - `gf` / `gF`：在已有普通 tab / 新 tab 打开当前文件。路径拼接与 Ex 文件名参数遵循[公共路径使用规范](../../stl/os.md#使用规范)。
-- `zC` / `zM`：关闭当前 view 的所有 diff folds。
-- `zO` / `zR`：打开当前 view 的所有 diff folds。
+- `zC` / `zM`：关闭当前 tab 的所有 diff folds。
+- `zO` / `zR`：打开当前 tab 的所有 diff folds。
 - 侧栏的 `l` / `h` / `zl` / `zh` 与方向键遵循[树键位](../tree-keys.md)；SBS 不绑定这些键，`za` / `zc` / `zo` 保留原生
   diff fold。
-- `tz`：切换默认 diff fold policy，并应用到当前 preview domain。
+- `tz`：切换默认 diff fold policy，并应用到当前 tab。
+- Fold 键都作用于 tab 唯一的 fold policy：workspace 中在 Changes、History 或 SBS 按下效果相同，见
+  [Diff fold 状态](README.md#diff-fold-状态)。
+- `t2` / `t3` 的 viewtype 与 compact paths 是所有列表 pane 共用的持久 flag：在任一 pane 或 tabline 切换后，当前 tab 的
+  列表 pane 立即按新值重绘，tabline 随之刷新。
 - `t*` 开关键的分配与上标见[开关键](../toggle-keys.md)。
 
 ## Git Workspace
@@ -45,7 +49,7 @@
 - `oc`：复制当前文件路径。
 - `K`、`oi`：显示当前文件的详情，与 Explorer 的 `oi` 一致。
 - `gf` / `gF`：打开当前文件。
-- `zC`、`zM`、`zO`、`zR`：控制当前 view 的所有 diff folds。
+- `zC`、`zM`、`zO`、`zR`：控制当前 tab 的所有 diff folds。
 - `t2`：切换 tree/list viewtype。
 - `t3`：切换 compact directory paths。
 - `tz`：切换默认 diff fold policy。
@@ -76,14 +80,15 @@ History 显式定义以下 bindings，不继承 standalone commits 的 layout co
 - `gf` / `gF`：打开当前 commit file。
 - `gR`：将文件恢复到当前 commit 版本。
 - `t2` / `t3`：切换 viewtype / compact paths。
-- `tz`、`zM`、`zR`：控制 History preview folds。
+- `tz`、`zM`、`zR`：控制当前 tab 的 diff folds，与 Changes 共用同一 policy。
 - `q`：关闭 Diffview。
 
 `P`、`p1..p5`、`pp` 仅属于 standalone commits，不得出现在 workspace History。
 
 ### SBS pane
 
-- `<C-j>`、`<C-k>`、`gf`、`gF` 和 fold actions 根据 active preview 分发给 Changes 或 History。
+- `<C-j>`、`<C-k>`、`gf`、`gF` 根据 active preview 分发给 Changes 或 History；fold actions 不分发，作用于 tab 的 fold
+  policy。
 - `gs`、`gu`、normal/visual `ghu` 仅在 Changes preview 中执行 workspace mutation。
 - `]p` / `[p`：聚焦 preview 所属的侧栏 pane，即 History 或当前 entry 所在的 Changes pane；它隐藏时聚焦其他可见
   pane，沉浸时它取代当前 pane。不在 SBS 中执行 Neovim 原生的 put。
@@ -123,7 +128,7 @@ SBS buffer 可以跨 Diffview tabs 复用，因此不能持有安装时的 view 
 
 1. Buffer-local expression mapping 只保存 key、mode 与 context-neutral description。
 2. Expression 层根据当前 tabtype 重新解析 workspace 或 standalone commits context。
-3. 当前 context 支持该 key 时返回 `<Plug>`，由普通 mapping 在 `textlock` 外执行 action；workspace action 再按
+3. 当前 context 支持该 key 时返回 `<Plug>`，由普通 mapping 在 `textlock` 外执行 action；workspace 的分发键再按
    active preview owner 选择 Changes 或 History。
 4. 当前 context 不支持该 key 时直接返回原 lhs，保留 Neovim 原生 count/register 语义；不得静默 no-op。
 5. 工作区文件（unstaged preview 右侧）是用户自己的 buffer，不是 Diffview 的 SBS buffer。Buffer-local mapping 对该

@@ -339,6 +339,93 @@ t:test("stale staged pair cannot publish after both loads settle", function()
   t.assert_eq(0, applied, "stale pair rejected at the publish barrier")
 end)
 
+t:test("commit preview starts both loads before publishing", function()
+  local pane = pane_sbs
+  local left_gate, release_left = Future.new_with_resolver()
+  local started = {} ---@type string[]
+  local applied = 0 ---@type integer
+  local next_bufnr = 0 ---@type integer
+  t:patch_table(pane, "create_sbs_buffer", function()
+    next_bufnr = next_bufnr + 1
+    return next_bufnr
+  end)
+  local loader = {
+    load = function(_, object)
+      started[#started + 1] = object
+      if object == "c0ffee^:f.txt" then left_gate:await() end
+      return true, true
+    end,
+  }
+  t:patch_table(pane, "__apply_buffers__", function()
+    applied = applied + 1
+  end)
+
+  stl.async.run(function()
+    pane.open_commit_entry({
+      left_winnr = -1,
+      right_winnr = -1,
+      commit = { hash = "c0ffee" },
+      entry = { filepath = "f.txt", status = "M" },
+      loader = loader,
+    })
+  end)
+
+  t.assert_eq(2, #started, "the commit side starts while the parent side remains pending")
+  t.assert_eq("c0ffee^:f.txt", started[1], "parent side")
+  t.assert_eq("c0ffee:f.txt", started[2], "commit side")
+  t.assert_eq(0, applied, "pair is not published while one side is pending")
+
+  release_left(true)
+  t.wait_until(function()
+    return applied == 1
+  end, 5000, "the published pair")
+end)
+
+t:test("superseded commit pair cannot publish after both loads settle", function()
+  local pane = pane_sbs
+  local left_gate, release_left = Future.new_with_resolver()
+  local right_gate, release_right = Future.new_with_resolver()
+  local current = true ---@type boolean
+  local applied = 0 ---@type integer
+  local next_bufnr = 0 ---@type integer
+  t:patch_table(pane, "create_sbs_buffer", function()
+    next_bufnr = next_bufnr + 1
+    return next_bufnr
+  end)
+  local loader = {
+    load = function(_, object)
+      if object == "c0ffee^:f.txt" then
+        left_gate:await()
+      else
+        right_gate:await()
+      end
+      return true, true
+    end,
+  }
+  t:patch_table(pane, "__apply_buffers__", function()
+    applied = applied + 1
+  end)
+
+  local preview = stl.async.run_future(function()
+    pane.open_commit_entry({
+      left_winnr = -1,
+      right_winnr = -1,
+      commit = { hash = "c0ffee" },
+      entry = { filepath = "f.txt", status = "M" },
+      loader = loader,
+      is_current = function()
+        return current
+      end,
+    })
+  end)
+
+  current = false
+  release_left(true)
+  release_right(true)
+  t.await(preview)
+  t.assert_eq(0, applied, "superseded pair rejected at the publish barrier")
+end)
+
 t:test("staged pair drains its sibling before propagating a load exception", function()
   local pane = pane_sbs
   local right_gate, release_right = Future.new_with_resolver()

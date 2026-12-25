@@ -2,37 +2,17 @@ require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local diffview = require("__test__.specs.era.m.diffview._support.diffview")
 local treeview = require("__test__.specs.ux.treeview._support.treeview")
-local CommitsState = require("era.m.diffview.view.commits.state").State
 local WorkspaceState = require("era.m.diffview.view.workspace.state").State
-
-t:test("workspace and commits keep independent per-view diff fold policies", function()
-  local workspace = WorkspaceState.new(101, false)
-  t:defer(function()
-    workspace:dispose()
-  end)
-  local commits = CommitsState.new(102, true)
-  t:defer(function()
-    commits:dispose()
-  end)
-
-  t.assert_false(workspace:get_fold_unchanged(), "workspace expands from its default")
-  t.assert_true(commits:get_fold_unchanged(), "commits folds from its default")
-
-  workspace:set_fold_unchanged(true)
-  commits:set_fold_unchanged(false)
-  t.assert_true(workspace:get_fold_unchanged(), "workspace override")
-  t.assert_false(commits:get_fold_unchanged(), "commits override")
-end)
 
 t:test("workspace state disposes its refresh owner and then ignores refreshes", function()
   local disposed = 0
-  local uninitialized = WorkspaceState.new(100, true)
+  local uninitialized = WorkspaceState.new(100)
   t:defer(function()
     uninitialized:dispose()
   end)
   t.assert_false(pcall(uninitialized.request_refresh, uninitialized), "uninitialized refresh still rejected")
 
-  local state = WorkspaceState.new(101, true)
+  local state = WorkspaceState.new(101)
   state:set_refresh({
     dispose = function()
       disposed = disposed + 1
@@ -49,7 +29,7 @@ t:test("workspace state disposes its refresh owner and then ignores refreshes", 
 end)
 
 t:test("workspace keeps staged and unstaged tree state independent", function()
-  local state = WorkspaceState.new(101, true)
+  local state = WorkspaceState.new(101)
   t:defer(function()
     state:dispose()
   end)
@@ -77,7 +57,7 @@ t:test("workspace keeps staged and unstaged tree state independent", function()
 end)
 
 t:test("workspace entries snapshot becomes applied only after commit", function()
-  local state = WorkspaceState.new(101, true)
+  local state = WorkspaceState.new(101)
   t:defer(function()
     state:dispose()
   end)

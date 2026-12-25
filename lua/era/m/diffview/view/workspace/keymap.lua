@@ -79,11 +79,12 @@ function M.gen_sbs(ctx, action, history_action)
     { modes = { "n" }, key = "g?", desc = "diffview(workspace): Show keymap help", callback = function() action.show_help() end },
     { modes = { "n" }, key = "]p", desc = "diffview(workspace): Focus the sidebar pane of the preview", callback = function() action.focus_preview_pane(ctx) end },
     { modes = { "n" }, key = "[p", desc = "diffview(workspace): Focus the sidebar pane of the preview", callback = function() action.focus_preview_pane(ctx) end },
-    { modes = { "n" }, key = "zC", desc = "diffview(workspace): Close all diff folds", callback = function() dispatch_preview(ctx, action.close_all_folds, history_action, "close_all_folds") end },
-    { modes = { "n" }, key = "zM", desc = "diffview(workspace): Close all diff folds", callback = function() dispatch_preview(ctx, action.close_all_folds, history_action, "close_all_folds") end },
-    { modes = { "n" }, key = "zO", desc = "diffview(workspace): Open all diff folds", callback = function() dispatch_preview(ctx, action.open_all_folds, history_action, "open_all_folds") end },
-    { modes = { "n" }, key = "zR", desc = "diffview(workspace): Open all diff folds", callback = function() dispatch_preview(ctx, action.open_all_folds, history_action, "open_all_folds") end },
-    { modes = { "n" }, key = stl.e.ToggleKeyEnum.DIFF_FOLDS, desc = "diffview(workspace): Toggle default diff folds", callback = function() dispatch_preview(ctx, action.toggle_default_folds, history_action, "toggle_default_folds") end },
+    -- The tab has one fold policy, whichever pane the preview belongs to.
+    { modes = { "n" }, key = "zC", desc = "diffview(workspace): Close all diff folds", callback = function() action.close_all_folds(ctx) end },
+    { modes = { "n" }, key = "zM", desc = "diffview(workspace): Close all diff folds", callback = function() action.close_all_folds(ctx) end },
+    { modes = { "n" }, key = "zO", desc = "diffview(workspace): Open all diff folds", callback = function() action.open_all_folds(ctx) end },
+    { modes = { "n" }, key = "zR", desc = "diffview(workspace): Open all diff folds", callback = function() action.open_all_folds(ctx) end },
+    { modes = { "n" }, key = stl.e.ToggleKeyEnum.DIFF_FOLDS, desc = "diffview(workspace): Toggle default diff folds", callback = function() action.toggle_default_folds(ctx) end },
     { modes = { "n" }, key = stl.e.ToggleKeyEnum.UNTRACKED, desc = "diffview(workspace): Toggle untracked files", callback = function() action.toggle_untracked(ctx) end },
     { modes = { "n" }, key = "<C-a>r", desc = "diffview(workspace): Refresh", callback = function() ctx:refresh() end, aliases = { "<D-r>", "<M-r>" } },
   }

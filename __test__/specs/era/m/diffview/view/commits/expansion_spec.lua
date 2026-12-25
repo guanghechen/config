@@ -64,9 +64,11 @@ t:test("standalone file loading defers inline records until the first inline exp
   t:patch_table(require("era.m.diffview.data"), "fetch_commit_files", function()
     return files
   end)
-  t.await(stl.async.run_future(function()
-    commits_action.__load_commit_files_and_render_filetree__(ctx, ctx.state:get_current_commit())
-  end))
+  local commit = ctx.state:get_current_commit()
+  commits_action.render_filetree(ctx)
+  t.wait_until(function()
+    return commit.files == files
+  end, 5000, "the files the Filetree loaded")
   treeview.await(owner:ready())
   t.assert_eq(1, owner:linecount(), "loading records preserves the collapsed commit")
   t.assert_eq(2, owner._data:source():len(), "the standalone pane does not prepare unused inline files")

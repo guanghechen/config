@@ -24,11 +24,11 @@ local DESCRIPTIONS = {
   ["p5"] = "diffview(sbs): Use standalone commits layout 5",
   ["pp"] = "diffview(sbs): Next standalone commits layout",
   [stl.e.ToggleKeyEnum.UNTRACKED] = "diffview(sbs): Toggle workspace untracked files",
-  [stl.e.ToggleKeyEnum.DIFF_FOLDS] = "diffview(sbs): Toggle active preview default folds",
-  ["zC"] = "diffview(sbs): Close all active preview folds",
-  ["zM"] = "diffview(sbs): Close all active preview folds",
-  ["zO"] = "diffview(sbs): Open all active preview folds",
-  ["zR"] = "diffview(sbs): Open all active preview folds",
+  [stl.e.ToggleKeyEnum.DIFF_FOLDS] = "diffview(sbs): Toggle default diff folds",
+  ["zC"] = "diffview(sbs): Close all diff folds",
+  ["zM"] = "diffview(sbs): Close all diff folds",
+  ["zO"] = "diffview(sbs): Open all diff folds",
+  ["zR"] = "diffview(sbs): Open all diff folds",
 }
 
 ---@alias era.m.diffview.view.sbs_keymap.IResolve

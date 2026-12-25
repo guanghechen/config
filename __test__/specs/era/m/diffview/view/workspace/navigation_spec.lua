@@ -226,6 +226,20 @@ t:test("goto file preserves a literal POSIX backslash", function()
   t.assert_eq(vim.uv.fs_realpath(filepath), vim.api.nvim_buf_get_name(bufnr), "literal filepath")
 end)
 
+t:test("goto file in a new tab opens the file in a normal tab of its own", function()
+  diffview.normal_tab(t)
+  local session, root = open({ edited = { "a.lua" } })
+  set_current(session, "a.lua", "unstaged")
+
+  local tabnr, added, bufnr = diffview.open_file(t, function()
+    action.goto_file_tab(session)
+  end)
+  t.assert_true(added, "neither the Diffview tab nor an earlier normal tab")
+  t.assert_eq(stl.e.TabTypeEnum.NORMAL, vim.t[tabnr].tabtype, "a normal tab")
+  local filepath = assert(vim.uv.fs_realpath(root .. "/a.lua")) ---@type string
+  t.assert_eq(vim.uri.from_fname(filepath), vim.uri.from_buf(bufnr), "the file")
+end)
+
 t:test("toggle_sidebar restores Changes and History, then focuses the current entry", function()
   local session = open({ edited = { "a.lua" } })
   local calls = {} ---@type string[]

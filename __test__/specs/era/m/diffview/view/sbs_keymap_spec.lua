@@ -40,7 +40,7 @@ t:test("toggles on a shared preview carry the side-by-side description of their 
   for _, mapping in ipairs(vim.api.nvim_buf_get_keymap(bufnr, "n")) do
     descs[mapping.lhs] = mapping.desc
   end
-  t.assert_eq("diffview(sbs): Toggle active preview default folds", descs.tz)
+  t.assert_eq("diffview(sbs): Toggle default diff folds", descs.tz)
   t.assert_eq("diffview(sbs): Toggle workspace untracked files", descs.tu)
 end)
 

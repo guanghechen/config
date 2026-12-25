@@ -53,7 +53,7 @@ local ok, result = xpcall(function()
     local commit = { hash="bench", abbrev_hash="bench", author="A", date=0, message="benchmark", files=files }
     local pane = require("era.m.diffview.pane.commits")
     local view = require("era.m.diffview.view.commits.view")
-    local state = require("era.m.diffview.view.commits.state").State.new(vim.api.nvim_get_current_tabpage(), false)
+    local state = require("era.m.diffview.view.commits.state").State.new(vim.api.nvim_get_current_tabpage())
     state:set_commits({commit})
     state:set_current_commit(commit)
     local bufnr = pane.create_buffer()

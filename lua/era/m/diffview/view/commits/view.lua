@@ -31,7 +31,10 @@ local M = {}
 ---@field public loader                  era.m.diffview.content.Loader
 ---@field public begin_preview           fun(self: era.m.diffview.view.commits.IContext): fun(): boolean Starts a preview; the result tells whether it is still current.
 ---@field public close                   fun(self: era.m.diffview.view.commits.IContext): nil
+---@field public get_fold_unchanged     fun(self: era.m.diffview.view.commits.IContext): boolean Whether previews of the tab fold unchanged lines.
+---@field public render_panes           fun(self: era.m.diffview.view.commits.IContext): nil Renders every list pane of the tab.
 ---@field public render_winline          fun(self: era.m.diffview.view.commits.IContext): nil
+---@field public set_fold_unchanged     fun(self: era.m.diffview.view.commits.IContext, fold_unchanged: boolean): nil
 ---@field public setup_commits           fun(self: era.m.diffview.view.commits.IContext): nil
 ---@field public setup_filetree          fun(self: era.m.diffview.view.commits.IContext): nil
 ---@field public setup_keymaps           fun(self: era.m.diffview.view.commits.IContext): nil
@@ -647,7 +650,7 @@ function M.open_entry(ctx, commit, entry, token)
     token = token,
     is_current = is_current,
     get_fold_unchanged = function()
-      return ctx.state:get_fold_unchanged()
+      return ctx:get_fold_unchanged()
     end,
   })
   if not is_current() then return end
@@ -674,7 +677,7 @@ function M.clear_sbs(ctx)
     pane_sbs.clear(lyt.sbs_left_winnr, lyt.sbs_right_winnr, {
       is_current = is_current,
       get_fold_unchanged = function()
-        return ctx.state:get_fold_unchanged()
+        return ctx:get_fold_unchanged()
       end,
     })
   end

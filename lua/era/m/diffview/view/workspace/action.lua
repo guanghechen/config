@@ -24,7 +24,10 @@ local M = {}
 ---@field public loader                  era.m.diffview.content.Loader
 ---@field public pending_discards        table<string, stl.c.Future> Untracked discards in flight, by path.
 ---@field public close                   fun(self: era.m.diffview.view.workspace.IContext): nil
+---@field public get_fold_unchanged     fun(self: era.m.diffview.view.workspace.IContext): boolean Whether previews of the tab fold unchanged lines.
 ---@field public refresh                 fun(self: era.m.diffview.view.workspace.IContext): nil Refreshes Changes and History.
+---@field public render_panes           fun(self: era.m.diffview.view.workspace.IContext): nil Renders Changes and History.
+---@field public set_fold_unchanged     fun(self: era.m.diffview.view.workspace.IContext, fold_unchanged: boolean): nil
 ---@field public setup_changes           fun(self: era.m.diffview.view.workspace.IContext): nil
 ---@field public setup_history           fun(self: era.m.diffview.view.workspace.IContext): nil
 ---@field public setup_keymaps           fun(self: era.m.diffview.view.workspace.IContext): nil
@@ -729,68 +732,35 @@ function M.show_info()
   end)
 end
 
----Open file in previous/existing tab (keeps diffview open)
----@param ctx                            era.m.diffview.view.workspace.IContext
-function M.goto_file(ctx)
+---Opens the working-tree file of the current entry as `util.open_file` does, or reports that it is gone.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@param new_tab                       boolean
+---@param subject                       string
+---@return nil
+local function open_current_file(ctx, new_tab, subject)
   local entry = ctx.state:get_current_entry()
   if not entry then return end
 
   local filepath = util.workspace_path(entry.filepath)
   if not vim.uv.fs_stat(filepath) then
-    stl.reporter.warn({
-      from = __module_name__,
-      subject = "goto_file",
-      message = "File does not exist: " .. entry.filepath,
-    })
+    stl.reporter.warn({ from = __module_name__, subject = subject, message = "File does not exist: " .. entry.filepath })
     return
   end
+  util.open_file(filepath, new_tab)
+end
 
-  -- Find a non-diffview tab to open the file in
-  local target_tabnr = nil ---@type integer|nil
-  local current_tabnr = vim.api.nvim_get_current_tabpage()
-
-  for _, tabnr in ipairs(vim.api.nvim_list_tabpages()) do
-    if tabnr ~= current_tabnr then
-      local tabtype = vim.t[tabnr].tabtype
-      if not tabtype or tabtype == stl.e.TabTypeEnum.NORMAL then
-        target_tabnr = tabnr
-        break
-      end
-    end
-  end
-
-  if target_tabnr then
-    -- Switch to existing tab and open file
-    vim.api.nvim_set_current_tabpage(target_tabnr)
-    vim.cmd.edit({ filepath, magic = { file = false } })
-  else
-    -- No suitable tab exists, create new tab
-    vim.cmd.tabnew({ filepath, magic = { file = false } })
-    local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-    vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
-  end
+---Open file in previous/existing tab (keeps diffview open)
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
+function M.goto_file(ctx)
+  open_current_file(ctx, false, "goto_file")
 end
 
 ---Open file in new tab (keeps diffview open)
----@param ctx                            era.m.diffview.view.workspace.IContext
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
 function M.goto_file_tab(ctx)
-  local entry = ctx.state:get_current_entry()
-  if not entry then return end
-
-  local filepath = util.workspace_path(entry.filepath)
-  if not vim.uv.fs_stat(filepath) then
-    stl.reporter.warn({
-      from = __module_name__,
-      subject = "goto_file_tab",
-      message = "File does not exist: " .. entry.filepath,
-    })
-    return
-  end
-
-  -- Create new tab with file
-  vim.cmd.tabnew({ filepath, magic = { file = false } })
-  local tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
-  vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
+  open_current_file(ctx, true, "goto_file_tab")
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -879,22 +849,26 @@ end
 -- Diff fold actions
 ----------------------------------------------------------------------------------------------------
 
----@param ctx                            era.m.diffview.view.workspace.IContext
----@param fold_unchanged                 boolean
+---Sets the fold policy of the tab and applies it to the preview.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@param fold_unchanged                boolean
+---@return nil
 local function set_fold_unchanged(ctx, fold_unchanged)
-  ctx.state:set_fold_unchanged(fold_unchanged)
+  ctx:set_fold_unchanged(fold_unchanged)
   local lyt = ctx.layout
   pane_sbs.apply_fold_unchanged_pair(lyt.sbs_left_winnr, lyt.sbs_right_winnr, fold_unchanged)
 end
 
----Open all diff folds in the current view.
----@param ctx                            era.m.diffview.view.workspace.IContext
+---Open all diff folds in the tab.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
 function M.open_all_folds(ctx)
   set_fold_unchanged(ctx, false)
 end
 
----Close all diff folds in the current view.
----@param ctx                            era.m.diffview.view.workspace.IContext
+---Close all diff folds in the tab.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
 function M.close_all_folds(ctx)
   set_fold_unchanged(ctx, true)
 end
@@ -903,21 +877,18 @@ end
 -- Flag toggles
 ----------------------------------------------------------------------------------------------------
 
----Toggle viewtype (tree/list) for changes pane
----@param ctx                            era.m.diffview.view.workspace.IContext
+---Toggle viewtype (tree/list) in every pane of the tab
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
 function M.toggle_viewtype(ctx)
-  local current = dot.context.diffview.flag_panel_viewtype:snapshot() ---@type stl.m.diffview.PanelViewTypeEnum
-  local next_viewtype = current == "tree" and "list" or "tree" ---@type stl.m.diffview.PanelViewTypeEnum
-  dot.context.diffview.flag_panel_viewtype:next(next_viewtype)
-  workspace_view.render_changes(ctx)
+  util.toggle_panel_flag(ctx, "viewtype")
 end
 
----Toggle compact directory paths
----@param ctx                            era.m.diffview.view.workspace.IContext
+---Toggle compact directory paths in every pane of the tab
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
 function M.toggle_foldempty(ctx)
-  local current = dot.context.diffview.flag_foldempty:snapshot() ---@type boolean
-  dot.context.diffview.flag_foldempty:next(not current)
-  workspace_view.render_changes(ctx)
+  util.toggle_panel_flag(ctx, "foldempty")
 end
 
 ---Toggle whether untracked files are visible in the Changes panes.
@@ -956,8 +927,9 @@ function M.toggle_untracked(ctx)
   end
 end
 
----Toggle the persisted default diff fold policy and apply it to this view.
----@param ctx                            era.m.diffview.view.workspace.IContext
+---Toggle the persisted default diff fold policy and apply it to the tab.
+---@param ctx                           era.m.diffview.view.workspace.IContext
+---@return nil
 function M.toggle_default_folds(ctx)
   local current = dot.context.diffview.flag_fold_unchanges:snapshot() ---@type boolean
   local fold_unchanged = not current

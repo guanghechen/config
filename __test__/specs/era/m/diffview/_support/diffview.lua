@@ -7,6 +7,12 @@ local M = {}
 
 local function noop() end
 
+---Previews fold unchanged lines, as they do by default.
+---@return boolean
+local function folds()
+  return true
+end
+
 ---@param context                       table
 ---@param fields                        table
 ---@return table
@@ -24,7 +30,10 @@ function M.workspace_context(fields)
   return assign({
     pending_discards = {},
     close = noop,
+    get_fold_unchanged = folds,
     refresh = noop,
+    render_panes = noop,
+    set_fold_unchanged = noop,
     setup_changes = noop,
     setup_history = noop,
     setup_keymaps = noop,
@@ -44,7 +53,10 @@ function M.commits_context(fields)
       end
     end,
     close = noop,
+    get_fold_unchanged = folds,
+    render_panes = noop,
     render_winline = noop,
+    set_fold_unchanged = noop,
     setup_commits = noop,
     setup_filetree = noop,
     setup_keymaps = noop,
@@ -78,6 +90,22 @@ function M.names(calls)
     names[i] = call.name
   end
   return table.concat(names, ",")
+end
+
+---Sets the flags every list pane reads, the viewtype and compact directory paths, for the rest of the case.
+---@param t                             __test__.support.Harness
+---@param viewtype                      stl.m.diffview.PanelViewTypeEnum
+---@param foldempty                     boolean
+---@return nil
+function M.panel_flags(t, viewtype, foldempty)
+  local flags = dot.context.diffview
+  local initial_viewtype, initial_foldempty = flags.flag_panel_viewtype:snapshot(), flags.flag_foldempty:snapshot()
+  t:defer(function()
+    flags.flag_panel_viewtype:next(initial_viewtype)
+    flags.flag_foldempty:next(initial_foldempty)
+  end)
+  flags.flag_panel_viewtype:next(viewtype)
+  flags.flag_foldempty:next(foldempty)
 end
 
 ---Diffview reads `root` as the workspace for the rest of the case.
@@ -284,6 +312,60 @@ function M.mapping(bufnr, lhs)
   end
 end
 
+---Clicks the button of the tabline `component`, as it renders for the tab of `context`, whose label shows `icon`.
+---@param component                     era.m.nvimbar.IRawComponent
+---@param context                       { tabnr: integer }
+---@param icon                          string
+---@return nil
+function M.click(component, context, icon)
+  local _, hltext = component.render(component.refresh(context), context, 120)
+  -- A button is `%@v:lua.<function>@<label>%T`.
+  for callback, label in hltext:gmatch("%%@v:lua%.([%w_.]+)@(.-)%%T") do
+    if label:find(icon, 1, true) then return vim.tbl_get(_G, unpack(vim.split(callback, ".", { plain = true })))() end
+  end
+  error("no button shows " .. icon, 2)
+end
+
+---Closes tab `tabnr` while it is open and not the last tab.
+---@param tabnr                         integer
+---@return nil
+local function close_tab(tabnr)
+  if vim.api.nvim_tabpage_is_valid(tabnr) and #vim.api.nvim_list_tabpages() > 1 then
+    vim.cmd("tabclose " .. vim.api.nvim_tabpage_get_number(tabnr))
+  end
+end
+
+---Opens a normal tab, as the user's own tabs are, on a scratch buffer and enters it; the case closes it.
+---@param t                             __test__.support.Harness
+---@return integer tabnr
+function M.normal_tab(t)
+  local tabnr = vim.api.nvim_open_tabpage(t:buffer(), true, {})
+  vim.t[tabnr].tabtype = stl.e.TabTypeEnum.NORMAL
+  t:defer(function()
+    close_tab(tabnr)
+  end)
+  return tabnr
+end
+
+---Calls `open`, which opens a file, and returns the tab it leaves current, whether that tab is one it added, and the
+---buffer of the file. The case closes the tab it added and the buffer.
+---@param t                             __test__.support.Harness
+---@param open                          fun(): nil
+---@return integer tabnr
+---@return boolean added
+---@return integer bufnr
+function M.open_file(t, open)
+  local tabnrs = vim.api.nvim_list_tabpages()
+  open()
+  local tabnr, bufnr = vim.api.nvim_get_current_tabpage(), vim.api.nvim_get_current_buf()
+  local added = not vim.list_contains(tabnrs, tabnr)
+  t:defer(function()
+    if added then close_tab(tabnr) end
+    if vim.api.nvim_buf_is_valid(bufnr) then vim.api.nvim_buf_delete(bufnr, { force = true }) end
+  end)
+  return tabnr, added, bufnr
+end
+
 ---The rows the present commit sign marks in `bufnr`.
 ---@param bufnr                         integer
 ---@return integer[]
@@ -395,7 +477,7 @@ function M.commits_pane(t, commits, current, height, enter)
   end)
   local bufnr = require("era.m.diffview.pane.commits").create_buffer()
   local winnr = float(t, bufnr, 60, height, enter)
-  local state = require("era.m.diffview.view.commits.state").State.new(vim.api.nvim_get_current_tabpage(), false)
+  local state = require("era.m.diffview.view.commits.state").State.new(vim.api.nvim_get_current_tabpage())
   t:defer(function()
     state:dispose()
   end)

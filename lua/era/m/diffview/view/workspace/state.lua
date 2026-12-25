@@ -9,7 +9,6 @@ local M = {}
 ---@class era.m.diffview.view.workspace.State
 ---@field public tabnr                   integer
 ---@field public layout_type             integer                         Current layout (1-3)
----@field public fold_unchanged          boolean                         Current diff fold policy
 ---@field public entries                 stl.c.Observable                Observable<era.m.diffview.IFileEntry[]>
 ---@field public current_entry           stl.c.Observable                Observable<era.m.diffview.IFileEntry|nil>
 ---@field protected _disposed            boolean
@@ -20,14 +19,12 @@ State.__index = State
 
 ---Create a new workspace state instance
 ---@param tabnr                          integer
----@param fold_unchanged                 boolean
 ---@return era.m.diffview.view.workspace.State
-function State.new(tabnr, fold_unchanged)
+function State.new(tabnr)
   local self = setmetatable({}, State)
 
   self.tabnr = tabnr
   self.layout_type = 1 -- Default: changes + sbs
-  self.fold_unchanged = fold_unchanged
 
   self.entries = stl.c.Observable.from_value({})
   self.current_entry = stl.c.Observable.from_value(nil)
@@ -90,22 +87,6 @@ function State:find_entry(filepath, stage_type)
     if entry.filepath == filepath and entry.stage_type == stage_type then return entry end
   end
   return nil
-end
-
-----------------------------------------------------------------------------------------------------
--- Layout management
-----------------------------------------------------------------------------------------------------
-
----Whether unchanged diff hunks are folded in this view.
----@return boolean
-function State:get_fold_unchanged()
-  return self.fold_unchanged
-end
-
----Set whether unchanged diff hunks are folded in this view.
----@param fold_unchanged                 boolean
-function State:set_fold_unchanged(fold_unchanged)
-  self.fold_unchanged = fold_unchanged
 end
 
 ----------------------------------------------------------------------------------------------------

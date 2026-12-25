@@ -1,9 +1,12 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local diffview = require("__test__.specs.era.m.diffview._support.diffview")
+local fs = require("__test__.support.fs")
 local git = require("__test__.support.git")
 local Session = require("era.m.diffview.session")
+local commits_action = require("era.m.diffview.view.commits.action")
 local commits_view = require("era.m.diffview.view.commits.view")
+local pane_filetree = require("era.m.diffview.pane.filetree")
 local pane_sbs = require("era.m.diffview.pane.sbs")
 local workspace_view = require("era.m.diffview.view.workspace.view")
 
@@ -53,7 +56,7 @@ local function winopts_reopened(bufnr)
   return result
 end
 
-t:test("opening selects the first file in panel order and seeds both states with the default folds", function()
+t:test("opening selects the first file in panel order and seeds the fold policy of the tab with the default", function()
   diffview.repository(t)
   local session = diffview.open_workspace(t)
   t.wait_until(function()
@@ -64,8 +67,8 @@ t:test("opening selects the first file in panel order and seeds both states with
   t.assert_eq("c.txt", session.state:get_current_entry().filepath)
   t.assert_eq(session.layout.changes.staged.winnr, vim.api.nvim_get_current_win(), "the cursor starts in Staged")
   local fold_unchanged = dot.context.diffview.flag_fold_unchanges:snapshot()
-  t.assert_eq(fold_unchanged, session.state:get_fold_unchanged(), "workspace folds")
-  t.assert_eq(fold_unchanged, session.history.state:get_fold_unchanged(), "History folds")
+  t.assert_eq(fold_unchanged, session:get_fold_unchanged(), "the tab folds")
+  t.assert_eq(fold_unchanged, session.history:get_fold_unchanged(), "History folds with the tab")
 end)
 
 t:test("opening again returns to the workspace, and a log without a path opens its own tab", function()
@@ -146,6 +149,159 @@ t:test("refreshing a workspace updates Changes and History together", function()
   t.assert_eq(1, history, "History")
 end)
 
+---Waits until the list panes of `bufnrs` have `line_counts` lines, pane by pane, as `shape` lays them out.
+---@param bufnrs                        integer[]
+---@param line_counts                   integer[]
+---@param shape                         string
+---@return nil
+local function await_line_counts(bufnrs, line_counts, shape)
+  t.wait_until(function()
+    for index, bufnr in ipairs(bufnrs) do
+      if vim.api.nvim_buf_line_count(bufnr) ~= line_counts[index] then return false end
+    end
+    return true
+  end, 5000, shape)
+end
+
+t:test("t2 and t3 in Changes or History lay out both panes and refresh the tabline", function()
+  diffview.panel_flags(t, "tree", true)
+  local root = diffview.committed(t, { ["a/b/c.lua"] = { "base" } })
+  fs.write(root .. "/a/b/c.lua", { "changed" })
+  local session = diffview.open_workspace(t)
+  local history = session.history
+  t.await(stl.async.run_future(function()
+    commits_action.__expand_commit__(history, history.state:get_commits()[1])
+  end))
+  local dirty = 0
+  t:patch_table(dot.state.status.dirtier_tabline, "mark_dirty", function()
+    dirty = dirty + 1
+  end)
+  local changes_bufnr = assert(session.layout.changes.unstaged.bufnr)
+  local history_bufnr = assert(session.layout.history.commits_bufnr)
+  local bufnrs = { changes_bufnr, history_bufnr }
+  local marks = {} ---@type integer[]
+  ---@param bufnr                       integer
+  ---@param key                         string
+  ---@return nil
+  local function toggle(bufnr, key)
+    local before = dirty
+    assert(diffview.mapping(bufnr, key), key).callback()
+    marks[#marks + 1] = dirty - before
+  end
+
+  -- Compact paths show a/b in one row; History lists the files under their commit.
+  await_line_counts(bufnrs, { 2, 3 }, "the tree with compact paths")
+  toggle(changes_bufnr, "t2")
+  await_line_counts(bufnrs, { 1, 2 }, "the list after t2 in Changes")
+  toggle(history_bufnr, "t2")
+  await_line_counts(bufnrs, { 2, 3 }, "the tree after t2 in History")
+  toggle(changes_bufnr, "t3")
+  await_line_counts(bufnrs, { 3, 4 }, "full paths after t3 in Changes")
+  toggle(history_bufnr, "t3")
+  await_line_counts(bufnrs, { 2, 3 }, "compact paths after t3 in History")
+  t.assert_eq("1,1,1,1", table.concat(marks, ","), "each toggle marks the tabline for a redraw")
+end)
+
+t:test("t2 and t3 in the Filetree of layout 5 lay it out at once", function()
+  diffview.panel_flags(t, "tree", true)
+  diffview.committed(t, { ["a/b/c.lua"] = { "base" } })
+  local session = diffview.open_log(t, { layout = 5 })
+  commits_action.__select_commit_for_filetree__(session, session.state:get_commits()[1])
+  local filetree_bufnr = assert(session.layout.filetree_bufnr)
+  local bufnrs = { filetree_bufnr }
+
+  await_line_counts(bufnrs, { 2 }, "the tree with compact paths")
+  assert(diffview.mapping(filetree_bufnr, "t2")).callback()
+  await_line_counts(bufnrs, { 1 }, "the list after t2")
+  assert(diffview.mapping(filetree_bufnr, "t2")).callback()
+  await_line_counts(bufnrs, { 2 }, "the tree after t2 again")
+  assert(diffview.mapping(filetree_bufnr, "t3")).callback()
+  await_line_counts(bufnrs, { 3 }, "full paths after t3")
+end)
+
+t:test("t2 and t3 in the Commits pane of layout 1 lay it out at once", function()
+  diffview.panel_flags(t, "tree", true)
+  diffview.committed(t, { ["a/b/c.lua"] = { "base" } })
+  local session = diffview.open_log(t, { layout = 1 })
+  t.await(stl.async.run_future(function()
+    commits_action.__expand_commit__(session, session.state:get_commits()[1])
+  end))
+  local commits_bufnr = assert(session.layout.commits_bufnr)
+  local bufnrs = { commits_bufnr }
+
+  -- The commit lists its files under it; compact paths show a/b in one row.
+  await_line_counts(bufnrs, { 3 }, "the tree with compact paths")
+  assert(diffview.mapping(commits_bufnr, "t2")).callback()
+  await_line_counts(bufnrs, { 2 }, "the list after t2")
+  assert(diffview.mapping(commits_bufnr, "t2")).callback()
+  await_line_counts(bufnrs, { 3 }, "the tree after t2 again")
+  assert(diffview.mapping(commits_bufnr, "t3")).callback()
+  await_line_counts(bufnrs, { 4 }, "full paths after t3")
+end)
+
+---Waits until the Filetree of `session` has `line_count` lines and lists `paths`, the files of its rows joined by commas,
+---as `shape` lays them out.
+---@param session                       era.m.diffview.CommitsSession
+---@param paths                         string
+---@param line_count                    integer
+---@param shape                         string
+---@return nil
+local function await_filetree(session, paths, line_count, shape)
+  local bufnr = assert(session.layout.filetree_bufnr)
+  t.wait_until(function()
+    local listed = {} ---@type string[]
+    for lnum = 1, vim.api.nvim_buf_line_count(bufnr) do
+      local entry = pane_filetree.get_entry_at_line(bufnr, lnum)
+      if entry then listed[#listed + 1] = entry.filepath end
+    end
+    return vim.api.nvim_buf_line_count(bufnr) == line_count and table.concat(listed, ",") == paths
+  end, 5000, shape)
+end
+
+---A log in layout 5 of a repository whose base commit adds a/b/c.lua and whose newest commit, the current one, adds
+---x.txt.
+---@return era.m.diffview.CommitsSession
+local function filetree_log()
+  diffview.panel_flags(t, "tree", true)
+  local root = diffview.committed(t, { ["a/b/c.lua"] = { "base" } })
+  fs.write(root .. "/x.txt", { "newest" })
+  git.commit(root, "newest")
+  return diffview.open_log(t, { layout = 5 })
+end
+
+t:test("t2, <C-j> and <C-k> in the Filetree of layout 5 list the files of the current commit", function()
+  local session = filetree_log()
+  local filetree_bufnr = assert(session.layout.filetree_bufnr)
+
+  -- No selection has loaded the files of the current commit yet.
+  assert(diffview.mapping(filetree_bufnr, "t2")).callback()
+  await_filetree(session, "x.txt", 1, "the files of the newest commit in the list after t2")
+  assert(diffview.mapping(filetree_bufnr, "<C-j>")).callback()
+  await_filetree(session, "a/b/c.lua", 1, "the files of the base commit in the list")
+  assert(diffview.mapping(filetree_bufnr, "t2")).callback()
+  await_filetree(session, "a/b/c.lua", 2, "the files of the base commit in the tree with compact paths after t2")
+  assert(diffview.mapping(filetree_bufnr, "<C-k>")).callback()
+  await_filetree(session, "x.txt", 1, "the files of the newest commit again")
+end)
+
+t:test("g/ in layout 5 lists the files of the commit it finds in the Filetree", function()
+  local session = filetree_log()
+  local dirty = 0
+  t:patch_table(dot.state.status.dirtier_tabline, "mark_dirty", function()
+    dirty = dirty + 1
+  end)
+  t:patch_table(vim.ui, "input", function(_, on_confirm)
+    on_confirm("base")
+  end)
+
+  assert(diffview.mapping(assert(session.layout.commits_bufnr), "g/")).callback()
+  await_filetree(session, "a/b/c.lua", 2, "the files of the base commit")
+  -- The search marks the tabline last, once it has moved the cursor to the commit.
+  t.wait_until(function()
+    return dirty > 0
+  end, 5000, "the finished search")
+end)
+
 t:test("Git index events refresh Changes only when stale, and broader events always", function()
   diffview.repository(t)
   local session = diffview.open_workspace(t)
@@ -209,6 +365,111 @@ t:test("History and Changes previews hand the shared panes to the latest one", f
 
   session:close()
   t.assert_false(changes[2].is_current(), "a closed session owns no preview")
+end)
+
+t:test("fold keys in Changes, History and the preview share one policy, which every selection applies", function()
+  local default = dot.context.diffview.flag_fold_unchanges
+  local initial = default:snapshot() ---@type boolean
+  t:defer(function()
+    default:next(initial)
+  end)
+  default:next(true)
+  ---Forty lines with `edited` changed, so the unchanged lines around it fold.
+  ---@param edited                      ?integer
+  ---@return string[]
+  local function lines(edited)
+    local result = {} ---@type string[]
+    for lnum = 1, 40 do
+      result[lnum] = lnum == edited and "edited" or ("line " .. lnum)
+    end
+    return result
+  end
+  local root = diffview.committed(t, { ["f.txt"] = lines() })
+  fs.write(root .. "/f.txt", lines(20))
+  git.run(root, { "commit", "-qam", "second" })
+  fs.write(root .. "/f.txt", lines(5))
+  local session = diffview.open_workspace(t)
+  local history = session.history
+  local commit = history.state:get_commits()[1]
+  t.await(stl.async.run_future(function()
+    commits_action.__expand_commit__(history, commit)
+  end))
+  local changes_bufnr = assert(session.layout.changes.unstaged.bufnr)
+  local history_bufnr = assert(session.layout.history.commits_bufnr)
+
+  ---Previews the commit's f.txt from History.
+  ---@return nil
+  local function select_history()
+    t.await(stl.async.run_future(function()
+      commits_view.open_entry(history, commit, assert(commit.files[1]))
+    end))
+  end
+  ---Presses `key` in the preview, as its shared mapping resolves it in this tab.
+  ---@param key                         string
+  ---@return nil
+  local function press_in_preview(key)
+    for _, keymap in ipairs(session:sbs_keymaps()) do
+      if keymap.key == key then return keymap.callback() end
+    end
+    error("no preview key " .. key)
+  end
+  ---Whether the preview folds unchanged lines once the fold work it scheduled has run.
+  ---@return boolean
+  local function folded()
+    t.drain()
+    t.drain()
+    local levels = {} ---@type integer[]
+    for _, winnr in ipairs({ session.layout.sbs_left_winnr, session.layout.sbs_right_winnr }) do
+      levels[#levels + 1] = vim.api.nvim_get_option_value("foldlevel", { win = winnr, scope = "local" })
+    end
+    t.assert_eq(levels[1] == 0, levels[2] == 0, "both sides fold alike")
+    return levels[1] == 0
+  end
+
+  select_history()
+  t.assert_true(folded(), "History shows the default")
+  assert(diffview.mapping(changes_bufnr, "tz")).callback()
+  t.assert_false(default:snapshot(), "tz in Changes flips the default")
+  t.assert_false(folded(), "tz in Changes applies to the History preview")
+  select_history()
+  t.assert_false(folded(), "History selects with the policy tz in Changes set")
+
+  assert(diffview.mapping(history_bufnr, "zM")).callback()
+  select_history()
+  t.assert_true(folded(), "History selects with the policy zM in History set, not with the default")
+  preview(session, "f.txt", "unstaged")
+  t.assert_true(folded(), "Changes select with the policy zM in History set")
+  t.assert_false(default:snapshot(), "zM keeps the default")
+
+  press_in_preview("zR")
+  select_history()
+  t.assert_false(folded(), "History selects with the policy zR in the preview set")
+  press_in_preview("tz")
+  t.assert_true(default:snapshot(), "tz in the History preview flips the default")
+  preview(session, "f.txt", "unstaged")
+  t.assert_true(folded(), "Changes select with the policy tz in the History preview set")
+end)
+
+t:test("each tab copies the default fold policy when it opens, and its fold keys leave the other tabs alone", function()
+  local default = dot.context.diffview.flag_fold_unchanges
+  local initial = default:snapshot() ---@type boolean
+  t:defer(function()
+    default:next(initial)
+  end)
+  diffview.repository(t)
+  default:next(false)
+  local workspace = diffview.open_workspace(t)
+  default:next(true)
+  local log = diffview.open_log(t, { layout = 1 })
+  t.assert_eq(false, workspace:get_fold_unchanged(), "the workspace copies the default it opened with")
+  t.assert_eq(true, log:get_fold_unchanged(), "the log copies the default it opened with")
+
+  assert(diffview.mapping(assert(workspace.layout.changes.unstaged.bufnr), "zM")).callback()
+  t.assert_eq(true, workspace:get_fold_unchanged(), "zM closes the folds of the workspace")
+  t.assert_eq(true, log:get_fold_unchanged(), "zM in the workspace leaves the log")
+  assert(diffview.mapping(assert(log.layout.commits_bufnr), "zR")).callback()
+  t.assert_eq(false, log:get_fold_unchanged(), "zR opens the folds of the log")
+  t.assert_eq(true, workspace:get_fold_unchanged(), "zR in the log leaves the workspace")
 end)
 
 t:test("previews take the filetype of their file without turning on filetype detection", function()

@@ -156,6 +156,7 @@ end
 ---@field public toggle_files           fun(self: era.m.diffview.Session): nil
 ---@field protected _cleanups           (fun(): nil)[]
 ---@field protected _closed             boolean
+---@field protected _fold_unchanged     boolean
 local Session = {}
 Session.__index = Session
 
@@ -163,6 +164,19 @@ Session.__index = Session
 ---@return nil
 function Session:on_close(cleanup)
   self._cleanups[#self._cleanups + 1] = cleanup
+end
+
+---Whether previews fold unchanged lines. The tab has this one policy: the fold keys of every pane set it, and a file
+---selected in any pane shows with it.
+---@return boolean
+function Session:get_fold_unchanged()
+  return self._fold_unchanged
+end
+
+---@param fold_unchanged                boolean
+---@return nil
+function Session:set_fold_unchanged(fold_unchanged)
+  self._fold_unchanged = fold_unchanged
 end
 
 ---Releases what the session registered; reports whether this call closed it.
@@ -205,6 +219,24 @@ end
 ---@return nil
 function History:render_winline()
   workspace_winline.render_history(self)
+end
+
+---History previews and its fold keys use the fold policy of the workspace tab.
+---@return boolean
+function History:get_fold_unchanged()
+  return self.workspace:get_fold_unchanged()
+end
+
+---@param fold_unchanged                boolean
+---@return nil
+function History:set_fold_unchanged(fold_unchanged)
+  self.workspace:set_fold_unchanged(fold_unchanged)
+end
+
+---The panel flags History toggles also lay out Changes.
+---@return nil
+function History:render_panes()
+  self.workspace:render_panes()
 end
 
 ---@return nil
@@ -281,6 +313,12 @@ function WorkspaceSession:refresh()
   stl.async.run(function()
     commits_action.refresh(self.history)
   end)
+end
+
+---@return nil
+function WorkspaceSession:render_panes()
+  workspace_view.render_changes(self)
+  commits_view.render_commits(self.history)
 end
 
 ---@return nil
@@ -457,6 +495,13 @@ function CommitsSession:refresh()
   end)
 end
 
+---The Filetree lists the files of the current commit, which the action loads when they are missing.
+---@return nil
+function CommitsSession:render_panes()
+  commits_view.render_commits(self)
+  commits_action.render_filetree(self)
+end
+
 ---@return nil
 function CommitsSession:reveal()
   commits_action.reveal(self)
@@ -552,7 +597,6 @@ function M.open_workspace(opts)
   end
 
   watch_tabs()
-  local fold_unchanged = dot.context.diffview.flag_fold_unchanges:snapshot() ---@type boolean
   local layout = workspace_view.create_layout(opts and opts.layout or 1)
   -- History previews share the workspace panes, so they share its loader.
   local loader = Loader.new(stl.git.info)
@@ -562,15 +606,16 @@ function M.open_workspace(opts)
     tabnr = layout.tabnr,
     layout = layout,
     loader = loader,
-    state = WorkspaceState.new(layout.tabnr, fold_unchanged),
+    state = WorkspaceState.new(layout.tabnr),
     pending_discards = {},
     _cleanups = {},
     _closed = false,
+    _fold_unchanged = dot.context.diffview.flag_fold_unchanges:snapshot(),
   }, WorkspaceSession)
   session.history = setmetatable({
     layout = layout.history,
     loader = loader,
-    state = CommitsState.new(layout.tabnr, fold_unchanged),
+    state = CommitsState.new(layout.tabnr),
     workspace = session,
   }, History)
   sessions[session.tabnr] = session
@@ -624,10 +669,11 @@ function M.open_log(opts)
     tabnr = layout.tabnr,
     layout = layout,
     loader = Loader.new(stl.git.info),
-    state = CommitsState.new(layout.tabnr, dot.context.diffview.flag_fold_unchanges:snapshot()),
+    state = CommitsState.new(layout.tabnr),
     _preview_generation = 0,
     _cleanups = {},
     _closed = false,
+    _fold_unchanged = dot.context.diffview.flag_fold_unchanges:snapshot(),
   }, CommitsSession)
   if path then session.state:set_path_filter(path) end
   sessions[session.tabnr] = session

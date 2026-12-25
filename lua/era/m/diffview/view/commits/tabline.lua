@@ -1,5 +1,4 @@
 local config = require("era.m.diffview.config")
-local commits_view = require("era.m.diffview.view.commits.view")
 
 ---@param tabnr                         ?integer
 ---@return era.m.diffview.CommitsSession|nil
@@ -77,13 +76,8 @@ end
 ---@return string
 local function get_cb_viewtype()
   return get_or_create_callback("commits_viewtype", function()
-    local current = dot.context.diffview.flag_panel_viewtype:snapshot() ---@type stl.m.diffview.PanelViewTypeEnum
-    local next_viewtype = current == "tree" and "list" or "tree" ---@type stl.m.diffview.PanelViewTypeEnum
-    dot.context.diffview.flag_panel_viewtype:next(next_viewtype)
-
-    -- Re-render commits pane
     local session = session_of()
-    if session then commits_view.render_commits(session) end
+    if session then require("era.m.diffview.view.commits.action").toggle_viewtype(session) end
   end)
 end
 
@@ -91,12 +85,8 @@ end
 ---@return string
 local function get_cb_foldempty()
   return get_or_create_callback("commits_foldempty", function()
-    local current = dot.context.diffview.flag_foldempty:snapshot() ---@type boolean
-    dot.context.diffview.flag_foldempty:next(not current)
-
-    -- Re-render commits pane
     local session = session_of()
-    if session then commits_view.render_commits(session) end
+    if session then require("era.m.diffview.view.commits.action").toggle_foldempty(session) end
   end)
 end
 

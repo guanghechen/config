@@ -47,6 +47,49 @@ function M.is_worktree_buffer(bufnr)
   return vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == ""
 end
 
+---Opens `filepath` in the first normal tab other than the current one, or in a new normal tab when `new_tab` is set
+---or there is no such tab. The path is absolute: `:edit` would read a leading `+cmd` or `++opt` of a relative one.
+---@param filepath                      string
+---@param new_tab                       boolean
+---@return nil
+function M.open_file(filepath, new_tab)
+  local current_tabnr = vim.api.nvim_get_current_tabpage() ---@type integer
+  if not new_tab then
+    for _, tabnr in ipairs(vim.api.nvim_list_tabpages()) do
+      local tabtype = vim.t[tabnr].tabtype ---@type stl.e.TabTypeEnum|nil
+      if tabnr ~= current_tabnr and (not tabtype or tabtype == stl.e.TabTypeEnum.NORMAL) then
+        vim.api.nvim_set_current_tabpage(tabnr)
+        -- Without `magic` the name is literal: Ex would expand `#`, `%` and `$NAME` in it.
+        vim.cmd.edit({ filepath, magic = { file = false } })
+        return
+      end
+    end
+  end
+  vim.cmd.tabnew({ filepath, magic = { file = false } })
+  vim.t[vim.api.nvim_get_current_tabpage()].tabtype = stl.e.TabTypeEnum.NORMAL
+end
+
+----------------------------------------------------------------------------------------------------
+-- Panel flags
+----------------------------------------------------------------------------------------------------
+
+---Flips a flag every list pane reads, the tree/list viewtype or compact directory paths, then renders the list panes
+---of the tab of `ctx` and marks its tabline, which shows the flag, for a redraw.
+---@param ctx                           era.m.diffview.view.workspace.IContext|era.m.diffview.view.commits.IContext
+---@param name                          "viewtype"|"foldempty"
+---@return nil
+function M.toggle_panel_flag(ctx, name)
+  if name == "viewtype" then
+    local flag = dot.context.diffview.flag_panel_viewtype
+    flag:next(flag:snapshot() == "tree" and "list" or "tree")
+  else
+    local flag = dot.context.diffview.flag_foldempty
+    flag:next(not flag:snapshot())
+  end
+  ctx:render_panes()
+  dot.state.status.dirtier_tabline:mark_dirty()
+end
+
 ----------------------------------------------------------------------------------------------------
 -- Git object utilities
 ----------------------------------------------------------------------------------------------------
