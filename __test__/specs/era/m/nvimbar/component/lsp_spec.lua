@@ -57,4 +57,34 @@ t:test("a breadcrumb click jumps to its symbol however far down the file it is",
   end
 end)
 
+t:test("the client list leaves out the cspell client that serves lint fixes", function()
+  local bufnr = t:buffer()
+  local Cspell = require("era.m.lsp.cspell")
+  bootstrap.with_global(t, "era", { m = { lsp = { cspell = Cspell } } })
+  bootstrap.with_global(t, "stl", {
+    icon = { lsp = {} },
+    nvim = {
+      buf = {
+        is_valid = function()
+          return true
+        end,
+      },
+    },
+  })
+  -- The component lists clients only once vim.lsp has loaded them.
+  t:patch_table(package.loaded, "vim.lsp.client", package.loaded["vim.lsp.client"] or {})
+  t:patch_table(vim.lsp, "get_clients", function()
+    return {
+      { name = "lua_ls", attached_buffers = { [bufnr] = true } },
+      { name = Cspell.CLIENT_NAME, attached_buffers = { [bufnr] = true } },
+    }
+  end)
+
+  local component = Lsp.client("statusline")
+  local snapshot = component.refresh({ bufnr = bufnr })
+
+  t.assert_same({ "lua_ls" }, snapshot.client_names, "client names")
+  t.assert_false(component.will_change({ bufnr = bufnr }, nil, snapshot), "client names unchanged")
+end)
+
 t:run()

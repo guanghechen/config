@@ -13,8 +13,11 @@ bootstrap.with_global(t, "stl", {
   },
 })
 
-t:patch_table(package.loaded, "era.m.lsp.action", {
-  code_action = function() end,
+local cspell_dressed = false ---@type boolean
+t:patch_table(package.loaded, "era.m.lsp.cspell", {
+  dressing = function()
+    cspell_dressed = true
+  end,
 })
 t:patch_table(package.loaded, "era.m.lsp.diagnostic", {
   setup = function() end,
@@ -65,7 +68,6 @@ t:test("dressing: enables LSPs for existing and future buffers without re-editin
       error("injected enable failure")
     end
   end)
-  t:patch_table(vim.lsp.buf, "code_action", vim.lsp.buf.code_action)
   t:patch_table(vim.cmd, "edit", function()
     edits = edits + 1
   end)
@@ -85,6 +87,7 @@ t:test("dressing: enables LSPs for existing and future buffers without re-editin
   end
 
   Lsp.dressing()
+  t.assert_true(cspell_dressed, "cspell fixes are served")
   step()
   on_filetype("templ")
   step()

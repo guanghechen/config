@@ -4,7 +4,7 @@ local __module_name__ = "era.m.lsp" ---@type string
 
 ---@class era.m.lsp.__mods
 local __mods = {
-  action = "era.m.lsp.action",
+  cspell = "era.m.lsp.cspell",
   diagnostic = "era.m.lsp.diagnostic",
   event = "era.m.lsp.event",
   fn = "era.m.lsp.fn",
@@ -15,7 +15,7 @@ local __mods = {
 
 ---@class era.m.lsp
 ---@field public __mods                 era.m.lsp.__mods
----@field public action                 era.m.lsp.action
+---@field public cspell                 era.m.lsp.cspell
 ---@field public diagnostic             era.m.lsp.diagnostic
 ---@field public event                  era.m.lsp.event
 ---@field public fn                     era.m.lsp.fn
@@ -113,7 +113,7 @@ end
 function M.dressing()
   M.event.dressing()
   M.diagnostic.setup()
-  vim.lsp.buf.code_action = M.action.code_action
+  M.cspell.dressing()
 
   vim.api.nvim_create_autocmd("FileType", {
     group = stl.nvim.fn.augroup(__module_name__ .. ".dressing"),

@@ -144,9 +144,11 @@ function M.apply_cspell_suggestion(bufnr, lnum, col, suggestion)
   })
 end
 
+---Adds `word`, or the word under the cursor, to the nearest cspell dictionary.
+---@param word                          ?string
 ---@return nil
-function M.spellcheck_register()
-  local word = word_under_cursor()
+function M.spellcheck_register(word)
+  word = word or word_under_cursor()
   if word == nil then return end
 
   local bufnr = vim.api.nvim_get_current_buf() ---@type integer
