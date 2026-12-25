@@ -337,6 +337,13 @@ function M.get_capabilities()
   end
   completion.insertTextMode = 1
 
+  -- on_attach counts the clients of these methods once, as they attach, so servers must declare the methods in their
+  -- initialize result. Allowed to register a method dynamically, dartls registers inlay hints only after attaching.
+  for _, name in ipairs({ "codeLens", "documentHighlight", "documentSymbol", "foldingRange", "inlayHint" }) do
+    local capability = text_document[name] --[[@as { dynamicRegistration?: boolean }]]
+    capability.dynamicRegistration = false
+  end
+
   return capabilities
 end
 

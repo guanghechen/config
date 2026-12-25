@@ -186,6 +186,14 @@ t:test("capabilities: include completion deltas without loading completion", fun
   t.assert_eq(0, completion_loads, "completion load count")
 end)
 
+t:test("capabilities: refuse dynamic registration of the methods on_attach counts", function()
+  local text_document = Event.get_capabilities().textDocument
+  for _, name in ipairs({ "codeLens", "documentHighlight", "documentSymbol", "foldingRange", "inlayHint" }) do
+    ---@diagnostic disable-next-line: need-check-nil
+    t.assert_eq(false, text_document[name].dynamicRegistration, name)
+  end
+end)
+
 t:test("keymaps: reconcile dynamic capability changes with bounded writes", function()
   local bufnr = new_buffer() ---@type integer
   local client = add_client(bufnr, "tailwindcss")
@@ -455,6 +463,29 @@ for _, has_folds in ipairs({ true, false }) do
     t.assert_eq(expected, vim.wo[winnr].foldexpr, "hidden attachment uses only available syntax folds")
   end)
 end
+
+t:test("inlay hints: show from attach for a server that registers them once initialized when allowed", function()
+  local calls = {} ---@type string[]
+  t:patch_table(vim.lsp.inlay_hint, "enable", function(enable, filter)
+    calls[#calls + 1] = tostring(enable) .. "@" .. tostring(filter.bufnr)
+  end)
+  local bufnr = new_buffer(true) ---@type integer
+  -- Like dartls, the server declares inlay hints in its initialize result only when the client refuses dynamic
+  -- registration; otherwise it registers them after on_attach has run.
+  local inlay_hint = Event.get_capabilities().textDocument.inlayHint --[[@as lsp.InlayHintClientCapabilities]]
+  local declared = inlay_hint.dynamicRegistration ~= true ---@type boolean
+  local client = add_client(bufnr, "dartls", { [Methods.textDocument_inlayHint] = declared })
+  Event.on_attach(client, bufnr)
+  if not declared then
+    vim.lsp.handlers[Methods.client_registerCapability](nil, {
+      registrations = { { id = "inlay-hint", method = Methods.textDocument_inlayHint } },
+      ---@diagnostic disable-next-line: missing-fields
+    }, { client_id = client.id })
+  end
+
+  t.assert_eq(1, vim.b[bufnr].support_inlayhint, "inlay hint support")
+  t.assert_same({ "true@" .. bufnr }, calls, "inlay hint calls")
+end)
 
 t:test("inlay hints: pause in the buffer being typed in and resume once the mode settles outside typing", function()
   local switch = true ---@type boolean
