@@ -50,4 +50,39 @@ t:test("commit files: a renamed file is one entry with its previous path and its
   end
 end)
 
+-- Git quotes a path with a quote or a control character, and with core.quotePath, its default, a non-ASCII one.
+t:test("commit files: paths that Git quotes come as they are", function()
+  local root = diffview.committed(t, { ["a.txt"] = { "one" } })
+  git.run(root, { "config", "core.quotePath", "true" })
+  fs.write(root .. "/中文.txt", { "one" })
+  fs.write(root .. '/q"uote.txt', { "one", "two" })
+  git.commit(root, "quoted")
+
+  t.assert_same({ 'A q"uote.txt +2 -0', "A 中文.txt +1 -0" }, summary(files(root, "HEAD")))
+end)
+
+t:test("path history: a path that Git quotes keeps its name and counts through a rename", function()
+  local root = diffview.committed(t, { ['q"uote.txt'] = { "one", "two", "three", "four" } })
+  git.run(root, { "config", "core.quotePath", "true" })
+  git.run(root, { "mv", 'q"uote.txt', "重命名.txt" })
+  fs.write(root .. "/重命名.txt", { "one", "TWO", "three", "four" })
+  git.commit(root, "rename")
+
+  local commits = t.await(stl.async.run_future(function()
+    return data.fetch_log_page(1, 100, "重命名.txt")
+  end))
+
+  local rows = vim.tbl_map(function(commit)
+    return string.format(
+      "%s %s %s +%s -%s",
+      commit.message,
+      commit.file_status,
+      commit.filepath,
+      commit.file_insertions,
+      commit.file_deletions
+    )
+  end, commits)
+  t.assert_same({ "rename R 重命名.txt +1 -1", 'base A q"uote.txt +4 -0' }, rows)
+end)
+
 t:run()

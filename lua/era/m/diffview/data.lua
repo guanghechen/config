@@ -79,35 +79,25 @@ local function convert_status_entry(entry, stage_type)
   }
 end
 
----@param line                        string
----@return string|nil status, string|nil filepath, string|nil prev_filepath
-local function parse_name_status_line(line)
-  -- Rename/copy format: "R100\told/path\tnew/path" (tab separated)
-  local status_ext, prev, current = line:match("^(%u)%d*\t([^\t]+)\t(.+)$")
-  if status_ext == "R" or status_ext == "C" then return status_ext, current, prev end
-
-  -- Normal format: "M\tfilepath" or "M filepath"
-  local status, filepath = line:match("^(%u)\t(.+)$")
-  if status then return status, filepath, nil end
-
-  status, filepath = line:match("^(%u)%s+(.+)$")
-  if status then return status, filepath, nil end
-
-  return nil, nil, nil
+---Reads the name-status entry that starts at `records[index]` of Git's -z output: a status record, such as `M` or
+---`R100`, then the path, or the source and the path of a rename or copy. Paths come as they are, where Git otherwise
+---quotes ones with non-ASCII bytes, quotes or control characters.
+---@param records                     string[]
+---@param index                       integer
+---@param status_record               ?string                   The status, when another record carries it
+---@return string|nil status, string|nil filepath, string|nil prev_filepath, integer next_index
+local function read_name_status(records, index, status_record)
+  local status = (status_record or records[index] or ""):match("^(%u)%d*$")
+  if status == nil then return nil, nil, nil, index end
+  if status_record == nil then index = index + 1 end
+  if status == "R" or status == "C" then return status, records[index + 1], records[index], index + 2 end
+  return status, records[index], nil, index + 1
 end
 
----@param line                        string
----@return integer|nil ins, integer|nil del, string|nil filepath, string|nil prev_filepath
-local function parse_numstat_line(line)
-  -- Rename/copy format: "10\t5\told/path\tnew/path" (tab separated)
-  local ins_ext, del_ext, prev, current = line:match("^(%d+)\t(%d+)\t([^\t]+)\t(.+)$")
-  if ins_ext and del_ext and current then return tonumber(ins_ext) or 0, tonumber(del_ext) or 0, current, prev end
-
-  -- Normal format: "10\t5\tfilepath"
-  local ins, del, filepath = line:match("^(%d+)\t(%d+)\t(.+)$")
-  if ins and del and filepath then return tonumber(ins) or 0, tonumber(del) or 0, filepath, nil end
-
-  return nil, nil, nil, nil
+---@param result                      stl.git.exec.IResult
+---@return string[]
+local function nul_records(result)
+  return vim.split(table.concat(result.lines, "\n"), "\0", { plain = true })
 end
 
 ---@param entries                      era.m.diffview.IFileEntry[]
@@ -438,6 +428,7 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
     LOG_FORMAT,
     "--name-status",
     "--follow",
+    "-z",
     "--skip=" .. tostring(skip),
     "-n",
     tostring(per_page),
@@ -445,7 +436,7 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
     path_filter,
   }
 
-  local status_result = stl.git.exec.exec(args_status, { cwd = workspace }, token):await()
+  local status_result = stl.git.exec.exec(args_status, { cwd = workspace, raw = true }, token):await()
 
   check_token(token)
 
@@ -453,36 +444,36 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
   local commits_order = {} ---@type string[]
 
   if status_result.code == 0 then
-    local i = 1
-    while i <= #status_result.lines do
-      local line = status_result.lines[i]
-      local commit = parse_log_commit(line)
-      if commit then
-        commit.file_status = nil
-        commit.filepath = nil
-        commit.file_insertions = nil
-        commit.file_deletions = nil
-
-        -- Next non-empty line should be the status line
-        i = i + 1
-        while i <= #status_result.lines do
-          local status_line = status_result.lines[i]
-          if status_line == "" then
-            i = i + 1
-            break
-          end
-          local status, path_current = parse_name_status_line(status_line)
-          if status and path_current then
-            commit.file_status = status
-            commit.filepath = path_current
-          end
-          i = i + 1
-        end
-
-        commits_map[commit.hash] = commit
-        commits_order[#commits_order + 1] = commit.hash
+    -- With -z a commit is the six records of LOG_FORMAT. When it has entries, a newline runs its subject on to the first
+    -- entry's status, and an empty record follows the last entry; otherwise the next commit follows at once.
+    local records, index = nul_records(status_result), 1
+    while index + 5 <= #records do
+      if records[index] == "" then
+        index = index + 1
       else
-        i = i + 1
+        local header = vim.list_slice(records, index, index + 5)
+        local subject, status_record = header[6]:match("^(.-)\n(.*)$")
+        header[6] = subject or header[6]
+        index = index + 6
+        local commit = parse_log_commit(table.concat(header, "\0"))
+        if commit then
+          commit.file_status = nil
+          commit.filepath = nil
+          commit.file_insertions = nil
+          commit.file_deletions = nil
+          commits_map[commit.hash] = commit
+          commits_order[#commits_order + 1] = commit.hash
+        end
+        while status_record ~= nil or (records[index] or "") ~= "" do
+          local status, filepath, _
+          status, filepath, _, index = read_name_status(records, index, status_record)
+          if status == nil then break end
+          if commit and not commit.filepath then
+            commit.file_status = status
+            commit.filepath = filepath
+          end
+          status_record = nil
+        end
       end
     end
   end
@@ -494,6 +485,7 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
     "--pretty=format:%H",
     "--numstat",
     "--follow",
+    "-z",
     "--skip=" .. tostring(skip),
     "-n",
     tostring(per_page),
@@ -501,24 +493,28 @@ function M.__fetch_log_page_with_path__(workspace, skip, per_page, path_filter, 
     path_filter,
   }
 
-  local numstat_result = stl.git.exec.exec(args_numstat, { cwd = workspace }, token):await()
+  local numstat_result = stl.git.exec.exec(args_numstat, { cwd = workspace, raw = true }, token):await()
 
   check_token(token)
 
   if numstat_result.code == 0 then
-    local current_hash = nil ---@type string|nil
-    for _, numstat_line in ipairs(numstat_result.lines) do
-      if numstat_line == "" then
-        current_hash = nil
-      elseif numstat_line:match("^%x+$") then
-        current_hash = numstat_line
-      elseif current_hash then
-        local ins, del, path_current = parse_numstat_line(numstat_line)
-        local commit = path_current and commits_map[current_hash] or nil
-        if ins and del and commit then
-          commit.file_insertions = ins
-          commit.file_deletions = del
-          if not commit.filepath then commit.filepath = path_current end
+    -- With -z a newline runs each hash on to its numstat record; a rename leaves the record's path empty and follows it
+    -- with the source and the path.
+    local records, index = nul_records(numstat_result), 1
+    while index <= #records do
+      local hash, stat = records[index]:match("^(%x+)\n(.*)$")
+      index = index + 1
+      if hash then
+        -- A binary file counts `-` for both.
+        local ins, del, filepath = stat:match("^([%d-]+)\t([%d-]+)\t(.*)$")
+        if filepath == "" then
+          filepath, index = records[index + 1], index + 2
+        end
+        local commit = commits_map[hash]
+        if commit and filepath then
+          commit.file_insertions = tonumber(ins)
+          commit.file_deletions = tonumber(del)
+          if not commit.filepath then commit.filepath = filepath end
         end
       end
     end
@@ -650,20 +646,24 @@ function M.fetch_commit_files(hash, token)
     -- A renamed file is one entry with the path it had, as `git log --follow` reports it, not a deletion and an
     -- addition.
     "-M",
+    "-z",
     "-r",
     hash,
   }
 
-  local result = stl.git.exec.exec(args, { cwd = workspace }, token):await()
+  local result = stl.git.exec.exec(args, { cwd = workspace, raw = true }, token):await()
 
   check_token(token)
 
   local files = {} ---@type era.m.diffview.IFileEntry[]
 
   if result.code == 0 then
-    for _, line in ipairs(result.lines) do
-      local status, filepath, prev_filepath = parse_name_status_line(line)
-      if status and filepath then
+    local records, index = nul_records(result), 1
+    while true do
+      local status, filepath, prev_filepath
+      status, filepath, prev_filepath, index = read_name_status(records, index)
+      if status == nil then break end
+      if filepath and filepath ~= "" then
         ---@type era.m.diffview.IFileEntry
         local entry = {
           filepath = filepath,

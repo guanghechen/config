@@ -75,11 +75,8 @@ t:test("path-filtered history keeps commit topology disabled", function()
   results = {
     {
       code = 0,
-      lines = {
-        log_line("1", "1111", "", "Alice", ":bug: filtered"),
-        "M\tlua/a.lua",
-        "",
-      },
+      -- With -z a newline runs the subject on to the entry's status; raw output arrives as one record.
+      lines = { log_line("1", "1111", "", "Alice", ":bug: filtered") .. "\nM\0lua/a.lua\0" },
       stderr = "",
     },
     { code = 0, lines = {}, stderr = "" },
@@ -92,7 +89,7 @@ t:test("path-filtered history keeps commit topology disabled", function()
   t.assert_nil(commits[1].graph, "filtered commits have no graph")
   t.assert_eq("lua/a.lua", commits[1].filepath, "filtered filepath")
   t.assert_eq(
-    "log --topo-order --pretty=format:%H%x00%h%x00%P%x00%an%x00%ai%x00%s --name-status --follow --skip=0 -n 100 -- lua/a.lua",
+    "log --topo-order --pretty=format:%H%x00%h%x00%P%x00%an%x00%ai%x00%s --name-status --follow -z --skip=0 -n 100 -- lua/a.lua",
     table.concat(calls[1], " "),
     "filtered metadata query"
   )
