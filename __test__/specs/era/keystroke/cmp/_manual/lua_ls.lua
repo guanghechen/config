@@ -56,12 +56,12 @@ t:test("the real server starts with completion support", function()
     vim.api.nvim_set_option_value('filetype', 'lua', { buf = 0 })
     vim.api.nvim_win_set_cursor(0, { 2, 3 })
     require('era.keystroke.cmp').setup()
-    era.m.lsp = { event = require('era.m.lsp.event') }
+    local shared = require('__test__.specs.era.keystroke.cmp._support.runtime').shared_capabilities()
     local config = assert(loadfile(root .. '/lsp/lua_ls.lua'))()
     _G.cmp_smoke_client = vim.lsp.start({
       name = 'lua_ls', cmd = { executable, '--logpath=' .. directory .. '/log' },
       cmd_cwd = directory, root_dir = directory,
-      capabilities = config.capabilities,
+      capabilities = vim.tbl_deep_extend('force', shared, config.capabilities or {}),
       settings = config.settings,
     })
     _G.cmp_smoke_menu = function(needle)

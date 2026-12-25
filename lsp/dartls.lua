@@ -4,7 +4,6 @@
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "dart", "language-server", "--protocol=lsp" },
   filetypes = { "dart" },
   root_markers = {
@@ -30,5 +29,4 @@ return {
       updateImportsOnRename = true,
     },
   },
-  on_attach = era.m.lsp.event.on_attach,
 }

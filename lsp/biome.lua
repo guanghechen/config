@@ -1,6 +1,5 @@
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = function(dispatchers, config)
     local command = era.m.lsp.fn.locate_node_bin(config.root_dir, "biome") or "biome"
     return vim.lsp.rpc.start({ command, "lsp-proxy" }, dispatchers, { cwd = config.root_dir })
@@ -32,5 +31,4 @@ return {
     on_dir(rootdir)
   end,
   workspace_required = true,
-  on_attach = era.m.lsp.event.on_attach,
 }

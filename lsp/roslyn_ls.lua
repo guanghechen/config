@@ -382,8 +382,6 @@ local function on_attach(client, bufnr)
       if client_id == client.id then vim.api.nvim_clear_autocmds({ group = augroup_diagnostics, buf = bufnr }) end
     end,
   })
-
-  era.m.lsp.event.on_attach(client, bufnr)
 end
 
 ---@param client                        vim.lsp.Client
@@ -414,16 +412,12 @@ local function on_init(client)
   end
 end
 
-local capabilities = era.m.lsp.event.get_capabilities()
-capabilities.textDocument.diagnostic = capabilities.textDocument.diagnostic or {}
-capabilities.textDocument.diagnostic.dynamicRegistration = true
-
 -- Roslyn emits metadata files below TMPDIR; resolve macOS's symlink so navigation reuses the project client.
 local resolved_tmpdir = vim.env.TMPDIR and vim.env.TMPDIR ~= "" and vim.uv.fs_realpath(vim.env.TMPDIR) or nil
 
 ---@type vim.lsp.Config
 return {
-  capabilities = capabilities,
+  capabilities = { textDocument = { diagnostic = { dynamicRegistration = true } } },
   cmd = { "roslyn-language-server", "--stdio" },
   cmd_env = {
     TMPDIR = resolved_tmpdir,

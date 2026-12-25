@@ -4,7 +4,6 @@
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = function(dispatchers, config)
     local command = config.root_dir and era.m.lsp.fn.locate_node_bin(config.root_dir, "vscode-css-language-server")
       or "vscode-css-language-server"
@@ -35,5 +34,4 @@ return {
       },
     },
   },
-  on_attach = era.m.lsp.event.on_attach,
 }

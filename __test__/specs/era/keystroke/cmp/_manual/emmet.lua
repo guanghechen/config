@@ -38,12 +38,12 @@ local function editor(prefix)
       return cmp_emmet_session
     end
     require('era.keystroke.cmp').setup()
-    era.m.lsp = { event = require('era.m.lsp.event') }
+    local shared = require('__test__.specs.era.keystroke.cmp._support.runtime').shared_capabilities()
     local config = assert(loadfile(root .. '/lsp/emmet_language_server.lua'))()
     cmp_emmet_client = vim.lsp.start({
       name = 'emmet_language_server', cmd = { executable, '--stdio' },
       cmd_cwd = directory, root_dir = directory,
-      capabilities = config.capabilities, settings = config.settings,
+      capabilities = vim.tbl_deep_extend('force', shared, config.capabilities or {}), settings = config.settings,
     })
   ]],
     root,

@@ -46,7 +46,10 @@
 2. 逐 server 核对 `cmd`、`filetypes`、`root_dir/root_markers`、`workspace_required`、
    `settings/init_options` 和 handlers/lifecycle callbacks 的变化。继续使用原生配置加载方式，
    将上游 helper 调用适配到本地或 Neovim API，避免引入 `lspconfig` runtime 依赖。
-3. 保留本地 filetype 启用映射、capabilities、attach/detach 与 server-specific callbacks。
+3. 保留本地 filetype 启用映射、attach/detach 与 server-specific callbacks。共享 capabilities 由 `era.m.lsp.event`
+   经 `vim.lsp.config('*')` 提供，共享 attach/detach 经 LspAttach/LspDetach 运行。server 文件只写自身的差量
+   capabilities 字面量（形状随上游，内容保留文末本地修正一节记录的差异），不复制整份 capabilities，否则会覆盖 `'*'`
+   中的列表与 dynamicRegistration 设置；也不再接共享 `on_attach`，否则同一 client 会被计数两次。
    涉及 filetypes 或 server 更名时同时检查 `era.m.lsp` 的启用入口；只因上游增加定义不自动启用它。
 4. 对照现有实现与回归用例保留 Node/Deno 准入、`tsc/vtsls` 选择和 workspace SDK、
    Biome/ESLint 共存规则、项目 binary 查找，以及 JSON/YAML schemas 等本地设置。

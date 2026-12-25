@@ -16,8 +16,6 @@ end
 ---@param client                        vim.lsp.Client
 ---@param bufnr                         integer
 local function on_attach(client, bufnr)
-  era.m.lsp.event.on_attach(client, bufnr)
-
   vim.api.nvim_buf_create_user_command(bufnr, "LspDenolsCache", function()
     client:exec_cmd({
       title = "DenolsCache",
@@ -36,7 +34,6 @@ end
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "deno", "lsp" },
   cmd_env = { NO_COLOR = true },
   filetypes = {

@@ -5,8 +5,6 @@
 ---@param client                        vim.lsp.Client
 ---@param bufnr                         integer
 local function on_attach(client, bufnr)
-  era.m.lsp.event.on_attach(client, bufnr)
-
   client.server_capabilities.hoverProvider = false
   client.server_capabilities.completionProvider = nil
 
@@ -32,7 +30,6 @@ end
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "ruff", "server" },
   filetypes = { "python" },
   init_options = {

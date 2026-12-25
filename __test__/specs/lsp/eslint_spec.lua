@@ -13,7 +13,6 @@ bootstrap.with_global(t, "era", {
   m = {
     lsp = {
       fn = require("era.m.lsp.fn"),
-      event = { get_capabilities = vim.lsp.protocol.make_client_capabilities },
     },
   },
 })

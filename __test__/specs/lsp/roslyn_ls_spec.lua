@@ -18,16 +18,6 @@ bootstrap.with_global(t, "stl", {
     },
   },
 })
-bootstrap.with_global(t, "era", {
-  m = {
-    lsp = {
-      event = {
-        get_capabilities = vim.lsp.protocol.make_client_capabilities,
-        on_attach = function() end,
-      },
-    },
-  },
-})
 
 local RoslynConfig = dofile("lsp/roslyn_ls.lua")
 

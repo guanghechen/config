@@ -4,7 +4,6 @@
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "docker-langserver", "--stdio" },
   filetypes = { "dockerfile" },
   root_markers = { "Dockerfile" },
@@ -17,5 +16,4 @@ return {
       },
     },
   },
-  on_attach = era.m.lsp.event.on_attach,
 }

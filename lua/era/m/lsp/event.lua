@@ -2,7 +2,7 @@ local __module_name__ = "era.m.lsp.event" ---@type string
 
 local Methods = vim.lsp.protocol.Methods
 
-local augroup_detach = stl.nvim.fn.augroup("era.m.lsp.event.detach") ---@type integer
+local augroup_attachment = stl.nvim.fn.augroup("era.m.lsp.event.attachment") ---@type integer
 local augroup_foldexpr = stl.nvim.fn.augroup("era.m.lsp.event.foldexpr") ---@type integer
 local augroup_inlayhint = stl.nvim.fn.augroup("era.m.lsp.event.inlayhint") ---@type integer
 local augroup_keymaps = stl.nvim.fn.augroup("era.m.lsp.event.keymaps") ---@type integer
@@ -112,10 +112,13 @@ end
 local KEYMAP_METHODS = {
   ["textDocument/codeAction"] = true,
   ["textDocument/codeLens"] = true,
+  ["textDocument/declaration"] = true,
   ["textDocument/definition"] = true,
+  ["textDocument/hover"] = true,
   ["textDocument/implementation"] = true,
   ["textDocument/references"] = true,
   ["textDocument/rename"] = true,
+  ["textDocument/signatureHelp"] = true,
   ["textDocument/typeDefinition"] = true,
 }
 
@@ -309,7 +312,7 @@ function M.rename_buf(from, to)
 end
 
 ---@return lsp.ClientCapabilities
-function M.get_capabilities()
+local function get_capabilities()
   local capabilities = vim.lsp.protocol.make_client_capabilities() ---@type lsp.ClientCapabilities
   local workspace = capabilities.workspace --[[@as lsp.WorkspaceClientCapabilities]]
   local file_operations = workspace.fileOperations --[[@as lsp.FileOperationClientCapabilities]]
@@ -526,9 +529,19 @@ function M.dressing()
       end
     end,
   })
-  -- Server configs attach through on_attach; LSP config has no detach callback, so the event takes it back.
+  -- Every server config starts from these capabilities. vim.lsp.config deep-merges a config's own capabilities over
+  -- them, replacing values and lists, so a config lists only what differs.
+  vim.lsp.config("*", { capabilities = get_capabilities() })
+  -- Every client attaches through this event, before its config's on_attach, and the detach event takes it back.
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = augroup_attachment,
+    callback = function(args)
+      local client = vim.lsp.get_client_by_id(args.data.client_id) ---@type vim.lsp.Client|nil
+      if client ~= nil then M.on_attach(client, args.buf) end
+    end,
+  })
   vim.api.nvim_create_autocmd("LspDetach", {
-    group = augroup_detach,
+    group = augroup_attachment,
     callback = function(args)
       local client = vim.lsp.get_client_by_id(args.data.client_id) ---@type vim.lsp.Client|nil
       if client ~= nil then M.on_detach(client, args.buf) end
@@ -625,6 +638,7 @@ function M.on_attach(client, bufnr)
   ---@type era.m.lsp.event.IKeymap[]
   local keymaps = {
     {
+      method = "textDocument/hover",
       modes = { "n" },
       key = "K",
       callback = function()
@@ -636,6 +650,7 @@ function M.on_attach(client, bufnr)
       desc = "lsp: hover",
     },
     {
+      method = "textDocument/declaration",
       modes = { "n" },
       key = "gD",
       callback = function()
@@ -645,6 +660,7 @@ function M.on_attach(client, bufnr)
       desc = "lsp: goto declaration",
     },
     {
+      method = "textDocument/signatureHelp",
       modes = { "n" },
       key = "gK",
       callback = function()

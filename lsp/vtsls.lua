@@ -81,8 +81,6 @@ local function on_attach(client, bufnr)
     end)
   end
 
-  era.m.lsp.event.on_attach(client, bufnr)
-
   ---@type stl.t.IKeymap[]
   local keymaps = {
     {
@@ -186,7 +184,6 @@ end
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "vtsls", "--stdio" },
   filetypes = {
     "javascript",

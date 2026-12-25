@@ -4,7 +4,6 @@
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "emmet-language-server", "--stdio" },
   filetypes = {
     "astro",
@@ -21,5 +20,4 @@ return {
     "typescriptreact",
   },
   root_markers = { ".git" },
-  on_attach = era.m.lsp.event.on_attach,
 }

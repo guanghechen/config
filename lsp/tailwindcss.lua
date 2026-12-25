@@ -60,14 +60,11 @@ local function before_init(_, config)
   config.settings.editor.tabSize = config.settings.editor.tabSize or vim.lsp.util.get_effective_tabstop()
 end
 
-local capabilities = era.m.lsp.event.get_capabilities()
-local workspace = capabilities.workspace --[[@as lsp.WorkspaceClientCapabilities]]
-local watched_files = workspace.didChangeWatchedFiles --[[@as lsp.DidChangeWatchedFilesClientCapabilities]]
-watched_files.dynamicRegistration = true
-
 ---@type vim.lsp.Config
 return {
-  capabilities = capabilities,
+  capabilities = {
+    workspace = { didChangeWatchedFiles = { dynamicRegistration = true } },
+  },
   cmd = function(dispatchers, config)
     local command = config.root_dir and era.m.lsp.fn.locate_node_bin(config.root_dir, "tailwindcss-language-server")
       or "tailwindcss-language-server"
@@ -106,5 +103,4 @@ return {
   },
   root_dir = root_dir,
   before_init = before_init,
-  on_attach = era.m.lsp.event.on_attach,
 }

@@ -96,4 +96,22 @@ function M.suggest()
   vim.lsp.commands[command.command](command, { bufnr = vim.api.nvim_get_current_buf() })
 end
 
+---The client capabilities every server config starts from in production: the `*` config that the LSP event dressing
+---sets. `vim.lsp.start` does not merge that config, so the manual checks pass these to their real servers; the shared
+---attach logic stays out of the checks, and the other dressing autocmds do nothing without an attached client.
+---@return lsp.ClientCapabilities
+function M.shared_capabilities()
+  local off = {
+    snapshot = function()
+      return false
+    end,
+  }
+  stl.fn = stl.fn or { observe = function() end }
+  dot.context.lsp = dot.context.lsp or { inlay_hints = off, code_lens = off }
+  require("era.m.lsp.event").dressing()
+  -- A later call finds the event dressed and the group already gone.
+  pcall(vim.api.nvim_del_augroup_by_name, "guanghechen_era.m.lsp.event.attachment")
+  return assert(vim.lsp.config["*"].capabilities)
+end
+
 return M

@@ -4,8 +4,6 @@ local TypeScript = require("era.m.lsp.typescript")
 ---@param bufnr                         integer
 ---@return nil
 local function on_attach(client, bufnr)
-  era.m.lsp.event.on_attach(client, bufnr)
-
   ---@type stl.t.IKeymap[]
   local keymaps = {}
   for _, action in ipairs({
@@ -34,7 +32,6 @@ end
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = function(dispatchers, config)
     local binpath =
       assert(TypeScript.get_tsc_binpath(config.root_dir), "Project TypeScript 7 executable is no longer available")

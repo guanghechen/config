@@ -4,7 +4,6 @@
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "lua-language-server" },
   filetypes = { "lua" },
   root_markers = {
@@ -60,5 +59,4 @@ return {
       },
     },
   },
-  on_attach = era.m.lsp.event.on_attach,
 }

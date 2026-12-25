@@ -14,13 +14,6 @@ bootstrap.with_global(t, "dot", {
     end,
   },
 })
-bootstrap.with_global(t, "era", {
-  m = {
-    lsp = {
-      event = { get_capabilities = vim.lsp.protocol.make_client_capabilities, on_attach = function() end },
-    },
-  },
-})
 
 local config = dofile("lsp/rust_analyzer.lua")
 

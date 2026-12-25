@@ -151,7 +151,12 @@ t:test("dynamic capability changes reconcile the LSP keymaps", function()
   local client = {
     id = 1,
     name = "tailwindcss",
-    methods = {},
+    -- The generic K, gD and gK mappings bind only where a client serves these methods.
+    methods = {
+      ["textDocument/declaration"] = true,
+      ["textDocument/hover"] = true,
+      ["textDocument/signatureHelp"] = true,
+    },
     attached_buffers = { [bufnr] = true },
     server_capabilities = {},
   }

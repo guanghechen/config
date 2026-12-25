@@ -19,8 +19,11 @@ t:patch_table(package.loaded, "era.m.lsp.action", {
 t:patch_table(package.loaded, "era.m.lsp.diagnostic", {
   setup = function() end,
 })
+local event_dressed = false ---@type boolean
 t:patch_table(package.loaded, "era.m.lsp.event", {
-  dressing = function() end,
+  dressing = function()
+    event_dressed = true
+  end,
 })
 
 local Lsp = require("era.m.lsp")
@@ -55,6 +58,7 @@ t:test("dressing: enables LSPs for existing and future buffers without re-editin
     return filetypes[opts.buf] or ""
   end)
   t:patch_table(vim.lsp, "enable", function(names)
+    t.assert_true(event_dressed, "the shared server config and LspAttach exist before a server is enabled")
     batches[#batches + 1] = type(names) == "string" and { names } or vim.list_extend({}, names)
     if fail_next_enable then
       fail_next_enable = false

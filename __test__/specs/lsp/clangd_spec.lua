@@ -1,17 +1,5 @@
-local bootstrap = require("__test__.support.bootstrap")
 local harness = require("__test__.support.harness")
 local t = harness.new()
-
-bootstrap.with_global(t, "era", {
-  m = {
-    lsp = {
-      event = {
-        get_capabilities = vim.lsp.protocol.make_client_capabilities,
-        on_attach = function() end,
-      },
-    },
-  },
-})
 
 local config = dofile("lsp/clangd.lua")
 

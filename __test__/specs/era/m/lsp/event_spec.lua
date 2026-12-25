@@ -128,6 +128,17 @@ local function add_client(bufnr, name, methods)
   return client
 end
 
+---The methods behind the generic K, gD and gK mappings, which bind only where an attached client serves them. A new
+---table each time, since registrations update a fake client's methods in place.
+---@return table<string, boolean>
+local function generic_methods()
+  return {
+    [Methods.textDocument_declaration] = true,
+    [Methods.textDocument_hover] = true,
+    [Methods.textDocument_signatureHelp] = true,
+  }
+end
+
 -- A scratch buffer, or a listed file buffer when `listed` is true, that the fake clients leave before it is deleted
 -- when the case ends.
 ---@param listed                        ?boolean
@@ -167,7 +178,7 @@ local function count_desc(bufnr, desc)
 end
 
 t:test("capabilities: include completion deltas without loading completion", function()
-  local capabilities = Event.get_capabilities()
+  local capabilities = assert(vim.lsp.config["*"].capabilities)
   local completion = capabilities.textDocument.completion
   ---@diagnostic disable-next-line: need-check-nil
   local completion_item = completion.completionItem
@@ -187,7 +198,7 @@ t:test("capabilities: include completion deltas without loading completion", fun
 end)
 
 t:test("capabilities: refuse dynamic registration of the methods on_attach counts", function()
-  local text_document = Event.get_capabilities().textDocument
+  local text_document = assert(vim.lsp.config["*"].capabilities).textDocument
   for _, name in ipairs({ "codeLens", "documentHighlight", "documentSymbol", "foldingRange", "inlayHint" }) do
     ---@diagnostic disable-next-line: need-check-nil
     t.assert_eq(false, text_document[name].dynamicRegistration, name)
@@ -196,7 +207,7 @@ end)
 
 t:test("keymaps: reconcile dynamic capability changes with bounded writes", function()
   local bufnr = new_buffer() ---@type integer
-  local client = add_client(bufnr, "tailwindcss")
+  local client = add_client(bufnr, "tailwindcss", generic_methods())
   local keymap_sets = 0 ---@type integer
   local keymap_dels = 0 ---@type integer
   local keymap_set = vim.keymap.set
@@ -273,7 +284,7 @@ end)
 t:test("keymaps: client-specific mappings win and detach restores fallback", function()
   local bufnr = new_buffer() ---@type integer
   local vtsls = add_client(bufnr, "vtsls")
-  local tailwind = add_client(bufnr, "tailwindcss")
+  local tailwind = add_client(bufnr, "tailwindcss", generic_methods())
 
   Event.on_attach(vtsls, bufnr)
   Event.bindkeys(vtsls, bufnr, {
@@ -309,14 +320,52 @@ t:test("keymaps: client-specific mappings win and detach restores fallback", fun
   t.assert_nil(map_desc(bufnr, "n", "gK"), "last detach signature help")
 end)
 
+t:test("keymaps: K, gD and gK bind only where an attached client serves them", function()
+  local bufnr = new_buffer() ---@type integer
+  local client = add_client(bufnr, "dartls")
+  Event.on_attach(client, bufnr)
+  for _, lhs in ipairs({ "K", "gD", "gK" }) do
+    t.assert_nil(map_desc(bufnr, "n", lhs), lhs .. " without the method")
+  end
+
+  -- Like dartls, a server may register hover only after attaching.
+  vim.lsp.handlers[Methods.client_registerCapability](nil, {
+    registrations = { { id = "hover", method = Methods.textDocument_hover } },
+    ---@diagnostic disable-next-line: missing-fields
+  }, { client_id = client.id })
+
+  t.assert_eq("lsp: hover", map_desc(bufnr, "n", "K"), "K after the registration")
+  t.assert_nil(map_desc(bufnr, "n", "gD"), "gD without declaration")
+end)
+
+t:test("attachment: the LspAttach event attaches each client once and LspDetach takes it back", function()
+  local bufnr = new_buffer() ---@type integer
+  local methods = generic_methods()
+  methods[Methods.textDocument_documentSymbol] = true
+  local client = add_client(bufnr, "lua_ls", methods)
+
+  vim.api.nvim_exec_autocmds("LspAttach", { buf = bufnr, data = { client_id = client.id } })
+
+  t.assert_eq(1, vim.b[bufnr].support_documentSymbol, "document symbol support")
+  t.assert_eq("lsp: hover", map_desc(bufnr, "n", "K"), "hover mapping")
+
+  -- Neovim fires the event while the client is still attached.
+  vim.api.nvim_exec_autocmds("LspDetach", { buf = bufnr, data = { client_id = client.id } })
+  client.attached_buffers[bufnr] = nil
+
+  t.assert_eq(0, vim.b[bufnr].support_documentSymbol, "document symbol support after the detach")
+  t.assert_nil(map_desc(bufnr, "n", "K"), "hover mapping after the detach")
+end)
+
 t:test("keymaps: the LspDetach event takes back what attaching the client set up", function()
   local bufnr = new_buffer() ---@type integer
-  local vtsls = add_client(bufnr, "vtsls")
+  local vtsls = add_client(bufnr, "vtsls", generic_methods())
   Event.on_attach(vtsls, bufnr)
   Event.bindkeys(vtsls, bufnr, {
     { modes = { "n" }, key = "gR", callback = function() end, desc = "lsp: find all file references" },
   })
   t.assert_eq("lsp: find all file references", map_desc(bufnr, "n", "gR"), "client mapping")
+  t.assert_eq("lsp: hover", map_desc(bufnr, "n", "K"), "hover before the detach")
 
   -- Neovim fires the event while the client is still attached.
   vim.api.nvim_exec_autocmds("LspDetach", { buf = bufnr, data = { client_id = vtsls.id } })
@@ -472,7 +521,8 @@ t:test("inlay hints: show from attach for a server that registers them once init
   local bufnr = new_buffer(true) ---@type integer
   -- Like dartls, the server declares inlay hints in its initialize result only when the client refuses dynamic
   -- registration; otherwise it registers them after on_attach has run.
-  local inlay_hint = Event.get_capabilities().textDocument.inlayHint --[[@as lsp.InlayHintClientCapabilities]]
+  local capabilities = assert(vim.lsp.config["*"].capabilities)
+  local inlay_hint = capabilities.textDocument.inlayHint --[[@as lsp.InlayHintClientCapabilities]]
   local declared = inlay_hint.dynamicRegistration ~= true ---@type boolean
   local client = add_client(bufnr, "dartls", { [Methods.textDocument_inlayHint] = declared })
   Event.on_attach(client, bufnr)

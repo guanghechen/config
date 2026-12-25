@@ -75,8 +75,6 @@ end
 ---@param client                        vim.lsp.Client
 ---@param bufnr                         integer
 local function on_attach(client, bufnr)
-  era.m.lsp.event.on_attach(client, bufnr)
-
   vim.api.nvim_buf_create_user_command(bufnr, "LspClangdSwitchSourceHeader", function()
     switch_source_header(bufnr, client)
   end, { desc = "Switch between source/header" })
@@ -92,17 +90,12 @@ local function on_init(client, init_result)
   if init_result.offsetEncoding then client.offset_encoding = init_result.offsetEncoding end
 end
 
-local capabilities = era.m.lsp.event.get_capabilities()
-local text_document = capabilities.textDocument --[[@as lsp.TextDocumentClientCapabilities]]
-local completion = text_document.completion --[[@as lsp.CompletionClientCapabilities]]
----@diagnostic disable-next-line: inject-field
-completion.editsNearCursor = true
----@diagnostic disable-next-line: inject-field
-capabilities.offsetEncoding = { "utf-8", "utf-16" }
-
 ---@type vim.lsp.Config
 return {
-  capabilities = capabilities,
+  capabilities = {
+    textDocument = { completion = { editsNearCursor = true } },
+    offsetEncoding = { "utf-8", "utf-16" },
+  },
   cmd = {
     "clangd",
     "--background-index",

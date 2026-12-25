@@ -10,8 +10,6 @@ bootstrap.with_global(t, "era", {
   m = {
     lsp = {
       event = {
-        get_capabilities = vim.lsp.protocol.make_client_capabilities,
-        on_attach = function() end,
         bindkeys = function() end,
       },
     },

@@ -4,7 +4,6 @@
 
 ---@type vim.lsp.Config
 return {
-  capabilities = era.m.lsp.event.get_capabilities(),
   cmd = { "bash-language-server", "start" },
   filetypes = { "bash", "sh" },
   root_markers = { ".git" },
@@ -13,5 +12,4 @@ return {
       globPattern = vim.env.GLOB_PATTERN or "*@(.sh|.inc|.bash|.command)",
     },
   },
-  on_attach = era.m.lsp.event.on_attach,
 }

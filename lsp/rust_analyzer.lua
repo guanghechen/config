@@ -187,11 +187,10 @@ local function before_init(params, config)
   end
 end
 
----@param client                        vim.lsp.Client
+---@param _                             vim.lsp.Client
 ---@param bufnr                         integer
-local function on_attach(client, bufnr)
-  era.m.lsp.event.on_attach(client, bufnr)
-
+---@return nil
+local function on_attach(_, bufnr)
   vim.api.nvim_buf_create_user_command(bufnr, "LspCargoReload", function()
     reload_workspace(bufnr)
   end, { desc = "Reload current cargo workspace" })
@@ -212,17 +211,16 @@ local function on_server_status(_, result, ctx)
   quiescent[ctx.client_id] = result.quiescent
 end
 
-local capabilities = era.m.lsp.event.get_capabilities()
-local experimental = type(capabilities.experimental) == "table" and capabilities.experimental or {} ---@cast experimental table
-experimental.serverStatusNotification = true
--- rust-analyzer reads `ClientCommandOptions` (`{ commands }`) and sends only the lenses whose command the client runs.
--- Only runSingle has a handler here, so the references, implementations and debug lenses stay off.
-experimental.commands = { commands = { "rust-analyzer.runSingle" } }
-capabilities.experimental = experimental
-
 ---@type vim.lsp.Config
 return {
-  capabilities = capabilities,
+  capabilities = {
+    experimental = {
+      serverStatusNotification = true,
+      -- rust-analyzer reads `ClientCommandOptions` (`{ commands }`) and sends only the lenses whose command the
+      -- client runs. Only runSingle has a handler here, so the references, implementations and debug lenses stay off.
+      commands = { commands = { "rust-analyzer.runSingle" } },
+    },
+  },
   cmd = { "rust-analyzer" },
   filetypes = { "rust" },
   settings = {
