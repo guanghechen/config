@@ -1,6 +1,7 @@
 local bootstrap = require("__test__.support.bootstrap")
 local fs = require("__test__.support.fs")
 local harness = require("__test__.support.harness")
+local lsp = require("__test__.support.lsp")
 local t = harness.new()
 
 t:patch_global("yoz", require("yoz"))
@@ -16,7 +17,7 @@ bootstrap.with_global(t, "dot", {
 bootstrap.with_global(t, "era", {
   m = {
     lsp = {
-      event = { get_capabilities = vim.lsp.protocol.make_client_capabilities },
+      event = { get_capabilities = vim.lsp.protocol.make_client_capabilities, on_attach = function() end },
     },
   },
 })
@@ -148,6 +149,81 @@ t:test("inlay hints are requested again each time rust-analyzer becomes ready", 
   on_server_status(nil, { health = "ok", quiescent = false }, ctx)
   on_server_status(nil, { health = "ok", quiescent = true }, ctx)
   t.assert_same({ 7, 7 }, refreshed, "ready again after reloading the workspace")
+end)
+
+---Starts a client of the config on `bufnr` against a server in this process. Returns the client and the params of
+---its `initialize` request.
+---@param root                          string
+---@param bufnr                         integer
+---@return vim.lsp.Client
+---@return lsp.InitializeParams
+local function start(root, bufnr)
+  -- before_init registers the client command in `vim.lsp.commands`; the case removes it again.
+  t:patch_table(vim.lsp.commands, "rust-analyzer.runSingle", nil)
+  local initialize = nil ---@type lsp.InitializeParams|nil
+  local client_id = lsp.start(
+    t,
+    bufnr,
+    vim.tbl_extend("force", config, {
+      name = "rust_analyzer",
+      root_dir = root,
+      cmd = lsp.server({
+        on_request = function(method, params, respond)
+          if method == "initialize" then initialize = params end
+          respond(nil, method == "initialize" and { capabilities = {} } or nil)
+        end,
+      }),
+    })
+  )
+  t.wait_until(function()
+    local client = vim.lsp.get_client_by_id(client_id)
+    return client ~= nil and client.initialized
+  end, 5000, "client initialized")
+  return assert(vim.lsp.get_client_by_id(client_id)), assert(initialize)
+end
+
+t:test("rust-analyzer is told which lens commands the client runs", function()
+  local root, bufnr = project()
+  local client, initialize = start(root, bufnr)
+
+  local experimental = initialize.capabilities.experimental or {}
+  t.assert_true(experimental.serverStatusNotification, "server status notifications")
+  -- rust-analyzer ignores commands that are not ClientCommandOptions and then sends no lenses.
+  t.assert_same({ commands = { "rust-analyzer.runSingle" } }, experimental.commands, "client commands")
+  for _, command in ipairs(experimental.commands.commands) do
+    local handler = client.commands[command] or vim.lsp.commands[command]
+    t.assert_eq("function", type(handler), command .. " handler")
+  end
+end)
+
+t:test("a run lens starts cargo without waiting for it and reports its output once it exits", function()
+  local root, bufnr = project()
+  local client = start(root, bufnr)
+  local reports = bootstrap.with_reporter(t)
+  local started = {} ---@type { cmd: string[], cwd: string?, on_exit: fun(result: vim.SystemCompleted) }[]
+  t:patch_table(vim, "system", function(cmd, opts, on_exit)
+    started[#started + 1] = { cmd = cmd, cwd = opts.cwd, on_exit = on_exit }
+    return {}
+  end)
+
+  client:exec_cmd({
+    title = "Run",
+    command = "rust-analyzer.runSingle",
+    arguments = {
+      { args = { cargoArgs = { "run", "--package", "fixture" }, executableArgs = { "--flag" }, cwd = root } },
+    },
+  }, { bufnr = bufnr })
+
+  t.assert_eq(1, #started, "started processes")
+  t.assert_same({ "cargo", "run", "--package", "fixture", "--", "--flag" }, started[1].cmd, "command")
+  t.assert_eq(root, started[1].cwd, "working directory")
+  t.assert_same({}, bootstrap.messages(reports.info), "nothing is reported while it runs")
+
+  started[1].on_exit({ code = 0, signal = 0, stdout = "done\n", stderr = "" })
+  t.wait_until(function()
+    return #reports.info > 0
+  end, 1000, "the exit is reported")
+  t.assert_same({ "done" }, bootstrap.messages(reports.info), "reports")
 end)
 
 t:run()

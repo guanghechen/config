@@ -161,34 +161,30 @@ local function before_init(params, config)
       vim.list_extend(cmd, { "--", unpack(r.args.executableArgs) })
     end
 
-    local proc = vim.system(cmd, { cwd = r.args.cwd, env = r.args.environment })
-
-    local result = proc:wait()
-
-    if result.code == 0 then
-      stl.reporter.info({
-        from = __module_name__,
-        subject = "runSingle",
-        message = vim.trim(result.stdout or "Command completed."),
-      })
-    else
-      stl.reporter.error({
-        from = __module_name__,
-        subject = "runSingle",
-        message = "Command failed.",
-        details = {
-          cmd = table.concat(cmd, " "),
-          code = result.code,
-          stderr = result.stderr,
-        },
-      })
-    end
+    -- A runnable may keep running, such as a server; report once it exits instead of blocking the editor.
+    vim.system(cmd, { cwd = r.args.cwd, env = r.args.environment }, function(result)
+      vim.schedule(function()
+        if result.code == 0 then
+          stl.reporter.info({
+            from = __module_name__,
+            subject = "runSingle",
+            message = vim.trim(result.stdout or "Command completed."),
+          })
+        else
+          stl.reporter.error({
+            from = __module_name__,
+            subject = "runSingle",
+            message = "Command failed.",
+            details = {
+              cmd = table.concat(cmd, " "),
+              code = result.code,
+              stderr = result.stderr,
+            },
+          })
+        end
+      end)
+    end)
   end
-
-  local caps = params.capabilities
-  local experimental = type(caps.experimental) == "table" and caps.experimental or {} ---@cast experimental table
-  experimental.serverStatusNotification = true
-  caps.experimental = experimental
 end
 
 ---@param client                        vim.lsp.Client
@@ -219,11 +215,9 @@ end
 local capabilities = era.m.lsp.event.get_capabilities()
 local experimental = type(capabilities.experimental) == "table" and capabilities.experimental or {} ---@cast experimental table
 experimental.serverStatusNotification = true
-experimental.commands = vim.list_extend({
-  "rust-analyzer.showReferences",
-  "rust-analyzer.runSingle",
-  "rust-analyzer.debugSingle",
-}, experimental.commands or {})
+-- rust-analyzer reads `ClientCommandOptions` (`{ commands }`) and sends only the lenses whose command the client runs.
+-- Only runSingle has a handler here, so the references, implementations and debug lenses stay off.
+experimental.commands = { commands = { "rust-analyzer.runSingle" } }
 capabilities.experimental = experimental
 
 ---@type vim.lsp.Config

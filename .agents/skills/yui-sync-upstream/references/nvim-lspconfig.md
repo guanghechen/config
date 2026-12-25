@@ -90,3 +90,10 @@ nvim -l __test__/run.lua lsp/
   `16c3a09c85`（cook）只涉及本地未使用的 server。
 - 区间内另有 6 个改动本地 server 的 commit 待核对：`759bd4348c`、`01e3046490`（roslyn_ls），`887509bea3`、
   `6e72b89d49`（biome），`2b9f210c62`、`233d203cd3`（rust_analyzer）。
+
+## 本地修正（2026-12-25）
+
+- rust_analyzer：`experimental.commands` 改用 rust-analyzer 解析的 `ClientCommandOptions` 嵌套形状
+  `{ commands = {...} }`，只声明本地有 handler 的 `rust-analyzer.runSingle`；不声明 `showReferences`、
+  `debugSingle`（本地没有 handler，对应 lens 一执行就告警）。`runSingle` 改为异步运行，不阻塞编辑器。
+  同步上游时保留这三点。
