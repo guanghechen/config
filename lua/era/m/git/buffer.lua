@@ -402,7 +402,17 @@ local function resolve_attach_file(bufnr)
   -- descendant check below would resolve it against the current directory.
   if not yoz.path.is_absolute(file) then return nil end
   local workspace = dot.path.normalize(dot.path.workspace()) ---@type string
-  return yoz.path.is_descendant(workspace, file) and file or nil
+  if not yoz.path.is_descendant(workspace, file) then return nil end
+
+  -- Git keeps a symlink in the worktree, to a file or a directory, as the link itself, while the buffer holds the
+  -- content of the file it leads to; attach to that file, named under the workspace as the buffer is, or not at all
+  -- when it lies outside. Writing the buffer's content as the link's index entry would corrupt the index.
+  local real_file = vim.uv.fs_realpath(file) ---@type string|nil
+  local real_workspace = real_file and vim.uv.fs_realpath(workspace) ---@type string|nil
+  if real_file == nil or real_workspace == nil then return file end
+  real_file, real_workspace = dot.path.normalize(real_file), dot.path.normalize(real_workspace)
+  if not yoz.path.is_descendant(real_workspace, real_file) then return nil end
+  return dot.path.join(workspace, dot.path.relative(real_workspace, real_file))
 end
 
 ---@param bufnr                      integer

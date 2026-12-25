@@ -33,8 +33,12 @@ t:test("attach keeps authoritative index documents across edits, failures, and m
         is_git_repo = function()
           return true
         end,
+        join = vim.fs.joinpath,
         normalize = function(path)
           return path
+        end,
+        relative = function(from, to)
+          return assert(vim.fs.relpath(from, to))
         end,
         workspace = function()
           return repo_path

@@ -73,8 +73,12 @@ local function setup(initial_visible, get_file_info, get_buf_name, create_repo, 
         is_git_repo = function()
           return true
         end,
+        join = vim.fs.joinpath,
         normalize = function(filepath)
           return filepath
+        end,
+        relative = function(from, to)
+          return assert(vim.fs.relpath(from, to))
         end,
         workspace = function()
           return "/repo"
@@ -243,6 +247,42 @@ t:test("attach accepts a worktree that lies inside its bare repository", functio
 
   t.assert_true(Buffer.is_attached(11), "attached /repo/main/file-11.lua")
 end)
+
+-- Git keeps a symlink as the link itself, so writing the buffer's content as its index entry corrupts the index.
+local symlinks = t:tempdir() ---@type string
+vim.fn.mkdir(symlinks .. "/ws/dir", "p")
+vim.fn.writefile({ "one" }, symlinks .. "/ws/file.lua")
+vim.fn.writefile({ "two" }, symlinks .. "/ws/dir/inner.lua")
+vim.fn.writefile({ "three" }, symlinks .. "/outside.lua")
+assert(vim.uv.fs_symlink("file.lua", symlinks .. "/ws/link.lua"))
+assert(vim.uv.fs_symlink("dir", symlinks .. "/ws/dirlink"))
+assert(vim.uv.fs_symlink("../outside.lua", symlinks .. "/ws/out.lua"))
+assert(vim.uv.fs_symlink("ws", symlinks .. "/alias"))
+
+for _, case in ipairs({
+  { what = "a linked file", workspace = "ws", name = "ws/link.lua", file = "ws/file.lua" },
+  { what = "a file in a linked directory", workspace = "ws", name = "ws/dirlink/inner.lua", file = "ws/dir/inner.lua" },
+  { what = "a link out of the worktree", workspace = "ws", name = "ws/out.lua", file = nil },
+  { what = "a linked workspace", workspace = "alias", name = "alias/file.lua", file = "alias/file.lua" },
+}) do
+  t:test("a buffer opened through " .. case.what .. " attaches to the file it leads to under the workspace", function()
+    local workspace = symlinks .. "/" .. case.workspace ---@type string
+    local Buffer = setup({ [11] = true }, nil, function()
+      return symlinks .. "/" .. case.name
+    end, function(repo)
+      repo.toplevel, repo.gitdir = workspace, workspace .. "/.git"
+      return Future.resolve(repo)
+    end)
+    t:patch_table(dot.path, "workspace", function()
+      return workspace
+    end)
+
+    Buffer.attach(11)
+
+    local cache = Buffer.get_cache(11)
+    t.assert_eq(case.file and symlinks .. "/" .. case.file, cache and cache.file, "attached file")
+  end)
+end
 
 -- A write or rename changes the buffer's file, which then joins or leaves the repository.
 for _, case in ipairs({
