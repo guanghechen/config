@@ -5,6 +5,31 @@ local reports = bootstrap.with_reporter(t)
 local picker = require("__test__.specs.era._support.picker")
 local support = require("__test__.specs.ux.treeview._support.treeview")
 
+---Runs `read` while `tree` reads a proxy of its current Frame, which rejects mark queries for explicit nodes
+---(`flags`, `all_marked`), and returns the `visible_only` argument of each `marked_nodes` query `read` made.
+---@param tree                          era.view.ResultTree
+---@param read                          fun()
+---@return boolean[]
+local function marked_queries(tree, read)
+  local frame = assert(tree:frame())
+  local queries = {} ---@type boolean[]
+  local proxy = setmetatable({}, {
+    __index = function(_, name)
+      if name == "flags" or name == "all_marked" then error("bulk actions must not query every producer entry") end
+      return function(_, ...)
+        if name == "marked_nodes" then queries[#queries + 1] = ... end
+        return frame[name](frame, ...)
+      end
+    end,
+  })
+  local release = t:patch_table(tree, "frame", function()
+    return proxy
+  end)
+  read()
+  release()
+  return queries
+end
+
 t:test("bulk deselection and the next action share one accepted native selection", function()
   local tree = picker.branch_tree(t)
   for index = 1, 1000 do
@@ -21,11 +46,11 @@ t:test("bulk deselection and the next action share one accepted native selection
   local invoked = false
   t.assert_true(tree:after_selection(function()
     invoked = true
-    t.assert_false(tree:isselected("bulk1000"))
+    t.assert_false(picker.selected(tree, "bulk1000"))
   end))
   support.applied(tree:ready())
   t.assert_true(invoked)
-  t.assert_true(tree:isselected("dir"), "self-only clear keeps the branch's own mark")
+  t.assert_true(picker.selected(tree, "dir"), "self-only clear keeps the branch's own mark")
   t.assert_same({}, reports.error)
 end)
 
@@ -43,23 +68,26 @@ t:test("bulk selection reads preserve visible order without per-row Lua queries"
   t:patch_table(tree, "retrieve_uuid", function()
     error("bulk actions must not resolve every buffer row")
   end)
-  t:patch_table(tree, "isselected", function()
-    error("bulk actions must not query every producer entry")
+  local queries = marked_queries(tree, function()
+    t.assert_true(tree:has_selected())
+    local selected = tree:selected_keys(true)
+    t.assert_same({ "two", "one" }, selected, "visible order")
+    t.assert_same(
+      { 1, 3 },
+      vim.tbl_map(function(key)
+        return tree:retrieve_lnum(key)
+      end, selected),
+      "visible row numbers"
+    )
+    t.assert_same({ one = true, two = true }, tree:collect_selected(), "all selected identities")
   end)
-  t.assert_true(tree:has_selected())
-  local selected = tree:selected_keys(true)
-  t.assert_same({ "two", "one" }, selected, "visible order")
-  t.assert_same(
-    { 1, 3 },
-    vim.tbl_map(function(key)
-      return tree:retrieve_lnum(key)
-    end, selected),
-    "visible row numbers"
-  )
-  t.assert_same({ one = true, two = true }, tree:collect_selected(), "all selected identities")
+  t.assert_same({ true, false }, queries, "one batch query for the visible rows and one for all identities")
   support.applied(tree:publish({ mode = "list", rootuuid = "root", orders = { "three" } }))
-  t.assert_false(tree:has_selected(), "filtered selection does not become an open target")
-  t.assert_same({ one = true, two = true }, tree:collect_selected(), "filtered marks survive")
+  queries = marked_queries(tree, function()
+    t.assert_false(tree:has_selected(), "filtered selection does not become an open target")
+    t.assert_same({ one = true, two = true }, tree:collect_selected(), "filtered marks survive")
+  end)
+  t.assert_same({ true, false }, queries, "filtered reads keep one batch query per scope")
 end)
 
 t:test("Visual selection skips marked queries for an empty captured frame", function()
@@ -173,10 +201,10 @@ t:test("Visual selection reads only its range and preserves location and outside
     tree:toggle_selection()
     tree.view = nil
     support.applied(tree:ready())
-    t.assert_eq(selected, tree:isselected("one"))
-    t.assert_eq(selected, tree:isselected("two"))
-    t.assert_true(tree:isselected("one:1"), "location marks are independent")
-    t.assert_true(tree:isselected("outside1100"), "outside marks survive")
+    t.assert_eq(selected, picker.selected(tree, "one"))
+    t.assert_eq(selected, picker.selected(tree, "two"))
+    t.assert_true(picker.selected(tree, "one:1"), "location marks are independent")
+    t.assert_true(picker.selected(tree, "outside1100"), "outside marks survive")
   end
   t.assert_eq(2, marked_reads, "one marked query per range action")
 end)

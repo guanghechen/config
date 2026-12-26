@@ -1,5 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
+local picker = require("__test__.specs.era._support.picker")
 local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local GitFiles = require("era.view.git_files")
 local Paths = require("era.view.result_paths")
@@ -74,7 +75,7 @@ t:test("each pane owns folds and selection independently across metadata refresh
   treeview.await(staged:ready())
   t.assert_nil(staged:retrieve_lnum(file))
   t.assert_true(unstaged:retrieve_lnum(file) ~= nil)
-  t.assert_false(unstaged:isselected(file))
+  t.assert_false(picker.selected(unstaged, file))
   local old = staged:frame()
   local id, records = old:source():id(file), staged.source.records
   snapshot.numstats.staged["dir/mixed.lua"].insertions = 1234
@@ -82,7 +83,7 @@ t:test("each pane owns folds and selection independently across metadata refresh
   treeview.await(staged:render("", false))
   t.assert_true(staged.source.records == records)
   t.assert_eq(id, staged:frame():source():id(file))
-  t.assert_true(staged:isselected(file))
+  t.assert_true(picker.selected(staged, file))
   t.assert_nil(staged:retrieve_lnum(file))
   t.assert_eq(12, old:node(id).fields.git.insertions)
   t.assert_eq(1234, metadata(staged, "/git/dir/mixed.lua").insertions)

@@ -369,7 +369,10 @@ t:test("Visual Tab selects a mixed range uniformly and clears a fully selected r
   )
   ui:lua("picker._treeview:toggle_select(one, true, true)")
   ui:wait_lua(
-    "assert(#selection_errors == 0, vim.inspect(selection_errors)); return picker._treeview:isselected(one)",
+    [[
+      assert(#selection_errors == 0, vim.inspect(selection_errors))
+      return vim.list_contains(picker._treeview:selected_keys(false), one)
+    ]],
     5000,
     "one selected"
   )
@@ -387,9 +390,10 @@ t:test("Visual Tab selects a mixed range uniformly and clears a fully selected r
     ui:wait_lua(
       [[
         local expected = ...
+        local selected = picker._treeview:selected_keys(false)
         return not picker._treeview:selection_pending()
-          and picker._treeview:isselected(one) == expected
-          and picker._treeview:isselected(two) == expected
+          and vim.list_contains(selected, one) == expected
+          and vim.list_contains(selected, two) == expected
           and vim.api.nvim_get_mode().mode == "n"
       ]],
       5000,

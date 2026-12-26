@@ -1,6 +1,7 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
 local fs = require("__test__.support.fs")
+local picker = require("__test__.specs.era._support.picker")
 local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Paths = require("era.view.result_paths")
 local Files = require("era.m.searcher.view.filetree")
@@ -133,7 +134,7 @@ t:test("search publication rebuild preserves only-selected projection", function
   view:reset_filepaths(root, { filepath })
 
   treeview.publish(view)
-  t.assert_true(view:isselected(fileuuid), "selected file restored")
+  t.assert_true(picker.selected(view, fileuuid), "selected file restored")
   treeview.publish(view, { mode = "list", only_selected = true })
   t.assert_true(view:linecount() > 0, "only-selected projection")
   t.assert_eq(fileuuid, view:retrieve_uuid(view:linecount()), "selected file projection")

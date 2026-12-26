@@ -63,7 +63,7 @@ for _, kind in ipairs({ "picker", "searcher" }) do
     treeview.await(owner:ready())
     -- Signs placed per selected row would land within this window.
     vim.wait(100)
-    t.assert_true(owner:isselected("512"))
+    t.assert_true(picker.selected(owner, "512"))
     t.assert_true(calls <= 2, "selection must not place a persistent sign per result")
   end)
 end
@@ -208,7 +208,7 @@ t:test("Result publishes native counts and preserves state through hide and reop
     return not view:status().preparing
   end, 5000)
   t.assert_true(tree.state == state)
-  t.assert_true(tree:isselected("file"))
+  t.assert_true(picker.selected(tree, "file"))
   t.assert_eq(2, value.lnum_total:snapshot())
   t.assert_eq(old_bufnr, value:get_bufnr())
   t.assert_true(tree.view == view)

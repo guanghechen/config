@@ -49,7 +49,7 @@ t:test("preparation keeps the live source intact, owns its input and preserves n
   t.assert_eq("/workspace/file00001.lua", source:get(composer._uuids_order:keys()[1]).filepath)
   treeview.await(composer.result.draw())
   t.assert_eq(10001, tree:linecount())
-  t.assert_true(tree:isselected(keep))
+  t.assert_true(picker.selected(tree, keep))
 end)
 
 t:test("frecency preparation reads each score once and keeps deterministic ties", function()

@@ -80,7 +80,7 @@ t:test("directory moves preserve only producer membership without rescanning dis
     t.assert_eq(path, data and data.filepath)
   end
   local fileuuid = require("era.view.result_paths").key(target .. "/old.lua")
-  t.assert_true(composer._treeview:isselected(fileuuid))
+  t.assert_true(picker.selected(composer._treeview, fileuuid))
   treeview.publish(composer._treeview, { only_selected = true })
   t.assert_true(composer._treeview:retrieve_lnum(fileuuid) ~= nil)
 end)
@@ -104,7 +104,7 @@ t:test("file refresh preserves selection at the new identity", function()
 
   local source_uuid = require("era.view.result_paths").key(source)
   local target_uuid = require("era.view.result_paths").key(target)
-  t.assert_true(composer._treeview:isselected(target_uuid), "renamed file selection")
+  t.assert_true(picker.selected(composer._treeview, target_uuid), "renamed file selection")
   t.assert_eq(target_uuid, composer._uuid_current, "renamed current identity")
   t.assert_same({ target_uuid }, composer._uuids_order:keys(), "renamed order index")
   composer:__match__("")
@@ -166,7 +166,7 @@ t:test("directory overwrite removes the replaced target subtree", function()
   composer._treeview:set_selected(require("era.view.result_paths").key(source_file), true)
   treeview.publish(composer._treeview)
   t.assert_true(
-    composer._treeview:isselected(require("era.view.result_paths").key(source_file)),
+    picker.selected(composer._treeview, require("era.view.result_paths").key(source_file)),
     "publication includes queued selection"
   )
   composer._treeview:set_selected(require("era.view.result_paths").key(stale_file), true)
@@ -179,10 +179,10 @@ t:test("directory overwrite removes the replaced target subtree", function()
   local target_uuid = require("era.view.result_paths").key(target_file)
   local stale_uuid = require("era.view.result_paths").key(stale_file)
   t.assert_true(composer._filetree:contains(target_uuid), "overwritten target file")
-  t.assert_true(composer._treeview:isselected(target_uuid), "source selection remapped")
+  t.assert_true(picker.selected(composer._treeview, target_uuid), "source selection remapped")
   t.assert_false(composer._filetree:contains(stale_uuid), "stale target topology removed")
   t.assert_nil(composer._treeview:retrieve(stale_uuid), "stale target state removed")
-  t.assert_false(composer._treeview:isselected(stale_uuid), "stale target selection removed")
+  t.assert_false(picker.selected(composer._treeview, stale_uuid), "stale target selection removed")
 end)
 
 t:test("directory moves retain location metadata and native selection without disk scans", function()
@@ -204,7 +204,7 @@ t:test("directory moves retain location metadata and native selection without di
   t.assert_eq(7, location.lnum)
   t.assert_eq("match", location.text)
   t.assert_eq(old, composer._treeview:frame():source():id("location"))
-  t.assert_true(composer._treeview:isselected("location"))
+  t.assert_true(picker.selected(composer._treeview, "location"))
   t.assert_eq(target .. "/known.lua", composer._treeview:data("location").filepath)
 end)
 

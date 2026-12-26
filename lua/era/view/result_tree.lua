@@ -487,16 +487,6 @@ function M:retrieve_lastchild_lnum(row, frame)
   if frame and row > 0 then return frame:subtree_end(row) end
 end
 
----@param key                           string
----@return boolean
-function M:isselected(key)
-  local read = self:_read()
-  if not read then return false end
-  local id = read.source:id(key)
-  local flags = id and read.frame:flags(id)
-  return flags ~= nil and flags.marked
-end
-
 ---@return table<string, true>
 function M:collect_selected()
   local selected = {}

@@ -1,5 +1,6 @@
 require("ark.bootstrap").setup()
 local t = require("__test__.support.harness").new()
+local picker = require("__test__.specs.era._support.picker")
 local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local Paths = require("era.view.result_paths")
 local Files = require("era.view.result_files")
@@ -29,9 +30,9 @@ for _, directory in ipairs({ false, true }) do
     end
     treeview.publish(view)
     t.assert_true(view:retrieve(key).collapsed)
-    t.assert_true(view:isselected(key))
+    t.assert_true(picker.selected(view, key))
     local child = Paths.key(directory and "/workspace/dir/new" or "/workspace/dir/new.lua")
-    t.assert_true(view:isselected(child), "new descendants inherit the native subtree selection")
+    t.assert_true(picker.selected(view, child), "new descendants inherit the native subtree selection")
   end)
 end
 
@@ -42,7 +43,7 @@ t:test("restored results preserve selection after a file identity changes", func
   view.source:insert_file_absolute("/workspace/dir/renamed.lua")
   view:restore_subtree(Paths.key("/workspace/dir"), { [key] = true })
   treeview.publish(view, { only_selected = true })
-  t.assert_true(view:isselected(key))
+  t.assert_true(picker.selected(view, key))
   t.assert_true(view:retrieve_lnum(key) ~= nil)
 end)
 
@@ -57,8 +58,8 @@ t:test("reset restores native location identities and selection", function()
   treeview.publish(view)
   view:reset_filepaths("/workspace", { "dir/one.lua:4:2", "dir/one.lua:9:3" }, true)
   treeview.publish(view, { mode = "list", only_selected = true })
-  t.assert_true(view:isselected(key))
-  t.assert_true(view:isselected(before[1].locationuuid))
+  t.assert_true(picker.selected(view, key))
+  t.assert_true(picker.selected(view, before[1].locationuuid))
   t.assert_eq(3, view:linecount(), "List membership excludes directory ancestors")
 end)
 

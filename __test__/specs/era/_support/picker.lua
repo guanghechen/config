@@ -230,6 +230,14 @@ function M.file_tree(t)
   return tree
 end
 
+---Whether the current frame of `tree` selects `key`, marked itself or through an ancestor, shown in a row or not.
+---@param tree                          era.view.ResultTree
+---@param key                           string
+---@return boolean
+function M.selected(tree, key)
+  return vim.list_contains(tree:selected_keys(false), key)
+end
+
 ---Starts a child UI, closed when the case ends, whose global `picker` is a permanent ListComposer focused on `items`:
 ---"needle first", whose payload is `original`, "needle second" and "other", each label prefixed with "中:". Its filter
 ---`controls` start as an empty plain case-insensitive query. `errors` collects the reported errors, `writes` counts the

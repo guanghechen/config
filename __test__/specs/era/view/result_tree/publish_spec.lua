@@ -19,7 +19,7 @@ t:test("ordered List filtering retains Tree ancestors and native selection acros
   support.applied(tree:publish({ mode = "list", rootuuid = "root", orders = { "three", "two" } }))
   t.assert_eq("three", tree:retrieve_uuid(1))
   t.assert_eq("two", tree:retrieve_uuid(2))
-  t.assert_true(tree:isselected("two"))
+  t.assert_true(picker.selected(tree, "two"))
   tree.source:update("two", { label = "updated" })
   support.applied(tree:publish({ mode = "tree", rootuuid = "root", orders = { "two" } }))
   tree:collapse("dir", "collapse", false)
@@ -27,7 +27,7 @@ t:test("ordered List filtering retains Tree ancestors and native selection acros
     return not tree.state:snapshot():flags(tree._data:source():id("dir")).expanded
   end, 5000)
   support.applied(tree:publish({ mode = "tree", rootuuid = "root" }))
-  t.assert_true(tree:isselected("two"), "collapsed selection stays native")
+  t.assert_true(picker.selected(tree, "two"), "collapsed selection stays native")
   t.assert_eq("updated", tree:data("two").label)
   t.assert_same({}, reports.error)
 end)

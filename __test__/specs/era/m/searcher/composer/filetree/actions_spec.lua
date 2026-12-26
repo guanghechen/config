@@ -320,11 +320,11 @@ t:test("tree keys move one node at a time, recurse on request and leave the sele
 
   tree:toggle_select(b, true, false)
   t.wait_until(function()
-    return tree:isselected(b)
+    return picker.selected(tree, b)
   end, 5000)
   press("searcher: expand or open", a)
   t.assert_same({ root .. "/dir/a.lua" }, opened, "the cursor file opens whatever is selected")
-  t.assert_true(tree:isselected(b))
+  t.assert_true(picker.selected(tree, b))
   opened = {}
   press("searcher: open", a)
   t.assert_same({ root .. "/dir/b.lua" }, opened, "Enter opens the selection")

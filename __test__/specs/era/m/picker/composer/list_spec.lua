@@ -193,7 +193,7 @@ t:test("flat replacements keep stable native identities and selection through a 
     "replacement published"
   )
   t.assert_true(ui:lua([[return picker._treeview:frame():source():id("item:one")==before
-    and picker._treeview:isselected("item:one")]]))
+    and vim.list_contains(picker._treeview:selected_keys(false),"item:one")]]))
   ui:lua([[
     latest={}
     for index,item in ipairs(replacement) do
@@ -202,7 +202,7 @@ t:test("flat replacements keep stable native identities and selection through a 
     picker:reset_data({items=latest})
   ]])
   ui:wait_lua([[return picker:retrieve(151)==latest[151] ]], 5000, "latest published")
-  t.assert_true(ui:lua([[return picker._treeview:isselected("item:one")]]))
+  t.assert_true(ui:lua([[return vim.list_contains(picker._treeview:selected_keys(false),"item:one")]]))
   t.assert_eq(0, ui:lua("return #errors"))
 end)
 
@@ -212,7 +212,11 @@ t:test("a rejected flat reset leaves the published payloads and selection intact
     picker._treeview:set_selected("item:one",true)
     picker:reset_data({items={items[1],items[1]}})
   ]])
-  ui:wait_lua([[return #errors==1 and picker._treeview:isselected("item:one")]], 5000, "rejected reset reported")
+  ui:wait_lua(
+    [[return #errors==1 and vim.list_contains(picker._treeview:selected_keys(false),"item:one")]],
+    5000,
+    "rejected reset reported"
+  )
   t.assert_true(ui:lua([[return picker:retrieve(1)==items[1] and picker._treeview:linecount()==3]]))
 end)
 
