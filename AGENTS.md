@@ -32,7 +32,8 @@ yoz -> stl -> dot -> era -> ark
 - Declare `__module_name__` only in a module that reads it, e.g. as a reporter `from` or an augroup or namespace name.
 - Keymaps should use `stl.t.IKeymap[]` and `stl.nvim.fn.bindkeys`.
 - Delete exports (`yoz` bindings, module functions) that no production code calls; keep one only while a benchmark under
-  `__test__/bench` depends on it.
+  `__test__/bench` depends on it. A benchmark that measures only the export itself, or a design document that lists it,
+  does not keep it. The rule also covers `pub` items inside the `yoz` crate that only Rust unit tests reach.
 
 ## Tooling
 

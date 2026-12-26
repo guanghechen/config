@@ -55,7 +55,8 @@ Lua、Node 测试及跨语言共享 fixture 位于顶层 `__test__/`，与生产
 - 小型 fixture 内联在 spec。`_fixtures/` 放测试输入与它的生成器（包括构造输入仓库或文件的 builder）、Lua oracle
   （`*_lua_reference.lua`）、子进程入口脚本，以及只在子进程内加载的模块，例如 `specs/era/m/git/blame/_fixtures/`，
   以及对应单个 spec 文件 `yoz/pairs_spec.lua` 的 `specs/yoz/_fixtures/pairs/`；在 spec 进程内使用的 test double
-  与其他 helper 放 `_support/`。Rust 或 Node 测试也读取的数据放在 `__test__/fixtures/`。
+  与其他 helper 放 `_support/`。Rust 或 Node 测试也读取的数据放在 `__test__/fixtures/`。Lua oracle 冻结的是
+  迁移前实现对可达输入的行为：允许机械修改（内联依赖、格式、类型名）与删除已证明不可达的代码。
 - 针对真实 server 或完整配置的手动检查放在归属模块的 `_manual/`，脚本开头写明命令与前置条件，并以 harness case
   运行；runner 不执行它们。
 - 本地 harness 不引入第三方依赖、生产抽象或 runtime plugin system。
