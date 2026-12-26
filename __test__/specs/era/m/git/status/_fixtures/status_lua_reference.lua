@@ -105,7 +105,7 @@ M.STATUS_CODE_ORDER = STATUS_CODE_ORDER
 local function normalize_status_path(filepath)
   -- Git status cache keys use forward slashes on Windows. On POSIX, backslash is a legal filename
   -- byte and must not be interpreted as a separator.
-  if stl.env.PATH_SEP == "\\" then return yoz.canonical_path.normalize(filepath, false) end
+  if stl.env.PATH_SEP == "\\" then return yoz.canonical_path.from_os_path(filepath, false) end
   if filepath ~= "/" then
     local normalized = filepath:gsub("/+$", "") ---@type string
     return normalized

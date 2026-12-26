@@ -19,7 +19,7 @@ t:patch_global("dot", {
     is_git_repo = function()
       return in_repo
     end,
-    normalize = yoz.canonical_path.normalize,
+    normalize = yoz.canonical_path.from_os_path,
     dirname = yoz.canonical_path.dirname,
     join = yoz.canonical_path.join,
   },

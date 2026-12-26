@@ -301,12 +301,6 @@ fn canonical_path_module(lua: &Lua) -> LuaResult<LuaTable> {
                 lua.create_string(cwd.as_bytes())
             })?,
         ),
-        (
-            "normalize",
-            f(lua, |_, (filepath, keep_trailing_slash): (String, bool)| {
-                Ok(canonical_path::normalize(&filepath, keep_trailing_slash))
-            })?,
-        ),
         ("to_os_path", f(lua, canonical_to_os_path)?),
     ])
 }

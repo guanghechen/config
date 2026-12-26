@@ -55,11 +55,6 @@ function M.get_cwd() end
 ---@return string
 function M.get_cwd_without_trailing() end
 
----@param filepath                      string
----@param keep_trailing_slash           boolean
----@return string
-function M.normalize(filepath, keep_trailing_slash) end
-
 ---@param filepath                      string canonical path
 ---@return string                       OS path
 function M.to_os_path(filepath) end

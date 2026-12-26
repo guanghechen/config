@@ -10,8 +10,8 @@ local WINDOWS = vim.fn.has("win32") == 1 ---@type boolean
 ---@return nil
 local function assert_synced(input, label)
   local dirpath = input .. "/" ---@type string
-  local expected_canonical = native.canonical_path.normalize(dirpath, true) ---@type string
-  local expected_canonical_without_trailing = native.canonical_path.normalize(dirpath, false) ---@type string
+  local expected_canonical = native.canonical_path.from_os_path(dirpath, true) ---@type string
+  local expected_canonical_without_trailing = native.canonical_path.from_os_path(dirpath, false) ---@type string
 
   -- The generic CWD is what relative() and is_descendant() resolve a relative path against.
   t.assert_eq("child", native.path.relative(input, "child", false, "/"), label .. " generic CWD")
