@@ -74,6 +74,9 @@ function M.get_null_buffer()
   for opt, val in pairs(BUFOPTS_PANEL) do
     vim.api.nvim_set_option_value(opt, val, { buf = null_bufnr })
   end
+  -- A preview can hand the null buffer from one side to the other: wiped once the first window let go of it, it
+  -- would be an invalid buffer by the time the second window took it.
+  vim.api.nvim_set_option_value("bufhidden", "hide", { buf = null_bufnr })
   vim.api.nvim_set_option_value("filetype", config.FT.SBS, { buf = null_bufnr })
 
   return null_bufnr

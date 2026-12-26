@@ -538,6 +538,71 @@ t:test("real staged preview reuses captured identities without resolver processe
   t.assert_eq("staged", vim.api.nvim_buf_get_lines(right_bufnr, 0, 1, false)[1], "index snapshot")
 end)
 
+t:test("an addition then a deletion moves the absent side of a commit preview from left to right", function()
+  local repo = diffview.committed(t, { ["old.lua"] = { "old" } })
+  vim.fn.delete(repo .. "/old.lua")
+  fs.write(repo .. "/new.lua", { "new" })
+  git.commit(repo, "swap")
+  local hash = vim.trim(git.run(repo, { "rev-parse", "HEAD" })) ---@type string
+  local loader = require("era.m.diffview.content").Loader.new(stl.git.info)
+  local left_winnr, right_winnr = diffview.sbs_windows(t)
+  ---@param entry                       era.m.diffview.IFileEntry
+  ---@return nil
+  local function open(entry)
+    t.await(stl.async.run_future(function()
+      pane_sbs.open_commit_entry({
+        left_winnr = left_winnr,
+        right_winnr = right_winnr,
+        commit = { hash = hash },
+        entry = entry,
+        loader = loader,
+      })
+    end))
+  end
+
+  open({ filepath = "new.lua", status = "A" })
+  local null_bufnr = pane_sbs.get_null_buffer()
+  t.assert_eq(null_bufnr, vim.api.nvim_win_get_buf(left_winnr), "an addition shows nothing on the left")
+  open({ filepath = "old.lua", status = "D" })
+  local left_bufnr = vim.api.nvim_win_get_buf(left_winnr) ---@type integer
+  t:defer(function()
+    vim.api.nvim_buf_delete(left_bufnr, { force = true })
+  end)
+  t.assert_eq(null_bufnr, vim.api.nvim_win_get_buf(right_winnr), "a deletion shows nothing on the right")
+  t.assert_same({ "old" }, vim.api.nvim_buf_get_lines(left_bufnr, 0, -1, false), "the parent content of the deletion")
+end)
+
+t:test("an untracked file then a deletion moves the absent side of a workspace preview from left to right", function()
+  local repo = diffview.committed(t, { ["a.lua"] = { "old" } })
+  local index_object = vim.trim(git.run(repo, { "rev-parse", ":a.lua" })) ---@type string
+  -- An unstaged rename lists the new name as untracked and the old one as deleted.
+  assert(vim.uv.fs_rename(repo .. "/a.lua", repo .. "/b.lua"))
+  local loader = require("era.m.diffview.content").Loader.new(stl.git.info)
+  local left_winnr, right_winnr = diffview.sbs_windows(t)
+  ---@param entry                       era.m.diffview.IFileEntry
+  ---@return nil
+  local function open(entry)
+    t.await(stl.async.run_future(function()
+      pane_sbs.open_diff_entry({ left_winnr = left_winnr, right_winnr = right_winnr, entry = entry, loader = loader })
+    end))
+  end
+
+  open({ filepath = "b.lua", stage_type = "unstaged", status = "?" })
+  local worktree_bufnr = vim.api.nvim_win_get_buf(right_winnr) ---@type integer
+  t:defer(function()
+    vim.api.nvim_buf_delete(worktree_bufnr, { force = true })
+  end)
+  local null_bufnr = pane_sbs.get_null_buffer()
+  t.assert_eq(null_bufnr, vim.api.nvim_win_get_buf(left_winnr), "an untracked file shows nothing on the left")
+  open({ filepath = "a.lua", stage_type = "unstaged", status = "D", old_object_name = index_object })
+  local left_bufnr = vim.api.nvim_win_get_buf(left_winnr) ---@type integer
+  t:defer(function()
+    vim.api.nvim_buf_delete(left_bufnr, { force = true })
+  end)
+  t.assert_eq(null_bufnr, vim.api.nvim_win_get_buf(right_winnr), "a deletion shows nothing on the right")
+  t.assert_same({ "old" }, vim.api.nvim_buf_get_lines(left_bufnr, 0, -1, false), "the index content of the deletion")
+end)
+
 t:test("parallel preview does not publish buffers after either Git content load fails", function()
   local pane = pane_sbs
   local objects = {} ---@type string[]
