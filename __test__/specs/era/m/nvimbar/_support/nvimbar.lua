@@ -5,6 +5,7 @@ local bootstrap = require("__test__.support.bootstrap")
 ---@class __test__.specs.era.m.nvimbar._support.nvimbar.IBarProps
 ---@field public get_max_width          ?fun(): integer Twenty columns by default.
 ---@field public on_fulfilled           ?fun(result: string, last_result: string|nil): nil
+---@field public validate               ?fun(): string|nil
 
 ---@class __test__.specs.era.m.nvimbar._support.nvimbar.IClock
 ---@field public now                    number Milliseconds.
@@ -93,6 +94,7 @@ function M.bar(t, Nvimbar, winnr, props)
       return true
     end,
     on_fulfilled = props.on_fulfilled or function() end,
+    validate = props.validate,
   })
   t:defer(function()
     bar:dispose()

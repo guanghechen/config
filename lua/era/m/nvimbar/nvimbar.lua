@@ -2,29 +2,8 @@ local __module_name__ = "era.m.nvimbar" ---@type string
 
 local Component = require("era.m.nvimbar.component")
 local queue = require("era.m.nvimbar.queue")
-local hub = require("stl.c.signal_hub").new()
-local changed_signal = hub:register_signal("nvimbar.component.changed")
-local stale_signal = hub:register_signal("nvimbar.component.stale")
 -- Milliseconds between publications.
 local DRAW_INTERVAL = 16 ---@type integer
-
----@param from                          stl.c.signal_hub.IRole
----@param to                            stl.c.signal_hub.IRole
----@param signal                        string
----@param context                       ?era.m.nvimbar.INvimbarContext
----@return nil
-local function notify(from, to, signal, context)
-  local _, errors = hub:emit(from, { signal = signal, scope = "nvimbar", payload = context, track = { to = to } })
-  if errors then
-    for _, failure in ipairs(errors) do
-      stl.reporter.error({
-        from = __module_name__,
-        subject = "signal",
-        details = { signal = signal, error = failure.error },
-      })
-    end
-  end
-end
 
 ---@class era.m.nvimbar.INvimbarPresetContext
 ---@field public winnr                  ?integer
@@ -71,7 +50,6 @@ end
 ---@field public runtime                era.m.nvimbar.Component
 ---@field public position               dot.e.NvimbarCompPosition
 ---@field public priority               integer
----@field public role                   stl.c.signal_hub.IRole
 
 ---@class era.m.nvimbar.IScheduledPublication
 ---@field public context                era.m.nvimbar.INvimbarContext
@@ -96,7 +74,6 @@ end
 ---@field protected _publish_requested  boolean
 ---@field protected _last_draw          ?number
 ---@field protected _has_changed        boolean
----@field protected _role               stl.c.signal_hub.IRole
 ---@field protected _props              era.m.nvimbar.INvimbarProps
 ---@field protected _forks              table<integer, era.m.nvimbar.Nvimbar>
 ---@field protected _parent             ?era.m.nvimbar.Nvimbar
@@ -186,17 +163,6 @@ function M.new(props)
   self._has_changed = false
   self._props = props
   self._forks = {}
-  self._role = hub:register_role(fullname)
-  hub:subscribe(self._role, { signal = changed_signal, scope = "nvimbar" }, function(message)
-    if M.__is_current__(self, message.payload) then
-      M.__publish__(self, false, message.payload)
-    else
-      self:refresh()
-    end
-  end)
-  hub:subscribe(self._role, { signal = stale_signal, scope = "nvimbar" }, function()
-    self:refresh()
-  end)
   return self
 end
 
@@ -213,7 +179,6 @@ function M:dispose()
     queue.unwatch(self._publish_scheduled)
     if self._publish_scheduled.task then queue.cancel(self._publish_scheduled.task) end
   end
-  hub:unregister_role(self._role)
 
   if self._close_autocmd ~= nil then vim.api.nvim_del_autocmd(self._close_autocmd) end
   local parent = self._parent ---@type era.m.nvimbar.Nvimbar|nil
@@ -227,7 +192,6 @@ function M:dispose()
   end
   for _, component in ipairs(self._components) do
     component.runtime:dispose()
-    hub:unregister_role(component.role)
   end
 
   self._value = nil
@@ -245,7 +209,6 @@ function M:dispose()
   self._publish_scheduled = nil
   self._publish_requested = false
   self._last_draw = nil
-  self._role = nil
   self._props = nil
   self._forks = nil
   self._parent = nil
@@ -300,15 +263,20 @@ function M:place(placement)
   local components = self._components ---@type era.m.nvimbar.IPlacedComponent[]
   local orders = self._orders ---@type integer[]
   local k = #components ---@type integer
-  local role ---@type stl.c.signal_hub.IRole
-  local runtime = Component.new(raw_component, function(context)
-    if not self._disposed then notify(role, self._role, changed_signal, context) end
-  end, function(context)
+  -- Completion and staleness notify this bar directly. A failure is reported instead of breaking the component's
+  -- commit or the bar's refresh loop.
+  ---@param context                     ?era.m.nvimbar.INvimbarContext
+  ---@return nil
+  local function notify(context)
+    if self._disposed then return end
+    local ok, err = pcall(M.__notify__, self, context)
+    if not ok then stl.reporter.error({ from = __module_name__, subject = "notify", details = { error = err } }) end
+  end
+  local runtime = Component.new(raw_component, notify, function(context)
     return self:__is_current__(context)
   end, function()
-    if not self._disposed then notify(role, self._role, stale_signal) end
+    notify(nil)
   end)
-  role = hub:register_role(string.format("%s:component:%d", self.fullname, k + 1))
 
   ---@type era.m.nvimbar.IPlacedComponent
   local component = {
@@ -316,7 +284,6 @@ function M:place(placement)
     position = position,
     priority = priority,
     runtime = runtime,
-    role = role,
   }
   components[k + 1] = component
 
@@ -574,6 +541,18 @@ function M:__is_current__(context)
     and vim.api.nvim_win_get_tabpage(winnr) == context.tabnr
     and vim.api.nvim_buf_get_name(context.bufnr) == context.filepath
     and dot.path.cwd() == context.cwd
+end
+
+--- A placed component settled its request for `context`, or found its owner stale when `context` is nil.
+---@protected
+---@param context                       ?era.m.nvimbar.INvimbarContext
+---@return nil
+function M:__notify__(context)
+  if context ~= nil and self:__is_current__(context) then
+    self:__publish__(false, context)
+  else
+    self:refresh()
+  end
 end
 
 ---@protected

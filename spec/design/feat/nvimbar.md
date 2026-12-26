@@ -13,7 +13,7 @@ dirty event → bar:refresh() → component request → shared queue
                                                     ↓
                                            data snapshot
                                                     ↓
-                                               signal hub
+                                               bar notify
                                                     ↓
                                           throttled publication → render → on_fulfilled
 ```
@@ -21,7 +21,7 @@ dirty event → bar:refresh() → component request → shared queue
 - 调用方拥有 dirty event、可见性和最终写入目标；收到事件时消费 dirty state，不能在异步结果发布时清除后来的 dirty event。
 - `Nvimbar` 拥有当前 context、组件顺序、优先级和发布调度，并保留已发布内容对应的数据快照，直到下一次发布或 dispose。重新取数和显式 `render()` 不会提前释放屏幕上仍在使用的数据。
 - `Component` 独占刷新状态、版本、CancellationToken 和已提交快照。组件之间不等待数据，也不共享这些状态。
-- `Nvimbar` 模块组装一个共享 `SignalHub`。每个 bar 与每个 placed component runtime 都注册独立 role；通知定向发送到所属 bar，fork 使用自己的身份。创建方必须显式 dispose；销毁时注销身份，Hub 不持有已销毁 bar 的回调。
+- 每个 placed component runtime 直接通知放置它的 bar，fork 的 runtime 只通知该 fork。创建方必须显式 dispose；dispose 先标记 bar 失效，再释放组件 runtime 及其回调。
 - `queue` 只负责调度与 Future deadline。所有 bar 共用一个 unref timer。首次取数（包括 factory）独占一个 turn，并在前后让出，允许先就绪的内容发布；已有成功快照的 warm refresh 可在约 1ms 的时间预算内批量执行，让同一 bar 的 publication 合并。预算在每个任务返回后检查，不能抢占单个同步函数。下一轮按 1ms 调度，追加任务不会推迟更早的调度。
 
 调度在 Neovim 主线程上协作执行；单个同步 `require` 或 Lua 函数仍会阻塞当前轮。
@@ -146,9 +146,9 @@ Future 可以从 libuv fast event 完成；runtime 会先切回 Neovim 主循环
 
 旧快照仅在相同 `winnr / bufnr / tabnr / filepath / cwd` 下显示。跨 scope 先显示其他已就绪组件，再等待本 scope 的结果。
 
-### Hub 通知
+### 组件通知
 
-组件完成通过 `nvimbar.component.changed` 通知所属 bar，payload 为触发通知时的 readonly context，后来的未完成请求不会改写它，scope 为 `nvimbar`；bar 接收通知时再次检查 owner，过期时请求最新 context。任务发现 owner 已失效时通过 `nvimbar.component.stale` 立即请求重取。两类消息的 from/original 均由 Hub 填入组件身份，to 为所属 bar；投递错误由 nvimbar 适配层统一报告。
+组件完成后以触发通知时的 readonly context 通知所属 bar，后来的未完成请求不会改写它；bar 接收通知时再次检查 owner，过期时请求最新 context。任务发现 owner 已失效时通知 bar 立即请求重取。bar 已 dispose 时通知直接返回；处理通知时的错误由 nvimbar 捕获并报告，不中断组件提交或 bar 的 refresh 循环。
 
 ## 发布、布局与窗口生命周期
 

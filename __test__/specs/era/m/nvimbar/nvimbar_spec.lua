@@ -675,4 +675,212 @@ t:test("warm refreshes batch publication without rebuilding full owner contexts"
   t.assert_eq(layouts + 1, mode_reads, "only the request and layouts need a full context")
 end)
 
+t:test("a failing notification is reported without stopping the refresh of later components", function()
+  local winnr = nvimbar.window(t)
+  local reports = bootstrap.with_reporter(t)
+  local broken, later = false, 0
+  -- A failing will_change notifies the bar inside its refresh loop, and the bar's owner check fails once on it.
+  local bar = nvimbar.bar(t, Nvimbar, winnr, {
+    validate = function()
+      if broken then
+        broken = false
+        error("owner check failed")
+      end
+    end,
+  })
+  bar:place({
+    position = "left",
+    priority = 10,
+    component = {
+      name = "failing",
+      will_change = function()
+        broken = true
+        error("will_change failed")
+      end,
+      refresh = function()
+        return { text = "A", hltext = "A" }
+      end,
+    },
+  })
+  bar:place({
+    position = "left",
+    component = {
+      name = "later",
+      refresh = function()
+        later = later + 1
+        return { text = "B", hltext = "B" }
+      end,
+    },
+  })
+  bar:refresh()
+  t.wait_until(function()
+    return later == 1 and bar:render() == "AB%="
+  end, 5000)
+  bar:refresh()
+  t.wait_until(function()
+    return later == 2
+  end, 5000, "the later component is still requested")
+  t.assert_true(
+    vim.tbl_contains(reports.error, function(report)
+      return report.from == "era.m.nvimbar"
+        and report.subject == "notify"
+        and tostring(report.details.error):find("owner check failed", 1, true) ~= nil
+    end, { predicate = true }),
+    "the failure is reported"
+  )
+end)
+
+t:test("a notification that finds its owner hidden requests the current context", function()
+  local winnr = nvimbar.window(t)
+  bootstrap.with_reporter(t)
+  local hidden, refreshes = false, 0
+  -- A failing will_change notifies the bar inside its refresh loop, and the owner is hidden only while the bar checks
+  -- that notification.
+  local bar = nvimbar.bar(t, Nvimbar, winnr, {
+    validate = function()
+      if hidden then
+        hidden = false
+        return "hidden"
+      end
+    end,
+  })
+  bar:place({
+    position = "left",
+    component = {
+      name = "failing",
+      will_change = function()
+        hidden = true
+        error("will_change failed")
+      end,
+      refresh = function()
+        refreshes = refreshes + 1
+        return { text = "A", hltext = "A" }
+      end,
+    },
+  })
+  bar:refresh()
+  t.wait_until(function()
+    return refreshes == 1 and bar:render() == "A%="
+  end, 5000)
+  bar:refresh()
+  t.wait_until(function()
+    return refreshes == 2
+  end, 5000, "the notification requests the current context")
+end)
+
+t:test("an owner change during acquisition re-requests the current owner after publication settled", function()
+  local winnr, bufnr = nvimbar.window(t)
+  local published, jobs = 0, {}
+  local bar = nvimbar.bar(t, Nvimbar, winnr, {
+    on_fulfilled = function()
+      published = published + 1
+    end,
+  })
+  bar:place({
+    position = "left",
+    component = {
+      name = "owner",
+      refresh = function(context, token)
+        local future, resolve = Future.new_with_resolver({ token = token })
+        jobs[#jobs + 1] = { filename = context.filename, resolve = resolve }
+        return future
+      end,
+    },
+  })
+  bar:refresh()
+  t.wait_until(function()
+    return #jobs == 1 and published == 1
+  end, 5000, "the bar publishes without waiting for the provider")
+  vim.api.nvim_buf_set_name(bufnr, "nvimbar-stale-owner.txt")
+  jobs[1].resolve({ text = "OLD", hltext = "OLD" })
+  t.wait_until(function()
+    return #jobs == 2
+  end, 5000, "the stale result requests the current owner without a dirty event")
+  t.assert_eq("nvimbar-stale-owner.txt", jobs[2].filename)
+end)
+
+t:test("a failing re-request after a stale result is reported by the bar", function()
+  local winnr, bufnr = nvimbar.window(t)
+  local reports = bootstrap.with_reporter(t)
+  local published, jobs, broken = 0, {}, false
+  -- Only building a full context reads the mode, so the owner check finds the result stale and the request it
+  -- triggers fails.
+  t:patch_table(dot.theme.hlgroup.common, "resolve_mode", function()
+    if broken then
+      broken = false
+      error("mode lookup failed")
+    end
+    return "n", "NORMAL"
+  end)
+  local bar = nvimbar.bar(t, Nvimbar, winnr, {
+    on_fulfilled = function()
+      published = published + 1
+    end,
+  })
+  bar:place({
+    position = "left",
+    component = {
+      name = "owner",
+      refresh = function(_, token)
+        local future, resolve = Future.new_with_resolver({ token = token })
+        jobs[#jobs + 1] = resolve
+        return future
+      end,
+    },
+  })
+  bar:refresh()
+  t.wait_until(function()
+    return #jobs == 1 and published == 1
+  end, 5000)
+  vim.api.nvim_buf_set_name(bufnr, "nvimbar-stale-failure.txt")
+  broken = true
+  jobs[1]({ text = "OLD", hltext = "OLD" })
+  t.wait_until(function()
+    return not broken
+  end, 5000, "the stale result requests the current owner")
+  t.assert_true(
+    vim.tbl_contains(reports.error, function(report)
+      return report.from == "era.m.nvimbar"
+        and report.subject == "notify"
+        and tostring(report.details.error):find("mode lookup failed", 1, true) ~= nil
+    end, { predicate = true }),
+    "the failure is reported"
+  )
+end)
+
+t:test("disposal drops the notification of a peer that component cleanup settles", function()
+  local winnr = nvimbar.window(t)
+  local reports = bootstrap.with_reporter(t)
+  local request ---@type stl.c.Future|nil
+  local waiting = false
+  local bar = nvimbar.bar(t, Nvimbar, winnr)
+  -- The waiter shares the requester's request, which disposing the requester cancels while the waiter still runs.
+  bar:place({
+    position = "left",
+    component = {
+      name = "requester",
+      refresh = function(_, token)
+        request = Future.new({ token = token })
+        return request
+      end,
+    },
+  })
+  bar:place({
+    position = "left",
+    component = {
+      name = "waiter",
+      refresh = function()
+        waiting = true
+        return assert(request)
+      end,
+    },
+  })
+  bar:refresh()
+  t.wait_until(function()
+    return waiting
+  end, 5000)
+  bar:dispose()
+  t.assert_same({}, reports.error, "the waiter settles without notifying the disposed bar")
+end)
+
 t:run()

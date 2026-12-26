@@ -4,10 +4,6 @@
 feature。多文档主题使用独立子目录与 `README.md`，例如 [Treeview](ux/treeview/README.md)。
 整体分层见[架构](../ARCHITECTURE.md)，代码约定见[代码风格](../CODESTYLE.md)。
 
-## stl
-
-- [Signal Hub](stl/signal-hub.md)：进程内消息、身份、路由与清理。
-
 ## dot
 
 - [Window 类型](dot/win.md)：窗口身份与属性集合。

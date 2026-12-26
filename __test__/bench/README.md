@@ -70,4 +70,3 @@ Single-file benchmarks:
   publication of their latest data.
 - `nvim -l __test__/bench/searcher.lua [iterations=20]`: the Searcher's publication of a completed native search of 500
   matches, normal and as a replace preview, and of 5,000 matches, split into poll, normalize, apply and render.
-- `nvim -l __test__/bench/signal_hub.lua [iterations=50000]`: the CPU cost of SignalHub delivery and cleanup.
