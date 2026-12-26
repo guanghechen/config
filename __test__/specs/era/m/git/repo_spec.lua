@@ -22,7 +22,6 @@ bootstrap.with_global(t, "stl", {
       end,
     },
   },
-  os = { path = { relative = function() end } },
 })
 
 local Repo = require("era.m.git.repo")
@@ -90,21 +89,18 @@ for _, case in ipairs({
   end)
 end
 
-t:test("get_relpath delegates to the Git path boundary", function()
-  local received = nil ---@type { from: string, to: string }|nil
-  t:patch_table(stl.os.path, "relative", function(from, to)
-    received = { from = from, to = to }
-    return "lua/era/m/im/wsl.lua"
-  end)
+-- Git revision paths (`HEAD:<path>`) and pathspecs take `/` on every platform. Each toplevel has the form
+-- `stl.git.info` reports on its platform: that platform's separator and no trailing separator.
+t:test("get_relpath returns the slash path Git takes for Windows and POSIX paths", function()
+  t:patch_global("yoz", require("yoz"))
 
-  local repo = setmetatable({ toplevel = [[C:\repo]] }, Repo)
-  local filepath = [[C:\repo\lua\era\m\im\wsl.lua]]
-
-  t.assert_eq("lua/era/m/im/wsl.lua", repo:get_relpath(filepath), "Git relative path")
-  ---@diagnostic disable-next-line: need-check-nil
-  t.assert_eq([[C:\repo]], received.from, "relative path root")
-  ---@diagnostic disable-next-line: need-check-nil
-  t.assert_eq(filepath, received.to, "relative path target")
+  for _, case in ipairs({
+    { toplevel = [[C:\repo]], file = [[C:\repo\lua\era\m\im\wsl.lua]] },
+    { toplevel = "/repo", file = "/repo/lua/era/m/im/wsl.lua" },
+  }) do
+    local repo = setmetatable({ toplevel = case.toplevel }, Repo)
+    t.assert_eq("lua/era/m/im/wsl.lua", repo:get_relpath(case.file), case.file)
+  end
 end)
 
 t:run()

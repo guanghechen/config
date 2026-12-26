@@ -73,7 +73,7 @@ IO error 保留操作、对应资源、平台错误类别与原始 error code；
 每个逻辑目录项包含独立的 occurrence key、原始名称、资源类型及可观察的 filesystem identity。
 目录项是 symlink 时另外保存链接文本与按需取得的目标信息，不能把目标身份当成链接自身身份。
 
-- 路径遵循[业务路径的适用前提](../../stl/os.md#适用前提与非目标)。
+- 路径遵循[业务路径的适用前提](../../yoz/canonical-path.md#适用前提与非目标)。
   **除底层 filesystem / OS 操作边界外，路径字符串一律使用 `/` 分隔目录。**
   Filetree/Explorer 的 Lua 输入输出、root/reveal、Resource.path、link、Job 确认与结果（包括 physical paths）、
   annotations、导航、操作准备与持久化偏好均遵循此契约；`physical` 表示解析后的资源位置，不表示使用系统分隔符。

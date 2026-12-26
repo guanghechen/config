@@ -52,7 +52,7 @@ end
 ---@param file                       string
 ---@return string
 function M:get_relpath(file)
-  return stl.os.path.relative(self.toplevel, file)
+  return yoz.canonical_path.relative(self.toplevel, file, false)
 end
 
 return M

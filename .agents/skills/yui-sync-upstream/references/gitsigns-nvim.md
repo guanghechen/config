@@ -46,7 +46,7 @@ nvim -l __test__/run.lua era/m/git/
   接受 count，见 [Git Files](../../../../spec/design/feat/git-files.md)。
 - 不适用：
   - `3a807e2df9` 关闭 Ex 文件名展开后打开 revision/blame buffer。`era.m.git` 没有用 Ex 命令打开 buffer 或在 winbar
-    显示文件名的入口；Diffview 的同类入口遵循 [stl.os 使用规范](../../../../spec/design/stl/os.md#使用规范)。
+    显示文件名的入口；Diffview 的同类入口遵循 [公共路径使用规范](../../../../spec/design/yoz/canonical-path.md#使用规范)。
   - `98e478f9b6`、`c932f605ba` 修复 current-line blame 的读取竞态。本地 inline blame 绘制时重读窗口、光标与
     changedtick，以 cancellation token 丢弃过期结果，并在绘制时读取配置，不存在对应竞态。
   - `01c2e4effe`（inspect 的 Tree-sitter capture API）、`18afa45c4c`（移除 Neovim 0.11 兼容，util 只改注释）、

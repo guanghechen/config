@@ -49,7 +49,7 @@ Compiled Rust native module (`lua/yoz.so` on Unix, `lua/yoz.dll` on Windows; no 
 
 Submodules:
 
-- `yoz.canonical_path`: slash-only canonical path operations and filepath/os_path conversion
+- `yoz.canonical_path`: slash-only canonical path operations and filepath/os_path conversion (from_os_path, to_os_path)
 - `yoz.completion`: immutable candidate snapshots, Unicode fuzzy/typo matching, global ranking and acceptance history
 - `yoz.find`: file finding (fd-like) on a cancellable parallel worker job
 - `yoz.fuzzy`: fzf-style matching over native corpora: extended syntax, scoring, weighted ranking and Treeview id handles
@@ -80,7 +80,6 @@ Key capabilities:
 
 - Environment/runtime helpers (`stl.env`, `stl.shell`, `stl.tmux`)
 - Common utilities (`stl.string`, `stl.table`, `stl.fs`)
-- OS boundary layer (`stl.os.path`) for filepath/os_path conversion
 - UI/runtime primitives (`stl.icon`, `stl.fileicon`, `stl.filetype`, `stl.reporter`)
 - Async and state primitives in `stl.c.*` (`Observable`, `Future`, `Scheduler`, `History`, `CancellationToken`, etc.)
 

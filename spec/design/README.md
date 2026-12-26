@@ -6,7 +6,6 @@ feature。多文档主题使用独立子目录与 `README.md`，例如 [Treeview
 
 ## stl
 
-- [stl.os](stl/os.md)：canonical filepath 与系统调用边界。
 - [Signal Hub](stl/signal-hub.md)：进程内消息、身份、路由与清理。
 
 ## dot
@@ -27,6 +26,8 @@ feature。多文档主题使用独立子目录与 `README.md`，例如 [Treeview
 - [Yoz Fuzzy](yoz/fuzzy.md)：fzf 语法与打分、native corpus、排序与收窄。
 - [Yoz Search](yoz/search.md)：匹配与替换语义、native job、取消与 match limit。
 - [Yoz Pairs](yoz/pairs.md)：括号、字符串与注释记号的切分、配对、增量更新与查询。
+- [业务路径与 OS path 边界](yoz/canonical-path.md)：`yoz.canonical_path` 的 slash filepath 语义与 OS path 转换、
+  适用前提与使用规范。
 
 ## feat
 

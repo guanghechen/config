@@ -20,7 +20,7 @@
 - `K`：hover，显示当前项的详情：Changes 为文件详情，History 与 Commits 为 commit details。
 - `<C-a>r`：刷新当前 view；aliases 为 `<D-r>`、`<M-r>`。
 - `<C-j>` / `<C-k>`：选择下一个 / 上一个 domain item。
-- `gf` / `gF`：在已有普通 tab / 新 tab 打开当前文件。路径拼接与 Ex 文件名参数遵循[公共路径使用规范](../../stl/os.md#使用规范)。
+- `gf` / `gF`：在已有普通 tab / 新 tab 打开当前文件。路径拼接与 Ex 文件名参数遵循[公共路径使用规范](../../yoz/canonical-path.md#使用规范)。
 - `zC` / `zM`：关闭当前 tab 的所有 diff folds。
 - `zO` / `zR`：打开当前 tab 的所有 diff folds。
 - 侧栏的 `l` / `h` / `zl` / `zh` 与方向键遵循[树键位](../tree-keys.md)；SBS 不绑定这些键，`za` / `zc` / `zo` 保留原生

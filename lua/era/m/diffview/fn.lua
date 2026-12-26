@@ -46,7 +46,7 @@ function M.open_file_history(opts)
   -- Call commits with path filter
   session.open_log({
     layout = layout,
-    path = stl.os.path.relative(workspace, filepath),
+    path = yoz.canonical_path.relative(workspace, filepath, false),
   })
 end
 

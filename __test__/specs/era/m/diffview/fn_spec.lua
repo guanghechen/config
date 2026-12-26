@@ -3,15 +3,10 @@ local t = require("__test__.support.harness").new()
 local Fn = require("era.m.diffview.fn")
 local Session = require("era.m.diffview.session")
 
-t:test("open_file_history opens the log of the file's path relative to the workspace", function()
+t:test("open_file_history opens the log of the file's slash path relative to the workspace", function()
   local log_opts = nil ---@type { layout: integer|nil, path: string|nil }|nil
-  local relative_args = nil ---@type { from: string, to: string }|nil
   t:patch_table(dot.path, "workspace", function()
     return [[C:\repo]]
-  end)
-  t:patch_table(stl.os.path, "relative", function(from, to)
-    relative_args = { from = from, to = to }
-    return "lua/era/m/im/wsl.lua"
   end)
   t:patch_table(Session, "open_log", function(opts)
     log_opts = opts
@@ -20,7 +15,6 @@ t:test("open_file_history opens the log of the file's path relative to the works
 
   Fn.open_file_history({ filepath = filepath, layout = 3 })
 
-  t.assert_same({ from = [[C:\repo]], to = filepath }, relative_args, "relative path")
   t.assert_same({ layout = 3, path = "lua/era/m/im/wsl.lua" }, log_opts, "Git path filter")
 end)
 
