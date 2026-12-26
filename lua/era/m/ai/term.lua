@@ -20,16 +20,6 @@ local _current_uuid = nil ---@type string|nil
 ---@class era.m.ai.term
 local M = {}
 
----@return boolean
-function M.isvisible()
-  return _winnr ~= nil and vim.api.nvim_win_is_valid(_winnr)
-end
-
----@return integer|nil
-function M.get_winnr()
-  return _winnr
-end
-
 ---@param uuid                          string
 ---@return era.m.ai.term.IMeta|nil
 function M.get(uuid)
