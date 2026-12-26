@@ -2,6 +2,7 @@ local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(t)
 local await = fixture.await
 local Task = require("ux.treeview.task")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local jobs = require("era.m.explorer.jobs")
 local Session = require("era.m.explorer.session")
 
@@ -308,7 +309,7 @@ t:test("cancel and disposal retain acquisition ownership until a late lock is re
       if dispose then
         t.assert_nil(session.data)
       else
-        local current = await(state:lock_selection())
+        local current = await(treeview.lock_selection(state))
         t.assert_eq("Stale", t.await(Task.new(state, token):unlock()).error.code)
         t.assert_true(state:status().locked)
         await(current:unlock())

@@ -153,7 +153,8 @@ t:test("dedicated buffers publish body, delta, decorations, and empty sentinel",
   end, 5000)
   t.assert_eq("Delta", view:status().last_plan.mode)
   t.assert_eq(1, view:status().last_plan.written_rows)
-  support.applied(state:set_root({ kind = "forest", nodes = {} }))
+  local context = { expected_state = state:status().revisions.state }
+  support.applied(state:dispatch({ kind = "set_root", root = { kind = "forest", nodes = {} } }, context))
   t.wait_until(function()
     return view:status().frame.row_count == 0
   end, 5000)

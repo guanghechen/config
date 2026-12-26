@@ -1,6 +1,7 @@
 local bootstrap = require("__test__.support.bootstrap")
 local t = require("__test__.support.harness").new()
 local fixture = require("__test__.specs.ux.filetree._support.filetree").new(t)
+local support = require("__test__.specs.ux.treeview._support.treeview")
 local filetree = fixture.filetree
 local attach, await, write = fixture.attach, fixture.await, fixture.write
 
@@ -108,7 +109,7 @@ for _, case in ipairs({
     start = function(data)
       local state = await(data:create_state())
       return function()
-        await(state:lock_selection(0))
+        await(support.lock_selection(state, 0))
       end
     end,
     ---@param _                         ux.filetree.Data
@@ -235,7 +236,7 @@ t:test("a failed subscriber cannot suppress later observers or the original hand
     failed:unsubscribe()
     healthy:unsubscribe()
   end)
-  await(state:lock_selection(0))
+  await(support.lock_selection(state, 0))
   t.wait_until(function()
     return #delivered == 2
   end, 5000)

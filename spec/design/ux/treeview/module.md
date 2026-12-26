@@ -107,8 +107,8 @@ State 持有 display root、display options、逻辑 cursor、selection、expans
 | `inspect_selection`                             | 查询两组源项，不取锁                                | —                                                          |
 | `prepare_sources`                               | 见 [tasks.md](tasks.md)                             | `lock` 任务 token                                          |
 
-- 缺少 `expected_state` 的 `set_root` / `set_display` 返回 `InvalidUpdate`；Lua `state:set_root()` / `state:set_display()`
-  从 `state:status()` 读取并填入当前 state revision。
+- 缺少 `expected_state` 的 `set_root` / `set_display` 返回 `InvalidUpdate`；Lua `state:set_display()` 从 `state:status()`
+  读取并填入当前 state revision。
 - `set_expanded`、`toggle_expanded` 与 selection 命令的 `recursive` 必须是 boolean，缺失或其他类型返回 `InvalidUpdate`。
 - 同值赋值、`NoChange` 与 scope 规则见 [stamps.md](stamps.md#同值赋值与-nochange)。
 - 上层接入实际 IO 和业务 UI，不能通过 callback 直接修改 owner 内部状态。
@@ -196,7 +196,7 @@ Root、Tree/List、filter/sort 与文本定义见 [projection](projection.md)，
 
 ## API 索引
 
-Lua 包装方法如下；native 方法签名见 [yoz/ux.lua](../../../../lua/__types__/yoz/ux.lua)。
+Lua 入口如下，含直接调用的 native 方法；native 方法签名见 [yoz/ux.lua](../../../../lua/__types__/yoz/ux.lua)。
 
 ### Data 与 Source
 
@@ -212,20 +212,21 @@ Lua 包装方法如下；native 方法签名见 [yoz/ux.lua](../../../../lua/__t
 
 ### State、Task 与 Query
 
-| Lua                                                                                             | 语义                                                                                   |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `state:dispatch(command, context?)`                                                             | [命令](#命令)                                                                          |
-| `state:set_root(root)` / `state:set_display(display)`                                           | [Display roots](projection.md#display-roots)、[projection](projection.md#display-选项) |
-| `state:set_expanded(nodes, value, recursive)`                                                   | [expansion](expansion.md)                                                              |
-| `state:select_node` / `deselect_node` / `toggle_node` / `clear_selection` / `inspect_selection` | [selection](selection.md#标记与交互)                                                   |
-| `state:lock_selection(deadline_ms?, selection_revision?)`                                       | [tasks](tasks.md#锁)                                                                   |
-| `task:prepare_sources(retry?)`                                                                  | [准备](tasks.md#源项准备)                                                              |
-| `task:unlock()`                                                                                 | [解锁](tasks.md#生命周期)                                                              |
-| `state:status()` / `state:display()` / `state:snapshot()`                                       | [State](#stateview-与共享)                                                             |
-| `state:navigation_sequence()` / `state:note_navigation()`                                       | [导航意图](action.md#导航意图)                                                         |
-| `state._native:applicable(frame, minimum?)`                                                     | [Revision](#revision-与过期输入)                                                       |
-| `provider:import` / `batch` / `begin_import` / `create_query(handler)`                          | [data](data.md#写入范围)、[query](query.md)                                            |
-| `query:start(input)` / `query:cancel()` / `query:info()`                                        | [query.md](query.md)                                                                   |
+| Lua                                                                                                  | 语义                                        |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `state:dispatch(command, context?)`                                                                  | [命令](#命令)                               |
+| `state:set_display(display)`                                                                         | [projection](projection.md#display-选项)    |
+| `state:set_expanded(nodes, value, recursive)`                                                        | [expansion](expansion.md)                   |
+| `state:select_node` / `deselect_node` / `toggle_node` / `clear_selection` / `inspect_selection`      | [selection](selection.md#标记与交互)        |
+| `require("ux.treeview.async").run(state:native():lock_selection(selection_revision?, deadline_ms?))` | [tasks](tasks.md#锁)                        |
+| `require("ux.treeview.task").new(state, token)`                                                      | [完成值](action.md#dispatch-与-future)      |
+| `task:prepare_sources(retry?)`                                                                       | [准备](tasks.md#源项准备)                   |
+| `task:unlock()`                                                                                      | [解锁](tasks.md#生命周期)                   |
+| `state:status()` / `state:display()` / `state:snapshot()`                                            | [State](#stateview-与共享)                  |
+| `state:navigation_sequence()` / `state:note_navigation()`                                            | [导航意图](action.md#导航意图)              |
+| `state._native:applicable(frame, minimum?)`                                                          | [Revision](#revision-与过期输入)            |
+| `provider:create_query(handler)`                                                                     | [data](data.md#写入范围)、[query](query.md) |
+| `query:start(input)` / `query:info()`                                                                | [query.md](query.md)                        |
 
 ### Frame 与 View
 

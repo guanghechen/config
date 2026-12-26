@@ -42,7 +42,10 @@ t:test("an attached UI draws ephemeral viewport marks and independent shared-sta
     assert(vim.wait(5000, function() return treeview_second:frame() ~= nil end))
     vim.api.nvim_set_current_win(treeview_view.winnr)
     vim.cmd.normal({ args = { "V" }, bang = true })
-    treeview_state:set_root({ kind = "forest", nodes = { treeview_data:source():id("n1") } })
+    treeview_state:dispatch(
+      { kind = "set_root", root = { kind = "forest", nodes = { treeview_data:source():id("n1") } } },
+      { expected_state = treeview_state:status().revisions.state }
+    )
   ]])
   channel:wait_until(function()
     return channel:lua("return treeview_second:status().frame.row_count == 1")

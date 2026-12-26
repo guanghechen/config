@@ -44,8 +44,8 @@
 - Query 工作与 children 读取共用 `concurrent_reads` 并发名额；名额恢复后启动最新仍有效的待执行请求。
   Native 长任务在有界工作段之间检查取消。
 - 新查询生效不调用 ClearSelection，不直接 Remove 节点，也不清空 buffer；旧结果保留原归属，等待新结果替换。
-- `query:cancel()` 关闭当前查询的接收资格、移除待执行请求并取消在途工作；会话释放同样关闭接收资格。
-  迟到通知只完成旧工作清理。Detach 一个 view 不销毁仍被其他消费者持有的会话。
+- 会话释放关闭当前查询的接收资格、移除待执行请求并取消在途工作；迟到通知只完成旧工作清理。
+  Detach 一个 view 不销毁仍被其他消费者持有的会话。
 
 查询输入替换只合并尚未执行的 provider 工作；selection、expansion 等用户命令仍逐项按序提交。
 `query:start()` 的 `Applied` 只表示输入已提交，不表示搜索或显示完成；之后被新查询替换也不修改已完成的 Future。

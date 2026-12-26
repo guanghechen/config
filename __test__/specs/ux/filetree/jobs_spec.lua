@@ -12,7 +12,7 @@ local await, write = fixture.await, fixture.write
 ---@return yoz.ux.treeview.IReadyReply ready
 local function prepare_selection(state, node)
   await(state:select_node({ node }, true))
-  local task = await(state:lock_selection())
+  local task = await(support.lock_selection(state))
   return task, await(task:prepare_sources())
 end
 

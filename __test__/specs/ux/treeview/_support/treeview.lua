@@ -61,6 +61,18 @@ function M.attach(t, state, options)
   return view
 end
 
+---Locks the current selection of `state` through its native state, as Explorer does, and resolves to a Task holding
+---the lock, or to the reply itself when it is not `Locked`. `deadline_ms` bounds the source preparation of the task.
+---@param state                         ux.treeview.State
+---@param deadline_ms                   ?integer
+---@return stl.c.Future
+function M.lock_selection(state, deadline_ms)
+  local Task = require("ux.treeview.task")
+  return require("ux.treeview.async").run(state:native():lock_selection(nil, deadline_ms)):map(function(reply)
+    return reply.kind == "Locked" and Task.new(state, reply.token) or reply
+  end)
+end
+
 ---Counts the polls of `owner`, a Data or another owner that `ux.treeview.async` polls, until the case ends.
 ---@param t                             __test__.support.Harness
 ---@param owner                         table

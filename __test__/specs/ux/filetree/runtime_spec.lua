@@ -116,7 +116,7 @@ t:test("hidden task deadlines deliver failure without another request and then s
     }))
     local state = await(data:create_state())
     local polls = support.poll_counter(t, data._tree)
-    local task = await(state:lock_selection(deadline))
+    local task = await(support.lock_selection(state, deadline))
     t.wait_until(function()
       return #failures == 1 and polls.sleeping
     end, 5000, "deadline failure must arrive without another native request")
@@ -136,7 +136,7 @@ t:test("a deadline callback can retry with an already completed native ticket", 
     on_effect = function(effect)
       if effect.kind == "TaskFailed" then
         failures[#failures + 1] = effect.lock
-        if #failures == 1 then retry = state:lock_selection(100) end
+        if #failures == 1 then retry = support.lock_selection(state, 100) end
       end
     end,
   }))
@@ -157,7 +157,7 @@ t:test("a deadline callback can retry with an already completed native ticket", 
       return ticket
     end,
   })
-  local first = await(state:lock_selection(100))
+  local first = await(support.lock_selection(state, 100))
   t.wait_until(function()
     return #failures == 2
   end, 5000, "retry expiry must not need another native request")
@@ -178,7 +178,10 @@ t:test("prepared and unlocked hidden tasks release deadline polling demand", fun
   -- A poll that returns a value keeps the owner polling. Requests that settle at once leave their
   -- wakeup poll for a later tick, which may land in an idle window; it must find nothing to do.
   local polls = support.poll_counter(t, data._tree)
-  local task = await(state:lock_selection(1000))
+  local task = await(support.lock_selection(state, 1000))
+  t.wait_until(function()
+    return data._tree._pending_deadlines
+  end, 5000, "the lock arms its preparation deadline")
   t.assert_eq("Ready", await(task:prepare_sources()).kind)
   t.wait_until(function()
     return polls.sleeping
@@ -189,7 +192,7 @@ t:test("prepared and unlocked hidden tasks release deadline polling demand", fun
   t.assert_true(polls.sleeping, "prepared tasks keep the owner asleep")
   t.assert_eq(idle_demands, polls.demands, "the preparation deadline adds no polling demand")
   await(task:unlock())
-  task = await(state:lock_selection(1000))
+  task = await(support.lock_selection(state, 1000))
   await(task:unlock())
   t.wait_until(function()
     return polls.sleeping

@@ -1,4 +1,5 @@
 local explorer = require("__test__.specs.era.m.explorer._support.explorer")
+local treeview = require("__test__.specs.ux.treeview._support.treeview")
 local t = require("__test__.support.harness").new()
 local fixture = explorer.new(t)
 local await, selected = fixture.await, fixture.selected
@@ -126,7 +127,7 @@ t:test("a rejected mark is reported once and late replies do not reopen a dispos
   fixture.write(path .. "/a")
   local widget = fixture.widget(path)
   local session, view = widget:context()
-  local task = await(session.state:lock_selection())
+  local task = await(treeview.lock_selection(session.state))
   local before = #fixture.messages
   press(widget, "<Tab>")
   t.wait_until(function()
@@ -236,7 +237,7 @@ t:test("double Escape preserves a locked transfer instead of cancelling its task
   fixture.cursor(widget, path .. "/a")
   await(widget:action():mark("copy"))
   selected(widget, "copy", 1)
-  local task = await(session.state:lock_selection())
+  local task = await(treeview.lock_selection(session.state))
   t:defer(function()
     await(task:unlock())
   end)

@@ -36,7 +36,7 @@ t:test("PrepareSources Ready keeps its source and a repeated call returns it", f
   local root = data:source():id("root")
   local state = t.await(data:create_state({ kind = "children_of", node = root }))
   support.applied(state:select_node({ root }, false))
-  local task = t.await(state:lock_selection(5000))
+  local task = t.await(support.lock_selection(state, 5000))
   local ready = t.await(task:prepare_sources())
   t.assert_eq("Ready", ready.kind, vim.inspect(ready))
   t.assert_eq(0, ready.subtree_roots:len())
@@ -54,7 +54,7 @@ t:test("without a children reader, the read a task needs fails and releases the 
   t.assert_eq("unknown", data:source():node(root).completeness)
   local state = t.await(data:create_state({ kind = "children_of", node = root }))
   support.applied(state:select_node({ root }, false))
-  local task = t.await(state:lock_selection(5000))
+  local task = t.await(support.lock_selection(state, 5000))
   t.wait_until(function()
     return not state:status().locked
   end, 5000)

@@ -57,10 +57,10 @@ local result = data:batch({
 可选文本字段用 `false` 显式清除；`fields` 内的 null 使用 `vim.NIL`。显示文本须为单行，见[写入范围](data.md#写入范围)。
 
 `state:set_display(options)` 替换全部展示选项（字段见 [Display 选项](projection.md#display-选项)）；
-`state:set_root(root)` 替换展示范围；其余命令见[命令](module.md#命令)。展开 Toggle 使用
+`set_root` 命令替换展示范围；全部命令及其输入见[命令](module.md#命令)。展开 Toggle 使用
 `state:dispatch({ kind = "toggle_expanded", node = id, recursive = false }, { frame = frame })`，
 提交时校验捕获的 expanded 值；`set_expanded` 表达绝对赋值。
-`state:inspect_selection()`、`state:lock_selection(deadline_ms?)` 和 task 的 `prepare_sources()` 都返回 Future。
+`state:inspect_selection()` 和 task 的 `prepare_sources()` 都返回 Future；task 的取得见 [API 索引](module.md#api-索引)。
 Ready 中的 `source` 是对应版本的不可变 source；两组 NodeIds 使用 `:len()`、`:get(i)`、`:slice(first, last)` 按需读取。
 任务结束使用 `task:unlock()`。
 
@@ -69,7 +69,7 @@ Ready 中的 `source` 是对应版本的不可变 source；两组 NodeIds 使用
 `data:create_provider(scope)` 创建独占写入范围，scope 语义见[写入范围](data.md#写入范围)。
 少量数据可直接使用行式输入；列式输入见 `yoz.ux.treeview.IColumns`，`parent_keys` 适合跨 chunk 的父子关系。
 
-完整大 snapshot 使用 `data:begin_import(scope)` 或 `provider:begin_import()` 分块 append，再一次 commit；
+完整大 snapshot 使用 `data:begin_import(scope)` 分块 append，再一次 commit；
 每块的条数与 Lua 输入字节上限见 [默认容量](action.md#默认容量)：
 
 ```lua

@@ -51,7 +51,7 @@ Lua `state:dispatch(command, context?)` 把 native Ticket 适配为 `stl.c.Futur
 | 修改状态的命令                  | `Applied { revisions, effects }` 或 `NoChange`                                              |
 | `inspect_selection`             | `Inspected { revisions, summary, subtree_roots, self_only_nodes, needed_children, source }` |
 | `prepare_sources`               | `Ready` 或 `Pending`，见 [源项准备](tasks.md#源项准备)                                      |
-| `lock_selection`（非 dispatch） | `Locked { revisions, token }`，Lua 包装为 Task                                              |
+| `lock_selection`（非 dispatch） | `Locked { revisions, token }`，Lua 以 token 构造 Task                                       |
 
 所有命令都可用 `Rejected { error }` 表示失败，错误分类见[核心契约](module.md#revision-与过期输入)。
 Inspected 的 summary、两组源项与 `needed_children` 来自同一次查询，并附带解析这些 NodeId 的不可变 Source；

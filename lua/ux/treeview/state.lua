@@ -1,5 +1,4 @@
 local async = require("ux.treeview.async")
-local Task = require("ux.treeview.task")
 
 ---@class ux.treeview.State
 ---@field _native                       yoz.ux.treeview.State
@@ -66,12 +65,6 @@ function M:navigation_sequence()
   return self._navigation_sequence
 end
 
----@param root                          yoz.ux.treeview.IRoot
----@return stl.c.Future
-function M:set_root(root)
-  return self:dispatch({ kind = "set_root", root = root }, { expected_state = self:status().revisions.state })
-end
-
 ---@param display                       yoz.ux.treeview.IDisplay
 ---@return stl.c.Future
 function M:set_display(display)
@@ -116,15 +109,6 @@ end
 ---@return stl.c.Future
 function M:clear_selection()
   return self:dispatch({ kind = "clear_selection" })
-end
-
----@param deadline_ms                   ?integer
----@param selection_revision            ?yoz.ux.treeview.Revision
----@return stl.c.Future
-function M:lock_selection(deadline_ms, selection_revision)
-  return async.run(self._native:lock_selection(selection_revision, deadline_ms)):map(function(result)
-    return result.kind == "Locked" and Task.new(self, result.token) or result
-  end)
 end
 
 return M
