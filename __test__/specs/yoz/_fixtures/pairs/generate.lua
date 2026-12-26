@@ -1,9 +1,13 @@
 -- Usage, from the repository root, with blink.pairs installed and built:
 -- nvim -l __test__/specs/yoz/_fixtures/pairs/generate.lua [blink-root]
--- Writes blink.json beside this file: the tokens, heights and pair queries of blink.pairs v0.5.0 for random lines in
--- every language and slices of this checkout's sources, which __test__/specs/yoz/pairs_spec.lua compares with
--- yoz.pairs. A query position is every column of every row, or of every tenth row of a slice; only positions where
--- some query finds a result are written.
+-- Writes __test__/fixtures/pairs/blink.txt: the tokens, heights and pair queries of blink.pairs v0.5.0 for random lines
+-- in every language and slices of this checkout's sources, which rust/yoz/src/pairs/tests.rs compares with yoz.pairs.
+-- A query position is every column of every row, or of every tenth row of a slice; only positions where some query
+-- finds a result are written.
+--
+-- Each line is a keyword and, after a space, its value: `blink` and the commit, then per case `case` and its name,
+-- `language`, `tab_width` and `query_every`; per row `line` and its text as is between double quotes, and `tokens` and
+-- the row's token keys; then `query`, a position as `row:col` and its eight results. Lists are space-separated.
 
 local source = assert(vim.uv.fs_realpath(debug.getinfo(1, "S").source:sub(2))) ---@type string
 local directory = vim.fs.dirname(source) ---@type string
@@ -147,7 +151,7 @@ local function record(case)
     table.sort(keys)
     tokens[#tokens + 1] = keys
   end
-  local queries = vim.empty_dict()
+  local queries = {} ---@type table<string, string>
   for row = 0, #case.lines - 1, case.query_every do
     for col = 0, #case.lines[row + 1] + 1 do
       local values = {
@@ -173,17 +177,35 @@ local function record(case)
   }
 end
 
+--- The lines of the file described at the top.
+---@param commit                        string
+---@param recorded                      table[]
+---@return string[]
+local function encode(commit, recorded)
+  local lines = { "blink " .. commit } ---@type string[]
+  for _, case in ipairs(recorded) do
+    lines[#lines + 1] = "case " .. case.name
+    lines[#lines + 1] = "language " .. case.language
+    lines[#lines + 1] = "tab_width " .. case.tab_width
+    lines[#lines + 1] = "query_every " .. case.query_every
+    for row, line in ipairs(case.lines) do
+      lines[#lines + 1] = 'line "' .. line .. '"'
+      lines[#lines + 1] = table.concat(vim.list_extend({ "tokens" }, case.tokens[row]), " ")
+    end
+    local positions = vim.tbl_keys(case.queries) ---@type string[]
+    table.sort(positions)
+    for _, position in ipairs(positions) do
+      lines[#lines + 1] = "query " .. position .. " " .. case.queries[position]
+    end
+  end
+  return lines
+end
+
 local commit = vim.system({ "git", "-C", blink_root, "rev-parse", "--short", "HEAD" }, { text = true }):wait()
 local recorded = {} ---@type table[]
 for _, case in ipairs(cases()) do
   recorded[#recorded + 1] = record(case)
 end
-local path = directory .. "/blink.json" ---@type string
-assert(
-  vim.fn.writefile(
-    { vim.json.encode({ blink = vim.trim(commit.stdout or ""), cases = recorded }, { sort_keys = true }) },
-    path
-  ) == 0,
-  "cannot write " .. path
-)
+local path = root .. "/__test__/fixtures/pairs/blink.txt" ---@type string
+assert(vim.fn.writefile(encode(vim.trim(commit.stdout or ""), recorded), path) == 0, "cannot write " .. path)
 print(string.format("%d cases -> %s", #recorded, path))

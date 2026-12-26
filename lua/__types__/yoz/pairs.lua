@@ -1,6 +1,6 @@
 ---@meta
 
----@alias yoz.pairs.Class "delimiter"|"string"|"block_string"|"line_comment"|"block_comment"|"inline_span"|"block_span"
+---@alias yoz.pairs.Class "string"|"block_string"|"line_comment"|"block_comment"|"inline_span"|"block_span"
 
 --- A buffer's pair tokens, kept in sync with its line edits. Rows and columns are zero-based; columns are bytes.
 ---@class yoz.pairs.Document
@@ -39,18 +39,8 @@ function Document:highlights(first_row, first_col, last_row, last_col) end
 ---@return yoz.pairs.Class|nil
 function Document:inside(row, col) end
 
---- The pair of the token at a position: row, column and length of the opening, then of the closing.
----@param row                           integer
----@param col                           integer
----@return integer|nil open_row
----@return integer|nil open_col
----@return integer|nil open_len
----@return integer|nil close_row
----@return integer|nil close_col
----@return integer|nil close_len
-function Document:match_pair(row, col) end
-
---- The pair of the token at a position, or off any token the innermost pair around it.
+--- The pair of the token at a position, or off any token the innermost pair around it: row, column and length of the
+--- opening, then of the closing.
 ---@param row                           integer
 ---@param col                           integer
 ---@return integer|nil open_row
@@ -78,20 +68,6 @@ function Document:unmatched_closing_after(open, close, row, col) end
 ---@return integer|nil row
 ---@return integer|nil col
 function Document:unmatched_opening_before(open, close, row, col) end
-
----@class yoz.pairs.IToken
----@field public col                    integer
----@field public kind                   "opening"|"closing"|"non_pair"
----@field public class                  yoz.pairs.Class
----@field public open                   string
----@field public close                  ?string
----@field public span                   ?string
----@field public height                 ?integer Absent when unmatched.
-
---- Every token of a row, for inspection.
----@param row                           integer
----@return yoz.pairs.IToken[]
-function Document:tokens(row) end
 
 ---@class yoz.pairs
 local M = {}

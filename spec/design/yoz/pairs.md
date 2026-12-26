@@ -2,7 +2,7 @@
 
 `yoz.pairs` 在原生侧切分并配对 buffer 中的括号、字符串、注释与 span 记号，供 rainbow 高亮、matchparen 与键入时的
 平衡判断使用（见 [Pairs](../feat/pairs.md)）。除 raw string 与缩进修正的上限外，切分与配对的结果与 blink.pairs v0.5.0
-（`4e43012`，MIT，© Liam Dyer）一致（对照数据见 [blink.json](../../../__test__/specs/yoz/_fixtures/pairs/blink.json)），
+（`4e43012`，MIT，© Liam Dyer）一致（对照数据见 [blink.txt](../../../__test__/fixtures/pairs/blink.txt)），
 不使用它的 nightly SIMD 切分器。实现位于 `rust/yoz/src/pairs/`，不依赖 Neovim、不引入外部依赖；Lua 类型见
 [pairs.lua](../../../lua/__types__/yoz/pairs.lua)。行、列从 0 开始，列为字节。性能见
 [Pairs 测评](../../../__test__/bench/pairs/README.md)。
@@ -68,12 +68,10 @@
 
 - `highlights(first_row, first_col, last_row, last_col)`：起点在两个位置之间（不含末位置）的 delimiter，依次为行、列、
   结束列与 height（未配对为 -1）。按重绘区间调用，长行只取可见的部分。
-- `match_pair(row, col)`：覆盖该位置的记号的配对，两端各为行、列与按其自身文本计的长度（缩进修正后，一端可能是另一个
-  opening）。
-- `surrounding_pair(row, col)`：位置上有记号时同 `match_pair`；否则为位置之前、配对在其后的最后一个 opening。每 64 个记号
-  记录其中 opening 配对位置的最大值，向前查找时整块跳过不可能包围该位置的块。
+- `surrounding_pair(row, col)`：覆盖该位置的记号的配对，两端各为行、列与按其自身文本计的长度（缩进修正后，一端可能是
+  另一个 opening）；位置上没有记号时为位置之前、配对在其后的最后一个 opening。每 64 个记号记录其中 opening 配对位置的
+  最大值，向前查找时整块跳过不可能包围该位置的块。
 - `unmatched_closing_after(open, close, row, col)` / `unmatched_opening_before(...)`：blink.pairs 的同名查询，返回同一层级上
   在该位置输入 `open`（`close`）会与之配对的未配对 delimiter。没有发生缩进修正时，配对内部的记号都嵌套更深，扫描整对跳过。
 - `inside(row, col)`：位置所在的字符串、注释或 span 的类别，代码中为 nil：取该行位置之前最后一个记号之后的状态，
   行内没有时取进入该行的状态；位于 opening 或 closing 的文本之内时为 nil。只读切分结果，不等待配对。
-- `tokens(row)`：一行的全部记号，供检查与测试。

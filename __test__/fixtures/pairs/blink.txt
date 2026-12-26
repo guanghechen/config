@@ -1,0 +1,3909 @@
+blink 4e43012
+case random c 1
+language c
+tab_width 6
+query_every 1
+line "#**@"\"
+tokens 4|"|nil|nil|nil
+case random c 2
+language c
+tab_width 3
+query_every 1
+line "_ """--'$${- "
+tokens 2|"|nil|nil|0 3|"|nil|nil|0 4|"|nil|nil|nil
+query 0:2 0,2,0,3 0,2,0,3 - - - - - -
+query 0:3 0,2,0,3 0,2,0,3 - - - - - -
+case random c 3
+language c
+tab_width 5
+query_every 1
+line "$//_*/r##"\[*/"
+tokens 1|//|nil|nil|nil
+case random c 4
+language c
+tab_width 2
+query_every 1
+line ""
+tokens
+case random clojure 1
+language clojure
+tab_width 6
+query_every 1
+line ""
+tokens
+case random clojure 2
+language clojure
+tab_width 7
+query_every 1
+line "#'\''=begin--]]--[['''/-"
+tokens 13|[|]|nil|nil 14|[|]|nil|nil 17|[|]|nil|nil 18|[|]|nil|nil
+query 0:0 - - - - 0,13 - - -
+query 0:1 - - - - 0,13 - - -
+query 0:10 - - - - 0,13 - - -
+query 0:11 - - - - 0,13 - - -
+query 0:12 - - - - 0,13 - - -
+query 0:13 - - - - 0,13 - - -
+query 0:14 - - - - 0,14 - - -
+query 0:18 - - - - - 0,17 - -
+query 0:19 - - - - - 0,18 - -
+query 0:2 - - - - 0,13 - - -
+query 0:20 - - - - - 0,18 - -
+query 0:21 - - - - - 0,18 - -
+query 0:22 - - - - - 0,18 - -
+query 0:23 - - - - - 0,18 - -
+query 0:24 - - - - - 0,18 - -
+query 0:25 - - - - - 0,18 - -
+query 0:3 - - - - 0,13 - - -
+query 0:4 - - - - 0,13 - - -
+query 0:5 - - - - 0,13 - - -
+query 0:6 - - - - 0,13 - - -
+query 0:7 - - - - 0,13 - - -
+query 0:8 - - - - 0,13 - - -
+query 0:9 - - - - 0,13 - - -
+case random clojure 3
+language clojure
+tab_width 8
+query_every 1
+line "R"([[**)""
+tokens 1|"|nil|nil|0 8|"|nil|nil|0
+query 0:1 0,1,0,8 0,1,0,8 - - - - - -
+query 0:2 - 0,1,0,8 - - - - - -
+query 0:3 - 0,1,0,8 - - - - - -
+query 0:4 - 0,1,0,8 - - - - - -
+query 0:5 - 0,1,0,8 - - - - - -
+query 0:6 - 0,1,0,8 - - - - - -
+query 0:7 - 0,1,0,8 - - - - - -
+query 0:8 0,1,0,8 0,1,0,8 - - - - - -
+case random clojure 4
+language clojure
+tab_width 7
+query_every 1
+line " """**'a''';--[[[["
+tokens 1|"|nil|nil|0 2|"|nil|nil|0 3|"|nil|nil|nil
+query 0:1 0,1,0,2 0,1,0,2 - - - - - -
+query 0:2 0,1,0,2 0,1,0,2 - - - - - -
+case random cpp 1
+language cpp
+tab_width 8
+query_every 1
+line "]{---{-"
+tokens 0|[|]|nil|nil 1|{|}|nil|nil 5|{|}|nil|nil
+query 0:0 - - - - 0,0 - - -
+query 0:2 - - - - - - - 0,1
+query 0:3 - - - - - - - 0,1
+query 0:4 - - - - - - - 0,1
+query 0:5 - - - - - - - 0,1
+query 0:6 - - - - - - - 0,5
+query 0:7 - - - - - - - 0,5
+query 0:8 - - - - - - - 0,5
+case random cpp 2
+language cpp
+tab_width 3
+query_every 1
+line ""
+tokens
+case random cpp 3
+language cpp
+tab_width 8
+query_every 1
+line ""
+tokens
+case random cpp 4
+language cpp
+tab_width 8
+query_every 1
+line ";'\''x{-"
+tokens 1|'|nil|nil|0 3|'|nil|nil|0 6|{|}|nil|nil
+query 0:1 0,1,0,3 0,1,0,3 - - - - - -
+query 0:2 - 0,1,0,3 - - - - - -
+query 0:3 0,1,0,3 0,1,0,3 - - - - - -
+query 0:7 - - - - - - - 0,6
+query 0:8 - - - - - - - 0,6
+query 0:9 - - - - - - - 0,6
+case random csharp 1
+language csharp
+tab_width 5
+query_every 1
+line "$"x["" "(-}("
+tokens 10|{|}|nil|nil 11|(|)|nil|nil 1|"|nil|nil|0 4|"|nil|nil|0 5|"|nil|nil|0 7|"|nil|nil|0 8|(|)|nil|nil
+query 0:0 - - - - - - 0,10 -
+query 0:1 0,1,0,4 0,1,0,4 - - - - 0,10 -
+query 0:10 - - - 0,8 - - 0,10 -
+query 0:11 - - - 0,8 - - - -
+query 0:12 - - - 0,11 - - - -
+query 0:13 - - - 0,11 - - - -
+query 0:2 - 0,1,0,4 - - - - 0,10 -
+query 0:3 - 0,1,0,4 - - - - 0,10 -
+query 0:4 0,1,0,4 0,1,0,4 - - - - 0,10 -
+query 0:5 0,5,0,7 0,5,0,7 - - - - 0,10 -
+query 0:6 - 0,5,0,7 - - - - 0,10 -
+query 0:7 0,5,0,7 0,5,0,7 - - - - 0,10 -
+query 0:8 - - - - - - 0,10 -
+query 0:9 - - - 0,8 - - 0,10 -
+case random csharp 2
+language csharp
+tab_width 7
+query_every 1
+line "x([)@"	r#"-}"
+tokens 11|{|}|nil|nil 1|(|)|nil|0 2|[|]|nil|nil 3|(|)|nil|0 4|@"|"|nil|0 9|@"|"|nil|0
+query 0:0 - - - - - - 0,11 -
+query 0:1 0,1,0,3 0,1,0,3 - - - - 0,11 -
+query 0:10 - - - - - - 0,11 -
+query 0:11 - - - - - - 0,11 -
+query 0:2 - - - - - - 0,11 -
+query 0:3 0,1,0,3 0,1,0,3 - - - 0,2 - -
+query 0:4 0,4,0,9 0,4,0,9 - - - - 0,11 -
+query 0:5 0,4,0,9 0,4,0,9 - - - - 0,11 -
+query 0:6 - 0,4,0,9 - - - - 0,11 -
+query 0:7 - 0,4,0,9 - - - - 0,11 -
+query 0:8 - 0,4,0,9 - - - - 0,11 -
+query 0:9 0,4,0,9 0,4,0,9 - - - - 0,11 -
+case random csharp 3
+language csharp
+tab_width 6
+query_every 1
+line ""
+tokens
+case random csharp 4
+language csharp
+tab_width 3
+query_every 1
+line ""
+tokens
+case random dart 1
+language dart
+tab_width 5
+query_every 1
+line "*--'\'' %=begin	 "
+tokens 3|'|nil|nil|0 6|'|nil|nil|0
+query 0:3 0,3,0,6 0,3,0,6 - - - - - -
+query 0:4 - 0,3,0,6 - - - - - -
+query 0:5 - 0,3,0,6 - - - - - -
+query 0:6 0,3,0,6 0,3,0,6 - - - - - -
+case random dart 2
+language dart
+tab_width 6
+query_every 1
+line ""
+tokens
+case random dart 3
+language dart
+tab_width 6
+query_every 1
+line "r#" "(* " **"
+tokens 2|"|nil|nil|0 4|"|nil|nil|0 5|(|)|nil|nil 8|"|nil|nil|nil
+query 0:10 - - - 0,5 - - - -
+query 0:11 - - - 0,5 - - - -
+query 0:12 - - - 0,5 - - - -
+query 0:13 - - - 0,5 - - - -
+query 0:2 0,2,0,4 0,2,0,4 - - - - - -
+query 0:3 - 0,2,0,4 - - - - - -
+query 0:4 0,2,0,4 0,2,0,4 - - - - - -
+query 0:6 - - - 0,5 - - - -
+query 0:7 - - - 0,5 - - - -
+query 0:8 - - - 0,5 - - - -
+query 0:9 - - - 0,5 - - - -
+case random dart 4
+language dart
+tab_width 7
+query_every 1
+line "*  $$````'\'' "
+tokens 12|'|nil|nil|0 9|'|nil|nil|0
+query 0:10 - 0,9,0,12 - - - - - -
+query 0:11 - 0,9,0,12 - - - - - -
+query 0:12 0,9,0,12 0,9,0,12 - - - - - -
+query 0:9 0,9,0,12 0,9,0,12 - - - - - -
+case random elixir 1
+language elixir
+tab_width 2
+query_every 1
+line ""
+tokens
+case random elixir 2
+language elixir
+tab_width 5
+query_every 1
+line ""
+tokens
+case random elixir 3
+language elixir
+tab_width 5
+query_every 1
+line "  '{'`$${]--"
+tokens 3|{|}|nil|nil 8|{|}|nil|nil 9|[|]|nil|nil
+query 0:0 - - - - 0,9 - - -
+query 0:1 - - - - 0,9 - - -
+query 0:10 - - - - - - - 0,8
+query 0:11 - - - - - - - 0,8
+query 0:12 - - - - - - - 0,8
+query 0:13 - - - - - - - 0,8
+query 0:2 - - - - 0,9 - - -
+query 0:3 - - - - 0,9 - - -
+query 0:4 - - - - 0,9 - - 0,3
+query 0:5 - - - - 0,9 - - 0,3
+query 0:6 - - - - 0,9 - - 0,3
+query 0:7 - - - - 0,9 - - 0,3
+query 0:8 - - - - 0,9 - - 0,3
+query 0:9 - - - - 0,9 - - 0,8
+case random elixir 4
+language elixir
+tab_width 5
+query_every 1
+line " r#"=begin''#;\\=begin"
+tokens 2|#|nil|nil|nil
+case random erlang 1
+language erlang
+tab_width 8
+query_every 1
+line "'x$$R"(`--[[(--[["
+tokens 5|"|nil|nil|nil
+case random erlang 2
+language erlang
+tab_width 5
+query_every 1
+line "''''{'[['{'"
+tokens 4|{|}|nil|nil 6|[|]|nil|nil 7|[|]|nil|nil 9|{|}|nil|nil
+query 0:10 - - - - - 0,7 - 0,9
+query 0:11 - - - - - 0,7 - 0,9
+query 0:12 - - - - - 0,7 - 0,9
+query 0:5 - - - - - - - 0,4
+query 0:6 - - - - - - - 0,4
+query 0:7 - - - - - 0,6 - 0,4
+query 0:8 - - - - - 0,7 - 0,4
+query 0:9 - - - - - 0,7 - 0,4
+case random erlang 3
+language erlang
+tab_width 8
+query_every 1
+line ""
+tokens
+case random erlang 4
+language erlang
+tab_width 8
+query_every 1
+line "	_ {'''/* #"
+tokens 3|{|}|nil|nil
+query 0:10 - - - - - - - 0,3
+query 0:11 - - - - - - - 0,3
+query 0:12 - - - - - - - 0,3
+query 0:4 - - - - - - - 0,3
+query 0:5 - - - - - - - 0,3
+query 0:6 - - - - - - - 0,3
+query 0:7 - - - - - - - 0,3
+query 0:8 - - - - - - - 0,3
+query 0:9 - - - - - - - 0,3
+case random fsharp 1
+language fsharp
+tab_width 4
+query_every 1
+line "]/*%`"
+tokens 0|[|]|nil|nil
+query 0:0 - - - - 0,0 - - -
+case random fsharp 2
+language fsharp
+tab_width 5
+query_every 1
+line "r#"end-/--\\	'''*"
+tokens 2|"|nil|nil|nil
+case random fsharp 3
+language fsharp
+tab_width 8
+query_every 1
+line "-}")--[[*"r#"-}"
+tokens 12|"|nil|nil|nil 1|{|}|nil|nil 2|"|nil|nil|0 9|"|nil|nil|0
+query 0:0 - - - - - - 0,1 -
+query 0:1 - - - - - - 0,1 -
+query 0:2 0,2,0,9 0,2,0,9 - - - - - -
+query 0:3 - 0,2,0,9 - - - - - -
+query 0:4 - 0,2,0,9 - - - - - -
+query 0:5 - 0,2,0,9 - - - - - -
+query 0:6 - 0,2,0,9 - - - - - -
+query 0:7 - 0,2,0,9 - - - - - -
+query 0:8 - 0,2,0,9 - - - - - -
+query 0:9 0,2,0,9 0,2,0,9 - - - - - -
+case random fsharp 4
+language fsharp
+tab_width 7
+query_every 1
+line ""## #`"
+tokens 0|"|nil|nil|nil
+case random go 1
+language go
+tab_width 7
+query_every 1
+line ""
+tokens
+case random go 2
+language go
+tab_width 3
+query_every 1
+line ")"end_]"
+tokens 0|(|)|nil|nil 1|"|nil|nil|nil
+query 0:0 - - 0,0 - - - - -
+case random go 3
+language go
+tab_width 5
+query_every 1
+line "\\	[`@"$\\	"
+tokens 3|[|]|nil|nil 4|`|`|nil|nil
+query 0:10 - - - - - 0,3 - -
+query 0:11 - - - - - 0,3 - -
+query 0:12 - - - - - 0,3 - -
+query 0:4 - - - - - 0,3 - -
+query 0:5 - - - - - 0,3 - -
+query 0:6 - - - - - 0,3 - -
+query 0:7 - - - - - 0,3 - -
+query 0:8 - - - - - 0,3 - -
+query 0:9 - - - - - 0,3 - -
+case random go 4
+language go
+tab_width 7
+query_every 1
+line ""
+tokens
+case random haskell 1
+language haskell
+tab_width 5
+query_every 1
+line "end-/x[[$$$]]=begin"
+tokens 11|[|]|nil|1 12|[|]|nil|0 6|[|]|nil|0 7|[|]|nil|1
+query 0:10 - 0,7,0,11 - - - - - -
+query 0:11 0,7,0,11 0,7,0,11 - - - - - -
+query 0:12 0,6,0,12 0,6,0,12 - - - - - -
+query 0:6 0,6,0,12 0,6,0,12 - - - - - -
+query 0:7 0,7,0,11 0,7,0,11 - - - - - -
+query 0:8 - 0,7,0,11 - - - - - -
+query 0:9 - 0,7,0,11 - - - - - -
+case random haskell 2
+language haskell
+tab_width 3
+query_every 1
+line "\{-@"~~'\''"## --"
+tokens 1|{-|-}|nil|nil
+case random haskell 3
+language haskell
+tab_width 6
+query_every 1
+line "ab'{'%**"
+tokens 3|{|}|nil|nil
+query 0:4 - - - - - - - 0,3
+query 0:5 - - - - - - - 0,3
+query 0:6 - - - - - - - 0,3
+query 0:7 - - - - - - - 0,3
+query 0:8 - - - - - - - 0,3
+query 0:9 - - - - - - - 0,3
+case random haskell 4
+language haskell
+tab_width 7
+query_every 1
+line "(***-/)"
+tokens 0|(|)|nil|0 6|(|)|nil|0
+query 0:0 0,0,0,6 0,0,0,6 - - - - - -
+query 0:1 - 0,0,0,6 - - - - - -
+query 0:2 - 0,0,0,6 - - - - - -
+query 0:3 - 0,0,0,6 - - - - - -
+query 0:4 - 0,0,0,6 - - - - - -
+query 0:5 - 0,0,0,6 - - - - - -
+query 0:6 0,0,0,6 0,0,0,6 - - - - - -
+case random haxe 1
+language haxe
+tab_width 8
+query_every 1
+line "(*''']]**`{-)--"
+tokens 0|(|)|nil|0 10|{|}|nil|nil 12|(|)|nil|0 2|'|nil|nil|1 3|'|nil|nil|1 5|[|]|nil|nil 6|[|]|nil|nil
+query 0:0 0,0,0,12 0,0,0,12 - - - - - -
+query 0:1 - 0,0,0,12 - - 0,5 - - -
+query 0:11 - 0,0,0,12 - - - - - 0,10
+query 0:12 0,0,0,12 0,0,0,12 - - - - - 0,10
+query 0:2 0,2,0,3 0,2,0,3 - - 0,5 - - -
+query 0:3 0,2,0,3 0,2,0,3 - - 0,5 - - -
+query 0:4 - 0,0,0,12 - - 0,5 - - -
+query 0:5 - - - - 0,5 - - -
+query 0:6 - - - - 0,6 - - -
+query 0:7 - 0,0,0,12 - - - - - -
+query 0:8 - 0,0,0,12 - - - - - -
+query 0:9 - 0,0,0,12 - - - - - -
+case random haxe 2
+language haxe
+tab_width 8
+query_every 1
+line ""
+tokens
+case random haxe 3
+language haxe
+tab_width 5
+query_every 1
+line ""
+tokens
+case random haxe 4
+language haxe
+tab_width 8
+query_every 1
+line ""
+tokens
+case random java 1
+language java
+tab_width 2
+query_every 1
+line ""
+tokens
+case random java 2
+language java
+tab_width 3
+query_every 1
+line ""
+tokens
+case random java 3
+language java
+tab_width 2
+query_every 1
+line ""
+tokens
+case random java 4
+language java
+tab_width 6
+query_every 1
+line " (] "
+tokens 1|(|)|nil|nil 2|[|]|nil|nil
+query 0:0 - - - - 0,2 - - -
+query 0:1 - - - - 0,2 - - -
+query 0:2 - - - 0,1 0,2 - - -
+query 0:3 - - - 0,1 - - - -
+query 0:4 - - - 0,1 - - - -
+query 0:5 - - - 0,1 - - - -
+case random javascript 1
+language javascript
+tab_width 6
+query_every 1
+line "**)*@""
+tokens 2|(|)|nil|nil 5|"|nil|nil|nil
+query 0:0 - - 0,2 - - - - -
+query 0:1 - - 0,2 - - - - -
+query 0:2 - - 0,2 - - - - -
+case random javascript 2
+language javascript
+tab_width 7
+query_every 1
+line ""
+tokens
+case random javascript 3
+language javascript
+tab_width 2
+query_every 1
+line " //*)//"
+tokens 1|//|nil|nil|nil
+case random javascript 4
+language javascript
+tab_width 2
+query_every 1
+line "  		''[[/*--"
+tokens 4|'|nil|nil|0 5|'|nil|nil|0 6|[|]|nil|nil 7|[|]|nil|nil 8|/*|*/|nil|nil
+query 0:10 - - - - - 0,7 - -
+query 0:11 - - - - - 0,7 - -
+query 0:12 - - - - - 0,7 - -
+query 0:13 - - - - - 0,7 - -
+query 0:4 0,4,0,5 0,4,0,5 - - - - - -
+query 0:5 0,4,0,5 0,4,0,5 - - - - - -
+query 0:7 - - - - - 0,6 - -
+query 0:8 - - - - - 0,7 - -
+query 0:9 - - - - - 0,7 - -
+case random json 1
+language json
+tab_width 6
+query_every 1
+line "-/%\--[[end]]`"#"
+tokens 11|[|]|nil|1 12|[|]|nil|0 14|"|nil|nil|nil 6|[|]|nil|0 7|[|]|nil|1
+query 0:10 - 0,7,0,11 - - - - - -
+query 0:11 0,7,0,11 0,7,0,11 - - - - - -
+query 0:12 0,6,0,12 0,6,0,12 - - - - - -
+query 0:6 0,6,0,12 0,6,0,12 - - - - - -
+query 0:7 0,7,0,11 0,7,0,11 - - - - - -
+query 0:8 - 0,7,0,11 - - - - - -
+query 0:9 - 0,7,0,11 - - - - - -
+case random json 2
+language json
+tab_width 2
+query_every 1
+line "'\)""##"
+tokens 3|"|nil|nil|0 4|"|nil|nil|0
+query 0:3 0,3,0,4 0,3,0,4 - - - - - -
+query 0:4 0,3,0,4 0,3,0,4 - - - - - -
+case random json 3
+language json
+tab_width 5
+query_every 1
+line "''```*()"*/r##"\\"
+tokens 14|"|nil|nil|0 8|"|nil|nil|0
+query 0:10 - 0,8,0,14 - - - - - -
+query 0:11 - 0,8,0,14 - - - - - -
+query 0:12 - 0,8,0,14 - - - - - -
+query 0:13 - 0,8,0,14 - - - - - -
+query 0:14 0,8,0,14 0,8,0,14 - - - - - -
+query 0:8 0,8,0,14 0,8,0,14 - - - - - -
+query 0:9 - 0,8,0,14 - - - - - -
+case random json 4
+language json
+tab_width 2
+query_every 1
+line "'aR"("#**x} \"
+tokens 10|{|}|nil|nil 3|"|nil|nil|0 5|"|nil|nil|0
+query 0:0 - - - - - - 0,10 -
+query 0:1 - - - - - - 0,10 -
+query 0:10 - - - - - - 0,10 -
+query 0:2 - - - - - - 0,10 -
+query 0:3 0,3,0,5 0,3,0,5 - - - - 0,10 -
+query 0:4 - 0,3,0,5 - - - - 0,10 -
+query 0:5 0,3,0,5 0,3,0,5 - - - - 0,10 -
+query 0:6 - - - - - - 0,10 -
+query 0:7 - - - - - - 0,10 -
+query 0:8 - - - - - - 0,10 -
+query 0:9 - - - - - - 0,10 -
+case random kotlin 1
+language kotlin
+tab_width 4
+query_every 1
+line "]]'\''~~\\"
+tokens 0|[|]|nil|nil 1|[|]|nil|nil
+query 0:0 - - - - 0,0 - - -
+query 0:1 - - - - 0,1 - - -
+case random kotlin 2
+language kotlin
+tab_width 8
+query_every 1
+line ""
+tokens
+case random kotlin 3
+language kotlin
+tab_width 8
+query_every 1
+line "\*)](*"
+tokens 2|(|)|nil|nil 3|[|]|nil|nil 4|(|)|nil|nil
+query 0:0 - - 0,2 - 0,3 - - -
+query 0:1 - - 0,2 - 0,3 - - -
+query 0:2 - - 0,2 - 0,3 - - -
+query 0:3 - - - - 0,3 - - -
+query 0:5 - - - 0,4 - - - -
+query 0:6 - - - 0,4 - - - -
+query 0:7 - - - 0,4 - - - -
+case random kotlin 4
+language kotlin
+tab_width 4
+query_every 1
+line "$"""```]]'\''r#" _"
+tokens 1|"""|"""|nil|nil
+case random latex 1
+language latex
+tab_width 6
+query_every 1
+line ""
+tokens
+case random latex 2
+language latex
+tab_width 5
+query_every 1
+line ""
+tokens
+case random latex 3
+language latex
+tab_width 5
+query_every 1
+line "*'{''''x''';""" "
+tokens 10|'|nil|nil|0 12|"|nil|nil|0 13|"|nil|nil|0 14|"|nil|nil|nil 1|'|nil|nil|0 3|'|nil|nil|0 4|'|nil|nil|0 5|'|nil|nil|0 6|'|nil|nil|0 8|'|nil|nil|0 9|'|nil|nil|0
+query 0:1 0,1,0,3 0,1,0,3 - - - - - -
+query 0:10 0,9,0,10 0,9,0,10 - - - - - -
+query 0:12 0,12,0,13 0,12,0,13 - - - - - -
+query 0:13 0,12,0,13 0,12,0,13 - - - - - -
+query 0:2 - 0,1,0,3 - - - - - -
+query 0:3 0,1,0,3 0,1,0,3 - - - - - -
+query 0:4 0,4,0,5 0,4,0,5 - - - - - -
+query 0:5 0,4,0,5 0,4,0,5 - - - - - -
+query 0:6 0,6,0,8 0,6,0,8 - - - - - -
+query 0:7 - 0,6,0,8 - - - - - -
+query 0:8 0,6,0,8 0,6,0,8 - - - - - -
+query 0:9 0,9,0,10 0,9,0,10 - - - - - -
+case random latex 4
+language latex
+tab_width 3
+query_every 1
+line ""
+tokens
+case random lean 1
+language lean
+tab_width 3
+query_every 1
+line "})"/-]]"
+tokens 0|{|}|nil|nil 1|(|)|nil|nil 2|"|nil|nil|nil
+query 0:0 - - 0,1 - - - 0,0 -
+query 0:1 - - 0,1 - - - - -
+case random lean 2
+language lean
+tab_width 4
+query_every 1
+line "'{'$=begin"#"
+tokens 10|"|nil|nil|nil 1|{|}|nil|nil
+query 0:10 - - - - - - - 0,1
+query 0:11 - - - - - - - 0,1
+query 0:12 - - - - - - - 0,1
+query 0:13 - - - - - - - 0,1
+query 0:2 - - - - - - - 0,1
+query 0:3 - - - - - - - 0,1
+query 0:4 - - - - - - - 0,1
+query 0:5 - - - - - - - 0,1
+query 0:6 - - - - - - - 0,1
+query 0:7 - - - - - - - 0,1
+query 0:8 - - - - - - - 0,1
+query 0:9 - - - - - - - 0,1
+case random lean 3
+language lean
+tab_width 8
+query_every 1
+line "#\-}/*"
+tokens 3|{|}|nil|nil
+query 0:0 - - - - - - 0,3 -
+query 0:1 - - - - - - 0,3 -
+query 0:2 - - - - - - 0,3 -
+query 0:3 - - - - - - 0,3 -
+case random lean 4
+language lean
+tab_width 6
+query_every 1
+line ""
+tokens
+case random lua 1
+language lua
+tab_width 8
+query_every 1
+line "]](*\*/"
+tokens 0|[|]|nil|nil 1|[|]|nil|nil 2|(|)|nil|nil
+query 0:0 - - - - 0,0 - - -
+query 0:1 - - - - 0,1 - - -
+query 0:3 - - - 0,2 - - - -
+query 0:4 - - - 0,2 - - - -
+query 0:5 - - - 0,2 - - - -
+query 0:6 - - - 0,2 - - - -
+query 0:7 - - - 0,2 - - - -
+query 0:8 - - - 0,2 - - - -
+case random lua 2
+language lua
+tab_width 2
+query_every 1
+line "'''\\)"	"
+tokens 0|'|nil|nil|0 1|'|nil|nil|0 2|'|nil|nil|nil
+query 0:0 0,0,0,1 0,0,0,1 - - - - - -
+query 0:1 0,0,0,1 0,0,0,1 - - - - - -
+case random lua 3
+language lua
+tab_width 5
+query_every 1
+line "```]ab{r#"'{'=beginx"
+tokens 3|[|]|nil|nil 6|{|}|nil|nil 9|"|nil|nil|nil
+query 0:0 - - - - 0,3 - - -
+query 0:1 - - - - 0,3 - - -
+query 0:10 - - - - - - - 0,6
+query 0:11 - - - - - - - 0,6
+query 0:12 - - - - - - - 0,6
+query 0:13 - - - - - - - 0,6
+query 0:14 - - - - - - - 0,6
+query 0:15 - - - - - - - 0,6
+query 0:16 - - - - - - - 0,6
+query 0:17 - - - - - - - 0,6
+query 0:18 - - - - - - - 0,6
+query 0:19 - - - - - - - 0,6
+query 0:2 - - - - 0,3 - - -
+query 0:20 - - - - - - - 0,6
+query 0:21 - - - - - - - 0,6
+query 0:3 - - - - 0,3 - - -
+query 0:7 - - - - - - - 0,6
+query 0:8 - - - - - - - 0,6
+query 0:9 - - - - - - - 0,6
+case random lua 4
+language lua
+tab_width 4
+query_every 1
+line ""
+tokens
+case random markdown 1
+language markdown
+tab_width 2
+query_every 1
+line ""
+tokens
+case random markdown 2
+language markdown
+tab_width 2
+query_every 1
+line "$$$$*)--"
+tokens 0|$$|$$|math|0 2|$$|$$|math|0
+query 0:0 0,0,0,2 0,0,0,2 - - - - - -
+query 0:1 0,0,0,2 0,0,0,2 - - - - - -
+query 0:2 0,0,0,2 0,0,0,2 - - - - - -
+query 0:3 0,0,0,2 0,0,0,2 - - - - - -
+case random markdown 3
+language markdown
+tab_width 8
+query_every 1
+line "\# ]]"
+tokens
+case random markdown 4
+language markdown
+tab_width 6
+query_every 1
+line "-}~~"#-}=beginab)"r#""
+tokens 2|~~|~~|strikethrough|nil
+case random nix 1
+language nix
+tab_width 5
+query_every 1
+line ""
+tokens
+case random nix 2
+language nix
+tab_width 2
+query_every 1
+line ""
+tokens
+case random nix 3
+language nix
+tab_width 7
+query_every 1
+line ""
+tokens
+case random nix 4
+language nix
+tab_width 8
+query_every 1
+line "(* }ab(	ab`"
+tokens 0|(|)|nil|nil 3|{|}|nil|nil 6|(|)|nil|nil
+query 0:0 - - - - - - 0,3 -
+query 0:1 - - - 0,0 - - 0,3 -
+query 0:10 - - - 0,6 - - - -
+query 0:11 - - - 0,6 - - - -
+query 0:12 - - - 0,6 - - - -
+query 0:2 - - - 0,0 - - 0,3 -
+query 0:3 - - - 0,0 - - 0,3 -
+query 0:4 - - - 0,0 - - - -
+query 0:5 - - - 0,0 - - - -
+query 0:6 - - - 0,0 - - - -
+query 0:7 - - - 0,6 - - - -
+query 0:8 - - - 0,6 - - - -
+query 0:9 - - - 0,6 - - - -
+case random objc 1
+language objc
+tab_width 8
+query_every 1
+line "\\@"r##"//"
+tokens 3|"|nil|nil|0 7|"|nil|nil|0 8|//|nil|nil|nil
+query 0:3 0,3,0,7 0,3,0,7 - - - - - -
+query 0:4 - 0,3,0,7 - - - - - -
+query 0:5 - 0,3,0,7 - - - - - -
+query 0:6 - 0,3,0,7 - - - - - -
+query 0:7 0,3,0,7 0,3,0,7 - - - - - -
+case random objc 2
+language objc
+tab_width 6
+query_every 1
+line "'a)" --@"~~ )""
+tokens 12|(|)|nil|nil 13|"|nil|nil|nil 2|(|)|nil|nil 3|"|nil|nil|0 8|"|nil|nil|0
+query 0:0 - - 0,2 - - - - -
+query 0:1 - - 0,2 - - - - -
+query 0:10 - - 0,12 - - - - -
+query 0:11 - - 0,12 - - - - -
+query 0:12 - - 0,12 - - - - -
+query 0:2 - - 0,2 - - - - -
+query 0:3 0,3,0,8 0,3,0,8 0,12 - - - - -
+query 0:4 - 0,3,0,8 0,12 - - - - -
+query 0:5 - 0,3,0,8 0,12 - - - - -
+query 0:6 - 0,3,0,8 0,12 - - - - -
+query 0:7 - 0,3,0,8 0,12 - - - - -
+query 0:8 0,3,0,8 0,3,0,8 0,12 - - - - -
+query 0:9 - - 0,12 - - - - -
+case random objc 3
+language objc
+tab_width 5
+query_every 1
+line ""##$$$$/- R"(}"
+tokens 0|"|nil|nil|0 11|"|nil|nil|0 12|(|)|nil|nil 13|{|}|nil|nil
+query 0:0 0,0,0,11 0,0,0,11 - - - - 0,13 -
+query 0:1 - 0,0,0,11 - - - - 0,13 -
+query 0:10 - 0,0,0,11 - - - - 0,13 -
+query 0:11 0,0,0,11 0,0,0,11 - - - - 0,13 -
+query 0:12 - - - - - - 0,13 -
+query 0:13 - - - 0,12 - - 0,13 -
+query 0:14 - - - 0,12 - - - -
+query 0:15 - - - 0,12 - - - -
+query 0:2 - 0,0,0,11 - - - - 0,13 -
+query 0:3 - 0,0,0,11 - - - - 0,13 -
+query 0:4 - 0,0,0,11 - - - - 0,13 -
+query 0:5 - 0,0,0,11 - - - - 0,13 -
+query 0:6 - 0,0,0,11 - - - - 0,13 -
+query 0:7 - 0,0,0,11 - - - - 0,13 -
+query 0:8 - 0,0,0,11 - - - - 0,13 -
+query 0:9 - 0,0,0,11 - - - - 0,13 -
+case random objc 4
+language objc
+tab_width 3
+query_every 1
+line """##{{-[[//'a**"
+tokens 0|"|nil|nil|0 1|"|nil|nil|0 4|{|}|nil|nil 5|{|}|nil|nil 7|[|]|nil|nil 8|[|]|nil|nil 9|//|nil|nil|nil
+query 0:0 0,0,0,1 0,0,0,1 - - - - - -
+query 0:1 0,0,0,1 0,0,0,1 - - - - - -
+query 0:10 - - - - - 0,8 - 0,5
+query 0:11 - - - - - 0,8 - 0,5
+query 0:12 - - - - - 0,8 - 0,5
+query 0:13 - - - - - 0,8 - 0,5
+query 0:14 - - - - - 0,8 - 0,5
+query 0:15 - - - - - 0,8 - 0,5
+query 0:16 - - - - - 0,8 - 0,5
+query 0:5 - - - - - - - 0,4
+query 0:6 - - - - - - - 0,5
+query 0:7 - - - - - - - 0,5
+query 0:8 - - - - - 0,7 - 0,5
+query 0:9 - - - - - 0,8 - 0,5
+case random ocaml 1
+language ocaml
+tab_width 3
+query_every 1
+line ""
+tokens
+case random ocaml 2
+language ocaml
+tab_width 5
+query_every 1
+line ""
+tokens
+case random ocaml 3
+language ocaml
+tab_width 5
+query_every 1
+line "-/	$x*)**_"##"
+tokens 10|"|nil|nil|nil 6|(|)|nil|nil
+query 0:0 - - 0,6 - - - - -
+query 0:1 - - 0,6 - - - - -
+query 0:2 - - 0,6 - - - - -
+query 0:3 - - 0,6 - - - - -
+query 0:4 - - 0,6 - - - - -
+query 0:5 - - 0,6 - - - - -
+query 0:6 - - 0,6 - - - - -
+case random ocaml 4
+language ocaml
+tab_width 8
+query_every 1
+line "[r##"'[["
+tokens 0|[|]|nil|nil 4|"|nil|nil|nil
+query 0:1 - - - - - 0,0 - -
+query 0:2 - - - - - 0,0 - -
+query 0:3 - - - - - 0,0 - -
+query 0:4 - - - - - 0,0 - -
+query 0:5 - - - - - 0,0 - -
+query 0:6 - - - - - 0,0 - -
+query 0:7 - - - - - 0,0 - -
+query 0:8 - - - - - 0,0 - -
+query 0:9 - - - - - 0,0 - -
+case random perl 1
+language perl
+tab_width 4
+query_every 1
+line ""
+tokens
+case random perl 2
+language perl
+tab_width 3
+query_every 1
+line """"r##"=begin;"
+tokens 0|"|nil|nil|0 1|"|nil|nil|0 2|"|nil|nil|0 6|"|nil|nil|0
+query 0:0 0,0,0,1 0,0,0,1 - - - - - -
+query 0:1 0,0,0,1 0,0,0,1 - - - - - -
+query 0:2 0,2,0,6 0,2,0,6 - - - - - -
+query 0:3 - 0,2,0,6 - - - - - -
+query 0:4 - 0,2,0,6 - - - - - -
+query 0:5 - 0,2,0,6 - - - - - -
+query 0:6 0,2,0,6 0,2,0,6 - - - - - -
+case random perl 3
+language perl
+tab_width 2
+query_every 1
+line "R"($$[[\\"`r#"[	"
+tokens 12|#|nil|nil|nil 1|"|nil|nil|0 9|"|nil|nil|0
+query 0:1 0,1,0,9 0,1,0,9 - - - - - -
+query 0:2 - 0,1,0,9 - - - - - -
+query 0:3 - 0,1,0,9 - - - - - -
+query 0:4 - 0,1,0,9 - - - - - -
+query 0:5 - 0,1,0,9 - - - - - -
+query 0:6 - 0,1,0,9 - - - - - -
+query 0:7 - 0,1,0,9 - - - - - -
+query 0:8 - 0,1,0,9 - - - - - -
+query 0:9 0,1,0,9 0,1,0,9 - - - - - -
+case random perl 4
+language perl
+tab_width 6
+query_every 1
+line "end/*}R"()"\\{r##""
+tokens 10|"|nil|nil|0 13|{|}|nil|nil 15|#|nil|nil|nil 5|{|}|nil|nil 7|"|nil|nil|0
+query 0:0 - - - - - - 0,5 -
+query 0:1 - - - - - - 0,5 -
+query 0:10 0,7,0,10 0,7,0,10 - - - - - -
+query 0:14 - - - - - - - 0,13
+query 0:15 - - - - - - - 0,13
+query 0:16 - - - - - - - 0,13
+query 0:17 - - - - - - - 0,13
+query 0:18 - - - - - - - 0,13
+query 0:19 - - - - - - - 0,13
+query 0:2 - - - - - - 0,5 -
+query 0:3 - - - - - - 0,5 -
+query 0:4 - - - - - - 0,5 -
+query 0:5 - - - - - - 0,5 -
+query 0:7 0,7,0,10 0,7,0,10 - - - - - -
+query 0:8 - 0,7,0,10 - - - - - -
+query 0:9 - 0,7,0,10 - - - - - -
+case random php 1
+language php
+tab_width 7
+query_every 1
+line "R"( '{'#_*/#'''"
+tokens 1|"|nil|nil|nil
+case random php 2
+language php
+tab_width 7
+query_every 1
+line ""##\\/*$"
+tokens 0|"|nil|nil|nil
+case random php 3
+language php
+tab_width 5
+query_every 1
+line "]"##]]\ --[[{-'a"
+tokens 0|[|]|nil|nil 1|"|nil|nil|nil
+query 0:0 - - - - 0,0 - - -
+case random php 4
+language php
+tab_width 8
+query_every 1
+line "]_$$R"("
+tokens 0|[|]|nil|nil 5|"|nil|nil|nil
+query 0:0 - - - - 0,0 - - -
+case random python 1
+language python
+tab_width 8
+query_every 1
+line "[[\//"""--[[#[]]"
+tokens 0|[|]|nil|nil 1|[|]|nil|nil 5|"""|"""|nil|nil
+query 0:1 - - - - - 0,0 - -
+query 0:10 - - - - - 0,1 - -
+query 0:11 - - - - - 0,1 - -
+query 0:12 - - - - - 0,1 - -
+query 0:13 - - - - - 0,1 - -
+query 0:14 - - - - - 0,1 - -
+query 0:15 - - - - - 0,1 - -
+query 0:16 - - - - - 0,1 - -
+query 0:17 - - - - - 0,1 - -
+query 0:2 - - - - - 0,1 - -
+query 0:3 - - - - - 0,1 - -
+query 0:4 - - - - - 0,1 - -
+query 0:5 - - - - - 0,1 - -
+query 0:6 - - - - - 0,1 - -
+query 0:7 - - - - - 0,1 - -
+query 0:8 - - - - - 0,1 - -
+query 0:9 - - - - - 0,1 - -
+case random python 2
+language python
+tab_width 2
+query_every 1
+line "_@"~~#		*)R"("
+tokens 11|"|nil|nil|0 12|(|)|nil|nil 2|"|nil|nil|0
+query 0:10 - 0,2,0,11 - - - - - -
+query 0:11 0,2,0,11 0,2,0,11 - - - - - -
+query 0:13 - - - 0,12 - - - -
+query 0:14 - - - 0,12 - - - -
+query 0:2 0,2,0,11 0,2,0,11 - - - - - -
+query 0:3 - 0,2,0,11 - - - - - -
+query 0:4 - 0,2,0,11 - - - - - -
+query 0:5 - 0,2,0,11 - - - - - -
+query 0:6 - 0,2,0,11 - - - - - -
+query 0:7 - 0,2,0,11 - - - - - -
+query 0:8 - 0,2,0,11 - - - - - -
+query 0:9 - 0,2,0,11 - - - - - -
+case random python 3
+language python
+tab_width 5
+query_every 1
+line ""
+tokens
+case random python 4
+language python
+tab_width 2
+query_every 1
+line ""
+tokens
+case random r 1
+language r
+tab_width 4
+query_every 1
+line ""
+tokens
+case random r 2
+language r
+tab_width 4
+query_every 1
+line ""
+tokens
+case random r 3
+language r
+tab_width 7
+query_every 1
+line ""
+tokens
+case random r 4
+language r
+tab_width 3
+query_every 1
+line ""
+tokens
+case random ruby 1
+language ruby
+tab_width 3
+query_every 1
+line ""
+tokens
+case random ruby 2
+language ruby
+tab_width 6
+query_every 1
+line ""
+tokens
+case random ruby 3
+language ruby
+tab_width 2
+query_every 1
+line ""
+tokens
+case random ruby 4
+language ruby
+tab_width 6
+query_every 1
+line ""
+tokens
+case random rust 1
+language rust
+tab_width 3
+query_every 1
+line "r##"'{'#''"
+tokens 0|r##"|"##|nil|nil
+case random rust 2
+language rust
+tab_width 6
+query_every 1
+line "]'`'{'"
+tokens 0|[|]|nil|nil 1|'|nil|nil|0 3|'|nil|nil|0 4|{|}|nil|nil
+query 0:0 - - - - 0,0 - - -
+query 0:1 0,1,0,3 0,1,0,3 - - - - - -
+query 0:2 - 0,1,0,3 - - - - - -
+query 0:3 0,1,0,3 0,1,0,3 - - - - - -
+query 0:5 - - - - - - - 0,4
+query 0:6 - - - - - - - 0,4
+query 0:7 - - - - - - - 0,4
+case random rust 3
+language rust
+tab_width 8
+query_every 1
+line ""
+tokens
+case random rust 4
+language rust
+tab_width 2
+query_every 1
+line "''*)_```"
+tokens 0|'|nil|nil|0 1|'|nil|nil|0 3|(|)|nil|nil
+query 0:0 0,0,0,1 0,0,0,1 0,3 - - - - -
+query 0:1 0,0,0,1 0,0,0,1 0,3 - - - - -
+query 0:2 - - 0,3 - - - - -
+query 0:3 - - 0,3 - - - - -
+case random scala 1
+language scala
+tab_width 3
+query_every 1
+line ""
+tokens
+case random scala 2
+language scala
+tab_width 7
+query_every 1
+line ""
+tokens
+case random scala 3
+language scala
+tab_width 8
+query_every 1
+line ""
+tokens
+case random scala 4
+language scala
+tab_width 6
+query_every 1
+line "'\'')"[--"
+tokens 4|(|)|nil|nil 5|"|nil|nil|nil
+query 0:0 - - 0,4 - - - - -
+query 0:1 - - 0,4 - - - - -
+query 0:2 - - 0,4 - - - - -
+query 0:3 - - 0,4 - - - - -
+query 0:4 - - 0,4 - - - - -
+case random scheme 1
+language scheme
+tab_width 2
+query_every 1
+line ""
+tokens
+case random scheme 2
+language scheme
+tab_width 8
+query_every 1
+line ""
+tokens
+case random scheme 3
+language scheme
+tab_width 3
+query_every 1
+line """" `/*~~)""""-/"
+tokens 0|"|nil|nil|0 10|"|nil|nil|0 11|"|nil|nil|0 12|"|nil|nil|0 13|"|nil|nil|nil 1|"|nil|nil|0 2|"|nil|nil|0
+line ""##--_ /*{"""*)"
+tokens 0|"|nil|nil|1 10|"|nil|nil|1 11|"|nil|nil|1 12|"|nil|nil|1 14|(|)|nil|nil
+line "```x```*"
+tokens
+line "(R"( )"}R"(# "
+tokens 0|(|)|nil|nil 2|"|nil|nil|2 6|"|nil|nil|2 7|{|}|nil|nil 9|"|nil|nil|nil
+line "```--[[(\\'{'=begin--ab"
+tokens 11|{|}|nil|nil 5|[|]|nil|nil 6|[|]|nil|nil 7|(|)|nil|nil
+query 0:0 0,0,0,1 0,0,0,1 1,14 - - - 3,7 -
+query 0:1 0,0,0,1 0,0,0,1 1,14 - - - 3,7 -
+query 0:10 0,2,0,10 0,2,0,10 1,14 - - - 3,7 -
+query 0:11 0,11,0,12 0,11,0,12 1,14 - - - 3,7 -
+query 0:12 0,11,0,12 0,11,0,12 1,14 - - - 3,7 -
+query 0:13 0,13,3,9 0,13,3,9 1,14 - - - 3,7 -
+query 0:14 - 0,13,3,9 1,14 - - - 3,7 -
+query 0:15 - 0,13,3,9 1,14 - - - 3,7 -
+query 0:16 - 0,13,3,9 1,14 - - - 3,7 -
+query 0:17 - 0,13,3,9 1,14 - - - 3,7 -
+query 0:2 0,2,0,10 0,2,0,10 1,14 - - - 3,7 -
+query 0:3 - 0,2,0,10 1,14 - - - 3,7 -
+query 0:4 - 0,2,0,10 1,14 - - - 3,7 -
+query 0:5 - 0,2,0,10 1,14 - - - 3,7 -
+query 0:6 - 0,2,0,10 1,14 - - - 3,7 -
+query 0:7 - 0,2,0,10 1,14 - - - 3,7 -
+query 0:8 - 0,2,0,10 1,14 - - - 3,7 -
+query 0:9 - 0,2,0,10 1,14 - - - 3,7 -
+query 1:0 1,0,1,10 1,0,1,10 1,14 - - - 3,7 -
+query 1:1 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:10 1,0,1,10 1,0,1,10 1,14 - - - 3,7 -
+query 1:11 1,11,1,12 1,11,1,12 1,14 - - - 3,7 -
+query 1:12 1,11,1,12 1,11,1,12 1,14 - - - 3,7 -
+query 1:13 - 0,13,3,9 1,14 - - - 3,7 -
+query 1:14 - - 1,14 - - - 3,7 -
+query 1:15 - 0,13,3,9 - - - - 3,7 -
+query 1:16 - 0,13,3,9 - - - - 3,7 -
+query 1:2 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:3 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:4 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:5 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:6 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:7 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:8 - 1,0,1,10 1,14 - - - 3,7 -
+query 1:9 - 1,0,1,10 1,14 - - - 3,7 -
+query 2:0 - 0,13,3,9 - - - - 3,7 -
+query 2:1 - 0,13,3,9 - - - - 3,7 -
+query 2:2 - 0,13,3,9 - - - - 3,7 -
+query 2:3 - 0,13,3,9 - - - - 3,7 -
+query 2:4 - 0,13,3,9 - - - - 3,7 -
+query 2:5 - 0,13,3,9 - - - - 3,7 -
+query 2:6 - 0,13,3,9 - - - - 3,7 -
+query 2:7 - 0,13,3,9 - - - - 3,7 -
+query 2:8 - 0,13,3,9 - - - - 3,7 -
+query 2:9 - 0,13,3,9 - - - - 3,7 -
+query 3:0 - - - - - - 3,7 -
+query 3:1 - 0,13,3,9 - 3,0 - - 3,7 -
+query 3:10 - - - 3,0 - - - -
+query 3:11 - - - 3,0 - - - -
+query 3:12 - - - 3,0 - - - -
+query 3:13 - - - 3,0 - - - -
+query 3:14 - - - 3,0 - - - -
+query 3:2 3,2,3,6 3,2,3,6 - 3,0 - - 3,7 -
+query 3:3 - 3,2,3,6 - 3,0 - - 3,7 -
+query 3:4 - 3,2,3,6 - 3,0 - - 3,7 -
+query 3:5 - 3,2,3,6 - 3,0 - - 3,7 -
+query 3:6 3,2,3,6 3,2,3,6 - 3,0 - - 3,7 -
+query 3:7 - - - 3,0 - - 3,7 -
+query 3:8 - 0,13,3,9 - 3,0 - - - -
+query 3:9 - - - 3,0 - - - -
+query 4:0 - - - 3,0 - - - -
+query 4:1 - - - 3,0 - - - -
+query 4:10 - - - 4,7 - 4,6 - -
+query 4:11 - - - 4,7 - 4,6 - -
+query 4:12 - - - 4,7 - 4,6 - 4,11
+query 4:13 - - - 4,7 - 4,6 - 4,11
+query 4:14 - - - 4,7 - 4,6 - 4,11
+query 4:15 - - - 4,7 - 4,6 - 4,11
+query 4:16 - - - 4,7 - 4,6 - 4,11
+query 4:17 - - - 4,7 - 4,6 - 4,11
+query 4:18 - - - 4,7 - 4,6 - 4,11
+query 4:19 - - - 4,7 - 4,6 - 4,11
+query 4:2 - - - 3,0 - - - -
+query 4:20 - - - 4,7 - 4,6 - 4,11
+query 4:21 - - - 4,7 - 4,6 - 4,11
+query 4:22 - - - 4,7 - 4,6 - 4,11
+query 4:23 - - - 4,7 - 4,6 - 4,11
+query 4:24 - - - 4,7 - 4,6 - 4,11
+query 4:3 - - - 3,0 - - - -
+query 4:4 - - - 3,0 - - - -
+query 4:5 - - - 3,0 - - - -
+query 4:6 - - - 3,0 - 4,5 - -
+query 4:7 - - - 3,0 - 4,6 - -
+query 4:8 - - - 4,7 - 4,6 - -
+query 4:9 - - - 4,7 - 4,6 - -
+case random scheme 4
+language scheme
+tab_width 5
+query_every 1
+line "//@"%*)**[[/-'''"
+tokens 3|"|nil|nil|nil
+case random shell 1
+language shell
+tab_width 7
+query_every 1
+line " [=beginab"
+tokens 1|[|]|nil|nil
+query 0:10 - - - - - 0,1 - -
+query 0:11 - - - - - 0,1 - -
+query 0:2 - - - - - 0,1 - -
+query 0:3 - - - - - 0,1 - -
+query 0:4 - - - - - 0,1 - -
+query 0:5 - - - - - 0,1 - -
+query 0:6 - - - - - 0,1 - -
+query 0:7 - - - - - 0,1 - -
+query 0:8 - - - - - 0,1 - -
+query 0:9 - - - - - 0,1 - -
+case random shell 2
+language shell
+tab_width 8
+query_every 1
+line " (*-}R"("
+tokens 1|(|)|nil|nil 4|{|}|nil|nil 6|"|nil|nil|nil
+query 0:0 - - - - - - 0,4 -
+query 0:1 - - - - - - 0,4 -
+query 0:2 - - - 0,1 - - 0,4 -
+query 0:3 - - - 0,1 - - 0,4 -
+query 0:4 - - - 0,1 - - 0,4 -
+query 0:5 - - - 0,1 - - - -
+query 0:6 - - - 0,1 - - - -
+query 0:7 - - - 0,1 - - - -
+query 0:8 - - - 0,1 - - - -
+query 0:9 - - - 0,1 - - - -
+case random shell 3
+language shell
+tab_width 4
+query_every 1
+line "R"(${'{'--R"('''%"
+tokens 11|"|nil|nil|0 12|(|)|nil|nil 13|'|nil|nil|1 14|'|nil|nil|1 15|'|nil|nil|nil 1|"|nil|nil|0
+query 0:1 0,1,0,11 0,1,0,11 - - - - - -
+query 0:10 - 0,1,0,11 - - - - - -
+query 0:11 0,1,0,11 0,1,0,11 - - - - - -
+query 0:13 0,13,0,14 0,13,0,14 - 0,12 - - - -
+query 0:14 0,13,0,14 0,13,0,14 - 0,12 - - - -
+query 0:15 - - - 0,12 - - - -
+query 0:16 - - - 0,12 - - - -
+query 0:17 - - - 0,12 - - - -
+query 0:18 - - - 0,12 - - - -
+query 0:2 - 0,1,0,11 - - - - - -
+query 0:3 - 0,1,0,11 - - - - - -
+query 0:4 - 0,1,0,11 - - - - - -
+query 0:5 - 0,1,0,11 - - - - - -
+query 0:6 - 0,1,0,11 - - - - - -
+query 0:7 - 0,1,0,11 - - - - - -
+query 0:8 - 0,1,0,11 - - - - - -
+query 0:9 - 0,1,0,11 - - - - - -
+case random shell 4
+language shell
+tab_width 5
+query_every 1
+line "**@"}`"
+tokens 3|"|nil|nil|nil
+case random sql 1
+language sql
+tab_width 2
+query_every 1
+line "end ''@""
+tokens 4|'|nil|nil|0 5|'|nil|nil|0 7|"|nil|nil|nil
+query 0:4 0,4,0,5 0,4,0,5 - - - - - -
+query 0:5 0,4,0,5 0,4,0,5 - - - - - -
+case random sql 2
+language sql
+tab_width 3
+query_every 1
+line ""
+tokens
+case random sql 3
+language sql
+tab_width 7
+query_every 1
+line ""#{-' "
+tokens 0|"|nil|nil|nil
+case random sql 4
+language sql
+tab_width 5
+query_every 1
+line ""
+tokens
+case random swift 1
+language swift
+tab_width 8
+query_every 1
+line ""
+tokens
+case random swift 2
+language swift
+tab_width 8
+query_every 1
+line "~~/*```"""#*)r#"]"
+tokens 2|/*|*/|nil|nil
+case random swift 3
+language swift
+tab_width 6
+query_every 1
+line "`/-R"(**"
+tokens 4|"|nil|nil|nil
+case random swift 4
+language swift
+tab_width 3
+query_every 1
+line ""
+tokens
+case random toml 1
+language toml
+tab_width 5
+query_every 1
+line ""
+tokens
+case random toml 2
+language toml
+tab_width 2
+query_every 1
+line ""
+tokens
+case random toml 3
+language toml
+tab_width 6
+query_every 1
+line "R"(''''R"(_end("
+tokens 14|(|)|nil|nil 1|"|nil|nil|0 8|"|nil|nil|0 9|(|)|nil|nil
+query 0:1 0,1,0,8 0,1,0,8 - - - - - -
+query 0:10 - - - 0,9 - - - -
+query 0:11 - - - 0,9 - - - -
+query 0:12 - - - 0,9 - - - -
+query 0:13 - - - 0,9 - - - -
+query 0:14 - - - 0,9 - - - -
+query 0:15 - - - 0,14 - - - -
+query 0:16 - - - 0,14 - - - -
+query 0:2 - 0,1,0,8 - - - - - -
+query 0:3 - 0,1,0,8 - - - - - -
+query 0:4 - 0,1,0,8 - - - - - -
+query 0:5 - 0,1,0,8 - - - - - -
+query 0:6 - 0,1,0,8 - - - - - -
+query 0:7 - 0,1,0,8 - - - - - -
+query 0:8 0,1,0,8 0,1,0,8 - - - - - -
+case random toml 4
+language toml
+tab_width 6
+query_every 1
+line ""
+tokens
+case random typst 1
+language typst
+tab_width 2
+query_every 1
+line """"--[[(*"##r##"'{'"""--"
+tokens 0|"|nil|nil|0 15|"|nil|nil|0 19|"|nil|nil|0 1|"|nil|nil|0 20|"|nil|nil|0 21|"|nil|nil|0 2|"|nil|nil|0 9|"|nil|nil|0
+query 0:0 0,0,0,1 0,0,0,1 - - - - - -
+query 0:1 0,0,0,1 0,0,0,1 - - - - - -
+query 0:15 0,15,0,19 0,15,0,19 - - - - - -
+query 0:16 - 0,15,0,19 - - - - - -
+query 0:17 - 0,15,0,19 - - - - - -
+query 0:18 - 0,15,0,19 - - - - - -
+query 0:19 0,15,0,19 0,15,0,19 - - - - - -
+query 0:2 0,2,0,9 0,2,0,9 - - - - - -
+query 0:20 0,20,0,21 0,20,0,21 - - - - - -
+query 0:21 0,20,0,21 0,20,0,21 - - - - - -
+query 0:3 - 0,2,0,9 - - - - - -
+query 0:4 - 0,2,0,9 - - - - - -
+query 0:5 - 0,2,0,9 - - - - - -
+query 0:6 - 0,2,0,9 - - - - - -
+query 0:7 - 0,2,0,9 - - - - - -
+query 0:8 - 0,2,0,9 - - - - - -
+query 0:9 0,2,0,9 0,2,0,9 - - - - - -
+case random typst 2
+language typst
+tab_width 7
+query_every 1
+line "[[ ~~""
+tokens 0|[|]|nil|nil 1|[|]|nil|nil 5|"|nil|nil|nil
+query 0:1 - - - - - 0,0 - -
+query 0:2 - - - - - 0,1 - -
+query 0:3 - - - - - 0,1 - -
+query 0:4 - - - - - 0,1 - -
+query 0:5 - - - - - 0,1 - -
+query 0:6 - - - - - 0,1 - -
+query 0:7 - - - - - 0,1 - -
+case random typst 3
+language typst
+tab_width 3
+query_every 1
+line "(*)(`"
+tokens 0|(|)|nil|0 2|(|)|nil|0 3|(|)|nil|nil
+query 0:0 0,0,0,2 0,0,0,2 - - - - - -
+query 0:1 - 0,0,0,2 - - - - - -
+query 0:2 0,0,0,2 0,0,0,2 - - - - - -
+query 0:4 - - - 0,3 - - - -
+query 0:5 - - - 0,3 - - - -
+query 0:6 - - - 0,3 - - - -
+case random typst 4
+language typst
+tab_width 7
+query_every 1
+line ""
+tokens
+case random vim 1
+language vim
+tab_width 4
+query_every 1
+line ""
+tokens
+case random vim 2
+language vim
+tab_width 8
+query_every 1
+line "*)//{-"r#" /*{"
+tokens 13|{|}|nil|nil 1|(|)|nil|nil 4|{|}|nil|nil
+query 0:0 - - 0,1 - - - - -
+query 0:1 - - 0,1 - - - - -
+query 0:10 - - - - - - - 0,4
+query 0:11 - - - - - - - 0,4
+query 0:12 - - - - - - - 0,4
+query 0:13 - - - - - - - 0,4
+query 0:14 - - - - - - - 0,13
+query 0:15 - - - - - - - 0,13
+query 0:5 - - - - - - - 0,4
+query 0:6 - - - - - - - 0,4
+query 0:7 - - - - - - - 0,4
+query 0:8 - - - - - - - 0,4
+query 0:9 - - - - - - - 0,4
+case random vim 3
+language vim
+tab_width 3
+query_every 1
+line ""
+tokens
+case random vim 4
+language vim
+tab_width 8
+query_every 1
+line " " r#""
+tokens
+case random zig 1
+language zig
+tab_width 2
+query_every 1
+line "*)```end\\"
+tokens 1|(|)|nil|nil
+query 0:0 - - 0,1 - - - - -
+query 0:1 - - 0,1 - - - - -
+case random zig 2
+language zig
+tab_width 4
+query_every 1
+line ""
+tokens
+case random zig 3
+language zig
+tab_width 3
+query_every 1
+line ""
+tokens
+line "''{-[}]%'''=begin"
+tokens 2|{|}|nil|0 4|[|]|nil|nil 5|{|}|nil|0 6|[|]|nil|nil
+query 0:0 - - - - 1,6 - - -
+query 0:1 - - - - 1,6 - - -
+query 1:0 - - - - 1,6 - - -
+query 1:1 - - - - 1,6 - - -
+query 1:2 1,2,1,5 1,2,1,5 - - 1,6 - - -
+query 1:3 - 1,2,1,5 - - 1,6 - - -
+query 1:4 - - - - 1,6 - - -
+query 1:5 1,2,1,5 1,2,1,5 - - - 1,4 - -
+query 1:6 - - - - 1,6 - - -
+case random zig 4
+language zig
+tab_width 2
+query_every 1
+line "'''ab@"[["
+tokens 6|"|nil|nil|nil
+case lua/era/m/git/hunk_nav.lua 1-150
+language lua
+tab_width 4
+query_every 10
+line "---@diagnostic disable-next-line: unused-local"
+tokens 0|--|nil|nil|nil
+line "local __module_name__ = "era.m.git.hunk_nav" ---@type string"
+tokens 24|"|nil|nil|0 43|"|nil|nil|0 45|--|nil|nil|nil
+line ""
+tokens
+line "local git_diff = require("era.m.git.diff")"
+tokens 24|(|)|nil|0 25|"|nil|nil|1 40|"|nil|nil|1 41|(|)|nil|0
+line "local git_staging = require("era.m.git.staging")"
+tokens 27|(|)|nil|0 28|"|nil|nil|1 46|"|nil|nil|1 47|(|)|nil|0
+line ""
+tokens
+line "---@class era.m.git.hunk_nav"
+tokens 0|--|nil|nil|nil
+line "local M = {}"
+tokens 10|{|}|nil|0 11|{|}|nil|0
+line ""
+tokens
+line "----------------------------------------------------------------------------------------------------"
+tokens 0|--|nil|nil|nil
+line "-- Navigation"
+tokens 0|--|nil|nil|nil
+line "----------------------------------------------------------------------------------------------------"
+tokens 0|--|nil|nil|nil
+line ""
+tokens
+line "---@class era.m.git.hunk_nav.INavIndicator"
+tokens 0|--|nil|nil|nil
+line "---@field public bufnr                  integer"
+tokens 0|--|nil|nil|nil
+line "---@field public index                  integer"
+tokens 0|--|nil|nil|nil
+line "---@field public total                  integer"
+tokens 0|--|nil|nil|nil
+line "---@field public winnr                  integer"
+tokens 0|--|nil|nil|nil
+line ""
+tokens
+line "---@class era.m.git.hunk_nav.IDiffNavRange"
+tokens 0|--|nil|nil|nil
+line "---@field public first                  integer"
+tokens 0|--|nil|nil|nil
+line "---@field public index                  integer"
+tokens 0|--|nil|nil|nil
+line "---@field public last                   integer"
+tokens 0|--|nil|nil|nil
+line ""
+tokens
+line "---@class era.m.git.hunk_nav.IDiffNavCache"
+tokens 0|--|nil|nil|nil
+line "---@field public bufnr_a                integer"
+tokens 0|--|nil|nil|nil
+line "---@field public bufnr_b                integer"
+tokens 0|--|nil|nil|nil
+line "---@field public changedtick_a          integer"
+tokens 0|--|nil|nil|nil
+line "---@field public changedtick_b          integer"
+tokens 0|--|nil|nil|nil
+line "---@field public final_eol_a            boolean"
+tokens 0|--|nil|nil|nil
+line "---@field public final_eol_b            boolean"
+tokens 0|--|nil|nil|nil
+line "---@field public ranges                 table<integer, era.m.git.hunk_nav.IDiffNavRange[]>"
+tokens 0|--|nil|nil|nil
+line "---@field public total                  integer"
+tokens 0|--|nil|nil|nil
+line "---@field public winnr_a                integer"
+tokens 0|--|nil|nil|nil
+line "---@field public winnr_b                integer"
+tokens 0|--|nil|nil|nil
+line ""
+tokens
+line "local nav_autocmd_id = nil ---@type integer|nil"
+tokens 27|--|nil|nil|nil
+line "local diff_nav_cache = nil ---@type era.m.git.hunk_nav.IDiffNavCache|nil"
+tokens 27|--|nil|nil|nil
+line "local nav_indicator = nil ---@type era.m.git.hunk_nav.INavIndicator|nil"
+tokens 26|--|nil|nil|nil
+line ""
+tokens
+line "---@param winnr                         integer"
+tokens 0|--|nil|nil|nil
+line "local function redraw_nav_winline(winnr)"
+tokens 33|(|)|nil|0 39|(|)|nil|0
+line "  if vim.api.nvim_win_is_valid(winnr) then"
+tokens 30|(|)|nil|0 36|(|)|nil|0
+line "    dot.state.status.dirty_winline_nr:next(winnr, { force = true })"
+tokens 42|(|)|nil|0 50|{|}|nil|1 65|{|}|nil|1 66|(|)|nil|0
+line "  end"
+tokens
+line "end"
+tokens
+line ""
+tokens
+line "local function clear_nav_indicator()"
+tokens 34|(|)|nil|0 35|(|)|nil|0
+line "  local winnr = nav_indicator ~= nil and nav_indicator.winnr or nil ---@type integer|nil"
+tokens 68|--|nil|nil|nil
+line "  if nav_autocmd_id then"
+tokens
+line "    pcall(vim.api.nvim_del_autocmd, nav_autocmd_id)"
+tokens 50|(|)|nil|0 9|(|)|nil|0
+line "    nav_autocmd_id = nil"
+tokens
+line "  end"
+tokens
+line "  nav_indicator = nil"
+tokens
+line "  if winnr ~= nil then"
+tokens
+line "    redraw_nav_winline(winnr)"
+tokens 22|(|)|nil|0 28|(|)|nil|0
+line "  end"
+tokens
+line "end"
+tokens
+line ""
+tokens
+line "---@param winnr                         integer"
+tokens 0|--|nil|nil|nil
+line "---@return integer|nil index"
+tokens 0|--|nil|nil|nil
+line "---@return integer|nil total"
+tokens 0|--|nil|nil|nil
+line "function M.get_nav_indicator(winnr)"
+tokens 28|(|)|nil|0 34|(|)|nil|0
+line "  local indicator = nav_indicator"
+tokens
+line "  if"
+tokens
+line "    indicator == nil"
+tokens
+line "    or indicator.winnr ~= winnr"
+tokens
+line "    or not vim.api.nvim_win_is_valid(winnr)"
+tokens 36|(|)|nil|0 42|(|)|nil|0
+line "    or vim.api.nvim_win_get_buf(winnr) ~= indicator.bufnr"
+tokens 31|(|)|nil|0 37|(|)|nil|0
+line "  then"
+tokens
+line "    return nil, nil"
+tokens
+line "  end"
+tokens
+line "  return indicator.index, indicator.total"
+tokens
+line "end"
+tokens
+line ""
+tokens
+line "---@param winnr                         integer"
+tokens 0|--|nil|nil|nil
+line "---@param bufnr                         integer"
+tokens 0|--|nil|nil|nil
+line "---@param index                         integer"
+tokens 0|--|nil|nil|nil
+line "---@param total                         integer"
+tokens 0|--|nil|nil|nil
+line "local function show_nav_indicator(winnr, bufnr, index, total)"
+tokens 33|(|)|nil|0 60|(|)|nil|0
+line "  clear_nav_indicator()"
+tokens 21|(|)|nil|0 22|(|)|nil|0
+line "  local indicator = { winnr = winnr, bufnr = bufnr, index = index, total = total }"
+tokens 20|{|}|nil|0 81|{|}|nil|0
+line "  nav_indicator = indicator"
+tokens
+line "  redraw_nav_winline(winnr)"
+tokens 20|(|)|nil|0 26|(|)|nil|0
+line ""
+tokens
+line "  nav_autocmd_id = vim.api.nvim_create_autocmd({ "BufEnter", "WinClosed" }, {"
+tokens 46|(|)|nil|0 47|{|}|nil|1 49|"|nil|nil|2 58|"|nil|nil|2 61|"|nil|nil|2 71|"|nil|nil|2 73|{|}|nil|1 76|{|}|nil|1
+line "    callback = function(args)"
+tokens 23|(|)|nil|2 28|(|)|nil|2
+line "      if nav_indicator ~= indicator then"
+tokens
+line "        return"
+tokens
+line "      end"
+tokens
+line "      if args.event == "WinClosed" and tonumber(args.match) == winnr then"
+tokens 23|"|nil|nil|2 33|"|nil|nil|2 47|(|)|nil|2 58|(|)|nil|2
+line "        clear_nav_indicator()"
+tokens 27|(|)|nil|2 28|(|)|nil|2
+line "        return"
+tokens
+line "      end"
+tokens
+line "      if not vim.api.nvim_win_is_valid(winnr) or vim.api.nvim_win_get_buf(winnr) ~= bufnr then"
+tokens 38|(|)|nil|2 44|(|)|nil|2 73|(|)|nil|2 79|(|)|nil|2
+line "        clear_nav_indicator()"
+tokens 27|(|)|nil|2 28|(|)|nil|2
+line "      end"
+tokens
+line "    end,"
+tokens
+line "  })"
+tokens 2|{|}|nil|1 3|(|)|nil|0
+line "end"
+tokens
+line ""
+tokens
+line "function M.clear_nav()"
+tokens 20|(|)|nil|0 21|(|)|nil|0
+line "  clear_nav_indicator()"
+tokens 21|(|)|nil|0 22|(|)|nil|0
+line "end"
+tokens
+line ""
+tokens
+line "---@param winnr                         integer"
+tokens 0|--|nil|nil|nil
+line "---@return integer|nil winnr_a"
+tokens 0|--|nil|nil|nil
+line "---@return integer|nil winnr_b"
+tokens 0|--|nil|nil|nil
+line "local function get_diff_pair_winnrs(winnr)"
+tokens 35|(|)|nil|0 41|(|)|nil|0
+line "  local diff_winnrs = {} ---@type integer[]"
+tokens 22|{|}|nil|0 23|{|}|nil|0 25|--|nil|nil|nil
+line "  for _, candidate in ipairs(vim.api.nvim_tabpage_list_wins(0)) do"
+tokens 28|(|)|nil|0 59|(|)|nil|1 61|(|)|nil|1 62|(|)|nil|0
+line "    if vim.api.nvim_win_is_valid(candidate) and vim.api.nvim_get_option_value("diff", { win = candidate }) then"
+tokens 104|{|}|nil|1 105|(|)|nil|0 32|(|)|nil|0 42|(|)|nil|0 77|(|)|nil|0 78|"|nil|nil|1 83|"|nil|nil|1 86|{|}|nil|1
+line "      diff_winnrs[#diff_winnrs + 1] = candidate"
+tokens 17|[|]|nil|0 34|[|]|nil|0
+line "    end"
+tokens
+line "  end"
+tokens
+line "  if #diff_winnrs ~= 2 or (diff_winnrs[1] ~= winnr and diff_winnrs[2] ~= winnr) then"
+tokens 26|(|)|nil|0 38|[|]|nil|1 40|[|]|nil|1 66|[|]|nil|1 68|[|]|nil|1 78|(|)|nil|0
+line "    return nil, nil"
+tokens
+line "  end"
+tokens
+line ""
+tokens
+line "  local winnr_a = diff_winnrs[1] ---@type integer"
+tokens 29|[|]|nil|0 31|[|]|nil|0 33|--|nil|nil|nil
+line "  local winnr_b = diff_winnrs[2] ---@type integer"
+tokens 29|[|]|nil|0 31|[|]|nil|0 33|--|nil|nil|nil
+line "  local pos_a = vim.api.nvim_win_get_position(winnr_a) ---@type integer[]"
+tokens 45|(|)|nil|0 53|(|)|nil|0 55|--|nil|nil|nil
+line "  local pos_b = vim.api.nvim_win_get_position(winnr_b) ---@type integer[]"
+tokens 45|(|)|nil|0 53|(|)|nil|0 55|--|nil|nil|nil
+line "  if pos_b[2] < pos_a[2] or (pos_b[2] == pos_a[2] and pos_b[1] < pos_a[1]) then"
+tokens 10|[|]|nil|0 12|[|]|nil|0 21|[|]|nil|0 23|[|]|nil|0 28|(|)|nil|0 34|[|]|nil|1 36|[|]|nil|1 46|[|]|nil|1 48|[|]|nil|1 59|[|]|nil|1 61|[|]|nil|1 70|[|]|nil|1 72|[|]|nil|1 73|(|)|nil|0
+line "    winnr_a, winnr_b = winnr_b, winnr_a"
+tokens
+line "  end"
+tokens
+line "  return winnr_a, winnr_b"
+tokens
+line "end"
+tokens
+line ""
+tokens
+line "---@return string[]"
+tokens 0|--|nil|nil|nil
+line "local function get_diff_buffer_lines(bufnr)"
+tokens 36|(|)|nil|0 42|(|)|nil|0
+line "  return git_staging.from_buffer(bufnr).lines"
+tokens 32|(|)|nil|0 38|(|)|nil|0
+line "end"
+tokens
+line ""
+tokens
+line "---@param ranges                        era.m.git.hunk_nav.IDiffNavRange[]"
+tokens 0|--|nil|nil|nil
+line "---@param start                         integer"
+tokens 0|--|nil|nil|nil
+line "---@param count                         integer"
+tokens 0|--|nil|nil|nil
+line "---@param line_count                    integer"
+tokens 0|--|nil|nil|nil
+line "---@param index                         integer"
+tokens 0|--|nil|nil|nil
+line "local function append_diff_nav_range(ranges, start, count, line_count, index)"
+tokens 36|(|)|nil|0 76|(|)|nil|0
+line "  -- A zero-count side represents an insertion after start, clamped at BOF/EOF."
+tokens 2|--|nil|nil|nil
+line "  local first = count == 0 and math.min(math.max(start + 1, 1), line_count) or start ---@type integer"
+tokens 39|(|)|nil|0 48|(|)|nil|1 61|(|)|nil|1 74|(|)|nil|0 85|--|nil|nil|nil
+line "  ranges[#ranges + 1] = {"
+tokens 20|[|]|nil|0 24|{|}|nil|0 8|[|]|nil|0
+line "    first = first,"
+tokens
+line "    index = index,"
+tokens
+line "    last = count == 0 and first or start + count - 1,"
+tokens
+line "  }"
+tokens 2|{|}|nil|0
+line "end"
+tokens
+line ""
+tokens
+line "---@param winnr                         integer"
+tokens 0|--|nil|nil|nil
+query 110:28 110,28,110,62 110,28,110,62 - - - - - -
+query 110:29 - 110,28,110,62 - - - - - -
+query 110:30 - 110,28,110,62 - - - - - -
+query 110:31 - 110,28,110,62 - - - - - -
+query 110:32 - 110,28,110,62 - - - - - -
+query 110:33 - 110,28,110,62 - - - - - -
+query 110:34 - 110,28,110,62 - - - - - -
+query 110:35 - 110,28,110,62 - - - - - -
+query 110:36 - 110,28,110,62 - - - - - -
+query 110:37 - 110,28,110,62 - - - - - -
+query 110:38 - 110,28,110,62 - - - - - -
+query 110:39 - 110,28,110,62 - - - - - -
+query 110:40 - 110,28,110,62 - - - - - -
+query 110:41 - 110,28,110,62 - - - - - -
+query 110:42 - 110,28,110,62 - - - - - -
+query 110:43 - 110,28,110,62 - - - - - -
+query 110:44 - 110,28,110,62 - - - - - -
+query 110:45 - 110,28,110,62 - - - - - -
+query 110:46 - 110,28,110,62 - - - - - -
+query 110:47 - 110,28,110,62 - - - - - -
+query 110:48 - 110,28,110,62 - - - - - -
+query 110:49 - 110,28,110,62 - - - - - -
+query 110:50 - 110,28,110,62 - - - - - -
+query 110:51 - 110,28,110,62 - - - - - -
+query 110:52 - 110,28,110,62 - - - - - -
+query 110:53 - 110,28,110,62 - - - - - -
+query 110:54 - 110,28,110,62 - - - - - -
+query 110:55 - 110,28,110,62 - - - - - -
+query 110:56 - 110,28,110,62 - - - - - -
+query 110:57 - 110,28,110,62 - - - - - -
+query 110:58 - 110,28,110,62 - - - - - -
+query 110:59 110,59,110,61 110,59,110,61 - - - - - -
+query 110:60 - 110,59,110,61 - - - - - -
+query 110:61 110,59,110,61 110,59,110,61 - - - - - -
+query 110:62 110,28,110,62 110,28,110,62 - - - - - -
+query 120:29 120,29,120,31 120,29,120,31 - - - - - -
+query 120:30 - 120,29,120,31 - - - - - -
+query 120:31 120,29,120,31 120,29,120,31 - - - - - -
+query 130:36 130,36,130,42 130,36,130,42 - - - - - -
+query 130:37 - 130,36,130,42 - - - - - -
+query 130:38 - 130,36,130,42 - - - - - -
+query 130:39 - 130,36,130,42 - - - - - -
+query 130:40 - 130,36,130,42 - - - - - -
+query 130:41 - 130,36,130,42 - - - - - -
+query 130:42 130,36,130,42 130,36,130,42 - - - - - -
+query 50:10 - 50,9,50,50 - - - - - -
+query 50:11 - 50,9,50,50 - - - - - -
+query 50:12 - 50,9,50,50 - - - - - -
+query 50:13 - 50,9,50,50 - - - - - -
+query 50:14 - 50,9,50,50 - - - - - -
+query 50:15 - 50,9,50,50 - - - - - -
+query 50:16 - 50,9,50,50 - - - - - -
+query 50:17 - 50,9,50,50 - - - - - -
+query 50:18 - 50,9,50,50 - - - - - -
+query 50:19 - 50,9,50,50 - - - - - -
+query 50:20 - 50,9,50,50 - - - - - -
+query 50:21 - 50,9,50,50 - - - - - -
+query 50:22 - 50,9,50,50 - - - - - -
+query 50:23 - 50,9,50,50 - - - - - -
+query 50:24 - 50,9,50,50 - - - - - -
+query 50:25 - 50,9,50,50 - - - - - -
+query 50:26 - 50,9,50,50 - - - - - -
+query 50:27 - 50,9,50,50 - - - - - -
+query 50:28 - 50,9,50,50 - - - - - -
+query 50:29 - 50,9,50,50 - - - - - -
+query 50:30 - 50,9,50,50 - - - - - -
+query 50:31 - 50,9,50,50 - - - - - -
+query 50:32 - 50,9,50,50 - - - - - -
+query 50:33 - 50,9,50,50 - - - - - -
+query 50:34 - 50,9,50,50 - - - - - -
+query 50:35 - 50,9,50,50 - - - - - -
+query 50:36 - 50,9,50,50 - - - - - -
+query 50:37 - 50,9,50,50 - - - - - -
+query 50:38 - 50,9,50,50 - - - - - -
+query 50:39 - 50,9,50,50 - - - - - -
+query 50:40 - 50,9,50,50 - - - - - -
+query 50:41 - 50,9,50,50 - - - - - -
+query 50:42 - 50,9,50,50 - - - - - -
+query 50:43 - 50,9,50,50 - - - - - -
+query 50:44 - 50,9,50,50 - - - - - -
+query 50:45 - 50,9,50,50 - - - - - -
+query 50:46 - 50,9,50,50 - - - - - -
+query 50:47 - 50,9,50,50 - - - - - -
+query 50:48 - 50,9,50,50 - - - - - -
+query 50:49 - 50,9,50,50 - - - - - -
+query 50:50 50,9,50,50 50,9,50,50 - - - - - -
+query 50:9 50,9,50,50 50,9,50,50 - - - - - -
+query 80:21 80,21,80,22 80,21,80,22 - - - - - -
+query 80:22 80,21,80,22 80,21,80,22 - - - - - -
+query 90:0 - 85,76,98,2 - - - - - -
+query 90:1 - 85,76,98,2 - - - - - -
+query 90:10 - 85,76,98,2 - - - - - -
+query 90:11 - 85,76,98,2 - - - - - -
+query 90:12 - 85,76,98,2 - - - - - -
+query 90:13 - 85,76,98,2 - - - - - -
+query 90:14 - 85,76,98,2 - - - - - -
+query 90:15 - 85,76,98,2 - - - - - -
+query 90:16 - 85,76,98,2 - - - - - -
+query 90:17 - 85,76,98,2 - - - - - -
+query 90:18 - 85,76,98,2 - - - - - -
+query 90:19 - 85,76,98,2 - - - - - -
+query 90:2 - 85,76,98,2 - - - - - -
+query 90:20 - 85,76,98,2 - - - - - -
+query 90:21 - 85,76,98,2 - - - - - -
+query 90:22 - 85,76,98,2 - - - - - -
+query 90:23 90,23,90,33 90,23,90,33 - - - - - -
+query 90:24 - 90,23,90,33 - - - - - -
+query 90:25 - 90,23,90,33 - - - - - -
+query 90:26 - 90,23,90,33 - - - - - -
+query 90:27 - 90,23,90,33 - - - - - -
+query 90:28 - 90,23,90,33 - - - - - -
+query 90:29 - 90,23,90,33 - - - - - -
+query 90:3 - 85,76,98,2 - - - - - -
+query 90:30 - 90,23,90,33 - - - - - -
+query 90:31 - 90,23,90,33 - - - - - -
+query 90:32 - 90,23,90,33 - - - - - -
+query 90:33 90,23,90,33 90,23,90,33 - - - - - -
+query 90:34 - 85,76,98,2 - - - - - -
+query 90:35 - 85,76,98,2 - - - - - -
+query 90:36 - 85,76,98,2 - - - - - -
+query 90:37 - 85,76,98,2 - - - - - -
+query 90:38 - 85,76,98,2 - - - - - -
+query 90:39 - 85,76,98,2 - - - - - -
+query 90:4 - 85,76,98,2 - - - - - -
+query 90:40 - 85,76,98,2 - - - - - -
+query 90:41 - 85,76,98,2 - - - - - -
+query 90:42 - 85,76,98,2 - - - - - -
+query 90:43 - 85,76,98,2 - - - - - -
+query 90:44 - 85,76,98,2 - - - - - -
+query 90:45 - 85,76,98,2 - - - - - -
+query 90:46 - 85,76,98,2 - - - - - -
+query 90:47 90,47,90,58 90,47,90,58 - - - - - -
+query 90:48 - 90,47,90,58 - - - - - -
+query 90:49 - 90,47,90,58 - - - - - -
+query 90:5 - 85,76,98,2 - - - - - -
+query 90:50 - 90,47,90,58 - - - - - -
+query 90:51 - 90,47,90,58 - - - - - -
+query 90:52 - 90,47,90,58 - - - - - -
+query 90:53 - 90,47,90,58 - - - - - -
+query 90:54 - 90,47,90,58 - - - - - -
+query 90:55 - 90,47,90,58 - - - - - -
+query 90:56 - 90,47,90,58 - - - - - -
+query 90:57 - 90,47,90,58 - - - - - -
+query 90:58 90,47,90,58 90,47,90,58 - - - - - -
+query 90:59 - 85,76,98,2 - - - - - -
+query 90:6 - 85,76,98,2 - - - - - -
+query 90:60 - 85,76,98,2 - - - - - -
+query 90:61 - 85,76,98,2 - - - - - -
+query 90:62 - 85,76,98,2 - - - - - -
+query 90:63 - 85,76,98,2 - - - - - -
+query 90:64 - 85,76,98,2 - - - - - -
+query 90:65 - 85,76,98,2 - - - - - -
+query 90:66 - 85,76,98,2 - - - - - -
+query 90:67 - 85,76,98,2 - - - - - -
+query 90:68 - 85,76,98,2 - - - - - -
+query 90:69 - 85,76,98,2 - - - - - -
+query 90:7 - 85,76,98,2 - - - - - -
+query 90:70 - 85,76,98,2 - - - - - -
+query 90:71 - 85,76,98,2 - - - - - -
+query 90:72 - 85,76,98,2 - - - - - -
+query 90:73 - 85,76,98,2 - - - - - -
+query 90:74 - 85,76,98,2 - - - - - -
+query 90:8 - 85,76,98,2 - - - - - -
+query 90:9 - 85,76,98,2 - - - - - -
+case rust/yoz/src/fuzzy/algo.rs 1-150
+language rust
+tab_width 4
+query_every 10
+line "//! Match functions ported from fzf's `algo.go` (v0.74.5, MIT, © Junegunn Choi): FuzzyMatchV2 (a modified"
+tokens 0|//|nil|nil|nil
+line "//! Smith-Waterman that finds the highest-scoring alignment), FuzzyMatchV1 (greedy, for long input) and the"
+tokens 0|//|nil|nil|nil
+line "//! exact, prefix, suffix and equal matchers. Positions and offsets index characters of the text."
+tokens 0|//|nil|nil|nil
+line "//!"
+tokens 0|//|nil|nil|nil
+line "//! `pattern` is lowercase when matching case-insensitively. ASCII text matches as bytes, with fzf's fast"
+tokens 0|//|nil|nil|nil
+line "//! paths for one- and two-character patterns."
+tokens 0|//|nil|nil|nil
+line ""
+tokens
+line "use super::class::{"
+tokens 18|{|}|nil|0
+line "    BONUS_BOUNDARY, BONUS_CONSECUTIVE, BONUS_FIRST_CHAR_MULTIPLIER, CharClass, Classes,"
+tokens
+line "    SCORE_GAP_EXTENSION, SCORE_GAP_START, SCORE_MATCH, is_space, to_lower,"
+tokens
+line "};"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "/** fzf's per-thread int16 slab; V2 falls back to V1 when the score matrix would not fit in it. */"
+tokens 0|/*|*/|nil|0 96|/*|*/|nil|0
+line "pub(crate) const SLAB16: usize = 100 * 1024;"
+tokens 3|(|)|nil|0 9|(|)|nil|0
+line "/** Longer patterns could overflow the 16-bit score matrix. */"
+tokens 0|/*|*/|nil|0 60|/*|*/|nil|0
+line "const MAX_PATTERN: usize = 1000;"
+tokens
+line ""
+tokens
+line "#[derive(Clone, Copy)]"
+tokens 1|[|]|nil|0 20|(|)|nil|1 21|[|]|nil|0 8|(|)|nil|1
+line "pub(crate) enum Text<'a> {"
+tokens 25|{|}|nil|0 3|(|)|nil|0 9|(|)|nil|0
+line "    Bytes(&'a [u8]),"
+tokens 14|[|]|nil|2 17|[|]|nil|2 18|(|)|nil|1 9|(|)|nil|1
+line "    Chars(&'a [char]),"
+tokens 14|[|]|nil|2 19|[|]|nil|2 20|(|)|nil|1 9|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "impl Text<'_> {"
+tokens 14|{|}|nil|0
+line "    #[inline]"
+tokens 12|[|]|nil|1 5|[|]|nil|1
+line "    pub(crate) fn len(&self) -> usize {"
+tokens 13|(|)|nil|1 21|(|)|nil|1 27|(|)|nil|1 38|{|}|nil|1 7|(|)|nil|1
+line "        match self {"
+tokens 19|{|}|nil|2
+line "            Text::Bytes(bytes) => bytes.len(),"
+tokens 23|(|)|nil|3 29|(|)|nil|3 43|(|)|nil|3 44|(|)|nil|3
+line "            Text::Chars(chars) => chars.len(),"
+tokens 23|(|)|nil|3 29|(|)|nil|3 43|(|)|nil|3 44|(|)|nil|3
+line "        }"
+tokens 8|{|}|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line ""
+tokens
+line "    #[inline]"
+tokens 12|[|]|nil|1 5|[|]|nil|1
+line "    pub(crate) fn get(&self, index: usize) -> char {"
+tokens 13|(|)|nil|1 21|(|)|nil|1 41|(|)|nil|1 51|{|}|nil|1 7|(|)|nil|1
+line "        match self {"
+tokens 19|{|}|nil|2
+line "            Text::Bytes(bytes) => bytes[index] as char,"
+tokens 23|(|)|nil|3 29|(|)|nil|3 39|[|]|nil|3 45|[|]|nil|3
+line "            Text::Chars(chars) => chars[index],"
+tokens 23|(|)|nil|3 29|(|)|nil|3 39|[|]|nil|3 45|[|]|nil|3
+line "        }"
+tokens 8|{|}|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line ""
+tokens
+line "    pub(crate) fn leading_whitespaces(&self) -> usize {"
+tokens 13|(|)|nil|1 37|(|)|nil|1 43|(|)|nil|1 54|{|}|nil|1 7|(|)|nil|1
+line "        (0..self.len())"
+tokens 20|(|)|nil|3 21|(|)|nil|3 22|(|)|nil|2 8|(|)|nil|2
+line "            .take_while(|&index| is_space(self.get(index)))"
+tokens 23|(|)|nil|2 41|(|)|nil|3 50|(|)|nil|4 56|(|)|nil|4 57|(|)|nil|3 58|(|)|nil|2
+line "            .count()"
+tokens 18|(|)|nil|2 19|(|)|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line ""
+tokens
+line "    pub(crate) fn trailing_whitespaces(&self) -> usize {"
+tokens 13|(|)|nil|1 38|(|)|nil|1 44|(|)|nil|1 55|{|}|nil|1 7|(|)|nil|1
+line "        (0..self.len())"
+tokens 20|(|)|nil|3 21|(|)|nil|3 22|(|)|nil|2 8|(|)|nil|2
+line "            .rev()"
+tokens 16|(|)|nil|2 17|(|)|nil|2
+line "            .take_while(|&index| is_space(self.get(index)))"
+tokens 23|(|)|nil|2 41|(|)|nil|3 50|(|)|nil|4 56|(|)|nil|4 57|(|)|nil|3 58|(|)|nil|2
+line "            .count()"
+tokens 18|(|)|nil|2 19|(|)|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line ""
+tokens
+line "    /// Length without leading and trailing whitespace, fzf's `TrimLength`."
+tokens 4|//|nil|nil|nil
+line "    pub(crate) fn trim_len(&self) -> usize {"
+tokens 13|(|)|nil|1 26|(|)|nil|1 32|(|)|nil|1 43|{|}|nil|1 7|(|)|nil|1
+line "        let trailing = self.trailing_whitespaces();"
+tokens 48|(|)|nil|2 49|(|)|nil|2
+line "        if trailing == self.len() {"
+tokens 31|(|)|nil|2 32|(|)|nil|2 34|{|}|nil|2
+line "            return 0;"
+tokens
+line "        }"
+tokens 8|{|}|nil|2
+line "        self.len() - trailing - self.leading_whitespaces()"
+tokens 16|(|)|nil|2 17|(|)|nil|2 56|(|)|nil|2 57|(|)|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "#[derive(Clone, Copy, Debug, Eq, PartialEq)]"
+tokens 1|[|]|nil|0 42|(|)|nil|1 43|[|]|nil|0 8|(|)|nil|1
+line "pub(crate) struct Found {"
+tokens 24|{|}|nil|0 3|(|)|nil|0 9|(|)|nil|0
+line "    /** The first matched character when positions were traced, otherwise a lower bound. */"
+tokens 4|/*|*/|nil|1 89|/*|*/|nil|1
+line "    pub(crate) start: usize,"
+tokens 13|(|)|nil|1 7|(|)|nil|1
+line "    pub(crate) end: usize,"
+tokens 13|(|)|nil|1 7|(|)|nil|1
+line "    pub(crate) score: i32,"
+tokens 13|(|)|nil|1 7|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "/// Reusable buffers; one per thread, like fzf's slab."
+tokens 0|//|nil|nil|nil
+line "#[derive(Default)]"
+tokens 16|(|)|nil|1 17|[|]|nil|0 1|[|]|nil|0 8|(|)|nil|1
+line "pub(crate) struct Scratch {"
+tokens 26|{|}|nil|0 3|(|)|nil|0 9|(|)|nil|0
+line "    h0: Vec<i16>,"
+tokens
+line "    c0: Vec<i16>,"
+tokens
+line "    b: Vec<i16>,"
+tokens
+line "    f: Vec<i32>,"
+tokens
+line "    h: Vec<i16>,"
+tokens
+line "    c: Vec<i16>,"
+tokens
+line "    bytes: Vec<u8>,"
+tokens
+line "    chars: Vec<char>,"
+tokens
+line "    pattern: Vec<u8>,"
+tokens
+line "    /** Matched character indices of the last fuzzy match traced with `with_pos`, in no particular order. */"
+tokens 106|/*|*/|nil|1 4|/*|*/|nil|1
+line "    pub(crate) positions: Vec<usize>,"
+tokens 13|(|)|nil|1 7|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "/// A text element: ASCII items match as bytes, others as characters."
+tokens 0|//|nil|nil|nil
+line "pub(super) trait Symbol: Copy + Eq + Default {"
+tokens 3|(|)|nil|0 45|{|}|nil|0 9|(|)|nil|0
+line "    /// The class, and the element to compare, lowercased unless `case_sensitive`."
+tokens 4|//|nil|nil|nil
+line "    fn fold(self, classes: &Classes, case_sensitive: bool) -> (Self, CharClass);"
+tokens 11|(|)|nil|1 57|(|)|nil|1 62|(|)|nil|1 78|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "impl Symbol for u8 {"
+tokens 19|{|}|nil|0
+line "    #[inline]"
+tokens 12|[|]|nil|1 5|[|]|nil|1
+line "    fn fold(self, classes: &Classes, case_sensitive: bool) -> (u8, CharClass) {"
+tokens 11|(|)|nil|1 57|(|)|nil|1 62|(|)|nil|1 76|(|)|nil|1 78|{|}|nil|1
+line "        let class = classes.of_byte(self);"
+tokens 35|(|)|nil|2 40|(|)|nil|2
+line "        ("
+tokens 8|(|)|nil|2
+line "            if !case_sensitive && class == CharClass::Upper {"
+tokens 60|{|}|nil|3
+line "                self + 32"
+tokens
+line "            } else {"
+tokens 12|{|}|nil|3 19|{|}|nil|3
+line "                self"
+tokens
+line "            },"
+tokens 12|{|}|nil|3
+line "            class,"
+tokens
+line "        )"
+tokens 8|(|)|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "impl Symbol for char {"
+tokens 21|{|}|nil|0
+line "    #[inline]"
+tokens 12|[|]|nil|1 5|[|]|nil|1
+line "    fn fold(self, classes: &Classes, case_sensitive: bool) -> (char, CharClass) {"
+tokens 11|(|)|nil|1 57|(|)|nil|1 62|(|)|nil|1 78|(|)|nil|1 80|{|}|nil|1
+line "        if self.is_ascii() {"
+tokens 24|(|)|nil|2 25|(|)|nil|2 27|{|}|nil|2
+line "            let (byte, class) = (self as u8).fold(classes, case_sensitive);"
+tokens 16|(|)|nil|3 28|(|)|nil|3 32|(|)|nil|3 43|(|)|nil|3 49|(|)|nil|3 73|(|)|nil|3
+line "            return (byte as char, class);"
+tokens 19|(|)|nil|3 39|(|)|nil|3
+line "        }"
+tokens 8|{|}|nil|2
+line "        let class = classes.of(self);"
+tokens 30|(|)|nil|2 35|(|)|nil|2
+line "        ("
+tokens 8|(|)|nil|2
+line "            if !case_sensitive && class == CharClass::Upper {"
+tokens 60|{|}|nil|3
+line "                to_lower(self)"
+tokens 24|(|)|nil|4 29|(|)|nil|4
+line "            } else {"
+tokens 12|{|}|nil|3 19|{|}|nil|3
+line "                self"
+tokens
+line "            },"
+tokens 12|{|}|nil|3
+line "            class,"
+tokens
+line "        )"
+tokens 8|(|)|nil|2
+line "    }"
+tokens 4|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "#[inline]"
+tokens 1|[|]|nil|0 8|[|]|nil|0
+line "fn index_at(index: usize, max: usize, forward: bool) -> usize {"
+tokens 11|(|)|nil|0 51|(|)|nil|0 62|{|}|nil|0
+line "    if forward { index } else { max - index - 1 }"
+tokens 15|{|}|nil|1 23|{|}|nil|1 30|{|}|nil|1 48|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "#[inline]"
+tokens 1|[|]|nil|0 8|[|]|nil|0
+line "fn lower_any(char: char, case_sensitive: bool) -> char {"
+tokens 12|(|)|nil|0 45|(|)|nil|0 55|{|}|nil|0
+line "    if case_sensitive { char } else { to_lower(char) }"
+tokens 22|{|}|nil|1 29|{|}|nil|1 36|{|}|nil|1 46|(|)|nil|2 51|(|)|nil|2 53|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "fn bonus_at(classes: &Classes, text: Text, index: usize) -> i16 {"
+tokens 11|(|)|nil|0 55|(|)|nil|0 64|{|}|nil|0
+line "    if index == 0 {"
+tokens 18|{|}|nil|1
+line "        return classes.boundary_white;"
+tokens
+line "    }"
+tokens 4|{|}|nil|1
+line "    classes.bonus(classes.of(text.get(index - 1)), classes.of(text.get(index)))"
+tokens 17|(|)|nil|1 28|(|)|nil|2 37|(|)|nil|3 47|(|)|nil|3 48|(|)|nil|2 61|(|)|nil|2 70|(|)|nil|3 76|(|)|nil|3 77|(|)|nil|2 78|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "const ONES: u64 = 0x0101_0101_0101_0101;"
+tokens
+line "const LOW7: u64 = 0x7f7f_7f7f_7f7f_7f7f;"
+tokens
+line ""
+tokens
+line "/// 0x80 in every zero byte of `word`, without the false positives of the shorter carry trick."
+tokens 0|//|nil|nil|nil
+line "#[inline]"
+tokens 1|[|]|nil|0 8|[|]|nil|0
+line "fn zero_bytes(word: u64) -> u64 {"
+tokens 13|(|)|nil|0 23|(|)|nil|0 32|{|}|nil|nil
+query 100:0 - 98,60,100,12 - - - - - -
+query 100:1 - 98,60,100,12 - - - - - -
+query 100:10 - 98,60,100,12 - - - - - -
+query 100:11 - 98,60,100,12 - - - - - -
+query 100:12 98,60,100,12 98,60,100,12 - - - - - -
+query 100:13 - 97,8,104,8 - - - - - -
+query 100:14 - 97,8,104,8 - - - - - -
+query 100:15 - 97,8,104,8 - - - - - -
+query 100:16 - 97,8,104,8 - - - - - -
+query 100:17 - 97,8,104,8 - - - - - -
+query 100:18 - 97,8,104,8 - - - - - -
+query 100:19 100,19,102,12 100,19,102,12 - - - - - -
+query 100:2 - 98,60,100,12 - - - - - -
+query 100:20 - 100,19,102,12 - - - - - -
+query 100:21 - 100,19,102,12 - - - - - -
+query 100:3 - 98,60,100,12 - - - - - -
+query 100:4 - 98,60,100,12 - - - - - -
+query 100:5 - 98,60,100,12 - - - - - -
+query 100:6 - 98,60,100,12 - - - - - -
+query 100:7 - 98,60,100,12 - - - - - -
+query 100:8 - 98,60,100,12 - - - - - -
+query 100:9 - 98,60,100,12 - - - - - -
+query 10:0 7,18,10,0 7,18,10,0 - - - - - -
+query 110:0 - 108,21,125,0 - - - - - -
+query 110:1 - 108,21,125,0 - - - - - -
+query 110:10 - 108,21,125,0 - - - - - -
+query 110:11 110,11,110,57 110,11,110,57 - - - - - -
+query 110:12 - 110,11,110,57 - - - - - -
+query 110:13 - 110,11,110,57 - - - - - -
+query 110:14 - 110,11,110,57 - - - - - -
+query 110:15 - 110,11,110,57 - - - - - -
+query 110:16 - 110,11,110,57 - - - - - -
+query 110:17 - 110,11,110,57 - - - - - -
+query 110:18 - 110,11,110,57 - - - - - -
+query 110:19 - 110,11,110,57 - - - - - -
+query 110:2 - 108,21,125,0 - - - - - -
+query 110:20 - 110,11,110,57 - - - - - -
+query 110:21 - 110,11,110,57 - - - - - -
+query 110:22 - 110,11,110,57 - - - - - -
+query 110:23 - 110,11,110,57 - - - - - -
+query 110:24 - 110,11,110,57 - - - - - -
+query 110:25 - 110,11,110,57 - - - - - -
+query 110:26 - 110,11,110,57 - - - - - -
+query 110:27 - 110,11,110,57 - - - - - -
+query 110:28 - 110,11,110,57 - - - - - -
+query 110:29 - 110,11,110,57 - - - - - -
+query 110:3 - 108,21,125,0 - - - - - -
+query 110:30 - 110,11,110,57 - - - - - -
+query 110:31 - 110,11,110,57 - - - - - -
+query 110:32 - 110,11,110,57 - - - - - -
+query 110:33 - 110,11,110,57 - - - - - -
+query 110:34 - 110,11,110,57 - - - - - -
+query 110:35 - 110,11,110,57 - - - - - -
+query 110:36 - 110,11,110,57 - - - - - -
+query 110:37 - 110,11,110,57 - - - - - -
+query 110:38 - 110,11,110,57 - - - - - -
+query 110:39 - 110,11,110,57 - - - - - -
+query 110:4 - 108,21,125,0 - - - - - -
+query 110:40 - 110,11,110,57 - - - - - -
+query 110:41 - 110,11,110,57 - - - - - -
+query 110:42 - 110,11,110,57 - - - - - -
+query 110:43 - 110,11,110,57 - - - - - -
+query 110:44 - 110,11,110,57 - - - - - -
+query 110:45 - 110,11,110,57 - - - - - -
+query 110:46 - 110,11,110,57 - - - - - -
+query 110:47 - 110,11,110,57 - - - - - -
+query 110:48 - 110,11,110,57 - - - - - -
+query 110:49 - 110,11,110,57 - - - - - -
+query 110:5 - 108,21,125,0 - - - - - -
+query 110:50 - 110,11,110,57 - - - - - -
+query 110:51 - 110,11,110,57 - - - - - -
+query 110:52 - 110,11,110,57 - - - - - -
+query 110:53 - 110,11,110,57 - - - - - -
+query 110:54 - 110,11,110,57 - - - - - -
+query 110:55 - 110,11,110,57 - - - - - -
+query 110:56 - 110,11,110,57 - - - - - -
+query 110:57 110,11,110,57 110,11,110,57 - - - - - -
+query 110:58 - 108,21,125,0 - - - - - -
+query 110:59 - 108,21,125,0 - - - - - -
+query 110:6 - 108,21,125,0 - - - - - -
+query 110:60 - 108,21,125,0 - - - - - -
+query 110:61 - 108,21,125,0 - - - - - -
+query 110:62 110,62,110,78 110,62,110,78 - - - - - -
+query 110:63 - 110,62,110,78 - - - - - -
+query 110:64 - 110,62,110,78 - - - - - -
+query 110:65 - 110,62,110,78 - - - - - -
+query 110:66 - 110,62,110,78 - - - - - -
+query 110:67 - 110,62,110,78 - - - - - -
+query 110:68 - 110,62,110,78 - - - - - -
+query 110:69 - 110,62,110,78 - - - - - -
+query 110:7 - 108,21,125,0 - - - - - -
+query 110:70 - 110,62,110,78 - - - - - -
+query 110:71 - 110,62,110,78 - - - - - -
+query 110:72 - 110,62,110,78 - - - - - -
+query 110:73 - 110,62,110,78 - - - - - -
+query 110:74 - 110,62,110,78 - - - - - -
+query 110:75 - 110,62,110,78 - - - - - -
+query 110:76 - 110,62,110,78 - - - - - -
+query 110:77 - 110,62,110,78 - - - - - -
+query 110:78 110,62,110,78 110,62,110,78 - - - - - -
+query 110:79 - 108,21,125,0 - - - - - -
+query 110:8 - 108,21,125,0 - - - - - -
+query 110:80 110,80,124,4 110,80,124,4 - - - - - -
+query 110:81 - 110,80,124,4 - - - - - -
+query 110:82 - 110,80,124,4 - - - - - -
+query 110:9 - 108,21,125,0 - - - - - -
+query 120:0 - 119,19,121,12 - - - - - -
+query 120:1 - 119,19,121,12 - - - - - -
+query 120:10 - 119,19,121,12 - - - - - -
+query 120:11 - 119,19,121,12 - - - - - -
+query 120:12 - 119,19,121,12 - - - - - -
+query 120:13 - 119,19,121,12 - - - - - -
+query 120:14 - 119,19,121,12 - - - - - -
+query 120:15 - 119,19,121,12 - - - - - -
+query 120:16 - 119,19,121,12 - - - - - -
+query 120:17 - 119,19,121,12 - - - - - -
+query 120:18 - 119,19,121,12 - - - - - -
+query 120:19 - 119,19,121,12 - - - - - -
+query 120:2 - 119,19,121,12 - - - - - -
+query 120:20 - 119,19,121,12 - - - - - -
+query 120:21 - 119,19,121,12 - - - - - -
+query 120:3 - 119,19,121,12 - - - - - -
+query 120:4 - 119,19,121,12 - - - - - -
+query 120:5 - 119,19,121,12 - - - - - -
+query 120:6 - 119,19,121,12 - - - - - -
+query 120:7 - 119,19,121,12 - - - - - -
+query 120:8 - 119,19,121,12 - - - - - -
+query 120:9 - 119,19,121,12 - - - - - -
+query 130:0 128,62,130,0 128,62,130,0 - - - - - -
+query 140:0 - 138,18,140,4 - - - - - -
+query 140:1 - 138,18,140,4 - - - - - -
+query 140:2 - 138,18,140,4 - - - - - -
+query 140:3 - 138,18,140,4 - - - - - -
+query 140:4 138,18,140,4 138,18,140,4 - - - - - -
+query 140:5 - 137,64,142,0 - - - - - -
+query 140:6 - 137,64,142,0 - - - - - -
+query 20:0 - 18,25,21,0 - - - - - -
+query 20:1 - 18,25,21,0 - - - - - -
+query 20:10 - 20,9,20,20 - - - - - -
+query 20:11 - 20,9,20,20 - - - - - -
+query 20:12 - 20,9,20,20 - - - - - -
+query 20:13 - 20,9,20,20 - - - - - -
+query 20:14 20,14,20,19 20,14,20,19 - - - - - -
+query 20:15 - 20,14,20,19 - - - - - -
+query 20:16 - 20,14,20,19 - - - - - -
+query 20:17 - 20,14,20,19 - - - - - -
+query 20:18 - 20,14,20,19 - - - - - -
+query 20:19 20,14,20,19 20,14,20,19 - - - - - -
+query 20:2 - 18,25,21,0 - - - - - -
+query 20:20 20,9,20,20 20,9,20,20 - - - - - -
+query 20:21 - 18,25,21,0 - - - - - -
+query 20:22 - 18,25,21,0 - - - - - -
+query 20:23 - 18,25,21,0 - - - - - -
+query 20:3 - 18,25,21,0 - - - - - -
+query 20:4 - 18,25,21,0 - - - - - -
+query 20:5 - 18,25,21,0 - - - - - -
+query 20:6 - 18,25,21,0 - - - - - -
+query 20:7 - 18,25,21,0 - - - - - -
+query 20:8 - 18,25,21,0 - - - - - -
+query 20:9 20,9,20,20 20,9,20,20 - - - - - -
+query 30:0 - 25,38,30,4 - - - - - -
+query 30:1 - 25,38,30,4 - - - - - -
+query 30:2 - 25,38,30,4 - - - - - -
+query 30:3 - 25,38,30,4 - - - - - -
+query 30:4 25,38,30,4 25,38,30,4 - - - - - -
+query 30:5 - 23,14,61,0 - - - - - -
+query 30:6 - 23,14,61,0 - - - - - -
+query 40:0 - 23,14,61,0 - - - - - -
+query 40:1 - 23,14,61,0 - - - - - -
+query 40:10 - 40,7,40,13 - - - - - -
+query 40:11 - 40,7,40,13 - - - - - -
+query 40:12 - 40,7,40,13 - - - - - -
+query 40:13 40,7,40,13 40,7,40,13 - - - - - -
+query 40:14 - 23,14,61,0 - - - - - -
+query 40:15 - 23,14,61,0 - - - - - -
+query 40:16 - 23,14,61,0 - - - - - -
+query 40:17 - 23,14,61,0 - - - - - -
+query 40:18 - 23,14,61,0 - - - - - -
+query 40:19 - 23,14,61,0 - - - - - -
+query 40:2 - 23,14,61,0 - - - - - -
+query 40:20 - 23,14,61,0 - - - - - -
+query 40:21 - 23,14,61,0 - - - - - -
+query 40:22 - 23,14,61,0 - - - - - -
+query 40:23 - 23,14,61,0 - - - - - -
+query 40:24 - 23,14,61,0 - - - - - -
+query 40:25 - 23,14,61,0 - - - - - -
+query 40:26 - 23,14,61,0 - - - - - -
+query 40:27 - 23,14,61,0 - - - - - -
+query 40:28 - 23,14,61,0 - - - - - -
+query 40:29 - 23,14,61,0 - - - - - -
+query 40:3 - 23,14,61,0 - - - - - -
+query 40:30 - 23,14,61,0 - - - - - -
+query 40:31 - 23,14,61,0 - - - - - -
+query 40:32 - 23,14,61,0 - - - - - -
+query 40:33 - 23,14,61,0 - - - - - -
+query 40:34 - 23,14,61,0 - - - - - -
+query 40:35 - 23,14,61,0 - - - - - -
+query 40:36 - 23,14,61,0 - - - - - -
+query 40:37 40,37,40,43 40,37,40,43 - - - - - -
+query 40:38 - 40,37,40,43 - - - - - -
+query 40:39 - 40,37,40,43 - - - - - -
+query 40:4 - 23,14,61,0 - - - - - -
+query 40:40 - 40,37,40,43 - - - - - -
+query 40:41 - 40,37,40,43 - - - - - -
+query 40:42 - 40,37,40,43 - - - - - -
+query 40:43 40,37,40,43 40,37,40,43 - - - - - -
+query 40:44 - 23,14,61,0 - - - - - -
+query 40:45 - 23,14,61,0 - - - - - -
+query 40:46 - 23,14,61,0 - - - - - -
+query 40:47 - 23,14,61,0 - - - - - -
+query 40:48 - 23,14,61,0 - - - - - -
+query 40:49 - 23,14,61,0 - - - - - -
+query 40:5 - 23,14,61,0 - - - - - -
+query 40:50 - 23,14,61,0 - - - - - -
+query 40:51 - 23,14,61,0 - - - - - -
+query 40:52 - 23,14,61,0 - - - - - -
+query 40:53 - 23,14,61,0 - - - - - -
+query 40:54 40,54,44,4 40,54,44,4 - - - - - -
+query 40:55 - 40,54,44,4 - - - - - -
+query 40:56 - 40,54,44,4 - - - - - -
+query 40:6 - 23,14,61,0 - - - - - -
+query 40:7 40,7,40,13 40,7,40,13 - - - - - -
+query 40:8 - 40,7,40,13 - - - - - -
+query 40:9 - 40,7,40,13 - - - - - -
+query 50:0 - 46,55,51,4 - - - - - -
+query 50:1 - 46,55,51,4 - - - - - -
+query 50:10 - 46,55,51,4 - - - - - -
+query 50:11 - 46,55,51,4 - - - - - -
+query 50:12 - 46,55,51,4 - - - - - -
+query 50:13 - 46,55,51,4 - - - - - -
+query 50:14 - 46,55,51,4 - - - - - -
+query 50:15 - 46,55,51,4 - - - - - -
+query 50:16 - 46,55,51,4 - - - - - -
+query 50:17 - 46,55,51,4 - - - - - -
+query 50:18 50,18,50,19 50,18,50,19 - - - - - -
+query 50:19 50,18,50,19 50,18,50,19 - - - - - -
+query 50:2 - 46,55,51,4 - - - - - -
+query 50:20 - 46,55,51,4 - - - - - -
+query 50:21 - 46,55,51,4 - - - - - -
+query 50:3 - 46,55,51,4 - - - - - -
+query 50:4 - 46,55,51,4 - - - - - -
+query 50:5 - 46,55,51,4 - - - - - -
+query 50:6 - 46,55,51,4 - - - - - -
+query 50:7 - 46,55,51,4 - - - - - -
+query 50:8 - 46,55,51,4 - - - - - -
+query 50:9 - 46,55,51,4 - - - - - -
+query 60:0 - 54,43,60,4 - - - - - -
+query 60:1 - 54,43,60,4 - - - - - -
+query 60:2 - 54,43,60,4 - - - - - -
+query 60:3 - 54,43,60,4 - - - - - -
+query 60:4 54,43,60,4 54,43,60,4 - - - - - -
+query 60:5 - 23,14,61,0 - - - - - -
+query 60:6 - 23,14,61,0 - - - - - -
+query 80:0 - 73,26,85,0 - - - - - -
+query 80:1 - 73,26,85,0 - - - - - -
+query 80:10 - 73,26,85,0 - - - - - -
+query 80:11 - 73,26,85,0 - - - - - -
+query 80:12 - 73,26,85,0 - - - - - -
+query 80:13 - 73,26,85,0 - - - - - -
+query 80:14 - 73,26,85,0 - - - - - -
+query 80:15 - 73,26,85,0 - - - - - -
+query 80:16 - 73,26,85,0 - - - - - -
+query 80:17 - 73,26,85,0 - - - - - -
+query 80:18 - 73,26,85,0 - - - - - -
+query 80:19 - 73,26,85,0 - - - - - -
+query 80:2 - 73,26,85,0 - - - - - -
+query 80:20 - 73,26,85,0 - - - - - -
+query 80:3 - 73,26,85,0 - - - - - -
+query 80:4 - 73,26,85,0 - - - - - -
+query 80:5 - 73,26,85,0 - - - - - -
+query 80:6 - 73,26,85,0 - - - - - -
+query 80:7 - 73,26,85,0 - - - - - -
+query 80:8 - 73,26,85,0 - - - - - -
+query 80:9 - 73,26,85,0 - - - - - -
+query 90:0 - 88,45,91,0 - - - - - -
+query 90:1 - 88,45,91,0 - - - - - -
+query 90:10 - 88,45,91,0 - - - - - -
+query 90:11 90,11,90,57 90,11,90,57 - - - - - -
+query 90:12 - 90,11,90,57 - - - - - -
+query 90:13 - 90,11,90,57 - - - - - -
+query 90:14 - 90,11,90,57 - - - - - -
+query 90:15 - 90,11,90,57 - - - - - -
+query 90:16 - 90,11,90,57 - - - - - -
+query 90:17 - 90,11,90,57 - - - - - -
+query 90:18 - 90,11,90,57 - - - - - -
+query 90:19 - 90,11,90,57 - - - - - -
+query 90:2 - 88,45,91,0 - - - - - -
+query 90:20 - 90,11,90,57 - - - - - -
+query 90:21 - 90,11,90,57 - - - - - -
+query 90:22 - 90,11,90,57 - - - - - -
+query 90:23 - 90,11,90,57 - - - - - -
+query 90:24 - 90,11,90,57 - - - - - -
+query 90:25 - 90,11,90,57 - - - - - -
+query 90:26 - 90,11,90,57 - - - - - -
+query 90:27 - 90,11,90,57 - - - - - -
+query 90:28 - 90,11,90,57 - - - - - -
+query 90:29 - 90,11,90,57 - - - - - -
+query 90:3 - 88,45,91,0 - - - - - -
+query 90:30 - 90,11,90,57 - - - - - -
+query 90:31 - 90,11,90,57 - - - - - -
+query 90:32 - 90,11,90,57 - - - - - -
+query 90:33 - 90,11,90,57 - - - - - -
+query 90:34 - 90,11,90,57 - - - - - -
+query 90:35 - 90,11,90,57 - - - - - -
+query 90:36 - 90,11,90,57 - - - - - -
+query 90:37 - 90,11,90,57 - - - - - -
+query 90:38 - 90,11,90,57 - - - - - -
+query 90:39 - 90,11,90,57 - - - - - -
+query 90:4 - 88,45,91,0 - - - - - -
+query 90:40 - 90,11,90,57 - - - - - -
+query 90:41 - 90,11,90,57 - - - - - -
+query 90:42 - 90,11,90,57 - - - - - -
+query 90:43 - 90,11,90,57 - - - - - -
+query 90:44 - 90,11,90,57 - - - - - -
+query 90:45 - 90,11,90,57 - - - - - -
+query 90:46 - 90,11,90,57 - - - - - -
+query 90:47 - 90,11,90,57 - - - - - -
+query 90:48 - 90,11,90,57 - - - - - -
+query 90:49 - 90,11,90,57 - - - - - -
+query 90:5 - 88,45,91,0 - - - - - -
+query 90:50 - 90,11,90,57 - - - - - -
+query 90:51 - 90,11,90,57 - - - - - -
+query 90:52 - 90,11,90,57 - - - - - -
+query 90:53 - 90,11,90,57 - - - - - -
+query 90:54 - 90,11,90,57 - - - - - -
+query 90:55 - 90,11,90,57 - - - - - -
+query 90:56 - 90,11,90,57 - - - - - -
+query 90:57 90,11,90,57 90,11,90,57 - - - - - -
+query 90:58 - 88,45,91,0 - - - - - -
+query 90:59 - 88,45,91,0 - - - - - -
+query 90:6 - 88,45,91,0 - - - - - -
+query 90:60 - 88,45,91,0 - - - - - -
+query 90:61 - 88,45,91,0 - - - - - -
+query 90:62 90,62,90,78 90,62,90,78 - - - - - -
+query 90:63 - 90,62,90,78 - - - - - -
+query 90:64 - 90,62,90,78 - - - - - -
+query 90:65 - 90,62,90,78 - - - - - -
+query 90:66 - 90,62,90,78 - - - - - -
+query 90:67 - 90,62,90,78 - - - - - -
+query 90:68 - 90,62,90,78 - - - - - -
+query 90:69 - 90,62,90,78 - - - - - -
+query 90:7 - 88,45,91,0 - - - - - -
+query 90:70 - 90,62,90,78 - - - - - -
+query 90:71 - 90,62,90,78 - - - - - -
+query 90:72 - 90,62,90,78 - - - - - -
+query 90:73 - 90,62,90,78 - - - - - -
+query 90:74 - 90,62,90,78 - - - - - -
+query 90:75 - 90,62,90,78 - - - - - -
+query 90:76 - 90,62,90,78 - - - - - -
+query 90:77 - 90,62,90,78 - - - - - -
+query 90:78 90,62,90,78 90,62,90,78 - - - - - -
+query 90:79 - 88,45,91,0 - - - - - -
+query 90:8 - 88,45,91,0 - - - - - -
+query 90:80 - 88,45,91,0 - - - - - -
+query 90:81 - 88,45,91,0 - - - - - -
+query 90:9 - 88,45,91,0 - - - - - -
+case script/build.mjs 1-150
+language javascript
+tab_width 4
+query_every 10
+line "import { spawnSync } from "node:child_process""
+tokens 19|{|}|nil|0 26|"|nil|nil|0 45|"|nil|nil|0 7|{|}|nil|0
+line "import { randomUUID } from "node:crypto""
+tokens 20|{|}|nil|0 27|"|nil|nil|0 39|"|nil|nil|0 7|{|}|nil|0
+line "import {"
+tokens 7|{|}|nil|0
+line "  copyFileSync,"
+tokens
+line "  existsSync,"
+tokens
+line "  mkdirSync,"
+tokens
+line "  readFileSync,"
+tokens
+line "  readdirSync,"
+tokens
+line "  renameSync,"
+tokens
+line "  rmSync,"
+tokens
+line "  statSync,"
+tokens
+line "} from "node:fs""
+tokens 0|{|}|nil|0 15|"|nil|nil|0 7|"|nil|nil|0
+line "import { dirname, join, resolve } from "node:path""
+tokens 32|{|}|nil|0 39|"|nil|nil|0 49|"|nil|nil|0 7|{|}|nil|0
+line "import { fileURLToPath } from "node:url""
+tokens 23|{|}|nil|0 30|"|nil|nil|0 39|"|nil|nil|0 7|{|}|nil|0
+line "import { parseArgs } from "node:util""
+tokens 19|{|}|nil|0 26|"|nil|nil|0 36|"|nil|nil|0 7|{|}|nil|0
+line ""
+tokens
+line "import { nativeInputs, writeBuildReceipt } from "./benchmark/provenance.mjs""
+tokens 41|{|}|nil|0 48|"|nil|nil|0 75|"|nil|nil|0 7|{|}|nil|0
+line ""
+tokens
+line "const RED = "\x1b[0;31m""
+tokens 12|"|nil|nil|0 23|"|nil|nil|0
+line "const GREEN = "\x1b[0;32m""
+tokens 14|"|nil|nil|0 25|"|nil|nil|0
+line "const BLUE = "\x1b[0;34m""
+tokens 13|"|nil|nil|0 24|"|nil|nil|0
+line "const CYAN = "\x1b[0;36m""
+tokens 13|"|nil|nil|0 24|"|nil|nil|0
+line "const RESET = "\x1b[0m""
+tokens 14|"|nil|nil|0 22|"|nil|nil|0
+line ""
+tokens
+line "export function getPlatformBuild(platform) {"
+tokens 32|(|)|nil|0 41|(|)|nil|0 43|{|}|nil|0
+line "  switch (platform) {"
+tokens 18|(|)|nil|1 20|{|}|nil|1 9|(|)|nil|1
+line "    case "darwin":"
+tokens 16|"|nil|nil|2 9|"|nil|nil|2
+line "      return {"
+tokens 13|{|}|nil|2
+line "        source: "libyoz.dylib","
+tokens 16|"|nil|nil|3 29|"|nil|nil|3
+line "        lua: "yoz.so","
+tokens 13|"|nil|nil|3 20|"|nil|nil|3
+line "        bin: "osx.yoz.so","
+tokens 13|"|nil|nil|3 24|"|nil|nil|3
+line "        codesign: true,"
+tokens
+line "        cargoConfig: "config.macos.toml","
+tokens 21|"|nil|nil|3 39|"|nil|nil|3
+line "      }"
+tokens 6|{|}|nil|2
+line "    case "linux":"
+tokens 15|"|nil|nil|2 9|"|nil|nil|2
+line "      return {"
+tokens 13|{|}|nil|2
+line "        source: "libyoz.so","
+tokens 16|"|nil|nil|3 26|"|nil|nil|3
+line "        lua: "yoz.so","
+tokens 13|"|nil|nil|3 20|"|nil|nil|3
+line "        bin: "nix.yoz.so","
+tokens 13|"|nil|nil|3 24|"|nil|nil|3
+line "        codesign: false,"
+tokens
+line "      }"
+tokens 6|{|}|nil|2
+line "    case "win32":"
+tokens 15|"|nil|nil|2 9|"|nil|nil|2
+line "      return {"
+tokens 13|{|}|nil|2
+line "        source: "yoz.dll","
+tokens 16|"|nil|nil|3 24|"|nil|nil|3
+line "        lua: "yoz.dll","
+tokens 13|"|nil|nil|3 21|"|nil|nil|3
+line "        bin: "win.yoz.dll","
+tokens 13|"|nil|nil|3 25|"|nil|nil|3
+line "        codesign: false,"
+tokens
+line "      }"
+tokens 6|{|}|nil|2
+line "    default:"
+tokens
+line "      throw new Error(`unsupported platform: ${platform}`)"
+tokens 21|(|)|nil|2 22|`|`|nil|3 56|`|`|nil|3 57|(|)|nil|2
+line "  }"
+tokens 2|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "function run(command, args, cwd) {"
+tokens 12|(|)|nil|0 31|(|)|nil|0 33|{|}|nil|0
+line "  const result = spawnSync(command, args, { cwd, stdio: "inherit" })"
+tokens 26|(|)|nil|1 42|{|}|nil|2 56|"|nil|nil|3 64|"|nil|nil|3 66|{|}|nil|2 67|(|)|nil|1
+line ""
+tokens
+line "  if (result.error) throw result.error"
+tokens 18|(|)|nil|1 5|(|)|nil|1
+line "  if (result.status === 0) return"
+tokens 25|(|)|nil|1 5|(|)|nil|1
+line ""
+tokens
+line "  const error = new Error(`${command} exited with status ${result.status ?? "unknown"}`)"
+tokens 25|(|)|nil|1 26|`|`|nil|2 86|`|`|nil|2 87|(|)|nil|1
+line "  error.exitCode = result.status ?? 1"
+tokens
+line "  throw error"
+tokens
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "function capture(command, args, cwd) {"
+tokens 16|(|)|nil|0 35|(|)|nil|0 37|{|}|nil|0
+line "  const result = spawnSync(command, args, { cwd, encoding: "utf8" })"
+tokens 26|(|)|nil|1 42|{|}|nil|2 59|"|nil|nil|3 64|"|nil|nil|3 66|{|}|nil|2 67|(|)|nil|1
+line ""
+tokens
+line "  if (result.error) throw result.error"
+tokens 18|(|)|nil|1 5|(|)|nil|1
+line "  if (result.status === 0) return result.stdout.trim()"
+tokens 25|(|)|nil|1 52|(|)|nil|1 53|(|)|nil|1 5|(|)|nil|1
+line ""
+tokens
+line "  const details = result.stderr.trim() || result.stdout.trim()"
+tokens 36|(|)|nil|1 37|(|)|nil|1 60|(|)|nil|1 61|(|)|nil|1
+line "  const error = new Error("
+tokens 25|(|)|nil|1
+line "    `${command} exited with status ${result.status ?? "unknown"}${details ? `: ${details}` : ""}`,"
+tokens 4|`|`|nil|2 76|`|`|nil|2 80|{|}|nil|2 88|{|}|nil|2 89|`|`|nil|2 96|`|`|nil|2
+line "  )"
+tokens 2|(|)|nil|1
+line "  error.exitCode = result.status ?? 1"
+tokens
+line "  throw error"
+tokens
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "export function verifyNativeModule(filepath) {"
+tokens 34|(|)|nil|0 43|(|)|nil|0 45|{|}|nil|0
+line "  const lua = `local ok, err = pcall(function()"
+tokens 14|`|`|nil|1
+line "    local load = assert(package.loadlib(${JSON.stringify(filepath)}, "luaopen_yoz"))"
+tokens
+line "    assert(type(load()) == "table", "yoz module must return a table")"
+tokens
+line "  end)"
+tokens
+line "  if not ok then"
+tokens
+line "    io.stderr:write(tostring(err), "\\n")"
+tokens
+line "    vim.cmd("cquit 1")"
+tokens
+line "  end`"
+tokens 5|`|`|nil|1
+line "  capture("
+tokens 9|(|)|nil|1
+line "    "nvim","
+tokens 4|"|nil|nil|2 9|"|nil|nil|2
+line "    ["--headless", "-u", "NONE", "-i", "NONE", "-n", "-c", `lua ${lua}`, "-c", "qa!"],"
+tokens 16|"|nil|nil|3 19|"|nil|nil|3 22|"|nil|nil|3 25|"|nil|nil|3 30|"|nil|nil|3 33|"|nil|nil|3 36|"|nil|nil|3 39|"|nil|nil|3 44|"|nil|nil|3 47|"|nil|nil|3 4|[|]|nil|2 50|"|nil|nil|3 53|"|nil|nil|3 56|"|nil|nil|3 59|`|`|nil|3 5|"|nil|nil|3 70|`|`|nil|3 73|"|nil|nil|3 76|"|nil|nil|3 79|"|nil|nil|3 83|"|nil|nil|3 84|[|]|nil|2
+line "    dirname(filepath),"
+tokens 11|(|)|nil|2 20|(|)|nil|2
+line "  )"
+tokens 2|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "export function replaceFileIfChanged(source, destination) {"
+tokens 36|(|)|nil|0 56|(|)|nil|0 58|{|}|nil|0
+line "  if ("
+tokens 5|(|)|nil|1
+line "    existsSync(destination) &&"
+tokens 14|(|)|nil|2 26|(|)|nil|2
+line "    statSync(source).size === statSync(destination).size &&"
+tokens 12|(|)|nil|2 19|(|)|nil|2 38|(|)|nil|2 50|(|)|nil|2
+line "    readFileSync(source).equals(readFileSync(destination))"
+tokens 16|(|)|nil|2 23|(|)|nil|2 31|(|)|nil|2 44|(|)|nil|3 56|(|)|nil|3 57|(|)|nil|2
+line "  ) {"
+tokens 2|(|)|nil|1 4|{|}|nil|1
+line "    return false"
+tokens
+line "  }"
+tokens 2|{|}|nil|1
+line ""
+tokens
+line "  const temporary = `${destination}.${randomUUID()}.tmp`"
+tokens 20|`|`|nil|1 55|`|`|nil|1
+line "  try {"
+tokens 6|{|}|nil|1
+line "    copyFileSync(source, temporary)"
+tokens 16|(|)|nil|2 34|(|)|nil|2
+line "    renameSync(temporary, destination)"
+tokens 14|(|)|nil|2 37|(|)|nil|2
+line "  } finally {"
+tokens 12|{|}|nil|1 2|{|}|nil|1
+line "    rmSync(temporary, { force: true })"
+tokens 10|(|)|nil|2 22|{|}|nil|3 36|{|}|nil|3 37|(|)|nil|2
+line "  }"
+tokens 2|{|}|nil|1
+line "  return true"
+tokens
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "function findCaseInsensitive(dirpath, filename) {"
+tokens 28|(|)|nil|0 46|(|)|nil|0 48|{|}|nil|0
+line "  const matched = readdirSync(dirpath).find((entry) => entry.toLowerCase() === filename.toLowerCase())"
+tokens 100|(|)|nil|2 101|(|)|nil|1 29|(|)|nil|1 37|(|)|nil|1 43|(|)|nil|1 44|(|)|nil|2 50|(|)|nil|2 72|(|)|nil|2 73|(|)|nil|2 99|(|)|nil|2
+line "  return matched ? join(dirpath, matched) : null"
+tokens 23|(|)|nil|1 40|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "export function findWindowsSdkLibraries(root) {"
+tokens 39|(|)|nil|0 44|(|)|nil|0 46|{|}|nil|0
+line "  const versions = readdirSync(root, { withFileTypes: true })"
+tokens 30|(|)|nil|1 37|{|}|nil|2 59|{|}|nil|2 60|(|)|nil|1
+line "    .filter((entry) => entry.isDirectory())"
+tokens 11|(|)|nil|1 12|(|)|nil|2 18|(|)|nil|2 40|(|)|nil|2 41|(|)|nil|2 42|(|)|nil|1
+line "    .map((entry) => entry.name)"
+tokens 15|(|)|nil|2 30|(|)|nil|1 8|(|)|nil|1 9|(|)|nil|2
+line "    .sort((left, right) => right.localeCompare(left, undefined, { numeric: true }))"
+tokens 10|(|)|nil|2 22|(|)|nil|2 46|(|)|nil|2 64|{|}|nil|3 80|{|}|nil|3 81|(|)|nil|2 82|(|)|nil|1 9|(|)|nil|1
+line ""
+tokens
+line "  for (const version of versions) {"
+tokens 32|(|)|nil|1 34|{|}|nil|1 6|(|)|nil|1
+line "    const libDir = join(root, version, "um", "x64")"
+tokens 23|(|)|nil|2 39|"|nil|nil|3 42|"|nil|nil|3 45|"|nil|nil|3 49|"|nil|nil|3 50|(|)|nil|2
+line "    if (!existsSync(libDir)) continue"
+tokens 19|(|)|nil|3 26|(|)|nil|3 27|(|)|nil|2 7|(|)|nil|2
+line ""
+tokens
+line "    const kernel32 = findCaseInsensitive(libDir, "kernel32.lib")"
+tokens 40|(|)|nil|2 49|"|nil|nil|3 62|"|nil|nil|3 63|(|)|nil|2
+line "    const user32 = findCaseInsensitive(libDir, "user32.lib")"
+tokens 38|(|)|nil|2 47|"|nil|nil|3 58|"|nil|nil|3 59|(|)|nil|2
+line "    if (kernel32 && user32) return { kernel32, user32, version }"
+tokens 26|(|)|nil|2 35|{|}|nil|2 63|{|}|nil|2 7|(|)|nil|2
+line "  }"
+tokens 2|{|}|nil|1
+line "  throw new Error(`Windows SDK x64 import libraries not found under: ${root}`)"
+tokens 17|(|)|nil|1 18|`|`|nil|2 76|`|`|nil|2 77|(|)|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "export function isWslRuntime(env, kernelRelease) {"
+tokens 28|(|)|nil|0 47|(|)|nil|0 49|{|}|nil|0
+line "  const release = kernelRelease.toLowerCase()"
+tokens 43|(|)|nil|1 44|(|)|nil|1
+line "  return Boolean(env.WSL_INTEROP || env.WSL_DISTRO_NAME || release.includes("microsoft") || release.includes("wsl"))"
+tokens 108|(|)|nil|2 109|"|nil|nil|3 113|"|nil|nil|3 114|(|)|nil|2 115|(|)|nil|1 16|(|)|nil|1 75|(|)|nil|2 76|"|nil|nil|3 86|"|nil|nil|3 87|(|)|nil|2
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "function readKernelRelease() {"
+tokens 26|(|)|nil|0 27|(|)|nil|0 29|{|}|nil|0
+line "  try {"
+tokens 6|{|}|nil|1
+line "    return readFileSync("/proc/sys/kernel/osrelease", "utf8")"
+tokens 23|(|)|nil|2 24|"|nil|nil|3 51|"|nil|nil|3 54|"|nil|nil|3 59|"|nil|nil|3 60|(|)|nil|2
+line "  } catch {"
+tokens 10|{|}|nil|1 2|{|}|nil|1
+line "    return """
+tokens 11|"|nil|nil|2 12|"|nil|nil|2
+line "  }"
+tokens 2|{|}|nil|1
+line "}"
+tokens 0|{|}|nil|0
+line ""
+tokens
+line "function buildWslImHelper(rustDir, targetDir, stagedBin) {"
+tokens 25|(|)|nil|0 55|(|)|nil|0 57|{|}|nil|nil
+line "  const source = join(rustDir, "im", "src", "bin", "yoz-im.rs")"
+tokens 21|(|)|nil|1 31|"|nil|nil|2 34|"|nil|nil|2 37|"|nil|nil|2 41|"|nil|nil|2 44|"|nil|nil|2 48|"|nil|nil|2 51|"|nil|nil|2 61|"|nil|nil|2 62|(|)|nil|1
+query 0:10 - 0,7,0,19 - - - - - -
+query 0:11 - 0,7,0,19 - - - - - -
+query 0:12 - 0,7,0,19 - - - - - -
+query 0:13 - 0,7,0,19 - - - - - -
+query 0:14 - 0,7,0,19 - - - - - -
+query 0:15 - 0,7,0,19 - - - - - -
+query 0:16 - 0,7,0,19 - - - - - -
+query 0:17 - 0,7,0,19 - - - - - -
+query 0:18 - 0,7,0,19 - - - - - -
+query 0:19 0,7,0,19 0,7,0,19 - - - - - -
+query 0:26 0,26,0,45 0,26,0,45 - - - - - -
+query 0:27 - 0,26,0,45 - - - - - -
+query 0:28 - 0,26,0,45 - - - - - -
+query 0:29 - 0,26,0,45 - - - - - -
+query 0:30 - 0,26,0,45 - - - - - -
+query 0:31 - 0,26,0,45 - - - - - -
+query 0:32 - 0,26,0,45 - - - - - -
+query 0:33 - 0,26,0,45 - - - - - -
+query 0:34 - 0,26,0,45 - - - - - -
+query 0:35 - 0,26,0,45 - - - - - -
+query 0:36 - 0,26,0,45 - - - - - -
+query 0:37 - 0,26,0,45 - - - - - -
+query 0:38 - 0,26,0,45 - - - - - -
+query 0:39 - 0,26,0,45 - - - - - -
+query 0:40 - 0,26,0,45 - - - - - -
+query 0:41 - 0,26,0,45 - - - - - -
+query 0:42 - 0,26,0,45 - - - - - -
+query 0:43 - 0,26,0,45 - - - - - -
+query 0:44 - 0,26,0,45 - - - - - -
+query 0:45 0,26,0,45 0,26,0,45 - - - - - -
+query 0:7 0,7,0,19 0,7,0,19 - - - - - -
+query 0:8 - 0,7,0,19 - - - - - -
+query 0:9 - 0,7,0,19 - - - - - -
+query 100:0 - 99,4,101,2 - - - - - -
+query 100:1 - 99,4,101,2 - - - - - -
+query 100:10 - 99,4,101,2 - - - - - -
+query 100:11 - 99,4,101,2 - - - - - -
+query 100:12 - 99,4,101,2 - - - - - -
+query 100:13 - 99,4,101,2 - - - - - -
+query 100:14 - 99,4,101,2 - - - - - -
+query 100:15 - 99,4,101,2 - - - - - -
+query 100:16 - 99,4,101,2 - - - - - -
+query 100:17 - 99,4,101,2 - - - - - -
+query 100:2 - 99,4,101,2 - - - - - -
+query 100:3 - 99,4,101,2 - - - - - -
+query 100:4 - 99,4,101,2 - - - - - -
+query 100:5 - 99,4,101,2 - - - - - -
+query 100:6 - 99,4,101,2 - - - - - -
+query 100:7 - 99,4,101,2 - - - - - -
+query 100:8 - 99,4,101,2 - - - - - -
+query 100:9 - 99,4,101,2 - - - - - -
+query 10:0 - 2,7,11,0 - - - - - -
+query 10:1 - 2,7,11,0 - - - - - -
+query 10:10 - 2,7,11,0 - - - - - -
+query 10:11 - 2,7,11,0 - - - - - -
+query 10:12 - 2,7,11,0 - - - - - -
+query 10:2 - 2,7,11,0 - - - - - -
+query 10:3 - 2,7,11,0 - - - - - -
+query 10:4 - 2,7,11,0 - - - - - -
+query 10:5 - 2,7,11,0 - - - - - -
+query 10:6 - 2,7,11,0 - - - - - -
+query 10:7 - 2,7,11,0 - - - - - -
+query 10:8 - 2,7,11,0 - - - - - -
+query 10:9 - 2,7,11,0 - - - - - -
+query 110:0 - 94,58,111,0 - - - - - -
+query 110:1 - 94,58,111,0 - - - - - -
+query 110:10 - 94,58,111,0 - - - - - -
+query 110:11 - 94,58,111,0 - - - - - -
+query 110:12 - 94,58,111,0 - - - - - -
+query 110:13 - 94,58,111,0 - - - - - -
+query 110:14 - 94,58,111,0 - - - - - -
+query 110:2 - 94,58,111,0 - - - - - -
+query 110:3 - 94,58,111,0 - - - - - -
+query 110:4 - 94,58,111,0 - - - - - -
+query 110:5 - 94,58,111,0 - - - - - -
+query 110:6 - 94,58,111,0 - - - - - -
+query 110:7 - 94,58,111,0 - - - - - -
+query 110:8 - 94,58,111,0 - - - - - -
+query 110:9 - 94,58,111,0 - - - - - -
+query 120:0 - 118,46,133,0 - - - - - -
+query 120:1 - 118,46,133,0 - - - - - -
+query 120:10 - 118,46,133,0 - - - - - -
+query 120:11 120,11,120,42 120,11,120,42 - - - - - -
+query 120:12 120,12,120,18 120,12,120,18 - - - - - -
+query 120:13 - 120,12,120,18 - - - - - -
+query 120:14 - 120,12,120,18 - - - - - -
+query 120:15 - 120,12,120,18 - - - - - -
+query 120:16 - 120,12,120,18 - - - - - -
+query 120:17 - 120,12,120,18 - - - - - -
+query 120:18 120,12,120,18 120,12,120,18 - - - - - -
+query 120:19 - 120,11,120,42 - - - - - -
+query 120:2 - 118,46,133,0 - - - - - -
+query 120:20 - 120,11,120,42 - - - - - -
+query 120:21 - 120,11,120,42 - - - - - -
+query 120:22 - 120,11,120,42 - - - - - -
+query 120:23 - 120,11,120,42 - - - - - -
+query 120:24 - 120,11,120,42 - - - - - -
+query 120:25 - 120,11,120,42 - - - - - -
+query 120:26 - 120,11,120,42 - - - - - -
+query 120:27 - 120,11,120,42 - - - - - -
+query 120:28 - 120,11,120,42 - - - - - -
+query 120:29 - 120,11,120,42 - - - - - -
+query 120:3 - 118,46,133,0 - - - - - -
+query 120:30 - 120,11,120,42 - - - - - -
+query 120:31 - 120,11,120,42 - - - - - -
+query 120:32 - 120,11,120,42 - - - - - -
+query 120:33 - 120,11,120,42 - - - - - -
+query 120:34 - 120,11,120,42 - - - - - -
+query 120:35 - 120,11,120,42 - - - - - -
+query 120:36 - 120,11,120,42 - - - - - -
+query 120:37 - 120,11,120,42 - - - - - -
+query 120:38 - 120,11,120,42 - - - - - -
+query 120:39 - 120,11,120,42 - - - - - -
+query 120:4 - 118,46,133,0 - - - - - -
+query 120:40 120,40,120,41 120,40,120,41 - - - - - -
+query 120:41 120,40,120,41 120,40,120,41 - - - - - -
+query 120:42 120,11,120,42 120,11,120,42 - - - - - -
+query 120:43 - 118,46,133,0 - - - - - -
+query 120:44 - 118,46,133,0 - - - - - -
+query 120:5 - 118,46,133,0 - - - - - -
+query 120:6 - 118,46,133,0 - - - - - -
+query 120:7 - 118,46,133,0 - - - - - -
+query 120:8 - 118,46,133,0 - - - - - -
+query 120:9 - 118,46,133,0 - - - - - -
+query 130:0 - 124,34,131,2 - - - - - -
+query 130:1 - 124,34,131,2 - - - - - -
+query 130:10 - 130,7,130,26 - - - - - -
+query 130:11 - 130,7,130,26 - - - - - -
+query 130:12 - 130,7,130,26 - - - - - -
+query 130:13 - 130,7,130,26 - - - - - -
+query 130:14 - 130,7,130,26 - - - - - -
+query 130:15 - 130,7,130,26 - - - - - -
+query 130:16 - 130,7,130,26 - - - - - -
+query 130:17 - 130,7,130,26 - - - - - -
+query 130:18 - 130,7,130,26 - - - - - -
+query 130:19 - 130,7,130,26 - - - - - -
+query 130:2 - 124,34,131,2 - - - - - -
+query 130:20 - 130,7,130,26 - - - - - -
+query 130:21 - 130,7,130,26 - - - - - -
+query 130:22 - 130,7,130,26 - - - - - -
+query 130:23 - 130,7,130,26 - - - - - -
+query 130:24 - 130,7,130,26 - - - - - -
+query 130:25 - 130,7,130,26 - - - - - -
+query 130:26 130,7,130,26 130,7,130,26 - - - - - -
+query 130:27 - 124,34,131,2 - - - - - -
+query 130:28 - 124,34,131,2 - - - - - -
+query 130:29 - 124,34,131,2 - - - - - -
+query 130:3 - 124,34,131,2 - - - - - -
+query 130:30 - 124,34,131,2 - - - - - -
+query 130:31 - 124,34,131,2 - - - - - -
+query 130:32 - 124,34,131,2 - - - - - -
+query 130:33 - 124,34,131,2 - - - - - -
+query 130:34 - 124,34,131,2 - - - - - -
+query 130:35 130,35,130,63 130,35,130,63 - - - - - -
+query 130:36 - 130,35,130,63 - - - - - -
+query 130:37 - 130,35,130,63 - - - - - -
+query 130:38 - 130,35,130,63 - - - - - -
+query 130:39 - 130,35,130,63 - - - - - -
+query 130:4 - 124,34,131,2 - - - - - -
+query 130:40 - 130,35,130,63 - - - - - -
+query 130:41 - 130,35,130,63 - - - - - -
+query 130:42 - 130,35,130,63 - - - - - -
+query 130:43 - 130,35,130,63 - - - - - -
+query 130:44 - 130,35,130,63 - - - - - -
+query 130:45 - 130,35,130,63 - - - - - -
+query 130:46 - 130,35,130,63 - - - - - -
+query 130:47 - 130,35,130,63 - - - - - -
+query 130:48 - 130,35,130,63 - - - - - -
+query 130:49 - 130,35,130,63 - - - - - -
+query 130:5 - 124,34,131,2 - - - - - -
+query 130:50 - 130,35,130,63 - - - - - -
+query 130:51 - 130,35,130,63 - - - - - -
+query 130:52 - 130,35,130,63 - - - - - -
+query 130:53 - 130,35,130,63 - - - - - -
+query 130:54 - 130,35,130,63 - - - - - -
+query 130:55 - 130,35,130,63 - - - - - -
+query 130:56 - 130,35,130,63 - - - - - -
+query 130:57 - 130,35,130,63 - - - - - -
+query 130:58 - 130,35,130,63 - - - - - -
+query 130:59 - 130,35,130,63 - - - - - -
+query 130:6 - 124,34,131,2 - - - - - -
+query 130:60 - 130,35,130,63 - - - - - -
+query 130:61 - 130,35,130,63 - - - - - -
+query 130:62 - 130,35,130,63 - - - - - -
+query 130:63 130,35,130,63 130,35,130,63 - - - - - -
+query 130:64 - 124,34,131,2 - - - - - -
+query 130:65 - 124,34,131,2 - - - - - -
+query 130:7 130,7,130,26 130,7,130,26 - - - - - -
+query 130:8 - 130,7,130,26 - - - - - -
+query 130:9 - 130,7,130,26 - - - - - -
+query 140:26 140,26,140,27 140,26,140,27 - - - - - -
+query 140:27 140,26,140,27 140,26,140,27 - - - - - -
+query 140:29 140,29,146,0 140,29,146,0 - - - - - -
+query 140:30 - 140,29,146,0 - - - - - -
+query 140:31 - 140,29,146,0 - - - - - -
+query 20:13 20,13,20,24 20,13,20,24 - - - - - -
+query 20:14 - 20,13,20,24 - - - - - -
+query 20:15 - 20,13,20,24 - - - - - -
+query 20:16 - 20,13,20,24 - - - - - -
+query 20:17 - 20,13,20,24 - - - - - -
+query 20:18 - 20,13,20,24 - - - - - -
+query 20:19 - 20,13,20,24 - - - - - -
+query 20:20 - 20,13,20,24 - - - - - -
+query 20:21 - 20,13,20,24 - - - - - -
+query 20:22 - 20,13,20,24 - - - - - -
+query 20:23 - 20,13,20,24 - - - - - -
+query 20:24 20,13,20,24 20,13,20,24 - - - - - -
+query 30:0 - 27,13,33,6 - - - - - -
+query 30:1 - 27,13,33,6 - - - - - -
+query 30:10 - 27,13,33,6 - - - - - -
+query 30:11 - 27,13,33,6 - - - - - -
+query 30:12 - 27,13,33,6 - - - - - -
+query 30:13 30,13,30,24 30,13,30,24 - - - - - -
+query 30:14 - 30,13,30,24 - - - - - -
+query 30:15 - 30,13,30,24 - - - - - -
+query 30:16 - 30,13,30,24 - - - - - -
+query 30:17 - 30,13,30,24 - - - - - -
+query 30:18 - 30,13,30,24 - - - - - -
+query 30:19 - 30,13,30,24 - - - - - -
+query 30:2 - 27,13,33,6 - - - - - -
+query 30:20 - 30,13,30,24 - - - - - -
+query 30:21 - 30,13,30,24 - - - - - -
+query 30:22 - 30,13,30,24 - - - - - -
+query 30:23 - 30,13,30,24 - - - - - -
+query 30:24 30,13,30,24 30,13,30,24 - - - - - -
+query 30:25 - 27,13,33,6 - - - - - -
+query 30:26 - 27,13,33,6 - - - - - -
+query 30:27 - 27,13,33,6 - - - - - -
+query 30:3 - 27,13,33,6 - - - - - -
+query 30:4 - 27,13,33,6 - - - - - -
+query 30:5 - 27,13,33,6 - - - - - -
+query 30:6 - 27,13,33,6 - - - - - -
+query 30:7 - 27,13,33,6 - - - - - -
+query 30:8 - 27,13,33,6 - - - - - -
+query 30:9 - 27,13,33,6 - - - - - -
+query 40:0 - 35,13,40,6 - - - - - -
+query 40:1 - 35,13,40,6 - - - - - -
+query 40:2 - 35,13,40,6 - - - - - -
+query 40:3 - 35,13,40,6 - - - - - -
+query 40:4 - 35,13,40,6 - - - - - -
+query 40:5 - 35,13,40,6 - - - - - -
+query 40:6 35,13,40,6 35,13,40,6 - - - - - -
+query 40:7 - 25,20,50,2 - - - - - -
+query 40:8 - 25,20,50,2 - - - - - -
+query 50:0 - 25,20,50,2 - - - - - -
+query 50:1 - 25,20,50,2 - - - - - -
+query 50:2 25,20,50,2 25,20,50,2 - - - - - -
+query 50:3 - 24,43,51,0 - - - - - -
+query 50:4 - 24,43,51,0 - - - - - -
+query 60:0 - 53,33,62,0 - - - - - -
+query 60:1 - 53,33,62,0 - - - - - -
+query 60:10 - 53,33,62,0 - - - - - -
+query 60:11 - 53,33,62,0 - - - - - -
+query 60:12 - 53,33,62,0 - - - - - -
+query 60:13 - 53,33,62,0 - - - - - -
+query 60:14 - 53,33,62,0 - - - - - -
+query 60:15 - 53,33,62,0 - - - - - -
+query 60:16 - 53,33,62,0 - - - - - -
+query 60:17 - 53,33,62,0 - - - - - -
+query 60:18 - 53,33,62,0 - - - - - -
+query 60:19 - 53,33,62,0 - - - - - -
+query 60:2 - 53,33,62,0 - - - - - -
+query 60:20 - 53,33,62,0 - - - - - -
+query 60:21 - 53,33,62,0 - - - - - -
+query 60:22 - 53,33,62,0 - - - - - -
+query 60:23 - 53,33,62,0 - - - - - -
+query 60:24 - 53,33,62,0 - - - - - -
+query 60:25 - 53,33,62,0 - - - - - -
+query 60:26 - 53,33,62,0 - - - - - -
+query 60:27 - 53,33,62,0 - - - - - -
+query 60:28 - 53,33,62,0 - - - - - -
+query 60:29 - 53,33,62,0 - - - - - -
+query 60:3 - 53,33,62,0 - - - - - -
+query 60:30 - 53,33,62,0 - - - - - -
+query 60:31 - 53,33,62,0 - - - - - -
+query 60:32 - 53,33,62,0 - - - - - -
+query 60:33 - 53,33,62,0 - - - - - -
+query 60:34 - 53,33,62,0 - - - - - -
+query 60:35 - 53,33,62,0 - - - - - -
+query 60:36 - 53,33,62,0 - - - - - -
+query 60:37 - 53,33,62,0 - - - - - -
+query 60:38 - 53,33,62,0 - - - - - -
+query 60:4 - 53,33,62,0 - - - - - -
+query 60:5 - 53,33,62,0 - - - - - -
+query 60:6 - 53,33,62,0 - - - - - -
+query 60:7 - 53,33,62,0 - - - - - -
+query 60:8 - 53,33,62,0 - - - - - -
+query 60:9 - 53,33,62,0 - - - - - -
+query 70:0 - 64,37,76,0 - - - - - -
+query 70:1 - 64,37,76,0 - - - - - -
+query 70:10 - 64,37,76,0 - - - - - -
+query 70:11 - 64,37,76,0 - - - - - -
+query 70:12 - 64,37,76,0 - - - - - -
+query 70:13 - 64,37,76,0 - - - - - -
+query 70:14 - 64,37,76,0 - - - - - -
+query 70:15 - 64,37,76,0 - - - - - -
+query 70:16 - 64,37,76,0 - - - - - -
+query 70:17 - 64,37,76,0 - - - - - -
+query 70:18 - 64,37,76,0 - - - - - -
+query 70:19 - 64,37,76,0 - - - - - -
+query 70:2 - 64,37,76,0 - - - - - -
+query 70:20 - 64,37,76,0 - - - - - -
+query 70:21 - 64,37,76,0 - - - - - -
+query 70:22 - 64,37,76,0 - - - - - -
+query 70:23 - 64,37,76,0 - - - - - -
+query 70:24 - 64,37,76,0 - - - - - -
+query 70:25 - 64,37,76,0 - - - - - -
+query 70:26 - 64,37,76,0 - - - - - -
+query 70:27 - 64,37,76,0 - - - - - -
+query 70:28 - 64,37,76,0 - - - - - -
+query 70:29 - 64,37,76,0 - - - - - -
+query 70:3 - 64,37,76,0 - - - - - -
+query 70:30 - 64,37,76,0 - - - - - -
+query 70:31 - 64,37,76,0 - - - - - -
+query 70:32 - 64,37,76,0 - - - - - -
+query 70:33 - 64,37,76,0 - - - - - -
+query 70:34 - 64,37,76,0 - - - - - -
+query 70:35 - 64,37,76,0 - - - - - -
+query 70:36 70,36,70,37 70,36,70,37 - - - - - -
+query 70:37 70,36,70,37 70,36,70,37 - - - - - -
+query 70:38 - 64,37,76,0 - - - - - -
+query 70:39 - 64,37,76,0 - - - - - -
+query 70:4 - 64,37,76,0 - - - - - -
+query 70:40 - 64,37,76,0 - - - - - -
+query 70:41 - 64,37,76,0 - - - - - -
+query 70:42 - 64,37,76,0 - - - - - -
+query 70:43 - 64,37,76,0 - - - - - -
+query 70:44 - 64,37,76,0 - - - - - -
+query 70:45 - 64,37,76,0 - - - - - -
+query 70:46 - 64,37,76,0 - - - - - -
+query 70:47 - 64,37,76,0 - - - - - -
+query 70:48 - 64,37,76,0 - - - - - -
+query 70:49 - 64,37,76,0 - - - - - -
+query 70:5 - 64,37,76,0 - - - - - -
+query 70:50 - 64,37,76,0 - - - - - -
+query 70:51 - 64,37,76,0 - - - - - -
+query 70:52 - 64,37,76,0 - - - - - -
+query 70:53 - 64,37,76,0 - - - - - -
+query 70:54 - 64,37,76,0 - - - - - -
+query 70:55 - 64,37,76,0 - - - - - -
+query 70:56 - 64,37,76,0 - - - - - -
+query 70:57 - 64,37,76,0 - - - - - -
+query 70:58 - 64,37,76,0 - - - - - -
+query 70:59 - 64,37,76,0 - - - - - -
+query 70:6 - 64,37,76,0 - - - - - -
+query 70:60 70,60,70,61 70,60,70,61 - - - - - -
+query 70:61 70,60,70,61 70,60,70,61 - - - - - -
+query 70:62 - 64,37,76,0 - - - - - -
+query 70:63 - 64,37,76,0 - - - - - -
+query 70:7 - 64,37,76,0 - - - - - -
+query 70:8 - 64,37,76,0 - - - - - -
+query 70:9 - 64,37,76,0 - - - - - -
+query 80:0 - 79,14,86,5 - - - - - -
+query 80:1 - 79,14,86,5 - - - - - -
+query 80:10 - 79,14,86,5 - - - - - -
+query 80:11 - 79,14,86,5 - - - - - -
+query 80:12 - 79,14,86,5 - - - - - -
+query 80:13 - 79,14,86,5 - - - - - -
+query 80:14 - 79,14,86,5 - - - - - -
+query 80:15 - 79,14,86,5 - - - - - -
+query 80:16 - 79,14,86,5 - - - - - -
+query 80:17 - 79,14,86,5 - - - - - -
+query 80:18 - 79,14,86,5 - - - - - -
+query 80:19 - 79,14,86,5 - - - - - -
+query 80:2 - 79,14,86,5 - - - - - -
+query 80:20 - 79,14,86,5 - - - - - -
+query 80:21 - 79,14,86,5 - - - - - -
+query 80:22 - 79,14,86,5 - - - - - -
+query 80:23 - 79,14,86,5 - - - - - -
+query 80:24 - 79,14,86,5 - - - - - -
+query 80:25 - 79,14,86,5 - - - - - -
+query 80:26 - 79,14,86,5 - - - - - -
+query 80:27 - 79,14,86,5 - - - - - -
+query 80:28 - 79,14,86,5 - - - - - -
+query 80:29 - 79,14,86,5 - - - - - -
+query 80:3 - 79,14,86,5 - - - - - -
+query 80:30 - 79,14,86,5 - - - - - -
+query 80:31 - 79,14,86,5 - - - - - -
+query 80:32 - 79,14,86,5 - - - - - -
+query 80:33 - 79,14,86,5 - - - - - -
+query 80:34 - 79,14,86,5 - - - - - -
+query 80:35 - 79,14,86,5 - - - - - -
+query 80:36 - 79,14,86,5 - - - - - -
+query 80:37 - 79,14,86,5 - - - - - -
+query 80:38 - 79,14,86,5 - - - - - -
+query 80:39 - 79,14,86,5 - - - - - -
+query 80:4 - 79,14,86,5 - - - - - -
+query 80:40 - 79,14,86,5 - - - - - -
+query 80:41 - 79,14,86,5 - - - - - -
+query 80:42 - 79,14,86,5 - - - - - -
+query 80:43 - 79,14,86,5 - - - - - -
+query 80:44 - 79,14,86,5 - - - - - -
+query 80:45 - 79,14,86,5 - - - - - -
+query 80:46 - 79,14,86,5 - - - - - -
+query 80:47 - 79,14,86,5 - - - - - -
+query 80:48 - 79,14,86,5 - - - - - -
+query 80:49 - 79,14,86,5 - - - - - -
+query 80:5 - 79,14,86,5 - - - - - -
+query 80:50 - 79,14,86,5 - - - - - -
+query 80:51 - 79,14,86,5 - - - - - -
+query 80:52 - 79,14,86,5 - - - - - -
+query 80:53 - 79,14,86,5 - - - - - -
+query 80:54 - 79,14,86,5 - - - - - -
+query 80:55 - 79,14,86,5 - - - - - -
+query 80:56 - 79,14,86,5 - - - - - -
+query 80:57 - 79,14,86,5 - - - - - -
+query 80:58 - 79,14,86,5 - - - - - -
+query 80:59 - 79,14,86,5 - - - - - -
+query 80:6 - 79,14,86,5 - - - - - -
+query 80:60 - 79,14,86,5 - - - - - -
+query 80:61 - 79,14,86,5 - - - - - -
+query 80:62 - 79,14,86,5 - - - - - -
+query 80:63 - 79,14,86,5 - - - - - -
+query 80:64 - 79,14,86,5 - - - - - -
+query 80:65 - 79,14,86,5 - - - - - -
+query 80:66 - 79,14,86,5 - - - - - -
+query 80:67 - 79,14,86,5 - - - - - -
+query 80:68 - 79,14,86,5 - - - - - -
+query 80:69 - 79,14,86,5 - - - - - -
+query 80:7 - 79,14,86,5 - - - - - -
+query 80:70 - 79,14,86,5 - - - - - -
+query 80:71 - 79,14,86,5 - - - - - -
+query 80:72 - 79,14,86,5 - - - - - -
+query 80:73 - 79,14,86,5 - - - - - -
+query 80:74 - 79,14,86,5 - - - - - -
+query 80:75 - 79,14,86,5 - - - - - -
+query 80:76 - 79,14,86,5 - - - - - -
+query 80:77 - 79,14,86,5 - - - - - -
+query 80:78 - 79,14,86,5 - - - - - -
+query 80:79 - 79,14,86,5 - - - - - -
+query 80:8 - 79,14,86,5 - - - - - -
+query 80:80 - 79,14,86,5 - - - - - -
+query 80:81 - 79,14,86,5 - - - - - -
+query 80:82 - 79,14,86,5 - - - - - -
+query 80:83 - 79,14,86,5 - - - - - -
+query 80:84 - 79,14,86,5 - - - - - -
+query 80:85 - 79,14,86,5 - - - - - -
+query 80:9 - 79,14,86,5 - - - - - -
+query 90:0 - 87,9,91,2 - - - - - -
+query 90:1 - 87,9,91,2 - - - - - -
+query 90:10 - 87,9,91,2 - - - - - -
+query 90:11 90,11,90,20 90,11,90,20 - - - - - -
+query 90:12 - 90,11,90,20 - - - - - -
+query 90:13 - 90,11,90,20 - - - - - -
+query 90:14 - 90,11,90,20 - - - - - -
+query 90:15 - 90,11,90,20 - - - - - -
+query 90:16 - 90,11,90,20 - - - - - -
+query 90:17 - 90,11,90,20 - - - - - -
+query 90:18 - 90,11,90,20 - - - - - -
+query 90:19 - 90,11,90,20 - - - - - -
+query 90:2 - 87,9,91,2 - - - - - -
+query 90:20 90,11,90,20 90,11,90,20 - - - - - -
+query 90:21 - 87,9,91,2 - - - - - -
+query 90:22 - 87,9,91,2 - - - - - -
+query 90:23 - 87,9,91,2 - - - - - -
+query 90:3 - 87,9,91,2 - - - - - -
+query 90:4 - 87,9,91,2 - - - - - -
+query 90:5 - 87,9,91,2 - - - - - -
+query 90:6 - 87,9,91,2 - - - - - -
+query 90:7 - 87,9,91,2 - - - - - -
+query 90:8 - 87,9,91,2 - - - - - -
+query 90:9 - 87,9,91,2 - - - - - -
+case spec/design/feat/git-files.md 1-80
+language markdown
+tab_width 4
+query_every 10
+line "# Git Files 设计"
+tokens
+line ""
+tokens
+line "Status: Design。入口代码位于 `lua/era/m/git_files/`，树视图为 `era.view.GitFiles`（`lua/era/view/git_files.lua`）。"
+tokens 113|_|_|italic|0 50|_|_|italic|0
+line "`era.fn.find_git`（命令 `Ffindgitnotcommitted`，默认 `<leader>3` 与 `<leader>fg`）创建并切换唯一的"
+tokens 12|_|_|italic|nil
+line "`era.m.git_files.Widget`。共享 Result / Preview surface 见 [Picker / Searcher Surface](picker-surface.md)，"
+tokens 10|_|_|italic|nil
+line "结果集通用约束见 [Treeview 结果集](results.md)，Git 查询与 index 队列见 [Git](git.md)。"
+tokens
+line ""
+tokens
+line "## 布局"
+tokens
+line ""
+tokens
+line "- 浮窗铺满编辑区：从左上角起覆盖 tabline，占满全宽，向下止于全局 statusline 之上，statusline 与命令行保持可见。"
+tokens
+line "- Widget 复用 Result / Preview surface 与 `era.view.GitFiles`，不依赖 Picker composer。左栏从上到下为单行 inputbox、"
+tokens
+line "  Staged、Unstaged；右栏为跨越整个左栏高度的单个 diff preview，不按左栏分段。"
+tokens
+line "- 输入框高度固定为一行，两棵树分配剩余高度，各自拥有 native Data/State/View，独立保存展开、选择、"
+tokens
+line "  当前子目录、光标与滚动位置。空组仍保留窗口和零文件数标题。"
+tokens
+line "- 四个 pane 组成一个连续圆角外框，共用单线分隔，不显示 footer。下方 pane 的顶边承担左栏的横向分隔，"
+tokens
+line "  左栏的右边承担 preview 的竖向分隔；只有整个浮窗的四个外角使用圆角。Preview 收起或恢复时同步更新边框连接。"
+tokens
+line "- 两棵树不显示 winbar。顶边左侧依次放标记位、名称、刷新 / index 操作状态（`Refreshing…`、`Updating index…`、"
+tokens
+line "  `Refresh failed`）、文件数、新增 / 删除汇总与 unknown 文件数；右侧放当前行 / 可见总行数，空树显示 `0 / 0`。"
+tokens
+line "  标记位以 `stl.icon.ui.ArrowPresent` 标出最近使用的树（inputbox 的首选目标，见[输入与过滤](#输入与过滤)），另一棵在该位置"
+tokens
+line "  保留边框线，名称位置不变。光标、过滤、折叠、缩放与最近使用的树切换后同步更新。窄窗口优先保留位置计数，左侧文字按剩余宽度截断。"
+tokens
+line ""
+tokens
+line "## 数据与刷新"
+tokens
+line ""
+tokens
+line "- 一次 `era.m.git.status.collect({ include_numstat = true })` 提供两侧路径、status 与 numstat。Mixed 文件在两边各出现一次；"
+tokens 44|_|_|italic|nil
+line "  Staged 统计 HEAD → index，Unstaged 统计 index → worktree。文件、目录与 pane 总计只使用对应侧的变更，"
+tokens
+line "  目录 status 是本侧子树的 code union。标题统计整组文件，路径过滤与子目录切换不改变总计。"
+tokens
+line "- Untracked 属于 Unstaged，标记为 `?`；其行数统计由 [Untracked 行数统计](git.md#untracked-行数统计) 补齐，"
+tokens
+line "  不修改真实 index。Binary 或无法取得的统计显示 `—`，含未知统计的目录显示 `?`，标题显示 unknown 文件数；"
+tokens
+line "  不将未知统计解释成零。"
+tokens
+line "- 两侧 producer 与 metadata 均在私有准备阶段完成，按 2 ms 时间片让出主线程；只有两侧都准备成功才接管 records。"
+tokens
+line "  相同路径复用 producer topology，存活节点保留 native identity 与导航状态。Metadata 随 data revision / Frame 发布，"
+tokens
+line "  后台刷新不把新 status 绑定到旧 buffer 行。"
+tokens
+line "- Git status 与行数统计只通过 viewport decorations 右对齐绘制，不进入正文或路径匹配。两棵树共用新增、删除和 status"
+tokens
+line "  列宽：新增 / 删除数值右对齐，status 左对齐，有未知统计时统一预留标记列。列宽由两侧总计计算，随 metadata 一起发布；"
+tokens
+line "  过滤、折叠和滚动不改变列位置。两棵树都以 Treeview 的 `reserve_selection` 保留 selection 标记列，只有一侧有选择时"
+tokens 84|_|_|italic|nil
+line "  两侧列位置仍然一致。"
+tokens
+line "- 打开与 `R` 触发刷新；`DirChanged` 只在浮窗可见时触发，Git refresh 事件只在可见且没有 index 写入时触发。"
+tokens
+line "  每次刷新持有 workspace 和 cancellation token；新刷新、hide 与 dispose 取消旧请求，旧请求不能重新打开窗口。"
+tokens
+line "  必需的 status 查询失败时保留旧树，标题显示 `Refresh failed` 并禁止 stage / unstage，直到下一次刷新成功。"
+tokens
+line "- 切换 workspace 时清空 query，两棵树的子目录回到 workspace root。"
+tokens
+line ""
+tokens
+line "## 输入与过滤"
+tokens
+line ""
+tokens
+line "- Inputbox 的内容实时作为 [fzf 语法](../yoz/fuzzy.md#查询语法)、smart-case 的路径 query 同时过滤两棵树；"
+tokens
+line "  输入中的 CR / LF 归一化为空格。"
+tokens
+line "  隐藏后重开保留 query。过滤后的树保留连接祖先。"
+tokens
+line "- 打开后焦点在 inputbox（Normal）。Inputbox 驱动一棵目标树，在打开时以及 inputbox 的移动键与 `<CR>` 触发时解析："
+tokens
+line "  首选树有可见行时取首选树，否则取另一棵有可见行的树，两棵都没有可见行时保持首选树。打开时首选 Staged，之后首选"
+tokens
+line "  最近使用的树；解析出的目标树成为最近使用的树，preview 随之切换。"
+tokens
+line "- Inputbox 中 `j` / `k`（Normal）以及 `<Down>` / `<Up>`、`<C-j>` / `<C-k>`（Insert / Normal）按 count 逐行移动目标树的光标，"
+tokens
+line "  `gg` / `G`（Normal）移到首行 / 末行，有 count 时移到该行。移动停在边界、不循环；焦点与 mode 不变，位置计数与 preview 随之更新。"
+tokens
+line "- `/` 聚焦输入并进入 Insert；inputbox 中 `<CR>` 进入目标树，`<Tab>` / `<S-Tab>` 分别进入 Staged / Unstaged。"
+tokens
+line "- `tf` 切换目录压缩，默认开启。"
+tokens
+line ""
+tokens
+line "## 键位"
+tokens
+line ""
+tokens
+line "树 pane（Normal；标注 Visual 的同时绑定 Visual）："
+tokens
+line ""
+tokens
+line "| 按键                                | 动作                                                                |"
+tokens
+line "| ----------------------------------- | ------------------------------------------------------------------- |"
+tokens
+line "| `<CR>` / `l`                        | 目录切换展开；文件在当前 tab 的源文件窗口打开并关闭浮窗             |"
+tokens
+line "| `h`                                 | 已展开目录折叠；否则跳到父行                                        |"
+tokens
+line "| `z` / `W`                           | 递归切换当前目录；递归折叠当前子目录 root                           |"
+tokens
+line "| `[i` / `]i`                         | 父行；最后直接子项或兄弟                                            |"
+tokens
+line "| `.` / `<BS>` / `gw`                 | 以光标目录为子目录 root；父目录；workspace root，均不越过 workspace |"
+tokens
+line "| `m`（Visual）                       | 切换当前行或 Visual 范围节点自身的选择                              |"
+tokens
+line "| `gs` / `gu`（Visual）               | Unstaged 中 stage；Staged 中 unstage                                |"
+tokens
+line "| `oc`（Visual）                      | 复制目标路径                                                        |"
+tokens
+line "| `oe` / `of` / `os` / `oo` / `<C-q>` | Find Explorer；查找文件；内容搜索；system open；quickfix            |"
+tokens
+line "| `/` / `R` / `tp` / `tf`             | 聚焦输入；刷新；切换 preview；切换压缩                              |"
+tokens
+line "| `<Tab>` / `<S-Tab>`                 | 切换到另一棵树                                                      |"
+tokens
+line "| `q`（Visual）                       | 关闭浮窗                                                            |"
+tokens
+line ""
+tokens
+line "- 打开文件前检查 worktree 中文件存在；缺失时提示并保留窗口。"
+tokens
+line "- `oe` / `of` / `os` 以光标目录（文件取其父目录）为起点并关闭浮窗；`<C-q>` 使用可见标记或当前行的文件列表。"
+tokens
+line "- 树 pane 的 Treeview View 关闭 core 默认键位（`keymaps = false`），因此没有 `<Esc><Esc>` 清除选择；"
+tokens
+line "  stage / unstage 成功后清除本次操作节点的选择。"
+tokens
+line "- Preview 中 `q` 关闭、`<Tab>` 回到之前的左栏 pane、`tp` 收起 preview，`]h` / `[h`（别名 `]H` / `[H`、`]j` / `[j`）"
+tokens
+line "  跳到下一段 / 上一段连续新增或删除行的首行，与普通 buffer 的 hunk 导航一致：一个 `@@` 块可含多段，两端循环，"
+tokens
+line "  光标在某段内时向前跳到上一段；"
+tokens
+query 10:0 - 4,10,23,44 - - - - - -
+query 10:1 - 4,10,23,44 - - - - - -
+query 10:10 - 4,10,23,44 - - - - - -
+query 10:100 - 4,10,23,44 - - - - - -
+query 10:101 - 4,10,23,44 - - - - - -
+query 10:102 - 4,10,23,44 - - - - - -
+query 10:103 - 4,10,23,44 - - - - - -
+query 10:104 - 4,10,23,44 - - - - - -
+query 10:105 - 4,10,23,44 - - - - - -
+query 10:106 - 4,10,23,44 - - - - - -
+query 10:107 - 4,10,23,44 - - - - - -
+query 10:108 - 4,10,23,44 - - - - - -
+query 10:109 - 4,10,23,44 - - - - - -
+query 10:11 - 4,10,23,44 - - - - - -
+query 10:110 - 4,10,23,44 - - - - - -
+query 10:111 - 4,10,23,44 - - - - - -
+query 10:112 - 4,10,23,44 - - - - - -
+query 10:113 - 4,10,23,44 - - - - - -
+query 10:114 - 4,10,23,44 - - - - - -
+query 10:115 - 4,10,23,44 - - - - - -
+query 10:116 - 4,10,23,44 - - - - - -
+query 10:117 - 4,10,23,44 - - - - - -
+query 10:118 - 4,10,23,44 - - - - - -
+query 10:119 - 4,10,23,44 - - - - - -
+query 10:12 - 4,10,23,44 - - - - - -
+query 10:120 - 4,10,23,44 - - - - - -
+query 10:121 - 4,10,23,44 - - - - - -
+query 10:122 - 4,10,23,44 - - - - - -
+query 10:123 - 4,10,23,44 - - - - - -
+query 10:124 - 4,10,23,44 - - - - - -
+query 10:125 - 4,10,23,44 - - - - - -
+query 10:126 - 4,10,23,44 - - - - - -
+query 10:127 - 4,10,23,44 - - - - - -
+query 10:128 - 4,10,23,44 - - - - - -
+query 10:129 - 4,10,23,44 - - - - - -
+query 10:13 - 4,10,23,44 - - - - - -
+query 10:130 - 4,10,23,44 - - - - - -
+query 10:131 - 4,10,23,44 - - - - - -
+query 10:132 - 4,10,23,44 - - - - - -
+query 10:133 - 4,10,23,44 - - - - - -
+query 10:134 - 4,10,23,44 - - - - - -
+query 10:135 - 4,10,23,44 - - - - - -
+query 10:14 - 4,10,23,44 - - - - - -
+query 10:15 - 4,10,23,44 - - - - - -
+query 10:16 - 4,10,23,44 - - - - - -
+query 10:17 - 4,10,23,44 - - - - - -
+query 10:18 - 4,10,23,44 - - - - - -
+query 10:19 - 4,10,23,44 - - - - - -
+query 10:2 - 4,10,23,44 - - - - - -
+query 10:20 - 4,10,23,44 - - - - - -
+query 10:21 - 4,10,23,44 - - - - - -
+query 10:22 - 4,10,23,44 - - - - - -
+query 10:23 - 4,10,23,44 - - - - - -
+query 10:24 - 4,10,23,44 - - - - - -
+query 10:25 - 4,10,23,44 - - - - - -
+query 10:26 - 4,10,23,44 - - - - - -
+query 10:27 - 4,10,23,44 - - - - - -
+query 10:28 - 4,10,23,44 - - - - - -
+query 10:29 - 4,10,23,44 - - - - - -
+query 10:3 - 4,10,23,44 - - - - - -
+query 10:30 - 4,10,23,44 - - - - - -
+query 10:31 - 4,10,23,44 - - - - - -
+query 10:32 - 4,10,23,44 - - - - - -
+query 10:33 - 4,10,23,44 - - - - - -
+query 10:34 - 4,10,23,44 - - - - - -
+query 10:35 - 4,10,23,44 - - - - - -
+query 10:36 - 4,10,23,44 - - - - - -
+query 10:37 - 4,10,23,44 - - - - - -
+query 10:38 - 4,10,23,44 - - - - - -
+query 10:39 - 4,10,23,44 - - - - - -
+query 10:4 - 4,10,23,44 - - - - - -
+query 10:40 - 4,10,23,44 - - - - - -
+query 10:41 - 4,10,23,44 - - - - - -
+query 10:42 - 4,10,23,44 - - - - - -
+query 10:43 - 4,10,23,44 - - - - - -
+query 10:44 - 4,10,23,44 - - - - - -
+query 10:45 - 4,10,23,44 - - - - - -
+query 10:46 - 4,10,23,44 - - - - - -
+query 10:47 - 4,10,23,44 - - - - - -
+query 10:48 - 4,10,23,44 - - - - - -
+query 10:49 - 4,10,23,44 - - - - - -
+query 10:5 - 4,10,23,44 - - - - - -
+query 10:50 - 4,10,23,44 - - - - - -
+query 10:51 - 4,10,23,44 - - - - - -
+query 10:52 - 4,10,23,44 - - - - - -
+query 10:53 - 4,10,23,44 - - - - - -
+query 10:54 - 4,10,23,44 - - - - - -
+query 10:55 - 4,10,23,44 - - - - - -
+query 10:56 - 4,10,23,44 - - - - - -
+query 10:57 - 4,10,23,44 - - - - - -
+query 10:58 - 4,10,23,44 - - - - - -
+query 10:59 - 4,10,23,44 - - - - - -
+query 10:6 - 4,10,23,44 - - - - - -
+query 10:60 - 4,10,23,44 - - - - - -
+query 10:61 - 4,10,23,44 - - - - - -
+query 10:62 - 4,10,23,44 - - - - - -
+query 10:63 - 4,10,23,44 - - - - - -
+query 10:64 - 4,10,23,44 - - - - - -
+query 10:65 - 4,10,23,44 - - - - - -
+query 10:66 - 4,10,23,44 - - - - - -
+query 10:67 - 4,10,23,44 - - - - - -
+query 10:68 - 4,10,23,44 - - - - - -
+query 10:69 - 4,10,23,44 - - - - - -
+query 10:7 - 4,10,23,44 - - - - - -
+query 10:70 - 4,10,23,44 - - - - - -
+query 10:71 - 4,10,23,44 - - - - - -
+query 10:72 - 4,10,23,44 - - - - - -
+query 10:73 - 4,10,23,44 - - - - - -
+query 10:74 - 4,10,23,44 - - - - - -
+query 10:75 - 4,10,23,44 - - - - - -
+query 10:76 - 4,10,23,44 - - - - - -
+query 10:77 - 4,10,23,44 - - - - - -
+query 10:78 - 4,10,23,44 - - - - - -
+query 10:79 - 4,10,23,44 - - - - - -
+query 10:8 - 4,10,23,44 - - - - - -
+query 10:80 - 4,10,23,44 - - - - - -
+query 10:81 - 4,10,23,44 - - - - - -
+query 10:82 - 4,10,23,44 - - - - - -
+query 10:83 - 4,10,23,44 - - - - - -
+query 10:84 - 4,10,23,44 - - - - - -
+query 10:85 - 4,10,23,44 - - - - - -
+query 10:86 - 4,10,23,44 - - - - - -
+query 10:87 - 4,10,23,44 - - - - - -
+query 10:88 - 4,10,23,44 - - - - - -
+query 10:89 - 4,10,23,44 - - - - - -
+query 10:9 - 4,10,23,44 - - - - - -
+query 10:90 - 4,10,23,44 - - - - - -
+query 10:91 - 4,10,23,44 - - - - - -
+query 10:92 - 4,10,23,44 - - - - - -
+query 10:93 - 4,10,23,44 - - - - - -
+query 10:94 - 4,10,23,44 - - - - - -
+query 10:95 - 4,10,23,44 - - - - - -
+query 10:96 - 4,10,23,44 - - - - - -
+query 10:97 - 4,10,23,44 - - - - - -
+query 10:98 - 4,10,23,44 - - - - - -
+query 10:99 - 4,10,23,44 - - - - - -
+query 20:0 - 4,10,23,44 - - - - - -
+query 20:1 - 4,10,23,44 - - - - - -
+query 30:0 - 23,44,34,84 - - - - - -
+query 30:1 - 23,44,34,84 - - - - - -
+query 30:10 - 23,44,34,84 - - - - - -
+query 30:100 - 23,44,34,84 - - - - - -
+query 30:101 - 23,44,34,84 - - - - - -
+query 30:102 - 23,44,34,84 - - - - - -
+query 30:103 - 23,44,34,84 - - - - - -
+query 30:104 - 23,44,34,84 - - - - - -
+query 30:105 - 23,44,34,84 - - - - - -
+query 30:106 - 23,44,34,84 - - - - - -
+query 30:107 - 23,44,34,84 - - - - - -
+query 30:108 - 23,44,34,84 - - - - - -
+query 30:109 - 23,44,34,84 - - - - - -
+query 30:11 - 23,44,34,84 - - - - - -
+query 30:110 - 23,44,34,84 - - - - - -
+query 30:111 - 23,44,34,84 - - - - - -
+query 30:112 - 23,44,34,84 - - - - - -
+query 30:113 - 23,44,34,84 - - - - - -
+query 30:114 - 23,44,34,84 - - - - - -
+query 30:115 - 23,44,34,84 - - - - - -
+query 30:116 - 23,44,34,84 - - - - - -
+query 30:117 - 23,44,34,84 - - - - - -
+query 30:118 - 23,44,34,84 - - - - - -
+query 30:119 - 23,44,34,84 - - - - - -
+query 30:12 - 23,44,34,84 - - - - - -
+query 30:120 - 23,44,34,84 - - - - - -
+query 30:121 - 23,44,34,84 - - - - - -
+query 30:122 - 23,44,34,84 - - - - - -
+query 30:123 - 23,44,34,84 - - - - - -
+query 30:124 - 23,44,34,84 - - - - - -
+query 30:125 - 23,44,34,84 - - - - - -
+query 30:126 - 23,44,34,84 - - - - - -
+query 30:127 - 23,44,34,84 - - - - - -
+query 30:128 - 23,44,34,84 - - - - - -
+query 30:129 - 23,44,34,84 - - - - - -
+query 30:13 - 23,44,34,84 - - - - - -
+query 30:130 - 23,44,34,84 - - - - - -
+query 30:131 - 23,44,34,84 - - - - - -
+query 30:132 - 23,44,34,84 - - - - - -
+query 30:133 - 23,44,34,84 - - - - - -
+query 30:134 - 23,44,34,84 - - - - - -
+query 30:135 - 23,44,34,84 - - - - - -
+query 30:136 - 23,44,34,84 - - - - - -
+query 30:137 - 23,44,34,84 - - - - - -
+query 30:138 - 23,44,34,84 - - - - - -
+query 30:139 - 23,44,34,84 - - - - - -
+query 30:14 - 23,44,34,84 - - - - - -
+query 30:15 - 23,44,34,84 - - - - - -
+query 30:16 - 23,44,34,84 - - - - - -
+query 30:17 - 23,44,34,84 - - - - - -
+query 30:18 - 23,44,34,84 - - - - - -
+query 30:19 - 23,44,34,84 - - - - - -
+query 30:2 - 23,44,34,84 - - - - - -
+query 30:20 - 23,44,34,84 - - - - - -
+query 30:21 - 23,44,34,84 - - - - - -
+query 30:22 - 23,44,34,84 - - - - - -
+query 30:23 - 23,44,34,84 - - - - - -
+query 30:24 - 23,44,34,84 - - - - - -
+query 30:25 - 23,44,34,84 - - - - - -
+query 30:26 - 23,44,34,84 - - - - - -
+query 30:27 - 23,44,34,84 - - - - - -
+query 30:28 - 23,44,34,84 - - - - - -
+query 30:29 - 23,44,34,84 - - - - - -
+query 30:3 - 23,44,34,84 - - - - - -
+query 30:30 - 23,44,34,84 - - - - - -
+query 30:31 - 23,44,34,84 - - - - - -
+query 30:32 - 23,44,34,84 - - - - - -
+query 30:33 - 23,44,34,84 - - - - - -
+query 30:34 - 23,44,34,84 - - - - - -
+query 30:35 - 23,44,34,84 - - - - - -
+query 30:36 - 23,44,34,84 - - - - - -
+query 30:37 - 23,44,34,84 - - - - - -
+query 30:38 - 23,44,34,84 - - - - - -
+query 30:39 - 23,44,34,84 - - - - - -
+query 30:4 - 23,44,34,84 - - - - - -
+query 30:40 - 23,44,34,84 - - - - - -
+query 30:41 - 23,44,34,84 - - - - - -
+query 30:42 - 23,44,34,84 - - - - - -
+query 30:43 - 23,44,34,84 - - - - - -
+query 30:44 - 23,44,34,84 - - - - - -
+query 30:45 - 23,44,34,84 - - - - - -
+query 30:46 - 23,44,34,84 - - - - - -
+query 30:47 - 23,44,34,84 - - - - - -
+query 30:48 - 23,44,34,84 - - - - - -
+query 30:49 - 23,44,34,84 - - - - - -
+query 30:5 - 23,44,34,84 - - - - - -
+query 30:50 - 23,44,34,84 - - - - - -
+query 30:51 - 23,44,34,84 - - - - - -
+query 30:52 - 23,44,34,84 - - - - - -
+query 30:53 - 23,44,34,84 - - - - - -
+query 30:54 - 23,44,34,84 - - - - - -
+query 30:55 - 23,44,34,84 - - - - - -
+query 30:56 - 23,44,34,84 - - - - - -
+query 30:57 - 23,44,34,84 - - - - - -
+query 30:58 - 23,44,34,84 - - - - - -
+query 30:59 - 23,44,34,84 - - - - - -
+query 30:6 - 23,44,34,84 - - - - - -
+query 30:60 - 23,44,34,84 - - - - - -
+query 30:61 - 23,44,34,84 - - - - - -
+query 30:62 - 23,44,34,84 - - - - - -
+query 30:63 - 23,44,34,84 - - - - - -
+query 30:64 - 23,44,34,84 - - - - - -
+query 30:65 - 23,44,34,84 - - - - - -
+query 30:66 - 23,44,34,84 - - - - - -
+query 30:67 - 23,44,34,84 - - - - - -
+query 30:68 - 23,44,34,84 - - - - - -
+query 30:69 - 23,44,34,84 - - - - - -
+query 30:7 - 23,44,34,84 - - - - - -
+query 30:70 - 23,44,34,84 - - - - - -
+query 30:71 - 23,44,34,84 - - - - - -
+query 30:72 - 23,44,34,84 - - - - - -
+query 30:73 - 23,44,34,84 - - - - - -
+query 30:74 - 23,44,34,84 - - - - - -
+query 30:75 - 23,44,34,84 - - - - - -
+query 30:76 - 23,44,34,84 - - - - - -
+query 30:77 - 23,44,34,84 - - - - - -
+query 30:78 - 23,44,34,84 - - - - - -
+query 30:79 - 23,44,34,84 - - - - - -
+query 30:8 - 23,44,34,84 - - - - - -
+query 30:80 - 23,44,34,84 - - - - - -
+query 30:81 - 23,44,34,84 - - - - - -
+query 30:82 - 23,44,34,84 - - - - - -
+query 30:83 - 23,44,34,84 - - - - - -
+query 30:84 - 23,44,34,84 - - - - - -
+query 30:85 - 23,44,34,84 - - - - - -
+query 30:86 - 23,44,34,84 - - - - - -
+query 30:87 - 23,44,34,84 - - - - - -
+query 30:88 - 23,44,34,84 - - - - - -
+query 30:89 - 23,44,34,84 - - - - - -
+query 30:9 - 23,44,34,84 - - - - - -
+query 30:90 - 23,44,34,84 - - - - - -
+query 30:91 - 23,44,34,84 - - - - - -
+query 30:92 - 23,44,34,84 - - - - - -
+query 30:93 - 23,44,34,84 - - - - - -
+query 30:94 - 23,44,34,84 - - - - - -
+query 30:95 - 23,44,34,84 - - - - - -
+query 30:96 - 23,44,34,84 - - - - - -
+query 30:97 - 23,44,34,84 - - - - - -
+query 30:98 - 23,44,34,84 - - - - - -
+query 30:99 - 23,44,34,84 - - - - - -
+case .luarc.json 1-200
+language json
+tab_width 4
+query_every 10
+line "{"
+tokens 0|{|}|nil|0
+line "  "runtime.version": "LuaJIT","
+tokens 18|"|nil|nil|1 21|"|nil|nil|1 28|"|nil|nil|1 2|"|nil|nil|1
+line "  "runtime.path": ["lua/?.lua", "lua/?/init.lua"],"
+tokens 15|"|nil|nil|1 18|[|]|nil|1 19|"|nil|nil|2 29|"|nil|nil|2 2|"|nil|nil|1 32|"|nil|nil|2 47|"|nil|nil|2 48|[|]|nil|1
+line "  "runtime.pathStrict": true,"
+tokens 21|"|nil|nil|1 2|"|nil|nil|1
+line "  "diagnostics.globals": ["vim"],"
+tokens 22|"|nil|nil|1 25|[|]|nil|1 26|"|nil|nil|2 2|"|nil|nil|1 30|"|nil|nil|2 31|[|]|nil|1
+line "  "diagnostics.disable": ["different-requires"],"
+tokens 22|"|nil|nil|1 25|[|]|nil|1 26|"|nil|nil|2 2|"|nil|nil|1 45|"|nil|nil|2 46|[|]|nil|1
+line "  "doc.privateName": ["^_"],"
+tokens 18|"|nil|nil|1 21|[|]|nil|1 22|"|nil|nil|2 25|"|nil|nil|2 26|[|]|nil|1 2|"|nil|nil|1
+line "  "workspace.checkThirdParty": false,"
+tokens 28|"|nil|nil|1 2|"|nil|nil|1
+line "  "workspace.library": ["$VIMRUNTIME/lua", "${3rd}/luv/library"],"
+tokens 20|"|nil|nil|1 23|[|]|nil|1 24|"|nil|nil|2 2|"|nil|nil|1 40|"|nil|nil|2 43|"|nil|nil|2 62|"|nil|nil|2 63|[|]|nil|1
+line "  "workspace.ignoreDir": ["lua/stl/dict", "__test__", "/local"]"
+tokens 22|"|nil|nil|1 25|[|]|nil|1 26|"|nil|nil|2 2|"|nil|nil|1 39|"|nil|nil|2 42|"|nil|nil|2 51|"|nil|nil|2 54|"|nil|nil|2 61|"|nil|nil|2 62|[|]|nil|1
+line "}"
+tokens 0|{|}|nil|0
+query 0:0 0,0,10,0 0,0,10,0 - - - - - -
+query 0:1 - 0,0,10,0 - - - - - -
+query 0:2 - 0,0,10,0 - - - - - -
+query 10:0 0,0,10,0 0,0,10,0 - - - - - -

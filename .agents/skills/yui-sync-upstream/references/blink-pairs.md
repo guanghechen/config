@@ -18,7 +18,8 @@
 - 来源锚点：v0.5.0（`4e43012356d33a26f69eae475f746fbe9f325f44`），见上述源码注释与 [Yoz Pairs](../../../../spec/design/yoz/pairs.md)；
   许可见 [licenses/blink.pairs.txt](../../../../licenses/blink.pairs.txt)。
 - 本地契约：[Pairs](../../../../spec/design/feat/pairs.md) 与 [Yoz Pairs](../../../../spec/design/yoz/pairs.md)，两者列出与 blink.pairs 的全部差异。
-- 对照数据：两份 `blink.json` 由 blink.pairs 实际运行生成，分别供 `typing_spec` 与 `yoz/pairs_spec` 比较，生成脚本见
+- 对照数据：由 blink.pairs 实际运行生成，键入的 `blink.json` 供 `typing_spec` 比较，切分与配对的
+  [blink.txt](../../../../__test__/fixtures/pairs/blink.txt) 供 `rust/yoz/src/pairs/tests.rs` 比较，生成脚本见
   [键入](../../../../__test__/specs/era/keystroke/pairs/_fixtures/generate.lua) 与 [切分与配对](../../../../__test__/specs/yoz/_fixtures/pairs/generate.lua)。
 
 ## 如何更新
@@ -29,7 +30,7 @@
    保持纯 Rust、不依赖 Neovim、不引入外部依赖。
 3. 保留两份契约列出的差异：raw string 与缩进修正的上限、不使用 nightly SIMD 切分器、文档随行编辑增量重新切分，
    以及只适配本配置、不提供配置项。
-4. 在目标版本的 blink.pairs 上用两个 `generate.lua` 重新生成 `blink.json`，按差异逐项判断移植或记录保留；
+4. 在目标版本的 blink.pairs 上用两个 `generate.lua` 重新生成对照数据，按差异逐项判断移植或记录保留；
    记录目标 SHA、采纳范围与验证，保留 MIT attribution，并同步源码注释和契约中的版本。
 
 ## 验证

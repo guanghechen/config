@@ -302,6 +302,7 @@ impl Document {
     }
 
     /// The pair of the token at `row`, `col`, as blink.pairs' `match_pair`.
+    #[cfg(test)]
     pub(crate) fn match_pair(&self, row: usize, col: usize) -> Option<(End, End)> {
         debug_assert!(!self.unpaired, "query before settle");
         self.pair_of(self.token_at(row, col)?)
@@ -434,7 +435,8 @@ impl Document {
         })
     }
 
-    /// Every token of `row` as column, kind, token and height (`None` when unmatched), for inspection and tests.
+    /// Every token of `row` as column, kind, token and height (`None` when unmatched).
+    #[cfg(test)]
     pub(crate) fn row_tokens(&self, row: usize) -> Vec<(usize, Kind, &'static Token, Option<u32>)> {
         debug_assert!(!self.unpaired, "query before settle");
         if row >= self.texts.len() {

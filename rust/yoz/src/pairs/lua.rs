@@ -92,9 +92,6 @@ impl LuaUserData for LuaDocument {
         methods.add_method("inside", |_, this, (row, col): (usize, usize)| {
             Ok(this.0.borrow().inside(row, col).map(class_name))
         });
-        methods.add_method("match_pair", |lua, this, (row, col): (usize, usize)| {
-            pair_values(lua, this.settled().match_pair(row, col))
-        });
         methods.add_method(
             "surrounding_pair",
             |lua, this, (row, col): (usize, usize)| {
@@ -115,33 +112,6 @@ impl LuaUserData for LuaDocument {
                 },
             );
         }
-        methods.add_method("tokens", |lua, this, row: usize| {
-            let document = this.settled();
-            let out = lua.create_table()?;
-            for (col, kind, token, height) in document.row_tokens(row) {
-                let item = lua.create_table()?;
-                item.set("col", col)?;
-                item.set(
-                    "kind",
-                    match kind {
-                        Kind::Opening => "opening",
-                        Kind::Closing => "closing",
-                        Kind::NonPair => "non_pair",
-                    },
-                )?;
-                item.set("class", class_name(token.class))?;
-                item.set("open", token.open)?;
-                if !token.close.is_empty() {
-                    item.set("close", token.close)?;
-                }
-                if !token.span.is_empty() {
-                    item.set("span", token.span)?;
-                }
-                item.set("height", height)?;
-                out.raw_push(item)?;
-            }
-            Ok(out)
-        });
     }
 }
 

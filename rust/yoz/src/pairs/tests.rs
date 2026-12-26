@@ -1,5 +1,8 @@
-use super::document::Document;
+use super::document::{Document, End};
 use super::language::{self, Class, Kind, Token};
+use std::collections::HashMap;
+use std::fs;
+use std::path::Path;
 
 fn lines(text: &str) -> Vec<Box<[u8]>> {
     text.split('\n')
@@ -265,6 +268,131 @@ fn t_pair_ends_measure_their_own_text() {
 let s = r#"b"#;"##,
     );
     assert_eq!(document.match_pair(3, 5), Some(((3, 5, 3), (4, 8, 3))));
+}
+
+/** A case blink.pairs recorded. */
+#[derive(Default)]
+struct Recorded {
+    name: String,
+    language: String,
+    tab_width: u8,
+    /** Rows between query rows. */
+    query_every: usize,
+    lines: Vec<String>,
+    /** The keys of each row's tokens: `col|open|close|span|height`, `nil` for an absent field. */
+    tokens: Vec<Vec<String>>,
+    /** By `row:col`, where any query finds something: the match pair, the surrounding pair, then the unmatched
+    closing after and opening before of `()`, `[]` and `{}`. */
+    queries: HashMap<String, String>,
+}
+
+/// The cases of `__test__/fixtures/pairs/blink.txt`, in the line format of its generator,
+/// `__test__/specs/yoz/_fixtures/pairs/generate.lua`.
+fn recorded_cases() -> Vec<Recorded> {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../__test__/fixtures/pairs/blink.txt");
+    let text = fs::read_to_string(&path).expect("readable blink.pairs fixture");
+    let mut cases: Vec<Recorded> = Vec::new();
+    for line in text.lines() {
+        let (keyword, value) = line.split_once(' ').unwrap_or((line, ""));
+        if keyword == "case" {
+            cases.push(Recorded {
+                name: value.to_string(),
+                ..Recorded::default()
+            });
+            continue;
+        }
+        let Some(case) = cases.last_mut() else {
+            assert_eq!(keyword, "blink", "the fixture starts with its commit");
+            continue;
+        };
+        match keyword {
+            "language" => case.language = value.to_string(),
+            "tab_width" => case.tab_width = value.parse().expect("a tab width"),
+            "query_every" => case.query_every = value.parse().expect("a row step"),
+            "line" => case.lines.push(
+                value
+                    .strip_prefix('"')
+                    .and_then(|text| text.strip_suffix('"'))
+                    .expect("a quoted line")
+                    .to_string(),
+            ),
+            "tokens" => case
+                .tokens
+                .push(value.split_whitespace().map(String::from).collect()),
+            "query" => {
+                let (position, results) = value.split_once(' ').expect("query results");
+                case.queries
+                    .insert(position.to_string(), results.to_string());
+            }
+            _ => panic!("unknown fixture line: {line}"),
+        }
+    }
+    cases
+}
+
+#[test]
+fn t_tokens_heights_and_pair_queries_reproduce_blink_pairs() {
+    let cases = recorded_cases();
+    assert!(cases.len() > 100);
+    let or_nil = |text: &'static str| if text.is_empty() { "nil" } else { text };
+    let pair_key = |pair: Option<(End, End)>| match pair {
+        None => "-".to_string(),
+        Some(((open_row, open_col, _), (close_row, close_col, _))) => {
+            format!("{open_row},{open_col},{close_row},{close_col}")
+        }
+    };
+    let position_key = |position: Option<(usize, usize)>| match position {
+        None => "-".to_string(),
+        Some((row, col)) => format!("{row},{col}"),
+    };
+    for case in &cases {
+        assert_eq!(case.lines.len(), case.tokens.len(), "{}", case.name);
+        let language = language::language(&case.language).expect("known language");
+        let mut document = Document::new(language, case.tab_width);
+        let lines = case.lines.iter().map(|line| Box::from(line.as_bytes()));
+        document.edit(0, 0, lines.collect());
+        document.settle();
+        for (row, recorded) in case.tokens.iter().enumerate() {
+            let mut actual: Vec<String> = document
+                .row_tokens(row)
+                .into_iter()
+                .map(|(col, _, token, height)| {
+                    let height = height.map_or("nil".to_string(), |height| height.to_string());
+                    let (close, span) = (or_nil(token.close), or_nil(token.span));
+                    format!("{col}|{}|{close}|{span}|{height}", token.open)
+                })
+                .collect();
+            actual.sort();
+            let mut expected = recorded.clone();
+            expected.sort();
+            assert_eq!(actual, expected, "{}: tokens of row {row}", case.name);
+        }
+        for row in (0..case.lines.len()).step_by(case.query_every) {
+            for col in 0..=case.lines[row].len() + 1 {
+                let mut results = vec![
+                    pair_key(document.match_pair(row, col)),
+                    pair_key(document.surrounding_pair(row, col)),
+                ];
+                for (open, close) in [("(", ")"), ("[", "]"), ("{", "}")] {
+                    for wanted in [Kind::Closing, Kind::Opening] {
+                        let position = document.unmatched(open, close, row, col, wanted);
+                        results.push(position_key(position));
+                    }
+                }
+                let expected = case
+                    .queries
+                    .get(&format!("{row}:{col}"))
+                    .map_or("- - - - - - - -", String::as_str);
+                assert_eq!(
+                    results.join(" "),
+                    expected,
+                    "{}: queries at {row}:{col}",
+                    case.name
+                );
+            }
+        }
+    }
 }
 
 // The queries below follow blink.pairs' scans over every token; the document answers them with partner links and

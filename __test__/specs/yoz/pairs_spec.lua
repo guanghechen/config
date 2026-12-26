@@ -1,47 +1,13 @@
 local harness = require("__test__.support.harness")
 local bootstrap = require("__test__.support.bootstrap")
-local fs = require("__test__.support.fs")
 local t = harness.new()
 local native = bootstrap.with_native(t)
 
-local FIXTURE = "__test__/specs/yoz/_fixtures/pairs/blink.json"
----@type string[][]
-local DELIMITERS = { { "(", ")" }, { "[", "]" }, { "{", "}" } }
-
---- The fields of a token joined by `|`, an absent one as `nil`.
----@param ...                           any
----@return string
-local function key(...)
-  local fields = {} ---@type string[]
-  for index = 1, select("#", ...) do
-    fields[index] = tostring((select(index, ...)))
-  end
-  return table.concat(fields, "|")
-end
-
----@param open_row                      integer|nil
----@param open_col                      integer|nil
----@param _                             integer|nil
----@param close_row                     integer|nil
----@param close_col                     integer|nil
----@return string
-local function pair_key(open_row, open_col, _, close_row, close_col)
-  return open_row and string.format("%d,%d,%d,%d", open_row, open_col, close_row, close_col) or "-"
-end
-
----@param row                           integer|nil
----@param col                           integer|nil
----@return string
-local function position_key(row, col)
-  return row and string.format("%d,%d", row, col) or "-"
-end
-
 ---@param language                      string
 ---@param lines                         string[]
----@param tab_width                     ?integer
 ---@return yoz.pairs.Document
-local function parse(language, lines, tab_width)
-  local document = native.pairs.new(language, tab_width or 4)
+local function parse(language, lines)
+  local document = native.pairs.new(language, 4)
   document:edit(0, 0, lines)
   return document
 end
@@ -56,43 +22,15 @@ t:test("filetypes map to blink.pairs' languages", function()
   end, "unknown pairs language")
 end)
 
-t:test("tokens, heights and pair queries reproduce blink.pairs", function()
-  local fixture = vim.json.decode((fs.read(FIXTURE)))
-  t.assert_true(#fixture.cases > 100)
-  for _, case in ipairs(fixture.cases) do
-    local document = parse(case.language, case.lines, case.tab_width)
-    for row = 0, #case.lines - 1 do
-      local actual = {} ---@type string[]
-      for _, token in ipairs(document:tokens(row)) do
-        actual[#actual + 1] = key(token.col, token.open, token.close, token.span, token.height)
-      end
-      table.sort(actual)
-      t.assert_same(case.tokens[row + 1], actual, string.format("%s: tokens of row %d", case.name, row))
-    end
-    for row = 0, #case.lines - 1, case.query_every do
-      for col = 0, #case.lines[row + 1] + 1 do
-        local values = { pair_key(document:match_pair(row, col)), pair_key(document:surrounding_pair(row, col)) }
-        for _, delimiter in ipairs(DELIMITERS) do
-          values[#values + 1] = position_key(document:unmatched_closing_after(delimiter[1], delimiter[2], row, col))
-          values[#values + 1] = position_key(document:unmatched_opening_before(delimiter[1], delimiter[2], row, col))
-        end
-        local actual = table.concat(values, " ")
-        local expected = case.queries[row .. ":" .. col] or actual:gsub("[^ ]+", "-")
-        t.assert_eq(expected, actual, string.format("%s: queries at %d:%d", case.name, row, col))
-      end
-    end
-  end
-end)
-
 t:test("an edit that changes the state entering later lines retokenizes them", function()
   local document = parse("c", { "int a;", "f(x);", "g(y);" })
-  t.assert_eq(2, #document:tokens(1))
+  t.assert_same({ 1, 1, 2, 0, 1, 3, 4, 0, 2, 1, 2, 0, 2, 3, 4, 0 }, document:highlights(0, 0, 3, 0))
   document:edit(0, 1, { "/* int a;" })
-  t.assert_same({}, document:tokens(2))
+  t.assert_same({}, document:highlights(0, 0, 3, 0))
+  t.assert_eq("block_comment", document:inside(2, 0))
   document:edit(2, 3, { "g(y); */" })
-  local last = document:tokens(2)
-  t.assert_eq("*/", last[#last].close)
-  t.assert_eq(0, last[#last].height)
+  -- The comment closes on the last line and pairs with its opening.
+  t.assert_same({ 0, 0, 2, 2, 6, 2 }, { document:surrounding_pair(2, 6) })
 end)
 
 t:test("highlights pack the delimiters of a range with their heights and -1 when unmatched", function()
@@ -105,6 +43,17 @@ t:test("highlights pack the delimiters of a range with their heights and -1 when
   -- A long line contributes only the columns of the range.
   t.assert_same({ 0, 3, 4, 1, 0, 5, 6, 1 }, document:highlights(0, 3, 0, 8))
   t.assert_same({ 0, 8, 9, 1, 1, 0, 1, 1 }, document:highlights(0, 6, 1, 1))
+end)
+
+t:test("pair queries give both ends of a pair, or where an unmatched delimiter is", function()
+  local document = parse("lua", { "--[[ a", "]] f(x) y) (z" })
+  -- Row, column and length of the opening, then of the closing: on a token its own pair, off any the pair around.
+  t.assert_same({ 0, 0, 4, 1, 0, 2 }, { document:surrounding_pair(0, 0) })
+  t.assert_same({ 1, 4, 1, 1, 6, 1 }, { document:surrounding_pair(1, 5) })
+  t.assert_nil(document:surrounding_pair(1, 9))
+  t.assert_same({ 1, 9 }, { document:unmatched_closing_after("(", ")", 1, 8) })
+  t.assert_same({ 1, 11 }, { document:unmatched_opening_before("(", ")", 1, 13) })
+  t.assert_nil(document:unmatched_opening_before("(", ")", 1, 11))
 end)
 
 t:test("inside names the string, comment or span around a position", function()
