@@ -25,14 +25,11 @@ pub enum Action {
     Unlock(u64, LockToken),
     Authorize(u64, LockToken, CleanupToken, Arc<[ExpectedChange]>),
     CreateProvider(DataScope),
-    ProviderImport(ProviderId, Revision, Vec<Record>),
-    ProviderBatch(ProviderId, Batch),
     RequestChildren(Vec<NodeId>, bool),
     ChildrenFailed(ReadToken, u64, Error),
     ChildrenCancelled(ReadToken),
     CreateQuery(ProviderHandle),
     AcceptQuery(QueryId, QueryInput),
-    CancelQuery(QueryId),
     QueryPage(QueryToken, u64, Vec<Record>, bool),
     QueryFailed(QueryToken, u64, Error),
     QueryCancelled(QueryToken),
@@ -119,8 +116,8 @@ impl Action {
             }),
             Self::Native(action) => action.bytes(),
             Self::Import(import) => records(&import.records),
-            Self::ProviderImport(_, _, items) | Self::QueryPage(_, _, items, _) => records(items),
-            Self::Batch(batch) | Self::ProviderBatch(_, batch) => batch
+            Self::QueryPage(_, _, items, _) => records(items),
+            Self::Batch(batch) => batch
                 .operations
                 .iter()
                 .map(|operation| {
@@ -872,10 +869,6 @@ fn execute(engine: &mut Engine, action: Action, runtime: &Weak<Runtime>) -> Resu
                 id,
             }))));
         }
-        Action::ProviderImport(provider, base, records) => {
-            engine.provider_import(provider, base, records)?
-        }
-        Action::ProviderBatch(provider, batch) => engine.provider_batch(provider, batch)?,
         Action::RequestChildren(nodes, retry) => engine.request_children(&nodes, retry)?,
         Action::ChildrenFailed(token, sequence, error) => {
             engine.children_failed(token, sequence, error)?
@@ -889,7 +882,6 @@ fn execute(engine: &mut Engine, action: Action, runtime: &Weak<Runtime>) -> Resu
             }))));
         }
         Action::AcceptQuery(session, input) => engine.accept_query(session, input)?,
-        Action::CancelQuery(session) => engine.cancel_query(session)?,
         Action::QueryPage(token, sequence, records, done) => {
             engine.query_page(token, sequence, records, done)?
         }

@@ -748,59 +748,6 @@ impl Engine {
             operations,
         })
     }
-
-    pub fn provider_import(
-        &mut self,
-        provider: ProviderId,
-        base: Revision,
-        records: Vec<Record>,
-    ) -> Result<Reply> {
-        let scope = self.provider_scope(provider)?;
-        if base != self.source.revision() {
-            return Err(Error::stale("base data revision changed"));
-        }
-        let protected: Vec<_> = self
-            .providers
-            .iter()
-            .filter(|(id, _)| **id != provider.0)
-            .map(|(_, provider)| provider.scope)
-            .collect();
-        let _memory = self.memory.enter();
-        let operations = plan_import(
-            &self.source,
-            scope,
-            &records,
-            true,
-            true,
-            &self.limits,
-            &protected,
-        )?;
-        self.apply_batch(Batch {
-            base_revision: base,
-            operations,
-        })
-    }
-
-    pub fn provider_batch(&mut self, provider: ProviderId, batch: Batch) -> Result<Reply> {
-        let scope = self.provider_scope(provider)?;
-        let protected: Vec<_> = self
-            .providers
-            .iter()
-            .filter(|(id, _)| **id != provider.0)
-            .map(|(_, provider)| provider.scope)
-            .collect();
-        check_batch_size(&batch.operations, &self.limits)?;
-        if batch.base_revision != self.source.revision() {
-            return Err(Error::stale("base data revision changed"));
-        }
-        let mut candidate = (*self.source).clone();
-        let revision = candidate.revision().next()?;
-        for operation in &batch.operations {
-            check_scope(&candidate, scope, operation, &protected)?;
-            candidate.apply(operation, revision, &self.limits, None)?;
-        }
-        self.apply_batch(batch)
-    }
 }
 
 #[cfg(test)]
@@ -1151,40 +1098,57 @@ mod tests {
     }
 
     #[test]
-    fn t_children_provider_cannot_replace_its_anchor_payload() {
+    fn t_children_scope_admits_only_completeness_updates_to_its_anchor() {
         let mut engine = Engine::new(Limits::default()).unwrap();
         engine
             .import(Import {
                 base_revision: engine.source.revision(),
                 scope: DataScope::Forest,
-                records: vec![Record::new("root", NodeData::branch("root"))],
+                records: vec![
+                    Record::new("root", NodeData::branch("root")),
+                    Record::new("other", NodeData::branch("other")),
+                ],
             })
             .unwrap();
-        let root = engine.source.id("root").unwrap();
-        let provider = engine.create_provider(DataScope::Children(root)).unwrap();
-        let original = engine.source.clone();
-        let error = engine
-            .provider_batch(
-                provider,
-                Batch {
-                    base_revision: engine.source.revision(),
-                    operations: vec![Operation::Update {
-                        node: root.into(),
-                        patch: NodePatch {
-                            completeness: Some(Completeness::Partial),
-                            payload: Some(Some(Arc::from(&b"outside scope"[..]))),
-                            ..NodePatch::default()
-                        },
-                    }],
-                },
-            )
-            .unwrap_err();
+        let scope = DataScope::Children(engine.source.id("root").unwrap());
+        let check = |node: &str, patch| {
+            let update = Operation::Update {
+                node: node.into(),
+                patch,
+            };
+            check_scope(&engine.source, scope, &update, &[])
+        };
+        let completeness = || NodePatch {
+            completeness: Some(Completeness::Partial),
+            ..NodePatch::default()
+        };
+        check("root", completeness()).unwrap();
+        let error = check("other", completeness()).unwrap_err();
         assert_eq!(error.code, ErrorCode::InvalidUpdate);
-        assert!(Arc::ptr_eq(&engine.source, &original));
+        let deviate = |change: fn(&mut NodePatch)| {
+            let mut patch = completeness();
+            change(&mut patch);
+            patch
+        };
+        for patch in [
+            deviate(|patch| patch.completeness = None),
+            deviate(|patch| patch.label = Some("label".into())),
+            deviate(|patch| patch.can_expand = Some(false)),
+            deviate(|patch| patch.foldable = Some(true)),
+            deviate(|patch| patch.hidden = Some(true)),
+            deviate(|patch| patch.icon = Some(None)),
+            deviate(|patch| patch.highlight = Some(None)),
+            deviate(|patch| patch.right_text = Some(None)),
+            deviate(|patch| patch.fields = Some(Fields::default())),
+            deviate(|patch| patch.payload = Some(None)),
+        ] {
+            let code = check("root", patch.clone()).map_err(|error| error.code);
+            assert_eq!(code, Err(ErrorCode::InvalidUpdate), "{patch:?}");
+        }
     }
 
     #[test]
-    fn t_scoped_import_retains_children_identity_and_rejects_cross_scope_removal() {
+    fn t_scoped_query_page_retains_children_identity_and_rejects_cross_scope_removal() {
         let (mut engine, _, root) = fixture(2);
         let a = engine.source.id("n0").unwrap();
         apply(
@@ -1209,20 +1173,35 @@ mod tests {
         let inner = engine.source.id("inside").unwrap();
         let parent_provider = engine.create_provider(DataScope::Children(root)).unwrap();
         let _nested = engine.create_provider(DataScope::Descendants(a)).unwrap();
-        engine
-            .provider_import(
-                parent_provider,
-                engine.source.revision(),
-                vec![Record::new("n0", NodeData::branch("renamed"))],
-            )
-            .unwrap();
+        let session = engine.create_query(parent_provider).unwrap();
+        // The first page of each query replaces the whole provider scope.
+        let replace = |engine: &mut Engine, records: Vec<Record>| {
+            let Reply::Applied { effects, .. } =
+                engine.accept_query(session, QueryInput::default()).unwrap()
+            else {
+                panic!("query");
+            };
+            let token = effects
+                .iter()
+                .find_map(|effect| match effect {
+                    Effect::Query { token, .. } => Some(*token),
+                    _ => None,
+                })
+                .unwrap();
+            engine.query_page(token, 1, records, true)
+        };
+        replace(
+            &mut engine,
+            vec![Record::new("n0", NodeData::branch("renamed"))],
+        )
+        .unwrap();
         assert_eq!(engine.source.id("n0"), Some(a));
         assert_eq!(engine.source.id("inside"), Some(inner));
         assert!(engine.source.id("n1").is_none());
-        let old = engine.source.clone();
-        let result = engine.provider_import(parent_provider, engine.source.revision(), Vec::new());
-        assert_eq!(result.unwrap_err().code, ErrorCode::InvalidUpdate);
-        assert!(Arc::ptr_eq(&old, &engine.source));
+        let error = replace(&mut engine, Vec::new()).unwrap_err();
+        assert_eq!(error.code, ErrorCode::InvalidUpdate);
+        assert_eq!(engine.source.id("n0"), Some(a));
+        assert_eq!(engine.source.id("inside"), Some(inner));
     }
 
     #[test]

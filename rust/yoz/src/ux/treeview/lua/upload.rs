@@ -2,7 +2,6 @@ use super::*;
 
 pub(super) struct Upload {
     data: DataHandle,
-    provider: Option<ProviderHandle>,
     scope: DataScope,
     base: Revision,
     records: Vec<Record>,
@@ -12,16 +11,10 @@ pub(super) struct Upload {
 }
 
 impl Upload {
-    pub fn new(
-        data: DataHandle,
-        provider: Option<ProviderHandle>,
-        scope: DataScope,
-        base: Revision,
-    ) -> Result<Self> {
+    pub fn new(data: DataHandle, scope: DataScope, base: Revision) -> Result<Self> {
         let permit = data.reserve_upload()?;
         Ok(Self {
             data,
-            provider,
             scope,
             base,
             records: Vec::new(),
@@ -92,14 +85,11 @@ impl LuaUserData for Upload {
                 Ticket::ready(error.clone())
             } else if let Some(permit) = this.permit.take() {
                 let records = std::mem::take(&mut this.records);
-                let action = match &this.provider {
-                    Some(provider) => Action::ProviderImport(provider.id(), this.base, records),
-                    None => Action::Import(Import {
-                        base_revision: this.base,
-                        scope: this.scope,
-                        records,
-                    }),
-                };
+                let action = Action::Import(Import {
+                    base_revision: this.base,
+                    scope: this.scope,
+                    records,
+                });
                 this.data.submit_upload(action, permit)
             } else {
                 Ticket::ready(Error::new(

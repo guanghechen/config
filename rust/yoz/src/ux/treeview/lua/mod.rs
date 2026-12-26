@@ -340,7 +340,6 @@ impl LuaUserData for LuaData {
             |_, this, (scope, base): (LuaValue, LuaValue)| {
                 upload::Upload::new(
                     this.0.clone(),
-                    None,
                     input::scope(scope).map_err(LuaError::external)?,
                     input::revision(base).map_err(LuaError::external)?,
                 )
@@ -589,37 +588,6 @@ impl LuaUserData for LuaState {
 
 impl LuaUserData for LuaProvider {
     fn add_methods<M: LuaUserDataMethods<Self>>(methods: &mut M) {
-        methods.add_method("begin_import", |_, this, base: LuaValue| {
-            upload::Upload::new(
-                this.0.data().clone(),
-                Some(this.0.clone()),
-                DataScope::Forest,
-                input::revision(base).map_err(LuaError::external)?,
-            )
-            .map_err(LuaError::external)
-        });
-        methods.add_method("id", |_, this, ()| Ok(output::token('p', this.0.id().0)));
-        methods.add_method(
-            "import",
-            |_, this, (revision, rows): (LuaValue, LuaValue)| {
-                Ok(ticket(
-                    this.0.data(),
-                    (|| {
-                        Ok(Action::ProviderImport(
-                            this.0.id(),
-                            input::revision(revision)?,
-                            input::records(rows)?,
-                        ))
-                    })(),
-                ))
-            },
-        );
-        methods.add_method("batch", |_, this, batch: LuaValue| {
-            Ok(ticket(
-                this.0.data(),
-                input::batch(batch).map(|batch| Action::ProviderBatch(this.0.id(), batch)),
-            ))
-        });
         methods.add_method("create_query", |_, this, ()| {
             Ok(ticket(
                 this.0.data(),
@@ -640,9 +608,6 @@ impl LuaUserData for LuaQuery {
                 this.0.data(),
                 input::query(input).map(|input| Action::AcceptQuery(this.0.id(), input)),
             ))
-        });
-        methods.add_method("cancel", |_, this, ()| {
-            Ok(ticket(this.0.data(), Ok(Action::CancelQuery(this.0.id()))))
         });
     }
 }

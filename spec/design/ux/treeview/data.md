@@ -57,10 +57,11 @@ Lua 来源使用字符串表达 key，按值精确比较，不隐式正规化路
 
 - Provider 的写入范围互斥：`data:create_provider(scope)` 与现有 provider 范围重叠时返回 `InvalidUpdate`。
   `forest` 与任何范围重叠；`children` 锚点相同即重叠；`descendants` 与锚点相同或位于其子树内的任何锚点重叠。
-- Provider 的 import 与 batch 不能写出自身范围；Remove 若会使其他 provider 的范围锚点失效，返回 `InvalidUpdate`，
-  由有权协调这些范围的上层提交显式更新。范围锚点失效时不按同名对象重绑定。
+- `data:create_provider` 创建的 provider 只经其 Query 会话的结果页写入。结果页写出自身范围，或其 Remove 会使其他
+  provider 的范围锚点失效时，该页以 `InvalidUpdate` 拒绝，本轮按[查询失败](query.md#结果替换与分页)结束；
+  这类变更由有权协调这些范围的上层提交显式更新。范围锚点失效时不按同名对象重绑定。
 - 每个 provider 至多一个 Query 会话，重复创建返回 `InvalidUpdate`；会话语义见 [query.md](query.md)。
-- 不经 provider 的 `data:import` / `data:batch` 不做 provider 范围校验，由接入层保证不越权。
+- `data:import` / `data:batch` 不做 provider 范围校验，由接入层保证不越权。
 
 ## 完整快照、增量与分页
 

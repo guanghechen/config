@@ -242,18 +242,6 @@ function State:attach() end
 
 ---@class yoz.ux.treeview.Provider
 local Provider = {}
----@param base                          yoz.ux.treeview.Revision
----@return yoz.ux.treeview.Upload
-function Provider:begin_import(base) end
----@return string
-function Provider:id() end
----@param revision                      yoz.ux.treeview.Revision
----@param records                       yoz.ux.treeview.Records
----@return yoz.ux.treeview.Ticket
-function Provider:import(revision, records) end
----@param batch                         yoz.ux.treeview.IBatch
----@return yoz.ux.treeview.Ticket
-function Provider:batch(batch) end
 ---@return yoz.ux.treeview.Ticket
 function Provider:create_query() end
 
@@ -266,8 +254,6 @@ function Query:info() end
 ---@param input                         yoz.ux.treeview.IQueryInput
 ---@return yoz.ux.treeview.Ticket
 function Query:start(input) end
----@return yoz.ux.treeview.Ticket
-function Query:cancel() end
 
 ---@class yoz.ux.treeview.View
 local View = {}
