@@ -3,22 +3,8 @@ local BYTE_SLASH      = 0x2f ---@type integer '/'
 local BYTE_BACKSLASH  = 0x5c ---@type integer '\\'
 -- stylua: ignore end
 
----@param octal                         string
----@return string
-local convert_octal_char = function(octal)
-  return string.char(tonumber(octal, 8))
-end
-
 ---@class stl.string
 local M = {}
-
----@param text                          string
----@return string
-function M.octal_to_utf8(text)
-  local success, converted = pcall(string.gsub, text, "\\([0-7][0-7][0-7])", convert_octal_char)
-  if success then return converted end
-  return text
-end
 
 ---@param text                          string
 ---@param width                         integer

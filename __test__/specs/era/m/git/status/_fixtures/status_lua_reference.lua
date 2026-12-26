@@ -357,17 +357,6 @@ end
 ---@return string[]
 local function parse_path_output(lines)
   local output = table.concat(lines, "\n") ---@type string
-  if not output:find("\0", 1, true) then
-    local paths = {} ---@type string[]
-    for _, line in ipairs(lines) do
-      if type(line) == "string" and line ~= "" then
-        local relative = line:gsub('^"', ""):gsub('"$', "")
-        paths[#paths + 1] = stl.string.octal_to_utf8(relative)
-      end
-    end
-    return paths
-  end
-
   local paths = {} ---@type string[]
   for _, relative in ipairs(vim.split(output, "\0", { plain = true })) do
     if relative ~= "" then paths[#paths + 1] = relative end
