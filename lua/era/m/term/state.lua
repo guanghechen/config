@@ -123,12 +123,6 @@ function M.get(termuuid)
 end
 
 ---@param termuuid                      string
----@return boolean
-function M.has(termuuid)
-  return metamap[termuuid] ~= nil
-end
-
----@param termuuid                      string
 ---@return integer
 function M.indexof(termuuid)
   local N = #termlist ---@type integer

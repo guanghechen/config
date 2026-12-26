@@ -55,10 +55,9 @@ local function convert_status_entry(entry, stage_type)
   end
 
   ---Determine primary status code from codes table
-  ---@param c                          table<string, boolean>|nil
+  ---@param c                           table<string, boolean>
   ---@return string
   local function get_status(c)
-    if not c then return "M" end
     local priority = { "D", "A", "?", "R", "C", "M", "T", "U" }
     for _, code in ipairs(priority) do
       if c[code] then return code end

@@ -40,7 +40,7 @@ Lua 来源使用字符串表达 key，按值精确比较，不隐式正规化路
 
 - Identity 与结构：provider key、parent 关系、有序 sibling 关系与 children 完整性。完整快照必须能确定有序 forest；
   同一节点不能有两个 parent，也不能形成环。输入同时携带 parent 与 children 描述时两者必须一致。
-- 节点属性：是否可展开及显示、filter/sort 需要的结构化字段。声明为 leaf 时 children 必须为空且 complete；
+- 节点属性：是否可展开及显示、供 Lua 读取的结构化字段。声明为 leaf 时 children 必须为空且 complete；
   业务上的“文件”不直接决定它在该 tree 中是否为 leaf。Label、icon、highlight 与 right text 必须是单行文本，
   不含 LF、CR 或 NUL；import、batch、update 与 native provider 写入一律校验，违反时整批输入以 `InvalidUpdate` 拒绝，
   不截断或部分提交。转义由 producer 在展示入口完成。
@@ -94,8 +94,9 @@ Filetree 的目录 worker 直接向 owner 提交 owned 数据，Git annotations 
 Owner 建立结构和 identity 索引，不从可变外部容器借用数据。Searcher、LSP symbols 与 Diffview 的业务 records
 由 Lua producer 准备后批量导入，见[结果集接入](../../feat/results.md)。
 
-- `NodeData.fields` 保存结构化字段，供 filter/sort 及 Lua 按需读取。Native provider 的私有二进制数据由
-  `NodeData.payload` 持有；core 不解释该编码，Lua 导入与节点出站记录不包含它，业务 adapter 通过自己的资源 API 解读。
+- `NodeData.fields` 保存结构化字段，core 不解释，供 Lua 按需读取（如图标、高亮、overlay 等展示数据）。
+  Native provider 的私有二进制数据由 `NodeData.payload` 持有；core 不解释该编码，Lua 导入与节点出站记录不包含它，
+  业务 adapter 通过自己的资源 API 解读。
 - Payload 随 NodeData 版本不可变共享。完整快照提供该版本的完整 payload；增量 `NodePatch.payload` 未提供时保留，
   显式 `Some(None)` 清除。Payload 更新不更换 NodeId，不改写旧 Source/Frame 持有的版本。
 - Payload 字节计入批次与 source 容量；retained 计费与 `Value::Bytes` 共用 allocation ledger，

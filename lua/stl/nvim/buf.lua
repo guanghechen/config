@@ -1,13 +1,3 @@
----@alias stl.nvim.buf.TypeEnum
----| ""
----| "acwrite"
----| "help"
----| "nofile"
----| "nowrite"
----| "quickfix"
----| "terminal"
----| "prompt"
-
 ---@class stl.nvim.buf.Types
 local Types = {
   EMPTY = "",

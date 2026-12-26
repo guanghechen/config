@@ -543,12 +543,6 @@ function M:resize()
   self:render_winbar()
 end
 
----@param width                         integer
----@return nil
-function M:set_width(width)
-  self._o_width:next(math.max(1, math.floor(width)))
-end
-
 ---@return stl.c.Future
 function M:refresh()
   if not self._session and self._ready:is_failed() then

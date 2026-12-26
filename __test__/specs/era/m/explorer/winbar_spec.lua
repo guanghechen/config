@@ -113,7 +113,8 @@ t:test("root scan failures preserve cached rows and shared views report each tra
   for _, name in ipairs({ "a", "b", "c" }) do
     write(path .. "/" .. name)
   end
-  local widget = fixture.widget(path)
+  local o_width = stl.c.Observable.from_value(30)
+  local widget = fixture.widget(path, { o_width = o_width })
   local session, view = widget:context()
   local second = fixture.widget(path, { session = session })
   t:defer(function()
@@ -137,7 +138,7 @@ t:test("root scan failures preserve cached rows and shared views report each tra
     t.assert_true(fixture.messages[#fixture.messages]:find("PermissionDenied", 1, true) ~= nil)
     t.assert_true(vim.api.nvim_get_option_value("winbar", { win = view.winnr }):find("read failed", 1, true) ~= nil)
     for _, width in ipairs({ 12, 30 }) do
-      widget:set_width(width)
+      o_width:next(width)
       t.wait_until(function()
         return vim.api.nvim_win_get_width(view.winnr) == width
       end, 5000)
@@ -147,7 +148,7 @@ t:test("root scan failures preserve cached rows and shared views report each tra
       t.assert_true(text:find("R", 1, true) ~= nil, text)
       if width >= 30 then t.assert_true(text:find("cached", 1, true) ~= nil, text) end
     end
-    widget:set_width(30)
+    o_width:next(30)
     for _ = 1, 3 do
       session:observe_root(view:frame())
       widget:render_winbar()
@@ -180,14 +181,14 @@ t:test("root error and retry remain visible after programmatic and native window
     local path = ...
     local fixture = require("__test__.specs.era.m.explorer._support.explorer").new(require("__test__.support.harness").new())
     vim.o.showtabline = 0
-    local widget = fixture.widget(path)
-    error_resize_probe = { widget = widget, fixture = fixture, renders = 0 }
+    local o_width = stl.c.Observable.from_value(30)
+    local widget = fixture.widget(path, { o_width = o_width })
+    error_resize_probe = { widget = widget, o_width = o_width, fixture = fixture, renders = 0 }
     local render = widget.render_winbar
     widget.render_winbar = function(self)
       error_resize_probe.renders = error_resize_probe.renders + 1
       render(self)
     end
-    widget:set_width(30)
   ]=],
     path
   )
@@ -203,7 +204,7 @@ t:test("root error and retry remain visible after programmatic and native window
         if native then
           vim.api.nvim_win_resize(widget:get_winnr(), width, -1)
         else
-          widget:set_width(width)
+          error_resize_probe.o_width:next(width)
         end
       ]=],
         width,
@@ -268,7 +269,8 @@ end)
 t:test("replacing an Explorer buffer releases its window and late cleanup preserves the reopened pane", function()
   local path = t:tempdir()
   write(path .. "/a")
-  local widget = fixture.widget(path)
+  local o_width = stl.c.Observable.from_value(30)
+  local widget = fixture.widget(path, { o_width = o_width })
   local _, view = widget:context()
   local winnr = view.winnr
   local bufnr = t:buffer(nil, { listed = true })
@@ -285,7 +287,9 @@ t:test("replacing an Explorer buffer releases its window and late cleanup preser
   local width = vim.api.nvim_win_get_width(winnr)
   widget:toggle_flag(4)
   widget:render_winbar()
-  widget:set_width(width + 5)
+  o_width:next(width + 5)
+  -- Observable subscribers run from vim.schedule: deliver the width, then check the released window ignored it.
+  t.drain()
   t.assert_eq("other owner", vim.api.nvim_get_option_value("winbar", { win = winnr }))
   t.assert_eq("Normal:Normal", vim.api.nvim_get_option_value("winhighlight", { win = winnr }))
   t.assert_false(vim.api.nvim_get_option_value("cursorline", { win = winnr }))

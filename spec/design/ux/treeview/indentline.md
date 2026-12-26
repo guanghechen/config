@@ -168,6 +168,6 @@ Loading/error 附着于节点，不生成可导航的伪 child；普通加载和
 - 导航先取得稳定目标，再通过该 Frame 的行定位索引换算行号；旧行号不能在新布局上被解释成另一个节点，
   存储约束见 [render](render.md#frame-存储约束)。
 - Tree 全量构建采用每层保存 child cursor 的迭代 DFS，结构布局为 `O(V + E)`，遍历栈为 `O(H)`；
-  局部更新复用未变区间，filter/sort 和依赖重算成本另计。
+  局部更新复用未变区间，filter（含排名）/行序和依赖重算成本另计。
 - Indent 文本成本按输出字节数计；Lua 不重新遍历 topology，也不扫描文本来补算导航。
 - Connector 变化须覆盖旧/新 sibling 边界及受影响后代，按可见范围生成装饰，不要求全表重写连接线。

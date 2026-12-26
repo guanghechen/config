@@ -7,18 +7,6 @@ local M = {}
 ---@return table<string, yoz.git.Numstat>
 function M.parse(lines)
   local output, stats = table.concat(lines, "\n"), {}
-  if not output:find("\0", 1, true) then
-    for _, line in ipairs(lines) do
-      local added, deleted, previous, path = line:match("^(%d+)\t(%d+)\t([^\t]+)\t(.+)$")
-      if not previous then
-        added, deleted, path = line:match("^(%d+)\t(%d+)\t(.+)$")
-      end
-      if added and deleted and path then
-        stats[path] = { insertions = tonumber(added), deletions = tonumber(deleted) }
-      end
-    end
-    return stats
-  end
   local records, index = vim.split(output, "\0", { plain = true }), 1
   while index <= #records do
     local added, deleted, path = records[index]:match("^([%d-]+)\t([%d-]+)\t(.*)$")

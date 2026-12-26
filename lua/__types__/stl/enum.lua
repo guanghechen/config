@@ -8,10 +8,6 @@
 ---| "cursor"
 ---| "center"
 
----@class stl.e.IBoxPositionEnum
----@field public CURSOR                 "cursor"
----@field public CENTER                 "center"
-
 ----------------------------------------------------------------------------------------------------
 -- LogLevelEnum
 ----------------------------------------------------------------------------------------------------
@@ -23,13 +19,6 @@
 ---| "WARN"
 ---| "ERROR"
 
----@class stl.e.ILogLevelEnum
----@field public TRACE                  "TRACE"
----@field public DEBUG                  "DEBUG"
----@field public INFO                   "INFO"
----@field public WARN                   "WARN"
----@field public ERROR                  "ERROR"
-
 ----------------------------------------------------------------------------------------------------
 -- NvimbarPositionEnum
 ----------------------------------------------------------------------------------------------------
@@ -38,11 +27,6 @@
 ---| "f_sl"
 ---| "f_tl"
 ---| "f_wl"
-
----@class stl.e.INvimbarPositionEnum
----@field public F_SL                   "f_sl"
----@field public F_TL                   "f_tl"
----@field public F_WL                   "f_wl"
 
 ----------------------------------------------------------------------------------------------------
 -- VimModeEnum
@@ -60,18 +44,6 @@
 ---| "V"
 ---| "x"
 
----@class stl.e.IVimModeEnum
----@field public C                      "c"
----@field public I                      "i"
----@field public N                      "n"
----@field public O                      "o"
----@field public S                      "s"
----@field public S_LINE                 "S"
----@field public T                      "t"
----@field public V                      "v"
----@field public V_LINE                 "V"
----@field public X                      "x"
-
 ----------------------------------------------------------------------------------------------------
 -- VimModeNameEnum
 ----------------------------------------------------------------------------------------------------
@@ -86,17 +58,6 @@
 ---| "confirm"
 ---| "command"
 ---| "select"
-
----@class stl.e.IVimModeNameEnum
----@field public NORMAL                 "normal"
----@field public VISUAL                 "visual"
----@field public INSERT                 "insert"
----@field public TERMINAL               "terminal"
----@field public NTERMINAL              "nterminal"
----@field public REPLACE                "replace"
----@field public CONFIRM                "confirm"
----@field public COMMAND                "command"
----@field public SELECT                 "select"
 
 ----------------------------------------------------------------------------------------------------
 -- TabTypeEnum

@@ -169,7 +169,7 @@ NodeId 输入验证实例、存活性和实际命令前提，不因无关 revisi
 | ResourceLimit          | 容量不足                                |
 | ProviderError          | IO、能力或 provider 执行失败            |
 
-普通输入错误使用结构化结果，不 panic。Lua provider 的非结构化错误归 `ProviderError`；
+普通输入错误使用结构化结果，不 panic。Lua query handler 的非结构化错误归 `ProviderError`；
 非法分页返回或 error payload 归 `InvalidUpdate`。上层展示错误，保留原状态或已明确提交的事实。
 
 ## Children 请求
@@ -186,7 +186,7 @@ provider 的 deadline 以失败结果结束；error 等待显式重试。调度�
 
 Frame 提供头部 revisions/root/cursor/summary、逻辑行数，以及按需读取的行身份、结构、标记和展示数据。
 Lua 行输入为 1-based、范围为闭区间，byte column 为 0-based；行批次的缺失位置用 0，单项查询用 nil。
-Root、Tree/List、filter/sort 与文本定义见 [projection](projection.md)，结构导航与压缩见 [indentline](indentline.md#结构导航)。
+Root、Tree/List、filter（含排名）/行序与文本定义见 [projection](projection.md)，结构导航与压缩见 [indentline](indentline.md#结构导航)。
 
 每个 View 从实际已显示的 Frame 生成 RenderPlan，在有界 staging 中准备，再一次性发布正文、Frame 与装饰，
 见 [render.md](render.md)。`view:range_action(submit, notify?)` 向 callback 交付捕获的 Frame、first/last 和 visual 标志，

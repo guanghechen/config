@@ -282,17 +282,6 @@ function M.copy_history()
   vim.api.nvim_echo({ { "Notifications copied to clipboard.", "Normal" } }, false, {})
 end
 
----@return nil
-function M.pause()
-  dot.state.status.notification_paused:next(true)
-end
-
----@return nil
-function M.resume()
-  dot.state.status.notification_paused:next(false)
-  M.schedule()
-end
-
 ---@param level                         number
 ---@return stl.t.LogLevelEnum
 function M.resolve_level(level)

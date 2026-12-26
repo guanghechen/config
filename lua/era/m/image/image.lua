@@ -178,11 +178,6 @@ function M:del(pid)
   end
 end
 
----@return nil
-function M.clear()
-  images = {}
-end
-
 ----------------------------------------------------------------------------------------------------
 
 ---@return string
