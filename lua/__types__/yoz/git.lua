@@ -61,10 +61,6 @@ function Snapshot:export() end
 ---@return string[]                     unstaged files, including untracked
 function Snapshot:changed_files() end
 
----@return integer                      process count
----@return number                       native elapsed milliseconds
-function Snapshot:stats() end
-
 ---@class yoz.git.StatusJob
 local Job = {}
 
@@ -82,8 +78,6 @@ function Job:dispose() end
 ---@class yoz.git.IgnoreReport
 ---@field public changed                string[]
 ---@field public warning                ?{ code: integer|nil, stderr: string }
----@field public processes              integer
----@field public lstat_calls            integer
 
 ---@class yoz.git.IgnoreJob
 local IgnoreJob = {}
@@ -132,14 +126,6 @@ function IgnoreCache:start(paths) end
 ---@field public summary                string
 ---@field public uncommitted            boolean
 
----@class yoz.git.BlameInfo : yoz.git.BlameCommit
----@field public filename               string
----@field public final_lnum             integer
----@field public num_lines              integer
----@field public orig_lnum              integer
----@field public previous               ?string
----@field public previous_filename      ?string
-
 ---@class yoz.git.BlameSnapshot
 local BlameSnapshot = {}
 
@@ -153,14 +139,6 @@ function BlameSnapshot:commits() end
 ---@param labels                        string[]
 ---@return string[]
 function BlameSnapshot:annotations(labels) end
-
----@return yoz.git.BlameInfo[]
-function BlameSnapshot:entries() end
-
----@return integer                      line count
----@return integer                      commit count
----@return number                       native elapsed milliseconds
-function BlameSnapshot:stats() end
 
 ---@class yoz.git.BlameJob
 local BlameJob = {}

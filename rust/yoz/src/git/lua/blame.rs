@@ -65,35 +65,6 @@ impl LuaUserData for Snapshot {
             }
             Ok(result)
         });
-        methods.add_method("entries", |lua, snapshot, ()| {
-            let result = lua.create_table_with_capacity(snapshot.0.lines().len(), 0)?;
-            for (index, line) in snapshot.0.lines().iter().enumerate() {
-                let table = commit_table(lua, &snapshot.0.commits()[line.commit])?;
-                table.set("orig_lnum", line.orig_lnum)?;
-                table.set("final_lnum", index + 1)?;
-                table.set("num_lines", line.num_lines)?;
-                table.set("filename", lua.create_string(&line.source.filename)?)?;
-                table.set(
-                    "previous",
-                    line.source
-                        .previous
-                        .as_deref()
-                        .map(|value| lua.create_string(value))
-                        .transpose()?,
-                )?;
-                table.set(
-                    "previous_filename",
-                    line.source
-                        .previous_filename
-                        .as_deref()
-                        .map(|value| lua.create_string(value))
-                        .transpose()?,
-                )?;
-                result.raw_push(table)?;
-            }
-            Ok(result)
-        });
-        methods.add_method("stats", |_, snapshot, ()| Ok(snapshot.0.stats()));
     }
 }
 

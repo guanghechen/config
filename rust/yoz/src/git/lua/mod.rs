@@ -187,7 +187,6 @@ impl LuaUserData for StatusSnapshot {
             }
             Ok((staged, unstaged))
         });
-        methods.add_method("stats", |_, snapshot, ()| Ok(snapshot.0.stats()));
     }
 }
 

@@ -5,7 +5,6 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Instant;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct BlameCommit {
@@ -28,27 +27,15 @@ impl BlameCommit {
     }
 }
 
-#[derive(Clone, Debug, Default)]
-pub struct BlameSource {
-    // Preserve Git's porcelain spelling, including quoted filenames, as the Lua collector did.
-    pub filename: Vec<u8>,
-    pub previous: Option<Vec<u8>>,
-    pub previous_filename: Option<Vec<u8>>,
-}
-
 #[derive(Debug)]
 pub struct BlameLine {
     pub commit: usize,
-    pub orig_lnum: usize,
-    pub num_lines: usize,
-    pub source: Arc<BlameSource>,
 }
 
 #[derive(Debug, Default)]
 pub struct BlameSnapshot {
     commits: Vec<BlameCommit>,
     lines: Vec<BlameLine>,
-    elapsed_ms: f64,
 }
 
 impl BlameSnapshot {
@@ -61,9 +48,6 @@ impl BlameSnapshot {
     pub fn commit_at(&self, lnum: usize) -> Option<&BlameCommit> {
         let line = self.lines.get(lnum.checked_sub(1)?)?;
         self.commits.get(line.commit)
-    }
-    pub fn stats(&self) -> (usize, usize, f64) {
-        (self.lines.len(), self.commits.len(), self.elapsed_ms)
     }
 }
 
@@ -81,7 +65,6 @@ pub fn start_blame(options: BlameOptions) -> Result<BlameJob, String> {
         return Err("Git blame requires an absolute cwd and a nonempty path".into());
     }
     job::spawn("yoz-git-blame", move |cancelled| {
-        let started = Instant::now();
         // The contents are the raw buffer: a textconv driver would convert only the history they
         // are compared with.
         let mut args: Vec<OsString> = [
@@ -117,9 +100,7 @@ pub fn start_blame(options: BlameOptions) -> Result<BlameJob, String> {
                 stderr
             });
         }
-        let mut snapshot = parse(&output.stdout, cancelled)?;
-        snapshot.elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
-        Ok(Arc::new(snapshot))
+        parse(&output.stdout, cancelled).map(Arc::new)
     })
 }
 
@@ -155,7 +136,7 @@ fn parse(output: &[u8], cancelled: &AtomicBool) -> Result<BlameSnapshot, String>
         return Err("Incomplete Git blame output".into());
     }
     let mut snapshot = BlameSnapshot::default();
-    let mut commits = HashMap::<Vec<u8>, (usize, Arc<BlameSource>)>::new();
+    let mut commits = HashMap::<Vec<u8>, usize>::new();
     let mut rows = output[..output.len() - 1].split(|byte| *byte == b'\n');
     let mut remaining = 0;
     let mut group_sha = Vec::new();
@@ -192,11 +173,9 @@ fn parse(output: &[u8], cancelled: &AtomicBool) -> Result<BlameSnapshot, String>
             .checked_add(1)
             .ok_or("Git blame line number overflow")?;
 
-        let existing = commits.get(fields[0]);
-        let index = existing.map(|entry| entry.0);
-        let mut source = existing
-            .map(|entry| Arc::clone(&entry.1))
-            .unwrap_or_default();
+        let index = commits.get(fields[0]).copied();
+        // A commit's first group names its file; later groups may omit the line.
+        let mut filename = index.is_some();
         let mut detail = index.is_none().then(|| BlameCommit {
             sha: fields[0].to_vec(),
             ..BlameCommit::default()
@@ -215,9 +194,7 @@ fn parse(output: &[u8], cancelled: &AtomicBool) -> Result<BlameSnapshot, String>
             };
             let (key, value) = (&row[..split], &row[split + 1..]);
             if key == b"filename" {
-                if source.filename != value {
-                    Arc::make_mut(&mut source).filename = value.to_vec();
-                }
+                filename = !value.is_empty();
                 continue;
             }
             if key == b"previous" {
@@ -228,9 +205,6 @@ fn parse(output: &[u8], cancelled: &AtomicBool) -> Result<BlameSnapshot, String>
                 if !sha(&value[..split]) || value[split + 1..].is_empty() {
                     return Err("Malformed Git blame previous record".into());
                 }
-                let source = Arc::make_mut(&mut source);
-                source.previous = Some(value[..split].to_vec());
-                source.previous_filename = Some(value[split + 1..].to_vec());
                 continue;
             }
             let flag = match key {
@@ -261,7 +235,7 @@ fn parse(output: &[u8], cancelled: &AtomicBool) -> Result<BlameSnapshot, String>
                 _ => unreachable!(),
             }
         }
-        if source.filename.is_empty() || (index.is_none() && seen != 511) {
+        if !filename || (index.is_none() && seen != 511) {
             return Err("Incomplete Git blame metadata".into());
         }
         let commit = match index {
@@ -277,16 +251,11 @@ fn parse(output: &[u8], cancelled: &AtomicBool) -> Result<BlameSnapshot, String>
             None => {
                 let index = snapshot.commits.len();
                 snapshot.commits.push(detail.expect("new commit"));
-                commits.insert(fields[0].to_vec(), (index, Arc::clone(&source)));
+                commits.insert(fields[0].to_vec(), index);
                 index
             }
         };
-        snapshot.lines.push(BlameLine {
-            commit,
-            orig_lnum,
-            num_lines,
-            source,
-        });
+        snapshot.lines.push(BlameLine { commit });
     }
     if remaining != 0 {
         return Err("Incomplete Git blame group".into());
@@ -326,21 +295,13 @@ mod tests {
     }
 
     #[test]
-    fn t_groups_share_commit_metadata_and_preserve_line_identity() {
+    fn t_groups_share_commit_metadata() {
         let sha = "a".repeat(40);
         let text = block(&sha, 10, 1, 2)
             + &format!("{sha} 11 2\n\tsecond\n{sha} 20 3 1\nfilename renamed\n\tthird\n");
         let snapshot = parse(text.as_bytes(), &AtomicBool::new(false)).unwrap();
         assert_eq!(snapshot.commits.len(), 1);
         assert_eq!(snapshot.lines.len(), 3);
-        assert_eq!(snapshot.lines[0].orig_lnum, 10);
-        assert_eq!(snapshot.lines[0].num_lines, 2);
-        assert_eq!(snapshot.lines[1].num_lines, 1);
-        assert_eq!(snapshot.lines[2].source.filename, b"renamed");
-        assert!(Arc::ptr_eq(
-            &snapshot.lines[0].source,
-            &snapshot.lines[1].source
-        ));
         assert_eq!(snapshot.commits[0].author_mail, b"alice@example.com");
         assert_eq!(snapshot.commits[0].summary, b"100% done");
         assert!(snapshot.commit_at(0).is_none());
@@ -362,11 +323,7 @@ mod tests {
         let snapshot = parse(text.as_bytes(), &AtomicBool::new(false)).unwrap();
         assert!(snapshot.commits[0].is_uncommitted());
         assert_eq!(snapshot.commits[0].sha.len(), 64);
-        assert_eq!(snapshot.lines[0].source.filename, b"\"new\\tfile\"");
-        assert_eq!(
-            snapshot.lines[0].source.previous_filename.as_deref(),
-            Some(b"\"old\\nfile\"".as_slice())
-        );
+        assert_eq!(snapshot.commits[0].summary, b"<sha> 100% done");
     }
 
     #[test]
@@ -390,6 +347,11 @@ mod tests {
             block(&sha, 1, 2, 1),
             valid.replace("author-time 1", "author-time invalid"),
             valid.replace("author-mail <alice@example.com>\n", ""),
+            valid.replace("filename file\n", ""),
+            valid.replace("filename file", "filename "),
+            valid.clone() + &format!("{sha} 2 2 1\nfilename \n\ttext\n"),
+            valid.replace("filename", "previous nothex file\nfilename"),
+            valid.replace("filename", &format!("previous {sha} \nfilename")),
             valid.clone() + &block(&sha, 2, 2, 1).replace("author Alice", "author Other"),
         ] {
             assert!(

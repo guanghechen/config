@@ -6,7 +6,6 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
-use std::time::Instant;
 
 #[derive(Clone, Debug)]
 pub struct Options {
@@ -45,8 +44,6 @@ fn apply(
 }
 
 pub fn collect(options: &Options, cancelled: &AtomicBool) -> Result<Snapshot, String> {
-    let started = Instant::now();
-    let mut commands = 0;
     let mut untracked = None;
     if options.base.is_none() && !options.include_numstat {
         let query = args(&[
@@ -61,14 +58,8 @@ pub fn collect(options: &Options, cancelled: &AtomicBool) -> Result<Snapshot, St
             "--ignored=no",
         ]);
         let output = process::run(&options.cwd, &options.environment, &query, cancelled)?;
-        commands += 1;
         match parse::porcelain(&output, &options.root)? {
-            Porcelain::Complete(entries) => {
-                let mut result = Snapshot::new(entries, None);
-                result.commands = commands;
-                result.elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
-                return Ok(result);
-            }
+            Porcelain::Complete(entries) => return Ok(Snapshot::new(entries, None)),
             Porcelain::Raw { untracked: paths } => untracked = Some(paths),
         }
     }
@@ -89,7 +80,6 @@ pub fn collect(options: &Options, cancelled: &AtomicBool) -> Result<Snapshot, St
     if options.include_untracked && untracked.is_none() {
         queries.push(args(&["ls-files", "--exclude-standard", "--others", "-z"]));
     }
-    commands += queries.len();
     let outputs = thread::scope(|scope| {
         let handles: Vec<_> = queries
             .iter()
@@ -127,10 +117,7 @@ pub fn collect(options: &Options, cancelled: &AtomicBool) -> Result<Snapshot, St
         staged: staged_stats,
         unstaged: unstaged_stats,
     });
-    let mut result = Snapshot::new(entries, numstats);
-    result.commands = commands;
-    result.elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
-    Ok(result)
+    Ok(Snapshot::new(entries, numstats))
 }
 
 #[cfg(test)]
@@ -150,7 +137,6 @@ mod tests {
         let stop = AtomicBool::new(false);
         let mut options = fixture.options();
         let plain = collect(&options, &stop).unwrap();
-        assert_eq!(plain.commands, 1);
         options.include_numstat = true;
         let numbered = collect(&options, &stop).unwrap();
         assert!(plain.same_status(&numbered));
@@ -170,7 +156,6 @@ mod tests {
         fixture.write("source", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\n");
         fixture.git(&["add", "."], None);
         let result = collect(&fixture.options(), &AtomicBool::new(false)).unwrap();
-        assert_eq!(result.commands, 3);
         let copy = result
             .entries
             .values()
@@ -195,7 +180,6 @@ mod tests {
         options.base = Some("HEAD".into());
         options.include_untracked = false;
         let result = collect(&options, &stop).unwrap();
-        assert_eq!(result.commands, 2);
         assert_eq!(result.entries.values().next().unwrap().staged, 4);
     }
 

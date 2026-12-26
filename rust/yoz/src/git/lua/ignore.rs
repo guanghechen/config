@@ -13,14 +13,12 @@ pub(crate) fn ignore_snapshot(
 }
 
 fn report_table(lua: &Lua, report: &IgnoreReport) -> LuaResult<LuaTable> {
-    let result = lua.create_table_with_capacity(0, 4)?;
+    let result = lua.create_table_with_capacity(0, 2)?;
     let changed = lua.create_table_with_capacity(report.changed.len(), 0)?;
     for path in &report.changed {
         changed.raw_push(lua.create_string(path)?)?;
     }
     result.set("changed", changed)?;
-    result.set("processes", report.processes)?;
-    result.set("lstat_calls", report.lstat_calls)?;
     if let Some(warning) = &report.warning {
         let table = lua.create_table()?;
         table.set("code", warning.code)?;

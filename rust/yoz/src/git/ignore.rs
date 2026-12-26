@@ -57,8 +57,6 @@ pub struct IgnoreWarning {
 pub struct IgnoreReport {
     pub changed: Vec<Vec<u8>>,
     pub warning: Option<IgnoreWarning>,
-    pub processes: usize,
-    pub lstat_calls: usize,
 }
 
 struct Request {
@@ -224,7 +222,6 @@ fn query_path(
     path: &[u8],
     root: &[u8],
     resolved: &mut HashMap<Vec<u8>, Option<Vec<u8>>>,
-    stat_calls: &mut usize,
 ) -> Result<Vec<u8>, String> {
     if path != root
         && !(path.starts_with(root)
@@ -240,7 +237,6 @@ fn query_path(
             ancestor = cached.clone();
             break;
         }
-        *stat_calls += 1;
         let symlink = std::fs::symlink_metadata(os_path(current)?)
             .is_ok_and(|metadata| metadata.file_type().is_symlink());
         visited.push((current.to_vec(), symlink));
@@ -314,12 +310,7 @@ fn prepare(
         if cancelled.load(Ordering::Acquire) {
             return Err(process::CANCELLED.into());
         }
-        let query = query_path(
-            path,
-            &request.context.root,
-            &mut resolved,
-            &mut report.lstat_calls,
-        )?;
+        let query = query_path(path, &request.context.root, &mut resolved)?;
         if query_seen.insert(query.clone()) {
             input.extend_from_slice(&query);
             input.push(0);
@@ -335,7 +326,6 @@ fn prepare(
             Some(input),
             cancelled,
         )?;
-        report.processes = 1;
         let complete = matches!(output.status.code(), Some(0 | 1));
         let ignored: HashSet<_> = output
             .stdout
@@ -392,7 +382,42 @@ fn prepare(
 mod tests {
     use super::*;
     use crate::git::test_support::Fixture;
-    use crate::test_support::eventually;
+    use crate::test_support::{TempDir, eventually};
+
+    /// Git's trace2 event stream in a temporary file: counts the Git processes started with its
+    /// environment.
+    struct Trace(TempDir);
+
+    impl Trace {
+        fn new() -> Self {
+            Self(TempDir::new())
+        }
+
+        fn file(&self) -> PathBuf {
+            self.0.path().join("trace2.json")
+        }
+
+        /// The test's environment, sending events here. An inherited parent session id would nest
+        /// every process this trace counts.
+        fn environment(&self) -> Vec<(OsString, OsString)> {
+            let mut environment: Vec<_> = std::env::vars_os()
+                .filter(|(name, _)| name != "GIT_TRACE2_EVENT" && name != "GIT_TRACE2_PARENT_SID")
+                .collect();
+            environment.push(("GIT_TRACE2_EVENT".into(), self.file().into()));
+            environment
+        }
+
+        /// Processes started so far. Git creates the file with its first event and nests the
+        /// session id of a process it starts itself under its own.
+        fn processes(&self) -> usize {
+            std::fs::read_to_string(self.file())
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|event| event.strip_prefix(r#"{"event":"start","sid":""#))
+                .filter(|event| !event.split('"').next().unwrap_or_default().contains('/'))
+                .count()
+        }
+    }
 
     fn cache(fixture: &Fixture) -> IgnoreCache {
         let options = fixture.options();
@@ -426,21 +451,27 @@ mod tests {
         })
     }
 
+    /// Finishes a request for `paths` and counts the Git processes it started.
+    fn traced(cache: &IgnoreCache, paths: Vec<Vec<u8>>) -> (Arc<IgnoreReport>, usize) {
+        let trace = Trace::new();
+        let report = finish(&mut cache.start(paths, trace.environment()).unwrap());
+        (report, trace.processes())
+    }
+
     #[test]
     fn t_cache_publishes_positive_events_once_and_caches_negatives() {
         let fixture = Fixture::new();
         fixture.write(".gitignore", "ignored\n");
         let cache = cache(&fixture);
         let paths = repo_paths(&fixture, &["ignored", "visible"]);
-        let report = finish(&mut start(&cache, paths.clone()));
+        let (report, processes) = traced(&cache, paths.clone());
         assert_eq!(report.changed, paths[..1]);
         assert!(cache.lookup(&paths[0]));
         assert!(!cache.lookup(&paths[1]));
-        assert_eq!(report.processes, 1);
-        let hit = finish(&mut start(&cache, paths.clone()));
+        assert_eq!(processes, 1);
+        let (hit, processes) = traced(&cache, paths.clone());
         assert!(hit.changed.is_empty());
-        assert_eq!(hit.processes, 0);
-        assert_eq!(hit.lstat_calls, 0);
+        assert_eq!(processes, 0);
         cache.clear();
         assert_eq!(
             finish(&mut start(&cache, paths.clone())).changed,
@@ -474,8 +505,7 @@ mod tests {
         assert_eq!(report.warning.as_ref().unwrap().code, Some(128));
         assert!(cache.lookup(&paths[0]));
         assert!(!cache.current.borrow().values.contains_key(&paths[2]));
-        let retry = finish(&mut start(&cache, vec![paths[2].clone()]));
-        assert_eq!(retry.processes, 1);
+        assert_eq!(traced(&cache, vec![paths[2].clone()]).1, 1);
     }
 
     #[test]
@@ -502,12 +532,13 @@ mod tests {
         fixture.write(".gitignore", "ignored\n");
         let cache = cache(&fixture);
         let paths = repo_paths(&fixture, &["ignored"]);
+        let trace = Trace::new();
         let mut first = start(&cache, paths.clone());
-        let mut second = start(&cache, paths.clone());
+        let mut second = cache.start(paths.clone(), trace.environment()).unwrap();
         assert_eq!(finish(&mut first).changed, paths);
-        let second = finish(&mut second);
-        assert!(second.changed.is_empty());
-        assert_eq!(second.processes, 0);
+        assert!(finish(&mut second).changed.is_empty());
+        // Only the superseded attempt queried Git; the rebased request reads the published result.
+        assert_eq!(trace.processes(), 1);
     }
 
     #[test]
@@ -522,7 +553,7 @@ mod tests {
         finish(&mut second);
         assert!(cache.lookup(&paths[0]));
         assert_eq!(cache.current.borrow().values.get(&paths[1]), Some(&false));
-        assert_eq!(finish(&mut start(&cache, paths)).processes, 0);
+        assert_eq!(traced(&cache, paths).1, 0);
     }
 
     #[test]
@@ -543,13 +574,15 @@ mod tests {
         fixture.write(".gitignore", "ignored\n");
         let cache = cache(&fixture);
         let paths = repo_paths(&fixture, &["ignored"]);
-        let mut job = start(&cache, paths.clone());
+        let trace = Trace::new();
+        let mut job = cache.start(paths.clone(), trace.environment()).unwrap();
         eventually(|| job.worker.as_mut().unwrap().poll().unwrap().is_some());
         fixture.write(".gitignore", "other\n");
         cache.clear();
         let report = finish(&mut job);
         assert!(report.changed.is_empty());
-        assert_eq!(report.processes, 1);
+        // The invalidated attempt and its retry each queried Git.
+        assert_eq!(trace.processes(), 2);
         assert!(!cache.lookup(&paths[0]));
     }
 
@@ -581,20 +614,27 @@ mod tests {
         paths.extend(repo_paths(&fixture, &["new-a", "new-b"]));
         finish(&mut start(&cache, paths.clone()));
         assert_eq!(cache.current.borrow().values.len(), 2001);
-        let hit = finish(&mut start(&cache, paths));
-        assert_eq!(hit.processes, 0);
-        assert_eq!(hit.lstat_calls, 0);
+        assert_eq!(traced(&cache, paths).1, 0);
     }
 
     #[test]
     fn t_query_resolution_memoizes_shared_ancestors() {
         let fixture = Fixture::new();
-        let cache = cache(&fixture);
-        let paths = (0..100)
-            .map(|index| repo_paths(&fixture, &[&format!("shared/file-{index}")]).remove(0))
-            .collect();
-        let report = finish(&mut start(&cache, paths));
-        assert_eq!(report.lstat_calls, 102);
+        let root = fixture.options().root;
+        let paths = repo_paths(&fixture, &["shared/first", "shared/second"]);
+        let shared = parent(&paths[0]).unwrap().to_vec();
+        let mut resolved = HashMap::new();
+        assert_eq!(
+            query_path(&paths[0], &root, &mut resolved).unwrap(),
+            paths[0]
+        );
+        // Every probed path is recorded, up to the root and no further.
+        let mut probed: Vec<_> = resolved.keys().cloned().collect();
+        probed.sort();
+        assert_eq!(probed, [root.clone(), shared.clone(), paths[0].clone()]);
+        // A later path stops at a recorded ancestor and inherits its resolution, here a stand-in.
+        resolved.insert(shared.clone(), Some(shared.clone()));
+        assert_eq!(query_path(&paths[1], &root, &mut resolved).unwrap(), shared);
     }
 
     #[test]

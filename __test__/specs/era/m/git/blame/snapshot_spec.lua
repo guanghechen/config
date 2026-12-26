@@ -41,6 +41,9 @@ local function query(path, content, timeout)
   return state, snapshot, err
 end
 
+-- The reference also records each line's position and source; the native snapshot keeps only commit attribution.
+local REFERENCE_ONLY_FIELDS = { "filename", "final_lnum", "num_lines", "orig_lnum", "previous", "previous_filename" }
+
 ---@param path                          string
 ---@param content                       string
 ---@return yoz.git.BlameSnapshot
@@ -49,10 +52,12 @@ local function assert_parity(path, content)
   t.assert_eq("completed", state, err)
   assert(snapshot)
   local expected = reference.parse(run({ "blame", "--porcelain", "--contents", "-", "--", path }, content))
-  local actual = snapshot:entries()
-  t.assert_eq(#expected, #actual, "full attribution count")
+  t.assert_nil(snapshot:commit_at(#expected + 1), "full attribution count")
   for lnum, info in ipairs(expected) do
-    local entry = actual[lnum]
+    local entry = assert(snapshot:commit_at(lnum), "attribution at line " .. lnum)
+    for _, field in ipairs(REFERENCE_ONLY_FIELDS) do
+      info[field] = nil
+    end
     local uncommitted = info.sha:match("^0+$") ~= nil or info.author == "Not Committed Yet"
     t.assert_eq(uncommitted, entry.uncommitted, "native uncommitted flag")
     entry.uncommitted = nil
@@ -75,9 +80,7 @@ t:test("full snapshots match the Lua oracle across history and unsaved changes",
   fs.write(root .. "/file", "one\nchanged\nthree\nfour\n")
   git.commit(root, "second")
   local snapshot = assert_parity("file", "UNSAVED\none\nchanged\nthree\nfour\n")
-  local lines, commits = snapshot:stats()
-  t.assert_eq(5, lines, "line count")
-  t.assert_eq(3, commits, "deduplicated commit metadata")
+  t.assert_eq(3, #snapshot:commits(), "deduplicated commit metadata")
   t.assert_true(snapshot:commit_at(1).uncommitted, "unsaved attribution")
   t.assert_eq("base", snapshot:commit_at(4).summary, "unchanged attribution")
   local labels = {}
@@ -100,7 +103,7 @@ t:test("SHA-256 snapshots retain full identities and eight-character display abb
   t.assert_eq(8, #snapshot:commit_at(1).abbrev_sha, "display abbreviation")
 end)
 
-t:test("rename metadata and literal pathname bytes match the old porcelain contract", function()
+t:test("renamed files with literal pathname bytes keep their commit attribution", function()
   local root = new_repo()
   -- macOS and Windows require Unicode filenames; other Unix systems also exercise invalid UTF-8.
   local suffix = (package.config:sub(1, 1) == "/" and vim.uv.os_uname().sysname ~= "Darwin") and "\255" or "字"
@@ -127,7 +130,7 @@ t:test("exports cannot mutate the snapshot and annotation projection reuses lite
   git.commit(root, "base")
   local snapshot = assert_parity("file", "one\ntwo\nthree\n")
   snapshot:commits()[1].author = "changed"
-  snapshot:entries()[1].summary = "changed"
+  snapshot:commit_at(1).summary = "changed"
   t.assert_eq("Test", snapshot:commit_at(1).author, "immutable commit")
   t.assert_eq("base", snapshot:commit_at(1).summary, "immutable entry")
   local lines = snapshot:annotations({ "literal %1 <sha>" })
@@ -197,15 +200,14 @@ t:test("annotation projection supports 10k distinct commits without exhausting L
   local content = require("__test__.specs.era.m.git.blame._fixtures.blame_history").build(workspace, 10000, 1)
   local state, snapshot, err = query("file", content, 20000)
   t.assert_eq("completed", state, err)
-  local lines, commits = snapshot:stats()
-  t.assert_eq(10000, lines, "line count")
-  t.assert_eq(10000, commits, "distinct leaf commits")
+  local commits = snapshot:commits()
+  t.assert_eq(10000, #commits, "distinct leaf commits")
   local labels = {}
-  for index, commit in ipairs(snapshot:commits()) do
+  for index, commit in ipairs(commits) do
     labels[index] = "label " .. assert(commit.summary:match("^leaf (%d+)$")) .. "\0\255%1<sha>"
   end
   local annotations = snapshot:annotations(labels)
-  t.assert_eq(lines, #annotations, "full annotation count")
+  t.assert_eq(10000, #annotations, "full annotation count")
   for lnum, text in ipairs(annotations) do
     t.assert_eq("label " .. lnum .. "\0\255%1<sha>", text, "line-to-commit mapping")
   end

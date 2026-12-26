@@ -51,6 +51,29 @@ local function collect(opts)
   return assert(t.await(status.collect(opts)))
 end
 
+---Collects a snapshot and counts the Git processes it started, from Git's trace2 events. A process that Git starts
+---itself, such as for a submodule, nests its session id under its parent's.
+---@param opts                          ?era.m.git.status.ICollectOpts
+---@return yoz.git.StatusSnapshot
+---@return integer
+local function traced_collect(opts)
+  local trace = t:tempdir() .. "/trace2.json"
+  local event, parent = vim.env.GIT_TRACE2_EVENT, vim.env.GIT_TRACE2_PARENT_SID
+  -- The query captures the environment as it starts; an inherited parent session id would nest every process.
+  vim.env.GIT_TRACE2_EVENT, vim.env.GIT_TRACE2_PARENT_SID = trace, nil
+  local restore = t:defer(function()
+    vim.env.GIT_TRACE2_EVENT, vim.env.GIT_TRACE2_PARENT_SID = event, parent
+  end)
+  local snapshot = collect(opts)
+  restore()
+  local processes = 0
+  for line in io.lines(trace) do
+    local record = vim.json.decode(line)
+    if record.event == "start" and not record.sid:find("/", 1, true) then processes = processes + 1 end
+  end
+  return snapshot, processes
+end
+
 -- The reference also derives these per-entry fields; the native export leaves them out, and lookup() serves the
 -- status a path displays.
 local REFERENCE_ONLY_FIELDS =
@@ -75,8 +98,8 @@ end
 ---@return era.m.git.status.ICollectResult
 ---@return yoz.git.StatusSnapshot
 local function assert_snapshot_parity(processes, include_untracked)
-  local snapshot = collect({ include_untracked = include_untracked })
-  t.assert_eq(processes, snapshot:stats(), "default snapshot process count")
+  local snapshot, started = traced_collect({ include_untracked = include_untracked })
+  t.assert_eq(processes, started, "default snapshot process count")
   local current = snapshot:export()
   local raw = t.await(reference.collect({ include_numstat = true, include_untracked = include_untracked }))
   local expected_map = exported_fields(raw.status_map)

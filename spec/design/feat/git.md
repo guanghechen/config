@@ -330,7 +330,7 @@ Word diff 的字节预处理、两次范围归并与边界扩展在 Rust；Lua �
 Lua 捕获当前 buffer 的 `Document` 并按原 encoding / BOM / EOL 编码；Rust worker 执行
 `git blame --porcelain --no-textconv --contents - -- <path>`，解析后发布 immutable `BlameSnapshot`。Blame 基于
 buffer 内容而非磁盘文件；内容是原始 bytes，textconv 只会转换与之比较的历史一侧，因此关闭。Commit metadata
-只存一份，每行保存 attribution 与 source information。
+只存一份，每行只保存 commit attribution。
 
 - Inline 延迟 500ms，查询整个 buffer；之后仅查询当前行的 commit metadata，在行尾显示。
 - Buffer overlay 位于 window column 80，排除当前 cursor line；与 inline 共用已完成的 snapshot cache。
@@ -346,14 +346,12 @@ buffer 内容而非磁盘文件；内容是原始 bytes，textconv 只会转换�
 Native API：
 
 - `yoz.git.start_blame({ cwd, path, contents })`：绝对仓库 cwd、Git filename、已编码的内容 bytes；返回
-  `poll/cancel/dispose` job。每个子进程 30s deadline，使用共享 process cleanup。
+  `poll/cancel/dispose` job。每个子进程 30s deadline，使用共享 process cleanup；截断或不一致的协议输出
+  拒绝整份结果。
 - `snapshot:commit_at(lnum)` / `commits()`：单行 / 去重后的 commit metadata，含 `uncommitted` 标识。
 - `snapshot:annotations(labels)`：将逐 commit 的 UI labels 映射为逐行字符串；数量必须与 commit count 一致。
   使用 raw array prefix 校验；labels 在同步调用期间只读。逐项校验后释放 handle，按连续 commit 块借用
   label 写入结果，辅助 `mlua` handles 为 O(1)，不复制 labels table，也不持有按 commit 数增长的 handle vector。
-- `snapshot:entries()`：显式复制完整逐行记录，供诊断 / 数据对照；filename / previous_filename 保留原
-  porcelain spelling（包括 Git 的引号和转义），不直接作为 filesystem path 使用。
-- `snapshot:stats()`：line count、commit count、native elapsed ms。截断或不一致的协议输出拒绝整份结果。
 
 成本：native heap / worker threads、每个 buffer 的 Lua 行文本 cache、约一个 poll interval 的发布等待。
 Buffer capture/encoding、初次 UI projection 和 extmark 写入在主线程；重绘写入全量 extmarks，不做 viewport virtualization。
@@ -392,6 +390,8 @@ Binary 的未知统计和空文本文件的 `0 / 0` 保持区别。Git Files 的
   error；terminal outcome 可重复读取。`dispose()` 幂等、非阻塞并请求取消；之后不可 poll / cancel。
 - 每个 Git 子进程最多执行 30s；取消会终止并回收 Git。Unix 同时终止其 process group，避免 hook 占住 pipes；
   Windows 只终止直接子进程，不清理 descendants。
+- 排障时可用 `GIT_TRACE2_EVENT` / `GIT_TRACE2_PERF` 观察各查询启动的 Git 进程与耗时；环境变量在每次
+  `start_status`、`start_blame` 与 ignore `cache:start` 时捕获。
 - Lua 每 5ms poll，一次最多排队一个 scheduled callback；取消后等待 worker acknowledgement，且不会发布
   与取消竞态的 completed result。`VimLeavePre` 关闭 refresh throttle、settle 等待方并取消 jobs，最多等待
   100ms 完成 native cleanup，随后释放 Lua handles。
@@ -399,10 +399,10 @@ Binary 的未知统计和空文本文件的 `0 / 0` 保持区别。Git Files 的
 Snapshot API：
 
 - `lookup(path, is_directory?)`：单路径状态，`codes` 为 bitmask；目录返回 code union，文件保留 staged / unstaged 顺序。
-- `equals(other)`：比较 status entries（含 object identity），忽略 numstats 和查询 timing。
+- `equals(other)`：比较 status entries（含 object identity），忽略 numstats。
 - `changed_files()`：按需导出导航列表；untracked 属于 unstaged 导航列表。
 - `entries()` / `export()`：显式复制为 Lua tables；后者额外包含可选 numstats，供 Diffview 与 Git Files 使用。
-- `stats()`：Git process count 与 native elapsed ms，仅用于诊断。`yoz.git.empty_status()` 创建空 snapshot。
+- `yoz.git.empty_status()` 创建空 snapshot。
 
 代价是 worker/pipe-reader threads、native heap 和至多一个 poll interval 的常规发布延迟；`equals`、单路径
 lookup 与显式 Lua export 在调用线程执行。Lua 侧不另建 status cache，重复 lookup 需跨 Lua/Rust 边界并构造
@@ -425,7 +425,7 @@ invalidation 事件。路径采用 canonical absolute key，末尾斜杠不影�
 - `yoz.git.ignore_cache(cwd)` 创建绑定仓库的 cache；`lookup(path)` 只读内存，unknown 返回 false。
 - `cache:start(paths)` 返回 ignore job，共用 `poll/cancel/dispose` contract。Worker 处理 fingerprint、
   路径去重、symlink ancestor、`git check-ignore --stdin -z`、解析与 cache 构建；调用线程只发布 snapshot。
-  `poll()` 的 result 包含 `changed`、可选 `warning`，以及诊断用 `processes/lstat_calls`。
+  `poll()` 的 result 包含 `changed` 与可选 `warning`。
 - Cache handle 属于创建线程，worker 只接收 immutable snapshot。`clear()` 立即替换当前 snapshot；
   旧结果或并发发布发生冲突时，native job 用最新 snapshot 重试完整请求，避免覆盖其他请求的 cache。
 - 使用 2000-entry 容量阈值；超限时重建整个当前 batch，允许单个 batch 超过阈值。完全命中的 batch 不清 cache。

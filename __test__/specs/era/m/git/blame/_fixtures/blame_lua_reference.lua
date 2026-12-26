@@ -1,5 +1,14 @@
 --- Frozen pre-native blame query and parser; differential oracle only.
 
+---One porcelain line record: commit metadata with the line's position and source.
+---@class era.m.git.BlameInfo : yoz.git.BlameCommit
+---@field public filename               string
+---@field public final_lnum             integer
+---@field public num_lines              integer
+---@field public orig_lnum              integer
+---@field public previous               ?string
+---@field public previous_filename      ?string
+
 local CANCELLED = "blame:cancelled"
 
 ---@param output                     string

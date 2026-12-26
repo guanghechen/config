@@ -13,9 +13,7 @@ mod status;
 pub mod word_diff;
 
 pub use crate::job::Outcome;
-pub use blame::{
-    BlameCommit, BlameJob, BlameLine, BlameOptions, BlameSnapshot, BlameSource, start_blame,
-};
+pub use blame::{BlameCommit, BlameJob, BlameLine, BlameOptions, BlameSnapshot, start_blame};
 pub(crate) use ignore::CacheSnapshot as IgnoreSnapshot;
 pub use ignore::{IgnoreCache, IgnoreJob, IgnoreReport, IgnoreWarning};
 pub use job::{StatusJob, start_status};

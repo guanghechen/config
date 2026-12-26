@@ -138,8 +138,6 @@ pub struct Numstats {
 pub struct Snapshot {
     pub(crate) entries: BTreeMap<Vec<u8>, Entry>,
     pub(crate) numstats: Option<Numstats>,
-    pub(crate) commands: usize,
-    pub(crate) elapsed_ms: f64,
     directories: HashMap<Vec<u8>, Info>,
     retained_bytes: usize,
 }
@@ -176,8 +174,6 @@ impl Snapshot {
             entries,
             numstats,
             directories,
-            commands: 0,
-            elapsed_ms: 0.0,
             retained_bytes: 0,
         };
         result.retained_bytes = result.measure_bytes();
@@ -194,10 +190,6 @@ impl Snapshot {
 
     pub fn numstats(&self) -> Option<&Numstats> {
         self.numstats.as_ref()
-    }
-
-    pub fn stats(&self) -> (usize, f64) {
-        (self.commands, self.elapsed_ms)
     }
 
     pub(crate) fn retained_bytes(&self) -> usize {
@@ -367,14 +359,12 @@ mod tests {
     }
 
     #[test]
-    fn t_status_equality_excludes_query_timing() {
+    fn t_status_equality_compares_entries() {
         let mut left = Snapshot::new(
             BTreeMap::from([(b"/repo/file".to_vec(), item(b'M', false))]),
             None,
         );
         let right = Snapshot::new(left.entries.clone(), None);
-        left.elapsed_ms = 100.0;
-        left.commands = 3;
         assert!(left.same_status(&right));
         left.entries
             .get_mut(b"/repo/file".as_slice())
