@@ -16,6 +16,20 @@ pub(crate) fn operations() -> MutexGuard<'static, ()> {
     OPERATIONS.lock().unwrap_or_else(|error| error.into_inner())
 }
 
+/// An owner-queue action that calls [`Engine::request_children`] for `nodes`, as the native reader's own actions do.
+pub(super) fn request_children(nodes: Vec<NodeId>, retry: bool) -> Action {
+    struct RequestChildren(Vec<NodeId>, bool);
+    impl NativeAction for RequestChildren {
+        fn bytes(&self) -> usize {
+            256
+        }
+        fn apply(self: Box<Self>, engine: &mut Engine) -> Result<Reply> {
+            engine.request_children(&self.0, self.1)
+        }
+    }
+    Action::Native(Box::new(RequestChildren(nodes, retry)))
+}
+
 /// The value of a request that must succeed.
 pub(crate) fn request<T: Clone>(request: Request<T>) -> T {
     eventually(|| request.poll()).unwrap_or_else(|error| panic!("{error:?}"))

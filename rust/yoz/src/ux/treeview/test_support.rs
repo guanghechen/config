@@ -81,6 +81,61 @@ pub(super) fn ancestry_fixture() -> (Engine, u64, u64) {
     (engine, outer, inner)
 }
 
+/// Commits `records` as one page of `token`'s read through [`Engine::children_delta`], which native readers use: a new
+/// key is inserted last, Unknown when it can expand and Complete otherwise; a known key whose data changed is updated;
+/// every record is a member of the page. A record carries only its key and data.
+pub(crate) fn page(
+    engine: &mut Engine,
+    token: ReadToken,
+    sequence: u64,
+    records: Vec<Record>,
+    done: bool,
+) -> Result<Reply> {
+    let source = &engine.source;
+    let mut operations = Vec::new();
+    let mut members = Vec::with_capacity(records.len());
+    for record in records {
+        assert!(
+            record.parent.is_none() && record.completeness.is_none(),
+            "page record {} declares a parent or completeness",
+            record.key
+        );
+        match source.id(&record.key) {
+            None => operations.push(Operation::Insert {
+                key: record.key.clone(),
+                parent: Some(token.node.into()),
+                position: Position::Last,
+                completeness: if record.data.can_expand {
+                    Completeness::Unknown
+                } else {
+                    Completeness::Complete
+                },
+                data: record.data,
+            }),
+            Some(id) if *source.node(id).unwrap().data != record.data => {
+                operations.push(Operation::Update {
+                    node: id.into(),
+                    patch: NodePatch {
+                        label: Some(record.data.label),
+                        can_expand: Some(record.data.can_expand),
+                        foldable: Some(record.data.foldable),
+                        hidden: Some(record.data.hidden),
+                        icon: Some(record.data.icon),
+                        highlight: Some(record.data.highlight),
+                        right_text: Some(record.data.right_text),
+                        fields: Some(record.data.fields),
+                        payload: Some(record.data.payload),
+                        completeness: None,
+                    },
+                })
+            }
+            Some(_) => {}
+        }
+        members.push(record.key);
+    }
+    engine.children_delta(token, sequence, operations, members, done)
+}
+
 /// Applies `operations` as one batch at the current source revision.
 pub(super) fn apply(engine: &mut Engine, operations: Vec<Operation>) -> Reply {
     engine

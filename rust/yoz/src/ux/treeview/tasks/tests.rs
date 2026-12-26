@@ -136,14 +136,14 @@ fn t_prepared_complete_directory_refresh_preserves_scope_before_job_claim() {
                 _ => None,
             })
             .unwrap();
-        engine
-            .children_page(
-                token,
-                1,
-                vec![Record::new("n0", NodeData::leaf("node-00000"))],
-                false,
-            )
-            .unwrap();
+        page(
+            &mut engine,
+            token,
+            1,
+            vec![Record::new("n0", NodeData::leaf("node-00000"))],
+            false,
+        )
+        .unwrap();
         assert!(engine.states[&state].task.as_ref().unwrap().valid);
         assert!(
             !engine.states[&state]
@@ -159,7 +159,7 @@ fn t_prepared_complete_directory_refresh_preserves_scope_before_job_claim() {
         if change == "insert" {
             records.push(Record::new("new", NodeData::leaf("new")));
         }
-        engine.children_page(token, 2, records, true).unwrap();
+        page(&mut engine, token, 2, records, true).unwrap();
         if change == "reparent" {
             let node = engine.source.id("n0").unwrap();
             apply(
@@ -212,14 +212,14 @@ fn t_prepared_unknown_directory_does_not_gain_discovery_before_job_claim() {
             _ => None,
         })
         .unwrap();
-    engine
-        .children_page(
-            token,
-            1,
-            vec![Record::new("new", NodeData::leaf("new"))],
-            true,
-        )
-        .unwrap();
+    page(
+        &mut engine,
+        token,
+        1,
+        vec![Record::new("new", NodeData::leaf("new"))],
+        true,
+    )
+    .unwrap();
     assert!(!engine.states[&state].task.as_ref().unwrap().valid);
 }
 
@@ -591,18 +591,18 @@ fn t_task_discovery_admits_only_prepared_unknown_slots_for_partial_cleanup() {
             _ => None,
         })
         .unwrap();
-    engine
-        .children_page(
-            token,
-            1,
-            vec![
-                Record::new("success", NodeData::leaf("success")),
-                Record::new("failed", NodeData::leaf("failed")),
-            ],
-            false,
-        )
-        .unwrap();
-    engine.children_page(token, 2, Vec::new(), true).unwrap();
+    page(
+        &mut engine,
+        token,
+        1,
+        vec![
+            Record::new("success", NodeData::leaf("success")),
+            Record::new("failed", NodeData::leaf("failed")),
+        ],
+        false,
+    )
+    .unwrap();
+    page(&mut engine, token, 2, Vec::new(), true).unwrap();
     let success = engine.source.id("success").unwrap();
     let failed = engine.source.id("failed").unwrap();
     engine
@@ -676,8 +676,7 @@ fn t_job_discovery_invalidates_old_browse_pages_before_partial_cleanup() {
     let copied = engine.source.id("copied").unwrap();
     assert_ne!(engine.source.node(root).unwrap().request_epoch, old.epoch);
     assert_eq!(
-        engine
-            .children_page(old, 1, Vec::new(), true)
+        page(&mut engine, old, 1, Vec::new(), true)
             .unwrap_err()
             .code,
         ErrorCode::Stale
@@ -731,7 +730,7 @@ fn t_native_job_claiming_a_read_midway_keeps_its_starting_discovery_scope() {
             .find(|read| !read.cancelled)
             .unwrap()
             .token;
-        engine.children_page(token, 1, Vec::new(), false).unwrap();
+        page(&mut engine, token, 1, Vec::new(), false).unwrap();
         assert_eq!(
             engine.source.node(root).unwrap().completeness,
             Completeness::Partial
@@ -745,14 +744,14 @@ fn t_native_job_claiming_a_read_midway_keeps_its_starting_discovery_scope() {
             .as_mut()
             .unwrap()
             .native_job = Some(7);
-        engine
-            .children_page(
-                token,
-                2,
-                vec![Record::new("new", NodeData::leaf("new"))],
-                true,
-            )
-            .unwrap();
+        page(
+            &mut engine,
+            token,
+            2,
+            vec![Record::new("new", NodeData::leaf("new"))],
+            true,
+        )
+        .unwrap();
         assert_eq!(
             engine.states[&state].task.as_ref().unwrap().valid,
             !complete
@@ -825,14 +824,14 @@ fn t_native_discovery_does_not_reopen_after_completed_read_and_cancelled_refresh
         .find(|read| !read.cancelled)
         .unwrap()
         .token;
-    engine
-        .children_page(
-            first,
-            1,
-            vec![Record::new("known", NodeData::leaf("known"))],
-            true,
-        )
-        .unwrap();
+    page(
+        &mut engine,
+        first,
+        1,
+        vec![Record::new("known", NodeData::leaf("known"))],
+        true,
+    )
+    .unwrap();
     assert!(
         engine.states[&state]
             .task
@@ -849,7 +848,7 @@ fn t_native_discovery_does_not_reopen_after_completed_read_and_cancelled_refresh
         .find(|read| !read.cancelled)
         .unwrap()
         .token;
-    engine.children_page(refresh, 1, Vec::new(), false).unwrap();
+    page(&mut engine, refresh, 1, Vec::new(), false).unwrap();
     engine.children_cancelled(refresh).unwrap();
     assert_eq!(
         engine.source.node(root).unwrap().completeness,
@@ -864,8 +863,7 @@ fn t_native_discovery_does_not_reopen_after_completed_read_and_cancelled_refresh
         .token;
     assert_ne!(next, refresh);
     assert_eq!(
-        engine
-            .children_page(refresh, 2, Vec::new(), true)
+        page(&mut engine, refresh, 2, Vec::new(), true)
             .unwrap_err()
             .code,
         ErrorCode::Stale
@@ -879,17 +877,17 @@ fn t_native_discovery_does_not_reopen_after_completed_read_and_cancelled_refresh
             .unwrap()
             .closed(root)
     );
-    engine
-        .children_page(
-            next,
-            1,
-            vec![
-                Record::new("known", NodeData::leaf("known")),
-                Record::new("new", NodeData::leaf("new")),
-            ],
-            true,
-        )
-        .unwrap();
+    page(
+        &mut engine,
+        next,
+        1,
+        vec![
+            Record::new("known", NodeData::leaf("known")),
+            Record::new("new", NodeData::leaf("new")),
+        ],
+        true,
+    )
+    .unwrap();
     assert!(
         engine.source.id("new").is_some(),
         "ordinary browsing still publishes the new fact"
@@ -1148,19 +1146,19 @@ fn t_task_discovery_does_not_authorize_new_members_in_an_already_complete_slot()
             _ => None,
         })
         .unwrap();
-    engine.children_page(token, 1, Vec::new(), false).unwrap();
+    page(&mut engine, token, 1, Vec::new(), false).unwrap();
     assert!(
         engine.states[&state].task.as_ref().unwrap().valid,
         "request progress is not a membership change"
     );
-    engine
-        .children_page(
-            token,
-            2,
-            vec![Record::new("external", NodeData::leaf("external"))],
-            true,
-        )
-        .unwrap();
+    page(
+        &mut engine,
+        token,
+        2,
+        vec![Record::new("external", NodeData::leaf("external"))],
+        true,
+    )
+    .unwrap();
     assert!(!engine.states[&state].task.as_ref().unwrap().valid);
     assert!(
         engine
@@ -1249,14 +1247,14 @@ fn t_task_read_retry_preserves_discovery_grants_without_expanding_them() {
                     .find(|read| read.token.node == root && !read.cancelled)
                     .unwrap()
                     .token;
-                engine
-                    .children_page(
-                        token,
-                        1,
-                        vec![Record::new("discovered", NodeData::leaf("discovered"))],
-                        true,
-                    )
-                    .unwrap();
+                page(
+                    &mut engine,
+                    token,
+                    1,
+                    vec![Record::new("discovered", NodeData::leaf("discovered"))],
+                    true,
+                )
+                .unwrap();
                 assert_eq!(
                     engine.states[&state].task.as_ref().unwrap().valid,
                     !complete

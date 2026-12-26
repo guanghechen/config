@@ -25,7 +25,6 @@ pub enum Action {
     Unlock(u64, LockToken),
     Authorize(u64, LockToken, CleanupToken, Arc<[ExpectedChange]>),
     CreateProvider(DataScope),
-    RequestChildren(Vec<NodeId>, bool),
     ChildrenFailed(ReadToken, u64, Error),
     ChildrenCancelled(ReadToken),
     CreateQuery(ProviderHandle),
@@ -869,7 +868,6 @@ fn execute(engine: &mut Engine, action: Action, runtime: &Weak<Runtime>) -> Resu
                 id,
             }))));
         }
-        Action::RequestChildren(nodes, retry) => engine.request_children(&nodes, retry)?,
         Action::ChildrenFailed(token, sequence, error) => {
             engine.children_failed(token, sequence, error)?
         }

@@ -428,7 +428,7 @@ fn t_private_copy_output_stays_out_of_browse_refresh_watch_and_alias_resolution(
     symlink(private.join("nested"), fixture.path().join("nested-alias")).unwrap();
     ticket(
         tree.data()
-            .submit(Action::RequestChildren(vec![tree.root()], true)),
+            .submit(request_children(vec![tree.root()], true)),
     );
     loaded(&tree, tree.root());
     let names = || {
@@ -456,10 +456,7 @@ fn t_private_copy_output_stays_out_of_browse_refresh_watch_and_alias_resolution(
         );
     }
     let alias = request(tree.resolve(fixture.path().join("nested-alias")));
-    ticket(
-        tree.data()
-            .submit(Action::RequestChildren(vec![alias.node], true)),
-    );
+    ticket(tree.data().submit(request_children(vec![alias.node], true)));
     eventually(|| tree.source().node(alias.node).unwrap().error.is_some());
     assert_eq!(tree.source().node(alias.node).unwrap().child_count(), 0);
 
@@ -499,7 +496,7 @@ fn t_ancestor_refresh_releases_saturated_reads_and_preserves_explicit_requests()
     let data = request(Filetree::open(directory.path().to_path_buf()));
     ticket(
         data.data()
-            .submit(Action::RequestChildren(vec![data.root()], true)),
+            .submit(request_children(vec![data.root()], true)),
     );
     loaded(&data, data.root());
     let children: Vec<_> = data
@@ -533,7 +530,7 @@ fn t_resolve_reorders_links_when_directory_targets_appear_and_disappear() {
     let data = request(Filetree::open(workspace.clone()));
     ticket(
         data.data()
-            .submit(Action::RequestChildren(vec![data.root()], true)),
+            .submit(request_children(vec![data.root()], true)),
     );
     loaded(&data, data.root());
     let link = child(&data, data.root(), "zlink");
@@ -564,7 +561,7 @@ fn t_resolve_reorders_links_when_directory_targets_appear_and_disappear() {
         assert_eq!(names(), expected);
         ticket(
             data.data()
-                .submit(Action::RequestChildren(vec![data.root()], true)),
+                .submit(request_children(vec![data.root()], true)),
         );
         loaded(&data, data.root());
         assert_eq!(names(), expected);
@@ -583,7 +580,7 @@ fn t_failed_link_read_reorders_siblings_after_target_disappears() {
     let data = request(Filetree::open(workspace));
     ticket(
         data.data()
-            .submit(Action::RequestChildren(vec![data.root()], true)),
+            .submit(request_children(vec![data.root()], true)),
     );
     loaded(&data, data.root());
     let link = child(&data, data.root(), "zlink");
@@ -598,16 +595,13 @@ fn t_failed_link_read_reorders_siblings_after_target_disappears() {
     };
     assert_eq!(names(), ["zlink", "a"]);
     fs::remove_dir(dir.path().join("target")).unwrap();
-    ticket(
-        data.data()
-            .submit(Action::RequestChildren(vec![link], true)),
-    );
+    ticket(data.data().submit(request_children(vec![link], true)));
     loaded(&data, link);
     assert!(!resource::entry(&data.source(), link).unwrap().directory());
     assert_eq!(names(), ["a", "zlink"]);
     ticket(
         data.data()
-            .submit(Action::RequestChildren(vec![data.root()], true)),
+            .submit(request_children(vec![data.root()], true)),
     );
     loaded(&data, data.root());
     assert_eq!(names(), ["a", "zlink"]);
@@ -661,7 +655,7 @@ fn t_link_target_permission_failure_preserves_children_and_selection() {
         let _view = (mode == "watch").then(|| state.attach().unwrap());
         ticket(
             data.data()
-                .submit(Action::RequestChildren(vec![data.root()], true)),
+                .submit(request_children(vec![data.root()], true)),
         );
         loaded(&data, data.root());
         if mode == "watch" {
@@ -689,10 +683,7 @@ fn t_link_target_permission_failure_preserves_children_and_selection() {
             }
             "scan" => {
                 let parent = data.source().node(data.root()).unwrap().parent.unwrap();
-                ticket(
-                    data.data()
-                        .submit(Action::RequestChildren(vec![parent], true)),
-                );
+                ticket(data.data().submit(request_children(vec![parent], true)));
                 loaded(&data, parent);
             }
             _ => {}
@@ -707,7 +698,7 @@ fn t_link_target_permission_failure_preserves_children_and_selection() {
         if mode != "watch" {
             ticket(
                 data.data()
-                    .submit(Action::RequestChildren(vec![data.root()], true)),
+                    .submit(request_children(vec![data.root()], true)),
             );
         }
         eventually(|| {
@@ -1096,7 +1087,7 @@ fn t_directory_rename_restarts_a_paused_child_scan_at_its_current_path() {
     fs::rename(dir.path().join("before"), dir.path().join("after")).unwrap();
     ticket(
         data.data()
-            .submit(Action::RequestChildren(vec![data.root()], true)),
+            .submit(request_children(vec![data.root()], true)),
     );
     eventually(|| resource::entry(&data.source(), folder).unwrap().name == "after");
     eventually(|| {

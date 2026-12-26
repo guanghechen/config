@@ -2,7 +2,7 @@ use super::command::{Effect, Reply};
 use super::data::{Batch, Change, ChangeKind};
 use super::engine::{Engine, Origin};
 use super::model::*;
-use super::provider::{DataScope, Record, plan_import};
+use super::provider::DataScope;
 use super::storage::IndexedSequence;
 use super::tasks::Observed;
 use std::collections::HashSet;
@@ -400,75 +400,6 @@ impl Engine {
         Ok(())
     }
 
-    pub fn children_page(
-        &mut self,
-        token: ReadToken,
-        sequence: u64,
-        records: Vec<Record>,
-        done: bool,
-    ) -> Result<Reply> {
-        if let Err(error) = self.check_read(token, sequence) {
-            self.retire_stale_read(token);
-            return Err(error);
-        }
-        let mut candidate = self.clone();
-        let result = candidate.apply_children_page(token, sequence, &records, done);
-        match result {
-            Ok(effects) => {
-                *self = candidate;
-                Ok(self.applied(None, effects))
-            }
-            Err(error) => {
-                if let Reply::Applied { effects, .. } =
-                    self.children_failed(token, sequence, error.clone())?
-                {
-                    self.deferred_effects.extend(effects.iter().cloned());
-                }
-                Err(error)
-            }
-        }
-    }
-
-    fn apply_children_page(
-        &mut self,
-        token: ReadToken,
-        sequence: u64,
-        records: &[Record],
-        done: bool,
-    ) -> Result<Vec<Effect>> {
-        let scope = DataScope::Children(token.node);
-        let protected: Vec<_> = self
-            .providers
-            .values()
-            .map(|provider| provider.scope)
-            .filter(|protected| !scope.overlaps(*protected, &self.source))
-            .collect();
-        let operations = plan_import(
-            &self.source,
-            scope,
-            records,
-            false,
-            false,
-            &self.limits,
-            &protected,
-        )?;
-        let mut effects = self
-            .apply_operations(
-                Batch {
-                    base_revision: self.source.revision(),
-                    operations,
-                },
-                Origin::Read(token),
-            )?
-            .into_effects();
-        let members = records
-            .iter()
-            .map(|record| self.source.id(&record.key).expect("accepted record"))
-            .collect();
-        effects.extend(self.finish_children_page(token, sequence, members, done, false)?);
-        Ok(effects)
-    }
-
     /** Native providers have already aligned direct children and their sibling order. */
     pub(crate) fn children_delta(
         &mut self,
@@ -511,7 +442,7 @@ impl Engine {
                     Ok(id)
                 })
                 .collect::<Result<Vec<_>>>()?;
-            effects.extend(candidate.finish_children_page(token, sequence, members, done, true)?);
+            effects.extend(candidate.finish_children_page(token, sequence, members, done)?);
             candidate.memory.check()?;
             Ok(effects)
         })();
@@ -537,7 +468,6 @@ impl Engine {
         sequence: u64,
         members: Vec<NodeId>,
         done: bool,
-        preserve_order: bool,
     ) -> Result<Vec<Effect>> {
         let _memory = self.memory.enter();
         let mut effects = Vec::new();
@@ -551,45 +481,14 @@ impl Engine {
         work.received
             .splice(work.received.len(), work.received.len(), additions)?;
         if done {
-            let operations = if preserve_order {
-                self.source
-                    .node(token.node)
-                    .expect("validated slot")
-                    .children()
-                    .filter(|id| work.received.position(id).is_none())
-                    .map(|id| super::data::Operation::Remove { node: id.into() })
-                    .collect()
-            } else {
-                let records: Vec<_> = work
-                    .received
-                    .iter()
-                    .map(|id| {
-                        let node = self.source.node(*id).expect("current request member");
-                        Record {
-                            key: node.key.clone(),
-                            parent: None,
-                            data: (*node.data).clone(),
-                            completeness: Some(node.completeness),
-                        }
-                    })
-                    .collect();
-                let scope = DataScope::Children(token.node);
-                let protected: Vec<_> = self
-                    .providers
-                    .values()
-                    .map(|provider| provider.scope)
-                    .filter(|protected| !scope.overlaps(*protected, &self.source))
-                    .collect();
-                plan_import(
-                    &self.source,
-                    scope,
-                    &records,
-                    true,
-                    false,
-                    &self.limits,
-                    &protected,
-                )?
-            };
+            let operations = self
+                .source
+                .node(token.node)
+                .expect("validated slot")
+                .children()
+                .filter(|id| work.received.position(id).is_none())
+                .map(|id| super::data::Operation::Remove { node: id.into() })
+                .collect();
             effects.extend(
                 self.apply_operations(
                     Batch {

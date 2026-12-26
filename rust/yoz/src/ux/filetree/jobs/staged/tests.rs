@@ -449,11 +449,7 @@ fn t_private_traversal_directory_replacement_invalidates_loaded_success_cleanup(
     .unwrap();
     let tree = request(Filetree::open(fixture.path().to_path_buf()));
     let root = request(tree.resolve(fixture.path().join("source"))).node;
-    work::wait(
-        tree.data()
-            .submit(Action::RequestChildren(vec![root], false)),
-    )
-    .unwrap();
+    work::wait(tree.data().submit(request_children(vec![root], false))).unwrap();
     eventually(|| tree.source().node(root).unwrap().completeness == Completeness::Complete);
     let mut operation = plan(&tree, "source", Some("destination"), OperationKind::Copy);
     let state = selection(&tree, &mut operation);

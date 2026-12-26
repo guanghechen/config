@@ -447,7 +447,7 @@ fn t_directory_move_defers_related_reads_and_preserves_explicit_requests() {
     eventually(|| tree.source().node(source.node).unwrap().child_count() == 512);
     reply(
         tree.data()
-            .submit(Action::RequestChildren(vec![source.node], false)),
+            .submit(request_children(vec![source.node], false)),
     );
     reply(tree.data().submit(Action::Native(Box::new(
         super::super::job_owner::BeginMove {
@@ -459,7 +459,7 @@ fn t_directory_move_defers_related_reads_and_preserves_explicit_requests() {
     drop(view);
     reply(
         tree.data()
-            .submit(Action::RequestChildren(vec![tree.root()], true)),
+            .submit(request_children(vec![tree.root()], true)),
     );
     eventually(|| tree.source().node(tree.root()).unwrap().load_state == LoadState::Loading);
     fs::rename(dir.path().join("src"), dir.path().join("dst/src")).unwrap();
@@ -588,10 +588,7 @@ fn t_failed_directory_rename_releases_read_coordination() {
         resource::path(&tree.source(), node).unwrap(),
         parent.join("src")
     );
-    reply(
-        tree.data()
-            .submit(Action::RequestChildren(vec![node], true)),
-    );
+    reply(tree.data().submit(request_children(vec![node], true)));
     eventually(|| tree.source().node(node).unwrap().completeness == Completeness::Complete);
 }
 

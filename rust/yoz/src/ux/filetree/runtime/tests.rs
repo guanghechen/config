@@ -3,6 +3,7 @@ use super::super::test_support::*;
 use super::super::{ItemStatus, OperationKind, OperationPlan};
 use super::*;
 use crate::test_support::{TempDir, eventually};
+use crate::ux::treeview::test_support::page;
 use std::fs;
 
 /** A real Filetree Job with explicitly delivered browse pages, independent of worker timing. */
@@ -73,18 +74,15 @@ fn paged_job_tree(path: &Path, known: Option<&str>) -> Filetree {
 }
 
 fn begin_job_read(tree: &Filetree, parent: NodeId) -> ReadToken {
-    wait(
-        tree.data()
-            .submit(Action::RequestChildren(vec![parent], false)),
-    )
-    .unwrap()
-    .into_effects()
-    .into_iter()
-    .find_map(|effect| match effect {
-        Effect::NeedChildren { token, .. } => Some(token),
-        _ => None,
-    })
-    .unwrap()
+    wait(tree.data().submit(request_children(vec![parent], false)))
+        .unwrap()
+        .into_effects()
+        .into_iter()
+        .find_map(|effect| match effect {
+            Effect::NeedChildren { token, .. } => Some(token),
+            _ => None,
+        })
+        .unwrap()
 }
 
 fn deliver_job_page(
@@ -112,8 +110,13 @@ fn deliver_job_page(
                 .iter()
                 .map(|record| record.key.clone())
                 .collect();
-            let reply =
-                candidate.children_page(self.token, self.sequence, self.records, self.done)?;
+            let reply = page(
+                &mut candidate,
+                self.token,
+                self.sequence,
+                self.records,
+                self.done,
+            )?;
             let mut index = self.tree.index.lock().unwrap();
             let mut next = index.clone();
             for key in keys {
@@ -388,7 +391,7 @@ fn t_accepted_refresh_is_not_settled_while_its_scan_waits_for_a_move() {
     };
     wait(
         tree.data()
-            .submit(Action::RequestChildren(vec![tree.root()], true)),
+            .submit(request_children(vec![tree.root()], true)),
     )
     .unwrap();
     eventually(|| tree.is_settled());
@@ -425,7 +428,7 @@ fn t_settled_refresh_keeps_a_failed_or_unavailable_root_distinct_from_success() 
     };
     wait(
         tree.data()
-            .submit(Action::RequestChildren(vec![tree.root()], true)),
+            .submit(request_children(vec![tree.root()], true)),
     )
     .unwrap();
     eventually(|| tree.is_settled());
@@ -610,7 +613,7 @@ fn t_delayed_resolve_cannot_restore_a_removed_occurrence() {
         fs::remove_file(&path).unwrap();
         wait(
             tree.data()
-                .submit(Action::RequestChildren(vec![tree.root()], true)),
+                .submit(request_children(vec![tree.root()], true)),
         )
         .unwrap();
         eventually(|| !tree.data().has_work());

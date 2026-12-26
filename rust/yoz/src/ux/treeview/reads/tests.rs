@@ -16,36 +16,37 @@ fn t_children_pages_preserve_old_members_until_complete_and_keep_reserved_work_o
         })
         .unwrap();
     let old = engine.source.id("n1").unwrap();
-    engine
-        .children_page(
-            token,
-            sequence,
-            vec![Record::new("n0", NodeData::leaf("updated"))],
-            false,
-        )
-        .unwrap();
+    let kept = engine.source.id("n0").unwrap();
+    page(
+        &mut engine,
+        token,
+        sequence,
+        vec![Record::new("n0", NodeData::leaf("updated"))],
+        false,
+    )
+    .unwrap();
     assert!(engine.source.contains(old));
     assert_eq!(
         engine.source.node(root).unwrap().completeness,
         Completeness::Partial
     );
     assert_eq!(
-        engine
-            .children_page(token, sequence, Vec::new(), true)
+        page(&mut engine, token, sequence, Vec::new(), true)
             .unwrap_err()
             .code,
         ErrorCode::Stale
     );
     assert_eq!(engine.reads.len(), 1);
-    engine
-        .children_page(
-            token,
-            sequence + 1,
-            vec![Record::new("last", NodeData::leaf("last"))],
-            true,
-        )
-        .unwrap();
+    page(
+        &mut engine,
+        token,
+        sequence + 1,
+        vec![Record::new("last", NodeData::leaf("last"))],
+        true,
+    )
+    .unwrap();
     assert!(!engine.source.contains(old));
+    assert_eq!(&*engine.source.node(kept).unwrap().data.label, "updated");
     assert_eq!(engine.source.node(root).unwrap().child_count(), 2);
     assert_eq!(
         engine.source.node(root).unwrap().completeness,
@@ -69,7 +70,8 @@ fn t_children_capacity_failure_preserves_source_and_requires_explicit_retry() {
         })
         .unwrap();
     let old = engine.source.id("n0").unwrap();
-    let result = engine.children_page(
+    let result = page(
+        &mut engine,
         token,
         1,
         vec![Record::new("too-many", NodeData::leaf("overflow"))],
@@ -249,7 +251,7 @@ fn t_collapse_before_projection_stops_the_next_children_page() {
         })
         .unwrap();
     set_expanded(&mut engine, state, &[branch], false, Scope::SelfOnly);
-    let Reply::Applied { effects, .. } = engine.children_page(token, 1, Vec::new(), false).unwrap()
+    let Reply::Applied { effects, .. } = page(&mut engine, token, 1, Vec::new(), false).unwrap()
     else {
         panic!("page");
     };
@@ -283,22 +285,21 @@ fn t_old_children_cancel_does_not_end_a_replacement_manual_read() {
     let old = read(engine.request_children(&[root], false).unwrap());
     let new = read(engine.request_children(&[root], true).unwrap());
     engine.children_cancelled(old).unwrap();
-    let Reply::Applied { effects, .. } = engine
-        .children_page(
-            new,
-            1,
-            vec![Record::new("fresh", NodeData::leaf("fresh"))],
-            false,
-        )
-        .unwrap()
-    else {
+    let Reply::Applied { effects, .. } = page(
+        &mut engine,
+        new,
+        1,
+        vec![Record::new("fresh", NodeData::leaf("fresh"))],
+        false,
+    )
+    .unwrap() else {
         panic!("page")
     };
     assert!(effects.iter().any(
         |effect| matches!(effect, Effect::NeedChildren { token, sequence: 2 } if *token == new)
     ));
     assert!(engine.children_cancelled(old).is_err());
-    engine.children_page(new, 2, Vec::new(), true).unwrap();
+    page(&mut engine, new, 2, Vec::new(), true).unwrap();
     assert_eq!(
         engine.source().node(root).unwrap().completeness,
         Completeness::Complete
@@ -321,15 +322,14 @@ fn t_observed_reads_finish_the_current_page_but_stop_without_a_consumer() {
         })
         .unwrap();
     engine.states.get_mut(&state).unwrap().views = 0;
-    let Reply::Applied { effects, .. } = engine
-        .children_page(
-            token,
-            1,
-            vec![Record::new("new", NodeData::leaf("new"))],
-            false,
-        )
-        .unwrap()
-    else {
+    let Reply::Applied { effects, .. } = page(
+        &mut engine,
+        token,
+        1,
+        vec![Record::new("new", NodeData::leaf("new"))],
+        false,
+    )
+    .unwrap() else {
         panic!("page")
     };
     assert!(
@@ -501,17 +501,17 @@ fn t_source_retry_read_failure_releases_the_lock_and_task() {
 #[test]
 fn t_source_retry_read_completion_prepares_the_same_source_on_repeat() {
     let (mut engine, state, _, current, read) = retried_source_read();
-    engine
-        .children_page(
-            read,
-            1,
-            vec![
-                Record::new("n0", NodeData::leaf("excluded")),
-                Record::new("n1", NodeData::leaf("included")),
-            ],
-            true,
-        )
-        .unwrap();
+    page(
+        &mut engine,
+        read,
+        1,
+        vec![
+            Record::new("n0", NodeData::leaf("excluded")),
+            Record::new("n1", NodeData::leaf("included")),
+        ],
+        true,
+    )
+    .unwrap();
     let Reply::Ready {
         source, sources, ..
     } = engine
